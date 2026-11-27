@@ -6,7 +6,7 @@ import { detectFindings } from '@/lib/detection'
 import { generateLetter } from '@/lib/letters'
 import { formatCurrency } from '@/lib/format'
 import type { Finding } from '@/types'
-import { EVIDENCE_CHECKS, evaluateEligibility } from '@/recovery/eligibility'
+import { EVIDENCE_CHECKS, OVERPAYMENT_EVIDENCE_CHECKS, evaluateEligibility } from '@/recovery/eligibility'
 
 const csv = readFileSync(resolve(process.cwd(), 'src/test/fixtures/messy-ap-ledger.csv'), 'utf8')
 const findings = detectFindings(parseCsv(csv).records.map((r, i) => ({ ...r, id: `rec_${i}`, importBatchId: 'x' }))).findings
@@ -113,5 +113,23 @@ describe('letter generator — adversarial', () => {
       expect(text).not.toMatch(/undefined|null|NaN|\[object|\$\{/)
     }
     expect(body).toContain('Accounts Payable Team')
+  })
+})
+
+describe('overpayment request letter', () => {
+  it('names the bill amount, the payment and the overpaid difference once the evidence passes', () => {
+    const finding = findings.find((f) => f.type === 'overpayment')!
+    const record = finding.relatedRecords[0]
+    const stamp = { reference: 'Bill and bank statement', confirmedBy: 'Dana', confirmedAt: 100 }
+    const billMinor = Math.round(record.invoiceAmount! * 100)
+    const evidence = { entity: { ...stamp, entityId: 'Test company' }, supplier: { ...stamp, supplierId: 'SUPPLIER-1' }, payments: [{ ...stamp, recordId: record.id, paymentId: 'trace-1', amountMinor: Math.round(record.amountPaid * 100), currency: 'USD', settled: true, obligationId: 'INV-OP' }], obligation: { ...stamp, obligationId: 'INV-OP', amountMinor: billMinor, currency: 'USD' }, checks: Object.fromEntries(OVERPAYMENT_EVIDENCE_CHECKS.map(([key]) => [key, { ...stamp, confirmed: true }])), contradictions: [], notes: '' }
+    const candidate = { ...finding, evidence, classification: 'recovery_candidate' as const, currency: 'USD' }
+    expect(evaluateEligibility(candidate).eligible).toBe(true)
+    const { subject, body } = generateLetter(candidate, { businessName: 'Bean Co', senderName: 'Dana', senderEmail: 'ap@bean.co' })
+    expect(subject).toMatch(/overpayment/)
+    expect(subject).not.toMatch(/duplicate/)
+    expect(body).toContain(formatCurrency(billMinor / 100))
+    expect(body).toContain('overpaid difference')
+    expect(body).not.toMatch(/more than once/)
   })
 })
