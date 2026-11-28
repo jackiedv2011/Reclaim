@@ -85,8 +85,21 @@ export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindin
   const candidatesNote = l.counts.verified > 0
     ? `${l.counts.verified} ${plural(l.counts.verified, 'finding')} with confirmed evidence · USD only`
     : duplicates.length
-      ? 'Duplicates count here once you confirm their evidence'
+      ? 'Confirm a duplicate\'s records and it counts here'
       : 'Nothing with confirmed evidence yet'
+  // The plain-words lead for an audit nobody has worked through yet: what looks paid twice or
+  // paid over the bill, and how much, before the careful "not money owed yet" detail.
+  const paidTwice = duplicates.filter((o) => visible.has(o.finding.id))
+  const paidOver = undecided.filter((o) => o.finding.type === 'overpayment' && visible.has(o.finding.id))
+  const leadParts = [
+    paidTwice.length ? `${paidTwice.length} ${plural(paidTwice.length, 'bill')} ${paidTwice.length === 1 ? 'looks' : 'look'} paid twice (${money(paidTwice.reduce((sum, o) => sum + o.finding.dollarImpact, 0))})` : null,
+    paidOver.length ? `${paidOver.length} ${paidOver.length === 1 ? 'payment looks' : 'payments look'} bigger than the bill (${money(paidOver.reduce((sum, o) => sum + o.finding.dollarImpact, 0))})` : null,
+  ].filter((part): part is string => part !== null)
+  const leadCount = paidTwice.length + paidOver.length
+  const restCount = undecided.length - leadCount
+  const plainLead = leadParts.length
+    ? `${leadParts.join(', and ')}. Check ${leadCount === 1 ? 'it' : 'those'} first. Nothing counts as owed until you confirm the records behind it.${restCount > 0 ? ` ${restCount} more ${plural(restCount, 'finding')} to look at.` : ''}`
+    : null
   const causes = rootCauses(env)
   const topVendors = vendors(env).filter((v) => v.potential > 0).slice(0, 5)
   const vendorCount = new Set(env.records.map((r) => r.vendor.trim().toLowerCase())).size
@@ -129,22 +142,22 @@ export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindin
     totals: () => (
       <section className="wk-totals" aria-label="Totals" key="totals">
         <button type="button" className="wk-total" data-total="ready" data-amount={l.verified} data-emphasis={l.verified > 0 || undefined} onClick={() => (l.verified === 0 && firstDuplicate ? onOpenCase(firstDuplicate.finding.id) : onSeeFindingsKind('recoverable'))}>
-          <span className="wk-total-label"><span className="wk-label">Evidence-supported possible requests</span><ArrowRight aria-hidden="true" /></span>
+          <span className="wk-total-label"><span className="wk-label">Ready to claim</span><ArrowRight aria-hidden="true" /></span>
           <strong className="wk-total-value"><CountUp value={l.verified} format={money} /></strong>
           <span className="wk-total-note">{candidatesNote}</span>
         </button>
         <button type="button" className="wk-total" data-total="review" data-amount={needsContextValue} onClick={() => onSeeFindingsKind('review')}>
-          <span className="wk-total-label"><span className="wk-label">Payments involved in checks</span><ArrowRight aria-hidden="true" /></span>
+          <span className="wk-total-label"><span className="wk-label">Needs more context</span><ArrowRight aria-hidden="true" /></span>
           <strong className="wk-total-value"><CountUp value={needsContextValue} format={money} /></strong>
-          <span className="wk-total-note">{l.flaggedCount} {plural(l.flaggedCount, 'finding')} to check{flaggedElsewhere ? `, plus ${flaggedElsewhere}` : ''} · this is not an amount owed</span>
+          <span className="wk-total-note">{l.flaggedCount} {plural(l.flaggedCount, 'finding')} to check{flaggedElsewhere ? `, plus ${flaggedElsewhere}` : ''} · not money owed yet</span>
         </button>
         <button type="button" className="wk-total" data-total="inRecovery" data-amount={l.inRecovery} data-empty={l.inRecovery === 0 || undefined} onClick={() => onNavigate('recoveries')}>
-          <span className="wk-total-label"><span className="wk-label">Approved outstanding requests</span><ArrowRight aria-hidden="true" /></span>
+          <span className="wk-total-label"><span className="wk-label">In recovery</span><ArrowRight aria-hidden="true" /></span>
           <strong className="wk-total-value"><CountUp value={l.inRecovery} format={money} /></strong>
           <span className="wk-total-note">{requestsNote(l)}</span>
         </button>
         <button type="button" className="wk-total" data-total="recovered" data-amount={l.recovered} data-empty={l.recovered === 0 || undefined} data-accent={l.recovered > 0 || undefined} onClick={() => onNavigate('recoveries')}>
-          <span className="wk-total-label"><span className="wk-label">Returns recorded by your team</span><ArrowRight aria-hidden="true" /></span>
+          <span className="wk-total-label"><span className="wk-label">Recovered</span><ArrowRight aria-hidden="true" /></span>
           <strong className="wk-total-value" style={l.recovered > 0 ? { color: 'var(--accent-ink)' } : undefined}><CountUp value={l.recovered} format={money} /></strong>
           <span className="wk-total-note">{l.counts.recovered === 0 ? 'No returns recorded yet' : `From ${l.counts.recovered} ${plural(l.counts.recovered, 'case')} · not independently bank-matched`}</span>
         </button>
@@ -416,7 +429,7 @@ export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindin
           <p>
             {l.counts.potential === 0
               ? undecided.length
-                ? `${coverage.summary} against ${auditLabel}. ${undecided.length} ${plural(undecided.length, 'finding')} ${undecided.length === 1 ? 'is' : 'are'} waiting on your review; none is a confirmed recovery candidate yet.`
+                ? plainLead ?? `${coverage.summary} against ${auditLabel}. ${undecided.length} ${plural(undecided.length, 'finding')} ${undecided.length === 1 ? 'is' : 'are'} waiting on your review; none is a confirmed recovery candidate yet.`
                 : all.length === 0
                   ? coverage.complete ? `Every check ran against ${auditLabel} and found nothing wrong.` : `${coverage.summary} against ${auditLabel}. They found nothing; the rest could not look.`
                   : `${coverage.summary} against ${auditLabel}. Every finding has a decision.`

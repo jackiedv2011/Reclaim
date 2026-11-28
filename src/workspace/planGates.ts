@@ -7,11 +7,15 @@ import { claimValue, sumMoney } from '@/lib/claims'
  * Which findings the plan shows in full. Free shows the lowest-value ones —
  * enough to see the product work on real money — and blurs the rest, so the
  * largest recoveries are the reason to upgrade.
+ *
+ * The made-up sample is shown in full on every plan. It holds no one's money, and its
+ * biggest findings (the duplicates) are what show a first-time visitor what Reclaim does.
  */
 export function visibleFindingIds(env: LedgerEnvironment, entitlements: Entitlements): Set<string> {
   const limit = entitlements.limits.findingsVisible
   const all = env.result.findings
-  if (limit === null || all.length <= limit) return new Set(all.map((f) => f.id))
+  const sampleOnly = env.imports.length > 0 && env.imports.every((batch) => batch.mode === 'sample')
+  if (limit === null || sampleOnly || all.length <= limit) return new Set(all.map((f) => f.id))
   const cheapest = [...all].sort((a, b) => a.dollarImpact - b.dollarImpact || a.id.localeCompare(b.id)).slice(0, limit)
   const visible = new Set(cheapest.map((f) => f.id))
   // A case someone has already acted on stays open to them: adding records can

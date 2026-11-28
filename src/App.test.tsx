@@ -23,12 +23,20 @@ describe('App routes', () => {
   })
 
   it('sends a visitor with no session from the workspace to log in, remembering where they were going', async () => {
-    setLocation('/audit?entry=sample')
+    setLocation('/audit?mode=findings')
     render(<App />)
 
     await screen.findByText(/loading reclaim/i)
     // the gate waits for the server to say there is no session before redirecting
-    await waitFor(() => expect(redirectTo).toHaveBeenCalledWith('/login?next=%2Faudit%3Fentry%3Dsample'))
+    await waitFor(() => expect(redirectTo).toHaveBeenCalledWith('/login?next=%2Faudit%3Fmode%3Dfindings'))
+  })
+
+  it('takes a visitor with no session from "Run a free audit" straight into the sample as a guest', async () => {
+    setLocation('/audit?entry=sample')
+    render(<App />)
+
+    expect(await screen.findByText(/80 payments/i, undefined, { timeout: 8000 })).toBeInTheDocument()
+    expect(redirectTo).not.toHaveBeenCalled()
   })
 
   it('opens the scanner upload screen from /scanner for a logged-in session', async () => {

@@ -33,10 +33,29 @@ function Redirect({ to }: { to: string }) {
   return <RouteFallback />
 }
 
-/** The workspace needs a session. Anyone without one is sent to log in and brought back afterwards. */
+/** The site's "Run a free audit" and sample links. These open the sample, which needs no account. */
+function isSampleEntry(search: string): boolean {
+  const params = new URLSearchParams(search)
+  return params.get('entry') === 'sample' || ['1', 'recovery'].includes(params.get('sample') ?? '')
+}
+
+/** Starts a guest session for a visitor who came to try the sample, instead of asking them to log in first. */
+function StartGuest() {
+  const { continueAsGuest } = useAuth()
+  useEffect(() => {
+    continueAsGuest()
+  }, [continueAsGuest])
+  return <RouteFallback />
+}
+
+/**
+ * The workspace needs a session. A visitor who came to try the sample gets a guest session;
+ * anyone else without one is sent to log in and brought back afterwards.
+ */
 function RequireAuth({ children }: { children: ReactElement }) {
   const { user, status } = useAuth()
   if (status === 'loading') return <RouteFallback />
+  if (!user && window.location.pathname === '/audit' && isSampleEntry(window.location.search)) return <StartGuest />
   if (!user) return <Redirect to={loginUrlFor(`${window.location.pathname}${window.location.search}`)} />
   return children
 }

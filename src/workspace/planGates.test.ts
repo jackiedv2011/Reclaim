@@ -22,6 +22,15 @@ describe('plan gates', () => {
     expect(locked.value).toBeCloseTo(claims.reduce((s, f) => s + f.dollarImpact, 0), 2)
   })
 
+  it('Free shows every finding of the made-up sample, so a visitor sees its biggest ones', () => {
+    const sample = mergeImport(null, { sourceLabel: 'Sample payment ledger', mode: 'sample', parsed: getSampleLedger() })
+    const visible = visibleFindingIds(sample, entitlementsFor('free', 0))
+    expect(visible.size).toBe(sample.result.findings.length)
+    // a business's own upload mixed into it is gated as usual
+    const mixed = { ...sample, imports: [...sample.imports, { ...sample.imports[0], id: 'own-upload', sourceLabel: 'own.csv', mode: 'upload' as const }] }
+    expect(visibleFindingIds(mixed, entitlementsFor('free', 0)).size).toBeLessThan(mixed.result.findings.length)
+  })
+
   it('a case with a decision on it stays visible on Free even when new records push it out of the cheapest three', () => {
     const sorted = [...env.result.findings].sort((a, b) => a.dollarImpact - b.dollarImpact)
     const acted = sorted[sorted.length - 1]
