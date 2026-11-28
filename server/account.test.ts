@@ -20,7 +20,7 @@ const config = loadConfig({
 const revoked: string[] = []
 const quickbooks: QuickBooksClient = {
   environment: 'sandbox',
-  authorizationUrl: ({ state }) => `https://appcenter.intuit.test/connect?state=${state}`,
+  authorizationUrl: async ({ state }) => `https://appcenter.intuit.test/connect?state=${state}`,
   exchangeCode: async () => ({ accessToken: 'access-SECRET', refreshToken: 'refresh-SECRET', accessExpiresAt: Date.now() + 3_600_000, refreshExpiresAt: Date.now() + 8_640_000_000 }),
   refresh: async () => {
     throw new Error('not used')

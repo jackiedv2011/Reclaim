@@ -4,7 +4,7 @@ import * as guest from '@/lib/auth/localAuthService'
 import type { AuthError, AuthOutcome, AuthUser } from '@/lib/auth/types'
 import { TERMS_VERSION } from '@/legal/terms'
 import { setStorageScope } from '@/lib/storageScope'
-import { forgetScope, hasUnsavedWork, loadAccountProjects, loadOverflow } from '@/ledger/projects'
+import { forgetScope, hasUnsavedWork, loadAccountProjects, loadOverflow, markStranded, releaseStranded, sweepStranded } from '@/ledger/projects'
 import { projectSync, ServerAnswer } from '@/ledger/projectSync'
 import { entitlementsFor, type Entitlements, type Plan } from '@/lib/plans'
 import { readProfile, type OnboardingProfile } from '../../../server/onboarding.ts'
@@ -85,6 +85,7 @@ const AuthContext = createContext<AuthContextValue | null>(null)
  */
 async function enterAccount(user: AuthUser): Promise<AuditsProblem | null> {
   setStorageScope(user.id)
+  releaseStranded(user.id)
   await loadOverflow()
   // A guest's audits in this browser are offered to the account (legacyMigration.ts); the large ones are in the database.
   await loadOverflow('reclaim.u.guest.')
@@ -153,6 +154,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const guestUser = guest.getSession()
       // A guest tab can come back signed in (Google sends it here with a session): the account wins.
       const serverUser = await api.getSession()
+      // Caches other accounts left unsent at log-out are kept a week at most (projects.ts).
+      sweepStranded(Date.now(), serverUser?.id)
       if (guestUser?.isGuest && !serverUser) {
         setStorageScope('guest')
         await loadOverflow()
@@ -297,9 +300,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (leaving && !leaving.isGuest) {
       await projectSync.flush()
       await api.logOut()
-      // Nothing that has not reached the server is ever cleared: it stays for
-      // this account's next log-in, which sends it.
-      if (!hasUnsavedWork()) forgetScope(leaving.id)
+      // Nothing that has not reached the server is cleared at once: it stays for
+      // this account's next log-in, which sends it, but for a week at most.
+      if (hasUnsavedWork()) markStranded(leaving.id)
+      else forgetScope(leaving.id)
     } else if (leaving?.isGuest) {
       forgetScope('guest')
     }

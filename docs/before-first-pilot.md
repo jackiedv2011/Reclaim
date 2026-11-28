@@ -15,7 +15,7 @@ so two people aren't editing the same files.
 | 2 | Return reversal: a case step for money that came back and then bounced or was reversed | Today a person has to fix it by hand | `server/approvals.ts`, case commands |
 | 3 | Real return matching and fact checking instead of test fixtures (`ReturnMatch`, `FactVerifier`) | Needed before "money back" can be trusted from a bank or QuickBooks record | `src/ledger/`, `server/recoveryFacts.ts` |
 | 4 | Early warnings (the deck's "Prevent" step) | Patterns are flagged inside one audit, but nothing warns across uploads | detection + Overview |
-| 5 | Security fixes: encrypt or expire the browser's pending-sync cache, delete the unused old storage writers, rate-limit the mapping routes, then turn the full content-security policy on after a trial | Listed as open security gaps | `src/lib/storageScope.ts`, `server/http.ts` |
+| 5 | ~~Security fixes~~ **Done 2026-11-27.** The full content-security policy is enforced (every page of a production build checked, zod's eval probe turned off in the browser). The unused old storage writers are gone. The column-mapping routes are rate-limited. A browser cache left behind with unsent changes is wiped after seven days. Still open: an independent security review by someone outside the team | `server/http.ts`, `src/zodConfig.ts`, `src/ledger/projects.ts` |
 | 6 | Real accounts with roles (owner, bookkeeper) and "a different person approves" | Pilot businesses have more than one person | server tenancy |
 | 7 | Reply-To header on Gmail sends | So supplier replies come back to the case (needs item 11 to be useful) | Gmail send |
 | 8 | Follow-up reminders that run on a schedule (or decide to keep them manual) | The reminder jobs exist but nothing runs them | `server/jobs/` |
@@ -32,7 +32,7 @@ so two people aren't editing the same files.
 | 14 | Stripe in test mode: create the prices, webhook and keys, run one test subscription |
 | 15 | QuickBooks sandbox: one live test with a real Intuit developer app |
 | 16 | Decide the 10% success fee: how a return is proven before anyone is billed (billing is off until then) |
-| 17 | Pilot data policy (`docs/pilot-data-policy.md`) reviewed, then the Privacy Policy updated to match |
+| 17 | ~~Privacy Policy and Terms updated to match the code~~ **Done 2026-11-27** (`TERMS_VERSION` `2026-11-27-draft`). Still needed: a founder reads both in full, Aditya checks the AI wording, and the host, legal entity, refund terms and liability cap get filled in |
 | 18 | Final sign-off on exactly what the pilot includes |
 
 ## 3. Aditya (AI)
@@ -44,4 +44,4 @@ so two people aren't editing the same files.
 
 ## Suggested order
 
-Next: 5 → 12 → 13 → 2 → 3 → 6, then the rest.
+Next: the account steps in `docs/launch-accounts.md` (Stripe, Intuit and Google test keys first, all free), then 12 → 13 → 2 → 3 → 6.

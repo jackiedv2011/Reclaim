@@ -443,6 +443,14 @@ describe('HTTP routes', () => {
     expect((await call('/api/ledger/mappings/proposals', { method: 'POST', json: { csv: ODD_FILE } })).body.status).toBe('pending_confirmation')
     expect((await call('/api/ledger/mappings', { method: 'POST', json: { nonsense: true } })).status).toBe(400)
     expect((await call('/api/ledger/mappings', { method: 'POST', json: oddMapping() })).status).toBe(201)
+    // Proposals parse the whole file, so they are limited per account like imports (120 an hour, shared with saving a mapping).
+    let refused = 0
+    for (let i = 0; i < 125 && !refused; i++) {
+      const res = await call('/api/ledger/mappings/proposals', { method: 'POST', json: { csv: ODD_FILE } })
+      if (res.status === 429) refused = i
+    }
+    expect(refused).toBeGreaterThan(100)
+    expect((await call('/api/ledger/mappings', { method: 'POST', json: oddMapping() })).body.code).toBe('rate_limited')
     expect((await call('/api/ledger/imports', { method: 'POST', json: { csv: ODD_FILE } })).status).toBe(201)
 
     signOut()

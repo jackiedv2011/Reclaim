@@ -33,7 +33,7 @@ export interface QuickBooksPull {
 
 export interface QuickBooksClient {
   readonly environment: QuickBooksEnvironment
-  authorizationUrl(params: { redirectUri: string; state: string }): string
+  authorizationUrl(params: { redirectUri: string; state: string }): Promise<string>
   exchangeCode(params: { code: string; redirectUri: string }): Promise<QuickBooksTokens>
   refresh(refreshToken: string): Promise<QuickBooksTokens>
   /** Tells Intuit to cancel the connection. */
@@ -60,13 +60,63 @@ export class QuickBooksUnauthorizedError extends Error {}
 /** Intuit is throttling this company (HTTP 429); back off and retry later. */
 export class QuickBooksRateLimitError extends Error {}
 
-const AUTHORIZE_URL = 'https://appcenter.intuit.com/connect/oauth2'
-const TOKEN_URL = 'https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer'
-const REVOKE_URL = 'https://developer.api.intuit.com/v2/oauth2/tokens/revoke'
 export type QuickBooksEnvironment = 'sandbox' | 'production'
+
+/** Intuit's sign-in, token and revoke addresses (OAuth 2.0). */
+export interface QuickBooksEndpoints {
+  authorization: string
+  token: string
+  revocation: string
+}
+
+/**
+ * Intuit publishes its current OAuth addresses in a discovery document and
+ * asks apps to read them from there rather than hard-code them. These are the
+ * addresses it published when this was written, used until the document has
+ * been read and whenever it can't be.
+ */
+export const FALLBACK_ENDPOINTS: QuickBooksEndpoints = {
+  authorization: 'https://appcenter.intuit.com/connect/oauth2',
+  token: 'https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer',
+  revocation: 'https://developer.api.intuit.com/v2/oauth2/tokens/revoke',
+}
+export const DISCOVERY_URL: Record<QuickBooksEnvironment, string> = {
+  sandbox: 'https://developer.api.intuit.com/.well-known/openid_sandbox_configuration',
+  production: 'https://developer.api.intuit.com/.well-known/openid_configuration',
+}
+/** Read again once a day; after a failed read, try again in five minutes. */
+const DISCOVERY_TTL_MS = 24 * 60 * 60 * 1000
+const DISCOVERY_RETRY_MS = 5 * 60 * 1000
+
+/**
+ * An address from the discovery document, only if it is https on an Intuit
+ * host. The client secret and refresh tokens are sent to these, so a
+ * document that pointed anywhere else is not trusted.
+ */
+function intuitUrl(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  try {
+    const url = new URL(value)
+    const host = url.hostname.toLowerCase()
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return null
+    return host === 'intuit.com' || host.endsWith('.intuit.com') ? url.toString() : null
+  } catch {
+    return null
+  }
+}
+
+/** The three addresses from a discovery document, or null if any is missing or not an Intuit https address. */
+export function endpointsFromDiscovery(doc: unknown): QuickBooksEndpoints | null {
+  if (!doc || typeof doc !== 'object') return null
+  const d = doc as Record<string, unknown>
+  const authorization = intuitUrl(d.authorization_endpoint)
+  const token = intuitUrl(d.token_endpoint)
+  const revocation = intuitUrl(d.revocation_endpoint)
+  return authorization && token && revocation ? { authorization, token, revocation } : null
+}
 export const SANDBOX_API_BASE = 'https://sandbox-quickbooks.api.intuit.com'
 export const PRODUCTION_API_BASE = 'https://quickbooks.api.intuit.com'
-/** Intuit's sign-in, token and revoke endpoints are the same for both; only the data host differs. */
+/** Only the data host differs between the two; the OAuth addresses come from each one's discovery document. */
 export const API_BASE: Record<QuickBooksEnvironment, string> = { sandbox: SANDBOX_API_BASE, production: PRODUCTION_API_BASE }
 const MINOR_VERSION = '75'
 export const QUICKBOOKS_SCOPE = 'com.intuit.quickbooks.accounting'
@@ -78,8 +128,30 @@ export function createQuickBooksClient(clientId: string, clientSecret: string, f
   const apiBase = API_BASE[environment]
   const basic = Buffer.from(`${clientId}:${clientSecret}`).toString('base64')
 
+  // Intuit's discovery document, read lazily and cached; the fallback addresses cover any failure.
+  let discovered: { endpoints: QuickBooksEndpoints; until: number } | null = null
+  let reading: Promise<QuickBooksEndpoints> | null = null
+  async function readDiscovery(): Promise<QuickBooksEndpoints> {
+    try {
+      const res = await fetchImpl(DISCOVERY_URL[environment], { method: 'GET', headers: { Accept: 'application/json' } })
+      const endpoints = res.ok ? endpointsFromDiscovery(await res.json()) : null
+      if (!endpoints) throw new Error(`unusable discovery document (${res.status})`)
+      discovered = { endpoints, until: Date.now() + DISCOVERY_TTL_MS }
+      return endpoints
+    } catch (err) {
+      console.error('quickbooks discovery failed, using the known addresses:', err instanceof Error ? err.message : 'unknown error')
+      discovered = { endpoints: discovered?.endpoints ?? FALLBACK_ENDPOINTS, until: Date.now() + DISCOVERY_RETRY_MS }
+      return discovered.endpoints
+    }
+  }
+  function endpoints(): Promise<QuickBooksEndpoints> {
+    if (discovered && Date.now() < discovered.until) return Promise.resolve(discovered.endpoints)
+    reading ??= readDiscovery().finally(() => { reading = null })
+    return reading
+  }
+
   async function tokenRequest(body: Record<string, string>): Promise<QuickBooksTokens> {
-    const res = await fetchImpl(TOKEN_URL, {
+    const res = await fetchImpl((await endpoints()).token, {
       method: 'POST',
       headers: { Authorization: `Basic ${basic}`, Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams(body),
@@ -113,8 +185,8 @@ export function createQuickBooksClient(clientId: string, clientSecret: string, f
 
   return {
     environment,
-    authorizationUrl({ redirectUri, state }) {
-      const url = new URL(AUTHORIZE_URL)
+    async authorizationUrl({ redirectUri, state }) {
+      const url = new URL((await endpoints()).authorization)
       url.searchParams.set('client_id', clientId)
       url.searchParams.set('response_type', 'code')
       url.searchParams.set('scope', QUICKBOOKS_SCOPE)
@@ -125,7 +197,7 @@ export function createQuickBooksClient(clientId: string, clientSecret: string, f
     exchangeCode: ({ code, redirectUri }) => tokenRequest({ grant_type: 'authorization_code', code, redirect_uri: redirectUri }),
     refresh: (refreshToken) => tokenRequest({ grant_type: 'refresh_token', refresh_token: refreshToken }),
     async revoke(refreshToken) {
-      const res = await fetchImpl(REVOKE_URL, {
+      const res = await fetchImpl((await endpoints()).revocation, {
         method: 'POST',
         headers: { Authorization: `Basic ${basic}`, Accept: 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify({ token: refreshToken }),

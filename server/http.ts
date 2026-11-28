@@ -35,8 +35,9 @@ export interface Response {
  * pages and index.html still use inline scripts, so script-src keeps
  * 'unsafe-inline'; the rest pins every source to what the pages actually load
  * (Google Fonts, the landing site's cdnjs/jsDelivr libraries, Stripe).
- * Sent report-only until it has been checked in a browser on every page: the
- * browser console then names anything it would have blocked.
+ * Enforced since 2026-11-27, after every page of a production build was loaded
+ * with no violation (the browser build runs Zod without its eval probe,
+ * src/zodConfig.ts). No 'unsafe-eval': a page that needs it is a bug to fix.
  */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
@@ -54,13 +55,12 @@ export const CONTENT_SECURITY_POLICY = [
   "base-uri 'self'",
 ].join('; ')
 
-/** Sent on every response. The enforced CSP holds only directives no page relies on breaking. */
+/** Sent on every response. */
 const HARDENING_HEADERS: Record<string, string> = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Content-Security-Policy': "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
-  'Content-Security-Policy-Report-Only': CONTENT_SECURITY_POLICY,
+  'Content-Security-Policy': CONTENT_SECURITY_POLICY,
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(self "https://js.stripe.com")',
 }

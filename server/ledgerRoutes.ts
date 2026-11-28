@@ -22,6 +22,8 @@ export interface LedgerRouteDeps {
   requireJson(req: Request): void
   /** Throws 429 when the caller has imported too often. */
   limitImport(userId: string): void
+  /** Throws 429 when the caller has proposed or saved column mappings too often (a proposal parses the whole file). */
+  limitMapping(userId: string): void
 }
 
 const PREFIX = '/api/ledger/'
@@ -62,13 +64,15 @@ export function createLedgerRoutes(deps: LedgerRouteDeps) {
     }
     if (path === '/api/ledger/mappings/proposals' && method === 'POST') {
       deps.requireJson(req)
-      const { ctx } = context(req)
+      const { user, ctx } = context(req)
+      deps.limitMapping(user.id)
       const body = await req.json<Record<string, unknown>>().catch(() => null)
       return json(200, { tenantId: ctx.tenantId, ...proposeImportMapping(db, ctx, body?.csv) })
     }
     if (path === '/api/ledger/mappings' && method === 'POST') {
       deps.requireJson(req)
-      const { ctx } = context(req)
+      const { user, ctx } = context(req)
+      deps.limitMapping(user.id)
       const body = await req.json<unknown>().catch(() => null)
       return json(201, { tenantId: ctx.tenantId, mapping: confirmImportMapping(db, ctx, body) })
     }

@@ -120,17 +120,24 @@ accounts from a deletion log, or simply state the 30-day backup window.
 
 - Account details (email, names, company) are encrypted in transit but not at rest in the database. Only audits and QuickBooks tokens are.
 - Plaintext from before encryption may remain in old backups or snapshots, and in disk blocks the filesystem freed. Use an encrypted host volume, and delete backups from before encryption (`docs/deploy.md` §6).
-- The browser's working copy is not encrypted. It is removed at log-out.
+- The browser's working copy is not encrypted. It is removed at log-out, unless changes had not reached the server yet; then it is kept for seven days at most so the next log-in can send them (`src/ledger/projects.ts`, `sweepStranded`).
 - No third-party security certification (SOC 2, ISO 27001).
 - Rate limits share one budget behind the hosting proxy (`docs/deploy.md` §3).
 - Automatic Gmail sending, if built, adds Google mail access. This policy will need updating then.
 
-## Privacy Policy changes to make before launch (founder review)
+## Privacy Policy changes (made 2026-11-27, founder review still needed)
 
-The current Privacy Policy (`src/pages/PrivacyPage.tsx`, version `2026-10-16-draft`) understates what Reclaim now does:
+The Privacy Policy and Terms (`src/pages/PrivacyPage.tsx`, `src/pages/TermsPage.tsx`) were brought in line
+with the code on 2026-11-27, and `TERMS_VERSION` is now `2026-11-27-draft`:
 
-- §8 says uploaded records "are not yet encrypted at rest". Replace with: audits are encrypted at rest with AES-256-GCM under a key kept outside the database. Account details are not.
-- §11 should add **Export my data** and **Delete my account** in Settings, and the 30-day backup window.
-- §7 still has the placeholder for hosting provider, region, backups and retention. Fill it in once those decisions are made.
+- §8 now says audits are encrypted at rest with AES-256-GCM under a key kept outside the database, that account
+  details and the browser copy are not, and that pages run under an enforced Content Security Policy.
+- §11 lists **Export my data** and **Delete my account**, and §7 states the 30-day backup window.
+- §6 and §9 describe AI as it works now: off until the owner turns it on, stand-ins for names, invoice numbers
+  and dates. **Aditya should review this wording** since AI is his area.
+- §7 still has the placeholder for the hosting provider and region. Fill it in once the host is chosen.
+- Terms §7 now points to the Pricing page and says billing is test mode during the pilot. Cancellation and
+  refund terms, the liability cap, governing law and the legal entity are still placeholders.
 
-Changing the policy means bumping `TERMS_VERSION` in `src/legal/terms.ts`. Every signed-in customer is then asked to accept the new version at their next visit.
+Before any real customer signs up, a founder should read both pages in full. A lawyer's review is worth it
+before a public launch.

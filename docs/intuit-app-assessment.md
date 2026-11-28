@@ -1,6 +1,7 @@
 # Intuit app assessment: draft answers
 
-**Status:** draft, 2026-10-18. Written from what the code on `main` does
+**Status:** draft, 2026-10-18; checked against the code again on 2026-11-27. The portal questionnaire is
+filled in and saved as a draft (not submitted): see §0. Written from what the code on `main` does
 (QuickBooks: `server/quickbooks.ts`, `server/app.ts` QuickBooks routes,
 `src/ledger/quickbooksSync.ts`; storage: `server/projectStore.ts`,
 `server/crypto.ts`, `server/account.ts`), not from intentions. Anything in
@@ -15,6 +16,44 @@ time, so match each answer to the question it best fits.
 
 ---
 
+## 0. Where the application stands (2026-11-27)
+
+Intuit's production keys unlock when two task cards reach 100%: **App details** (Settings tabs) and
+**Compliance** (the questionnaire). Nothing has been submitted.
+
+**Settings saved in the portal (production tab):** categories Expenses and Business Insights; regulated
+industries "None of the above"; hosting country United States (no fixed IP); EULA
+`https://tryreclaim.vercel.app/terms` and privacy `https://tryreclaim.vercel.app/privacy`. The development
+redirect URI `http://localhost:5174/api/integrations/quickbooks/callback` was already registered.
+
+**Still blank, and blocking:**
+- **App URLs** (host domain, launch, disconnect, connect/reconnect): need the deployed app on its own
+  domain. Fill them as in §1 once `APP_ORIGIN` is the real https address, and add the production redirect URI.
+- **General Q3** (read and agree to Intuit's security policies): Jagan, after reading them.
+- **App Information, "How many QuickBooks Online customers do you anticipate":** Jagan's estimate.
+- The live Privacy and Terms pages are the version last deployed, before the 2026-11-27 updates. Redeploy first.
+- The app logo shows as a broken image on Intuit's consent screen: re-upload it (Settings → Basic app info).
+
+**Questionnaire answers saved:**
+
+| Section | Answers |
+|---|---|
+| General | Complaints No · legal counsel No · security policies **blank** · related to QuickBooks Yes · sanctions No · generative AI Yes (Draft with AI, off by default, pseudonymised, a person approves) · QuickBooks data used for training No |
+| App information | Public · built from scratch · Web/SaaS · reads data only · only the admin who connected · other platforms Yes (Gmail send-only, Stripe billing, Anthropic if AI is on; CSV/Excel uploads from other systems) · customer estimate **blank** |
+| Authorization | Sandbox connect/disconnect/reconnect tested Yes · refresh only when access tokens expire · retries Yes (one refresh and retry after a 401) · asks to reconnect Yes · discovery document Yes · handles expired access, expired refresh, invalid grant, CSRF: Yes · OAuth playground No |
+| API usage | Accounting API · only on demand during customer interactions |
+| Accounting API | Essentials, Plus, Advanced · handles version changes Yes · multicurrency/sales tax: none of the above · webhooks No · CDC Yes (to read only changes within 29 days; no scheduled polling) |
+| Error handling | Tested Yes · captures `intuit_tid` Yes · error logs Yes · in-app support Yes (sidebar Contact support link) |
+| Security | Breach No · dedicated security team No · keys stored securely Yes · MFA No · CAPTCHA No · WebSocket No · data shown to others No (used only for that customer) |
+
+**Live sandbox test, 2026-11-27** (Sandbox Company US 1dba, local test account `qbo-sandbox-test@reclaim.test`):
+connect through the Connect URL while signed out → log in → Intuit consent → connected; import read 43 payments
+from 18 vendors; checks ran; Sync now; reconnect while connected; the Disconnect URL said "still connected";
+Disconnect in Settings revoked at Intuit (the old refresh token then got `400 invalid_grant`) and deleted the
+stored connection; the Disconnect URL then said "disconnected". The discovery document was read with no fallback.
+
+---
+
 ## 1. Company and app
 
 | Question | Answer |
@@ -25,10 +64,11 @@ time, so match each answer to the question it best fits.
 | Security / incident contact | **[Jagan: an address that is watched every day, e.g. security@<your domain>]**. Until a domain exists, reclaimbusiness1@gmail.com is the public contact (footer, Terms, Privacy). |
 | Website / host domain | **[Jagan: the production domain, e.g. https://app.<domain>]**. Must match `APP_ORIGIN`. |
 | Launch URL | `<APP_ORIGIN>/audit` |
-| Connect / redirect URI | `<APP_ORIGIN>/api/integrations/quickbooks/callback` (the only redirect URI the app uses) |
-| Disconnect URL | `<APP_ORIGIN>/audit` (Settings → Connected accounts has the disconnect control; see §5 for what happens if a customer disconnects from QuickBooks' side) |
-| Privacy policy URL | **[Jagan: `<APP_ORIGIN>/privacy` once deployed; the page is `src/pages/PrivacyPage.tsx`]** |
-| End-user licence / Terms URL | **[Jagan: `<APP_ORIGIN>/terms`; page is `src/pages/TermsPage.tsx`]** |
+| Connect/Reconnect URL | `<APP_ORIGIN>/api/integrations/quickbooks/connect` (a signed-out visitor logs in and comes straight back to start the connection) |
+| Redirect URI | `<APP_ORIGIN>/api/integrations/quickbooks/callback` (the only redirect URI the app uses) |
+| Disconnect URL | `<APP_ORIGIN>/api/integrations/quickbooks/disconnected` (checks with Intuit; if access is gone, deletes the stored connection and says so; see §5) |
+| Privacy policy URL | `https://tryreclaim.vercel.app/privacy` for now (saved in the portal); switch to `<APP_ORIGIN>/privacy` when the domain exists |
+| End-user licence / Terms URL | `https://tryreclaim.vercel.app/terms` for now (saved in the portal); switch to `<APP_ORIGIN>/terms` |
 | Hosting provider and region | **[Jagan: decision, see `docs/deploy.md` and the pilot data policy]** |
 | Is the app listed on the QuickBooks App Store? | **[Jagan: decide. Production keys don't require a listing; a listing adds Intuit's branding and marketing review.]** |
 
@@ -99,8 +139,12 @@ body or token.
 
 ## 3. Authorization (OAuth 2.0)
 
+- **Endpoints:** read from Intuit's discovery document
+  (`https://developer.api.intuit.com/.well-known/openid_sandbox_configuration`, or `openid_configuration` in
+  production), cached for a day. Only https addresses on intuit.com are accepted, since the client secret is
+  sent to them; if the document can't be read, the last known addresses are used and it is retried in five minutes.
 - **Flow:** standard authorization-code flow. The customer clicks **Connect
-  QuickBooks**. The server redirects to `https://appcenter.intuit.com/connect/oauth2`
+  QuickBooks**. The server redirects to Intuit's authorization endpoint (`https://appcenter.intuit.com/connect/oauth2`)
   with a random `state`, and the customer approves on Intuit's own page. The
   callback exchanges the code server-side with the client secret. The browser
   never sees the client secret or any token.
@@ -163,11 +207,18 @@ encrypted in production.
 - **Deleted data** is zeroed in the database file (`PRAGMA secure_delete`),
   not left in free pages.
 - **Backups** (`server/backup.ts`) are a consistent copy of the database.
-  Audits and tokens inside stay encrypted. **[Jagan: where backups are kept,
-  that they are encrypted at rest, and the retention, proposed 30 days.]**
+  Audits and tokens inside stay encrypted. The Privacy Policy states daily
+  backups, stored encrypted, kept 30 days. **[Jagan: where backups are kept.]**
 - **Browser:** the customer's own browser keeps a working copy of their
-  audits (localStorage). It is cleared at log-out and on account deletion.
+  audits (localStorage). It is cleared at log-out and on account deletion. If
+  a customer logs out before their latest changes reached the server, the copy
+  is kept so the next log-in can send them, for seven days at most, then wiped.
   QuickBooks tokens never reach the browser.
+- **Server-side ledger (off):** a per-row ledger store exists behind
+  `RECLAIM_SERVER_LEDGER`, off by default and off for the pilot. If it is turned
+  on, vendor, reference, memo and raw row are sealed with AES-256-GCM; amounts,
+  dates, currency and status stay plaintext so totals can be computed. Update
+  this answer before turning it on.
 
 ### Who can see it
 
@@ -185,9 +236,14 @@ encrypted in production.
 QuickBooks data is not sold, used to train models, or shared between
 customers. It leaves Reclaim only when the customer asks:
 
-- **Anthropic**, when the customer clicks Draft with AI on one case. Only that
-  case's facts are sent (vendor, amounts, invoice numbers, dates); the rest of
-  the ledger is not.
+- **Anthropic**, only if the account owner has turned AI on (it is off for
+  every account by default) and then clicks Draft with AI on one case. Only
+  that case's facts are sent. The vendor name, invoice numbers, dates and
+  sender are replaced with stand-ins before sending and put back afterwards;
+  amounts are sent as they are. The rest of the ledger, its free text and the
+  customer's email address are never sent. Each call is recorded by hash, not
+  content. **[Aditya: confirm the provider's retention and no-training terms
+  before answering this.]**
 - **The customer's own Gmail**, when they send a recovery letter from it. The
   only Gmail permission is `gmail.send`, which can't read the mailbox.
 - **The hosting provider**, which holds the encrypted database.
@@ -205,8 +261,12 @@ customers. It leaves Reclaim only when the customer asks:
 ### Vulnerability management
 
 - Dependencies come from npm with a lockfile. Every change runs type checks,
-  685 automated tests at the time of writing (including adversarial and cross-account suites)
-  and lint.
+  about 2,180 automated tests at the time of writing (including adversarial and
+  cross-account suites) and lint.
+- Every page is served with an enforced Content Security Policy with no
+  `unsafe-eval` (`server/http.ts`), plus `X-Frame-Options: DENY`, `nosniff`,
+  a strict referrer policy and HSTS in production. Sign-in, imports and column
+  mapping are rate-limited per account.
 - **[Jagan: whether you run `npm audit` or Dependabot, and how quickly you
   patch.]**
 - There has been no third-party penetration test and there is no SOC 2 or
@@ -234,9 +294,9 @@ From `docs/pilot-data-policy.md`, pilot rule 5:
 |---|---|
 | Customer clicks **Disconnect QuickBooks** (Settings → Connected accounts) | Reclaim calls Intuit's revoke endpoint with the refresh token, then deletes the stored tokens and connection row. The tokens are deleted even if Intuit can't be reached, which ends Reclaim's access either way. The audits already built stay until the customer deletes them. |
 | Customer deletes their account (Settings → Your data, typing their email to confirm) | Revoke at Intuit first, then delete the account and everything tied to it in one step: audits, tokens, sessions, links, fingerprints. Every device is signed out and the browser copy is cleared. |
-| Customer disconnects Reclaim from QuickBooks' side (QuickBooks → Apps → Disconnect) | Reclaim's next refresh is refused. Reclaim deletes the stored tokens and shows "Reconnect QuickBooks". Nothing is retried. |
+| Customer disconnects Reclaim from QuickBooks' side (QuickBooks → Apps → Disconnect) | Intuit sends them to the Disconnect URL. Reclaim tries one refresh; Intuit refuses it, so Reclaim deletes the stored tokens and tells the customer it is disconnected. Without that visit, the next refresh is refused and the same happens, with "Reconnect QuickBooks". Nothing is retried. |
 | Customer connects a different company | The new tokens replace the old, and the old company's audit link is cleared. |
-| Retention after deletion | Deleted data stays in backups until they expire. **[Jagan: state the backup window, proposed 30 days.]** |
+| Retention after deletion | Deleted data stays in backups until they expire, 30 days (stated in the Privacy Policy, §7 and §11). |
 
 Customers can also **export** everything Reclaim holds about them as one
 JSON file (Settings → Your data). The export never includes tokens or
@@ -247,11 +307,10 @@ password hashes.
 ## 6. Before submitting
 
 - [ ] Fill every **[Jagan: …]** above.
-- [ ] Update the Privacy Policy and Terms. They still say the connection
-  "works only with Intuit's sandbox (test) companies"
-  (`src/pages/PrivacyPage.tsx`, `src/pages/TermsPage.tsx`) and need the
-  changes listed at the end of `docs/pilot-data-policy.md`. Bump
-  `TERMS_VERSION` in `src/legal/terms.ts` when you do.
+- [x] Privacy Policy and Terms brought in line with the code (2026-11-27,
+  `TERMS_VERSION` `2026-11-27-draft`). They say the connection works only with
+  sandbox companies *until Intuit approves Reclaim*, which stays true after
+  approval too. A founder still needs to read them in full.
 - [ ] Deploy to the production domain, with `QBO_ENVIRONMENT=sandbox` still
   set, and run a sandbox connect, import and disconnect there.
 - [ ] Only after Intuit approves: switch the keys and `QBO_ENVIRONMENT=production`

@@ -41,6 +41,23 @@ describe('App routes', () => {
     expect(redirectTo).not.toHaveBeenCalled()
   })
 
+  it('sends someone who is already logged in on to the page that asked them to log in', async () => {
+    const { setFetch } = await import('@/lib/auth/apiAuthService')
+    const user = { id: 'user_1', firstName: 'Ada', lastName: 'Test', name: 'Ada Test', email: 'ada@example.com', company: 'Ada Co', createdAt: 1, emailVerified: true, termsAcceptedAt: 1, termsVersion: null, methods: ['password'], plan: 'free', onboardingSeenAt: 1, onboardingProfile: null }
+    setFetch((async (input: RequestInfo | URL) => String(input).endsWith('/api/auth/me')
+      ? Response.json({ user })
+      : new Response('{}', { status: 404, headers: { 'Content-Type': 'application/json' } })) as typeof fetch)
+    try {
+      // Intuit's Connect URL sends a signed-out customer to log in; once they are in, they must reach the connection, not the dashboard.
+      setLocation('/login?next=%2Fapi%2Fintegrations%2Fquickbooks%2Fconnect')
+      render(<App />)
+      await waitFor(() => expect(redirectTo).toHaveBeenCalledWith('/api/integrations/quickbooks/connect'))
+      expect(redirectTo).not.toHaveBeenCalledWith('/audit')
+    } finally {
+      setFetch(fetch)
+    }
+  })
+
   it('serves the log-in form to a visitor with no session', async () => {
     setLocation('/login')
     render(<App />)
