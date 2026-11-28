@@ -4,7 +4,8 @@ import { parseCsv } from '@/lib/csv'
 import { mergeImport } from '@/ledger/store'
 import { toLedgerImport } from '../../../server/quickbooks.ts'
 import { autofillKey } from '@/recovery/quickbooksEvidence'
-import { EVIDENCE_CHECKS, evaluateEligibility, type RecoveryEvidence } from '@/recovery/eligibility'
+import { EVIDENCE_CHECKS, OVERPAYMENT_EVIDENCE_CHECKS, evaluateEligibility, type RecoveryEvidence } from '@/recovery/eligibility'
+import type { Finding } from '@/types'
 import { EvidencePanel } from './EvidencePanel'
 import { dollarsToCents } from './amounts'
 
@@ -165,5 +166,23 @@ describe('dollarsToCents', () => {
     expect(dollarsToCents('1.005')).toBe(0)
     expect(dollarsToCents('-5')).toBe(0)
     expect(dollarsToCents('abc')).toBe(0)
+  })
+})
+
+describe('Evidence review for an overpayment', () => {
+  const over: Finding = { id: 'overpayment-r1', type: 'overpayment', class: 'recoverable', severity: 'high', vendor: 'Acme', dollarImpact: 300, title: 'Overpayment on invoice INV-1', explanation: 'Review', relatedRecords: [{ id: 'r1', importBatchId: 'b', vendor: 'Acme', invoiceNumber: 'INV-1', invoiceDate: null, paymentDate: new Date(), invoiceAmount: 1200, amountPaid: 1500, terms: null, bankAccountLast4: null, category: null, rowIndex: 1, currency: 'USD', company: 'Test company' }] }
+  it('asks the overpayment questions once each, plus settlement for the one payment', () => {
+    render(<EvidencePanel finding={over} findings={[over]} onSave={() => {}} />)
+    expect(screen.getAllByRole('checkbox')).toHaveLength(OVERPAYMENT_EVIDENCE_CHECKS.length + 1)
+    expect(screen.getByText(/Is it really an overpayment\?/)).toBeInTheDocument()
+    expect(screen.getByText(/Did the payment clear\?/)).toBeInTheDocument()
+    expect(screen.getByText('This payment covered only this bill')).toBeInTheDocument()
+    expect(screen.queryByText(/imported twice/)).toBeNull()
+  })
+  it('lists what is still needed in the words of its own questions', () => {
+    render(<EvidencePanel finding={over} findings={[over]} onSave={() => {}} />)
+    const missing = screen.getByTestId('missing-answers').textContent!
+    expect(missing).toContain('I confirm we paid more than the bill')
+    expect(missing).not.toContain('Customer confirms')
   })
 })

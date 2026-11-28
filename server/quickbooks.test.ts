@@ -6,7 +6,7 @@ import { loadConfig } from './config.ts'
 import { openDatabase } from './db.ts'
 import { DevMailer } from './mailer.ts'
 import { openSecret, sealSecret } from './crypto.ts'
-import { createQuickBooksClient, pullLedger, QuickBooksReconnectError, PRODUCTION_API_BASE, SANDBOX_API_BASE, type QuickBooksClient, type QuickBooksTokens } from './quickbooks.ts'
+import { createQuickBooksClient, DISCOVERY_URL, endpointsFromDiscovery, FALLBACK_ENDPOINTS, pullLedger, QuickBooksReconnectError, PRODUCTION_API_BASE, SANDBOX_API_BASE, type QuickBooksClient, type QuickBooksTokens } from './quickbooks.ts'
 
 const tokenKey = randomBytes(32)
 const config = loadConfig({
@@ -41,7 +41,7 @@ function fakeQuickBooks() {
   const state = { expireFirst: false, refused: false, revoked: [] as string[], cdc: { CDCResponse: [{ QueryResponse: [] }] } as Record<string, unknown> }
   const client: QuickBooksClient = {
     environment: 'sandbox',
-    authorizationUrl: ({ redirectUri, state: s }) => `https://appcenter.intuit.test/connect?redirect_uri=${encodeURIComponent(redirectUri)}&state=${s}`,
+    authorizationUrl: async ({ redirectUri, state: s }) => `https://appcenter.intuit.test/connect?redirect_uri=${encodeURIComponent(redirectUri)}&state=${s}`,
     exchangeCode: async ({ code }) => {
       calls.push('exchange')
       if (code !== 'good-code') throw new Error('bad code')
@@ -173,7 +173,8 @@ describe('connecting QuickBooks', () => {
     expect((await guest.get('/api/integrations/quickbooks')).status).toBe(401)
     const start = await guest.get('/api/integrations/quickbooks/connect')
     expect(start.status).toBe(302)
-    expect(start.headers.get('location')).toMatch(/^\/login/)
+    // Intuit's Connect/Reconnect URL: after logging in, the browser comes straight back to start the connection.
+    expect(start.headers.get('location')).toBe('/login?next=%2Fapi%2Fintegrations%2Fquickbooks%2Fconnect')
   })
 
   it('round trip: Intuit consent, tokens sealed at rest, status without any token', async () => {
@@ -374,6 +375,36 @@ describe('importing and disconnecting', () => {
     expect((await alice.post('/api/integrations/quickbooks/sync')).status).toBe(409)
   })
 
+  describe("Intuit's Disconnect URL", () => {
+    const landing = '/api/integrations/quickbooks/disconnected'
+
+    it('forgets the connection once Intuit confirms it was disconnected on their side', async () => {
+      const alice = await signedIn('Alice', 'alice@example.com')
+      await connect(alice)
+      qbo.state.refused = true
+      const res = await alice.get(landing)
+      expect(res.status).toBe(302)
+      expect(outcome(res)).toBe('disconnected')
+      expect(app.db.prepare('SELECT COUNT(*) AS n FROM integration_connections').get()).toEqual({ n: 0 })
+    })
+
+    it('keeps a connection Intuit still accepts, and says so', async () => {
+      const alice = await signedIn('Alice', 'alice@example.com')
+      await connect(alice)
+      expect(outcome(await alice.get(landing))).toBe('still_connected')
+      expect(qbo.calls).toContain('refresh')
+      expect((await alice.get('/api/integrations/quickbooks')).body.connected).toBe(true)
+    })
+
+    it('says disconnected when there is nothing stored, and sends a signed-out visitor to log in first', async () => {
+      const alice = await signedIn('Alice', 'alice@example.com')
+      expect(outcome(await alice.get(landing))).toBe('disconnected')
+      expect(qbo.calls).not.toContain('refresh')
+      const guest = await new Client().get(landing)
+      expect(guest.headers.get('location')).toBe('/login?next=%2Fapi%2Fintegrations%2Fquickbooks%2Fdisconnected')
+    })
+  })
+
   it('is unavailable, not broken, when the server has no QuickBooks keys', async () => {
     const bareDb = openDatabase(':memory:')
     const bare = createApp({ config: { ...config, quickbooks: null }, db: bareDb, mailer: new DevMailer(bareDb), google: null, drafts: null })
@@ -400,6 +431,7 @@ describe.each([
     const fakeFetch = (async (input: string | URL | Request, init?: RequestInit) => {
       const url = new URL(String(input))
       seen.push({ method: init?.method ?? 'GET', url })
+      if (url.pathname.startsWith('/.well-known/')) return Response.json({ authorization_endpoint: FALLBACK_ENDPOINTS.authorization, token_endpoint: FALLBACK_ENDPOINTS.token, revocation_endpoint: FALLBACK_ENDPOINTS.revocation })
       if (url.pathname.endsWith('/tokens/bearer')) return Response.json({ access_token: 'a', refresh_token: 'r', expires_in: 3600, x_refresh_token_expires_in: 8_640_000 })
       if (url.pathname.includes('/companyinfo/')) return Response.json({ CompanyInfo: SAMPLE.company })
       if (url.pathname.endsWith('/cdc')) return Response.json({ CDCResponse: [{ QueryResponse: [] }] })
@@ -439,6 +471,65 @@ describe.each([
     const err = await failing.query(REALM, 'a', 'select * from Bill').catch((e: Error) => e)
     expect(err.message).toBe('QuickBooks read failed (500, intuit_tid 1-abc-123).')
     await expect(client.companyInfo('../../v3/company/1/bill', 'a')).rejects.toThrow(/company id/)
+  })
+})
+
+describe("Intuit's OAuth discovery document", () => {
+  const doc = {
+    authorization_endpoint: 'https://appcenter.intuit.com/connect/oauth2/v9',
+    token_endpoint: 'https://oauth.platform.intuit.com/oauth2/v9/tokens/bearer',
+    revocation_endpoint: 'https://developer.api.intuit.com/v9/oauth2/tokens/revoke',
+  }
+  const recording = (answer: (url: URL) => Response | Promise<Response>) => {
+    const seen: URL[] = []
+    const fetchImpl = (async (input: string | URL | Request) => {
+      const url = new URL(String(input))
+      seen.push(url)
+      if (url.pathname.endsWith('/tokens/bearer')) return Response.json({ access_token: 'a', refresh_token: 'r', expires_in: 3600 })
+      if (url.pathname.endsWith('/tokens/revoke')) return new Response(null, { status: 200 })
+      return answer(url)
+    }) as typeof fetch
+    return { seen, fetchImpl }
+  }
+
+  it.each(['sandbox', 'production'] as const)('signs in, exchanges and revokes at the addresses Intuit publishes (%s)', async (environment) => {
+    const { seen, fetchImpl } = recording(() => Response.json(doc))
+    const client = createQuickBooksClient('id', 'secret', fetchImpl, environment)
+    const url = new URL(await client.authorizationUrl({ redirectUri: 'http://localhost/cb', state: 's' }))
+    expect(url.origin + url.pathname).toBe(doc.authorization_endpoint)
+    await client.exchangeCode({ code: 'c', redirectUri: 'http://localhost/cb' })
+    await client.revoke('r')
+    expect(seen.map((u) => u.toString())).toEqual([DISCOVERY_URL[environment], doc.token_endpoint, doc.revocation_endpoint])
+  })
+
+  it('reads the document once and reuses it', async () => {
+    const { seen, fetchImpl } = recording(() => Response.json(doc))
+    const client = createQuickBooksClient('id', 'secret', fetchImpl)
+    await Promise.all([client.authorizationUrl({ redirectUri: 'x', state: '1' }), client.authorizationUrl({ redirectUri: 'x', state: '2' })])
+    await client.refresh('r')
+    expect(seen.filter((u) => u.pathname.startsWith('/.well-known/'))).toHaveLength(1)
+  })
+
+  it('falls back to the known addresses when the document is unreachable or broken', async () => {
+    for (const answer of [() => new Response('nope', { status: 503 }), () => Response.json({ issuer: 'x' }), () => { throw new Error('offline') }]) {
+      const { seen, fetchImpl } = recording(answer)
+      const client = createQuickBooksClient('id', 'secret', fetchImpl)
+      expect(new URL(await client.authorizationUrl({ redirectUri: 'x', state: 's' })).origin + '/connect/oauth2').toBe(FALLBACK_ENDPOINTS.authorization)
+      await client.refresh('r')
+      expect(seen.at(-1)!.toString()).toBe(FALLBACK_ENDPOINTS.token)
+    }
+  })
+
+  it('never sends the client secret anywhere but an https Intuit address', () => {
+    const bad = (field: keyof typeof doc, value: string) => endpointsFromDiscovery({ ...doc, [field]: value })
+    expect(endpointsFromDiscovery(doc)).toEqual({ authorization: doc.authorization_endpoint, token: doc.token_endpoint, revocation: doc.revocation_endpoint })
+    expect(bad('token_endpoint', 'https://evil.example/tokens/bearer')).toBeNull()
+    expect(bad('token_endpoint', 'http://oauth.platform.intuit.com/oauth2/v1/tokens/bearer')).toBeNull()
+    expect(bad('token_endpoint', 'https://intuit.com.evil.example/t')).toBeNull()
+    expect(bad('token_endpoint', 'https://evilintuit.com/t')).toBeNull()
+    expect(bad('revocation_endpoint', 'https://user:pw@developer.api.intuit.com/r')).toBeNull()
+    expect(bad('authorization_endpoint', 'https://appcenter.intuit.com:8443/connect')).toBeNull()
+    expect(endpointsFromDiscovery(null)).toBeNull()
   })
 })
 

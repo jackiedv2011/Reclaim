@@ -155,15 +155,6 @@ export function loadEnvironment(): LedgerEnvironment | null {
   }
 }
 
-export function saveEnvironment(env: LedgerEnvironment): void {
-  if (typeof window === 'undefined') return
-  try {
-    window.localStorage.setItem(STORAGE_KEY, serializeEnvironment(env))
-  } catch {
-    // Storage full or unavailable — the environment still works for this tab, it just won't persist.
-  }
-}
-
 export function clearEnvironment(): void {
   if (typeof window === 'undefined') return
   try {

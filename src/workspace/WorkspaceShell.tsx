@@ -10,6 +10,7 @@ import {
   FileBarChart,
   FolderSearch,
   Globe,
+  LifeBuoy,
   Gem,
   LayoutGrid,
   LogOut,
@@ -24,6 +25,7 @@ import {
   X,
 } from 'lucide-react'
 import { useOptionalAuth } from '@/lib/auth/AuthContext'
+import { LEGAL_CONTACT_EMAIL } from '@/legal/terms'
 import { CustomizeSheet } from './Customize'
 import { WorkspaceTour } from './WorkspaceTour'
 import { PreferencesProvider, usePreferences } from './preferences'
@@ -180,6 +182,7 @@ function Shell({ mode, onModeChange, auditCount, findingCount, recoveryCount, wo
         <ul className="wk-nav">{secondary.map(renderItem)}</ul>
       </nav>
       <div className="wk-side-foot" data-tour="side-foot">
+        <a className="wk-side-btn" href={`mailto:${LEGAL_CONTACT_EMAIL}?subject=${encodeURIComponent('Reclaim support')}`} title={`Contact support: ${LEGAL_CONTACT_EMAIL}`} data-tour="side-support"><LifeBuoy aria-hidden="true" /><span>Contact support</span></a>
         <a className="wk-side-btn" href="/" title="Back to the landing page" data-tour="side-landing"><Globe aria-hidden="true" /><span>Back to landing page</span></a>
         <button type="button" className="wk-side-btn" data-tour="side-customize" onClick={() => { setCustomizeOpen(true); setMobileNavOpen(false) }} title="Customize"><SlidersHorizontal aria-hidden="true" /><span>Customize</span></button>
         <button type="button" className="wk-side-btn wk-collapse-btn" data-tour="side-collapse" onClick={() => update({ sidebarCollapsed: !prefs.sidebarCollapsed })} title={prefs.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>

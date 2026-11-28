@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, type ReactElement } from 'react'
 import { AuthProvider, useAuth } from '@/lib/auth/AuthContext'
 import { ErrorBoundary } from '@/pages/ErrorBoundary'
-import { loginUrlFor, redirectTo } from '@/pages/authRedirect'
+import { loginUrlFor, nextAfterAuth, redirectTo } from '@/pages/authRedirect'
 import { TermsUpdateGate } from '@/legal/TermsUpdateGate'
 
 const SiteLanding = lazy(() =>
@@ -41,11 +41,15 @@ function RequireAuth({ children }: { children: ReactElement }) {
   return children
 }
 
-/** Someone already logged in has no reason to see the log-in or sign-up forms. */
+/**
+ * Someone already logged in has no reason to see the log-in or sign-up forms.
+ * They go where `next` asked (as the form itself would after logging in, which
+ * this redirect otherwise beats), else the dashboard.
+ */
 function RedirectIfAuthed({ children }: { children: ReactElement }) {
   const { user, status } = useAuth()
   if (status === 'loading') return <RouteFallback />
-  if (user && !user.isGuest) return <Redirect to="/audit" />
+  if (user && !user.isGuest) return <Redirect to={nextAfterAuth()} />
   return children
 }
 

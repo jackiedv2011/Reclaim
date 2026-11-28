@@ -193,7 +193,8 @@ export function createApp(deps: AppDependencies): App {
     if (!limiter.check(key)) throw new HttpError(429, `Too many attempts. Wait ${waits.get(limiter) ?? 'an hour'} and try again.`, 'rate_limited')
   }
   const ledgerImportLimiter = new RateLimiter(60, 60 * 60 * 1000)
-  const ledgerRoutes = createLedgerRoutes({ db, keys: config.dataKeys, enabled: config.serverLedger === true, requireUser, requireJson, limitImport: (userId) => limit(ledgerImportLimiter, `ledger-import:${userId}`) })
+  const ledgerMappingLimiter = new RateLimiter(120, 60 * 60 * 1000)
+  const ledgerRoutes = createLedgerRoutes({ db, keys: config.dataKeys, enabled: config.serverLedger === true, requireUser, requireJson, limitImport: (userId) => limit(ledgerImportLimiter, `ledger-import:${userId}`), limitMapping: (userId) => limit(ledgerMappingLimiter, `ledger-mapping:${userId}`) })
 
   // QuickBooks Online (GET-only adapter, write-capable OAuth scope; sandbox or production per QBO_ENVIRONMENT). Tokens are sealed at rest under a
   // key from the environment; they are never logged and never sent to the browser.
@@ -397,11 +398,12 @@ export function createApp(deps: AppDependencies): App {
     }
 
     if (path === `${QBO_PATH}/connect` && method === 'GET') {
+      // Also Intuit's "Connect/Reconnect URL": someone arriving signed out logs in and comes straight back here.
       const user = auth.userForSession(req.cookies[SESSION_COOKIE])
-      if (!user) return redirect('/login?next=%2Faudit%3Fentry%3Dupload')
+      if (!user) return redirect(`/login?next=${encodeURIComponent(`${QBO_PATH}/connect`)}`)
       if (!qbo) return redirect('/audit?entry=upload&quickbooks=unavailable')
       const { token: state } = newToken()
-      const url = qbo.client.authorizationUrl({ redirectUri: qboRedirectUri, state })
+      const url = await qbo.client.authorizationUrl({ redirectUri: qboRedirectUri, state })
       // The state names the account that started, so a callback can only finish its own user's connection.
       return redirect(url, { 'Set-Cookie': serializeCookie(QBO_STATE_COOKIE, `${state}.${user.id}`, { maxAge: 600, secure: config.production, path: QBO_PATH }) })
     }
@@ -483,6 +485,29 @@ export function createApp(deps: AppDependencies): App {
       if (!db.prepare('SELECT 1 FROM projects WHERE user_id = ? AND id = ?').get(user.id, auditId)) throw new HttpError(404, 'That audit was not found.', 'audit_not_found')
       db.prepare("UPDATE integration_connections SET linked_project_id = ? WHERE user_id = ? AND provider = 'quickbooks'").run(auditId, user.id)
       return json(200, { ok: true, linkedAuditId: auditId })
+    }
+
+    // Intuit's "Disconnect URL": where QuickBooks sends a customer who disconnected Reclaim from QuickBooks' side.
+    // Intuit doesn't say which company, so check the stored connection: a refused refresh means it really is gone.
+    if (path === `${QBO_PATH}/disconnected` && method === 'GET') {
+      const back = (status: string | null) => redirect(status ? `/audit?entry=upload&quickbooks=${status}` : '/audit?entry=upload')
+      const user = auth.userForSession(req.cookies[SESSION_COOKIE])
+      if (!user) return redirect(`/login?next=${encodeURIComponent(`${QBO_PATH}/disconnected`)}`)
+      if (!qbo) return back('unavailable')
+      const row = qboConnection(user.id)
+      if (!row) return back('disconnected')
+      if (!quickbooksSyncLimiter.check(user.id)) return back('disconnect_unchecked')
+      try {
+        await qboAccessToken(user.id, row, true)
+        return back('still_connected')
+      } catch (err) {
+        if (err instanceof QuickBooksReconnectError) {
+          dropQboConnection(user.id)
+          return back('disconnected')
+        }
+        console.error('quickbooks disconnect check failed:', err instanceof Error ? err.message : 'unknown error')
+        return back('disconnect_unchecked')
+      }
     }
 
     if (path === `${QBO_PATH}/disconnect` && method === 'POST') {

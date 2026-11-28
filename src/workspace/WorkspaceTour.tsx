@@ -144,6 +144,7 @@ const STEPS: Step[] = [
   ed('[data-tour="theme"]', 'Light and dark mode', 'Switch the whole app between light and dark.'),
   ed('[data-tour="customize"]', 'Customize', 'Change colors, how dense the pages are, and which panels the Overview shows.'),
   ed('[data-tour="topbar-actions"] > :last-child', 'Start an audit', 'Upload another payments export (a newer one, or a different account) or try the sample. Each one becomes its own audit.'),
+  ed('[data-tour="side-support"]', 'Contact support', 'Opens an email to the Reclaim team for help or to report a problem.'),
   ed('[data-tour="side-landing"]', 'Back to landing page', 'Leaves the app for Reclaim’s public site. Your work stays saved.'),
   ed('[data-tour="side-collapse"]', 'Collapse sidebar', 'Shrinks the sidebar to icons to give the page more room. Click it again to bring it back.'),
   ed('[data-tour="account"]', 'Your account', 'Who’s signed in. The arrow on the right logs you out.'),

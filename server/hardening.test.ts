@@ -158,11 +158,13 @@ describe('cross-site writes', () => {
 })
 
 describe('security headers', () => {
-  it('include a CSP (enforced basics, full policy report-only) and isolation headers', async () => {
+  it('enforce the full CSP, with no eval, and send isolation headers', async () => {
     await start(devConfig())
     const res = await new Client().get('/api/auth/providers')
-    expect(res.headers.get('content-security-policy')).toBe("frame-ancestors 'none'; object-src 'none'; base-uri 'self'")
-    expect(res.headers.get('content-security-policy-report-only')).toContain("default-src 'self'")
+    expect(res.headers.get('content-security-policy')).toContain("default-src 'self'")
+    expect(res.headers.get('content-security-policy')).toContain("frame-ancestors 'none'")
+    expect(res.headers.get('content-security-policy')).not.toContain('unsafe-eval')
+    expect(res.headers.get('content-security-policy-report-only')).toBeNull()
     expect(res.headers.get('cross-origin-opener-policy')).toBe('same-origin')
     expect(res.headers.get('strict-transport-security')).toBeNull()
   })

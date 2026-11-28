@@ -146,15 +146,19 @@ export function generateLetter(
     const invoices = billName(finding)
     const { overpaymentMinor, refundedMinor, appliedCreditMinor, linkedReturnedMinor, linkedOutstandingMinor } = gate.amountBreakdown
     const paymentRefs = finding.evidence?.payments.map((payment) => payment.paymentId).join(', ')
-    return letter(`Request for ${resolutionNoun(method)} — duplicate payment${invoices ? ` on ${invoices}` : ''}`, [
-      `Our records show we paid ${finding.vendor} more than once for ${invoices ?? 'the same bill'}: ${paymentList(finding)}. The extra payment comes to ${formatCurrency(overpaymentMinor / 100)}.`,
+    const overpaid = finding.type === 'overpayment'
+    const billMinor = finding.evidence?.obligation.amountMinor ?? 0
+    return letter(`Request for ${resolutionNoun(method)} — ${overpaid ? 'overpayment' : 'duplicate payment'}${invoices ? ` on ${invoices}` : ''}`, [
+      overpaid
+        ? `Our records show ${invoices ?? 'the bill'} was for ${formatCurrency(billMinor / 100)}, and we paid ${finding.vendor} ${paymentList(finding)}. The overpayment comes to ${formatCurrency(overpaymentMinor / 100)}.`
+        : `Our records show we paid ${finding.vendor} more than once for ${invoices ?? 'the same bill'}: ${paymentList(finding)}. The extra payment comes to ${formatCurrency(overpaymentMinor / 100)}.`,
       ...(paymentRefs ? [`Payment references: ${paymentRefs}.`] : []),
       ...(refundedMinor ? [`We have already received ${formatCurrency(refundedMinor / 100)} in refunds.`] : []),
       ...(appliedCreditMinor ? [`We have already applied ${formatCurrency(appliedCreditMinor / 100)} in credits.`] : []),
       ...(alreadyReturned > 0 ? [`We have already received ${formatCurrency(alreadyReturned)} of it.`] : []),
       ...(linkedReturnedMinor ? [`An earlier request covering some of these payments has brought back ${formatCurrency(linkedReturnedMinor / 100)}.`] : []),
       ...(linkedOutstandingMinor ? [`An earlier request for ${formatCurrency(linkedOutstandingMinor / 100)} of it is still open; this request is for the rest.`] : []),
-      `We request ${resolutionAsk(method, amount)} for the duplicate payment.`,
+      `We request ${resolutionAsk(method, amount)} for the ${overpaid ? 'overpaid difference' : 'duplicate payment'}.`,
     ])
   }
 

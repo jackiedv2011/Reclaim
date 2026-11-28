@@ -53,8 +53,8 @@ export function PrivacyPage() {
       <section>
         <h2>5. Connected accounts: QuickBooks Online and Gmail</h2>
         <p>
-          Instead of uploading a file you can connect QuickBooks Online. During testing this works only with Intuit's
-          sandbox (test) companies. You approve the connection on Intuit's own page; Reclaim never sees your Intuit
+          Instead of uploading a file you can connect QuickBooks Online. Until Intuit approves Reclaim for live
+          QuickBooks companies, this works only with Intuit's sandbox (test) companies. You approve the connection on Intuit's own page; Reclaim never sees your Intuit
           password.
         </p>
         <p>When you connect, Reclaim receives and keeps:</p>
@@ -128,11 +128,13 @@ export function PrivacyPage() {
           contact your vendors on your behalf; recovery requests are drafted for you to review and send yourself.
         </p>
         <p>
-          <b>AI-drafted recovery emails.</b> On paid plans, when you choose to draft a recovery email with AI, Reclaim
-          sends the facts of that one case to Anthropic, which provides the AI model: the vendor name, the finding, the
-          amounts, the invoice numbers, dates and terms of the payments involved, any note you add, and the business
-          and sender name to sign with. Nothing is sent until you ask for a draft, and nothing else from your ledger is
-          included.
+          <b>AI-drafted recovery emails.</b> AI is off for every account until the account owner turns it on and
+          agrees to what it sends. After that, on paid plans, when you choose to draft a recovery email with AI, Reclaim
+          sends the facts of that one case to Anthropic, which provides the AI model. Before anything leaves Reclaim,
+          the vendor's name, the invoice numbers, the dates and the sender are replaced with stand-ins, which Reclaim
+          puts back after the draft returns. The amounts, the kind of finding and any note you add are sent as they are,
+          so the request still describes a real business. Your email address and the free text in your ledger are never
+          sent. Nothing is sent until you ask for a draft, and Reclaim never runs AI on your data on its own.
         </p>
       </section>
 
@@ -142,13 +144,16 @@ export function PrivacyPage() {
           <b>With an account, your uploaded records, findings, decisions and recovery history are stored on Reclaim's
           server, attached to your account and visible only to it.</b> A QuickBooks connection is stored the same way,
           with its tokens encrypted (section 8). Your browser keeps a working copy while you are
-          logged in and removes it when you log out. In a guest session nothing is sent to the server: the sample audit
+          logged in and removes it when you log out. If you log out before your latest changes have reached the server
+          (for example, while offline), the working copy stays in that browser so your next log-in can send them, for
+          seven days at most; after that it is removed even if you don't log back in. In a guest session nothing is sent to the server: the sample audit
           stays in your browser for that tab only.
         </p>
         <p>
           <Placeholder>
-            The hosting provider, the region data is stored in, backup arrangements and the retention period are not
-            yet settled. They will be listed here before Reclaim opens to customers.
+            The hosting provider and the region data is stored in are not yet settled. They will be listed here before
+            Reclaim opens to customers. Backups are taken daily, stored encrypted, and kept for 30 days; an account you
+            delete stays in backups taken before the deletion until those backups expire.
           </Placeholder>
         </p>
       </section>
@@ -164,12 +169,16 @@ export function PrivacyPage() {
           browser, and are never written to logs. The security of your data also depends on the security of your device and browser profile.
         </p>
         <p>
-          <Placeholder>
-            Reclaim does not currently hold any third-party security certification (such as SOC 2 or ISO 27001).
-            Uploaded and imported financial records are not yet encrypted at rest beyond the QuickBooks tokens
-            described above. This section will list encryption in transit and at rest, and any certifications, once
-            they are in place. Do not rely on protections that are not listed here.
-          </Placeholder>
+          <b>Your audits are encrypted at rest.</b> Uploaded and imported records, findings, decisions and recovery
+          history are encrypted in the database with AES-256-GCM, under a key kept outside the database. Your account
+          details (name, email, company) are not encrypted at rest. The working copy in your browser (section 7) is not
+          encrypted. Every connection to Reclaim uses HTTPS, and pages are served with a strict Content Security Policy
+          that only lets them load code from Reclaim, from Stripe at checkout, and from two public code libraries
+          (cdnjs and jsDelivr) used by the marketing pages.
+        </p>
+        <p>
+          Reclaim does not currently hold any third-party security certification (such as SOC 2 or ISO 27001). Do not
+          rely on protections that are not listed here.
         </p>
       </section>
 
@@ -196,8 +205,9 @@ export function PrivacyPage() {
             email.
           </li>
           <li>
-            <b>Anthropic (AI drafting, paid plans).</b> Receives the facts of a single case when you ask for an AI
-            draft, as described in section 6.
+            <b>Anthropic (AI drafting, paid plans, off until the account owner turns it on).</b> Receives the facts of
+            a single case, with names, invoice numbers and dates replaced by stand-ins, when you ask for an AI draft, as
+            described in section 6.
           </li>
           <li>
             <b>Email delivery.</b> Account emails (verification, password reset) and messages sent through the contact
@@ -225,18 +235,21 @@ export function PrivacyPage() {
         <p>
           Reclaim sets one cookie that keeps you logged in. While you sign in with Google or connect QuickBooks it also
           sets a short-lived cookie (ten minutes at most) that confirms the reply came back to the same person who
-          started. Reclaim uses browser local storage as a working copy of your audits while you are logged in. It does
-          not set advertising or cross-site tracking cookies.
+          started. Reclaim uses browser local storage as a working copy of your audits while you are logged in (kept up
+          to seven days after log-out only if changes had not yet reached the server, section 7). It does not set
+          advertising or cross-site tracking cookies.
         </p>
       </section>
 
       <section>
         <h2>11. Your choices and data deletion</h2>
         <ul>
+          <li>You can download everything Reclaim holds for your account from Settings → Your data → Export my data.</li>
+          <li>You can delete your account from Settings → Your data → Delete my account. Reclaim first asks Intuit and Google to cancel any connection, then deletes the account and every audit, upload record, session and connection tied to it, and signs out every device. Copies in backups taken before the deletion are removed when those backups expire (section 7).</li>
           <li>You can delete any audit from its Settings page, which removes every record, finding and decision in it.</li>
           <li>You can disconnect QuickBooks at any time from Settings → Connected accounts. Reclaim asks Intuit to cancel its access and deletes the stored tokens; audits you already imported stay until you delete them. You can also remove Reclaim from the connected apps in your QuickBooks account.</li>
           <li>You can disconnect Gmail at any time from Settings → Connected accounts. Reclaim asks Google to cancel its access and deletes the stored token and address. You can also remove Reclaim from the third-party apps in your Google account. Emails already sent stay in your Gmail and in the case history.</li>
-          <li>You can log out at any time, which ends your session on that device and removes the working copy of your audits from it.</li>
+          <li>You can log out at any time, which ends your session on that device and removes the working copy of your audits from it (or, if changes had not reached the server yet, keeps it for seven days at most, section 7).</li>
           <li>Clearing your browser's site data for Reclaim removes the working copy and any guest-session data; your account and its audits remain on the server until you delete them or ask us to.</li>
           <li>
             To ask for anything else, or to confirm what data exists for you, email{' '}

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { evaluateEligibility, type ClaimFinding, type RecoveryEvidence } from '@/recovery/eligibility'
+import { evaluateEligibility, hasRecoveryGate, type ClaimFinding, type RecoveryEvidence } from '@/recovery/eligibility'
 import type { CarriedState } from '@/recovery/claimLinks'
 import { EvidencePanel } from './EvidencePanel'
 import { CalendarClock, CircleCheck, CircleHelp, CircleX, ListChecks, TriangleAlert } from 'lucide-react'
@@ -107,7 +107,7 @@ function HistoricalSettlementForm({ findingId, generation, onRecord }: { finding
 }
 
 const CHOICES: Array<{ value: DecisionValue; title: string; detail: string; internal: string; icon: typeof CircleCheck }> = [
-  { value: 'confirmed', title: 'I reviewed this check', detail: 'You believe these records describe a possible duplicate. The evidence and request amount still need review before outreach.', internal: 'You believe this needs an internal review. No supplier request is created.', icon: CircleCheck },
+  { value: 'confirmed', title: 'I reviewed this check', detail: 'You believe these records show a real payment mistake. The evidence and request amount still need review before outreach.', internal: 'You believe this needs an internal review. No supplier request is created.', icon: CircleCheck },
   { value: 'needs_info', title: 'I need more detail', detail: 'Keep it open while you check a PO, statement or the vendor.', internal: 'Keep it open while you gather more context.', icon: CircleHelp },
   { value: 'expected', title: 'Not an issue', detail: 'Expected, or a detection mistake. It leaves the open findings.', internal: 'Expected, or a detection mistake. It leaves the open findings.', icon: CircleX },
 ]
@@ -271,7 +271,8 @@ export function CaseDetail(props: CaseDetailProps) {
   const entitlements = useEntitlements()
   const [deciding, setDeciding] = useState<DecisionValue | null>(null)
   const internal = !historicalRecoveryClaim(finding, state)
-  const duplicate = finding.type === 'exact_duplicate' || finding.type === 'near_duplicate'
+  // Duplicates and overpayments become supplier requests through the evidence questions.
+  const duplicate = hasRecoveryGate(finding.type)
   const canChangeDecision = state.decision !== null && (state.recoveryStage === null || state.recoveryStage === 'confirmed')
   const canReopenOutcome = !state.requiresRevalidation && (state.recoveryStage === 'recovered' || state.recoveryStage === 'not_recovered')
   const hasClosedRemainder = !internal && !state.requiresRevalidation && state.recoveryStage === 'recovered' && activeReturned(state) > 0 && Math.round((state.requestedAmount ?? 0) * 100) > Math.round(activeReturned(state) * 100)
@@ -377,7 +378,7 @@ export function CaseDetail(props: CaseDetailProps) {
       <InternalReviewPanel key={finding.id} onClose={(note) => onRecordOutcome(finding.id, 'not_recovered', null, note, null)} />
     ) : null
 
-  const canEditEvidence = Boolean(onSaveEvidence && !['requested', 'recovered', 'not_recovered'].includes(state.recoveryStage ?? '') && (finding.type === 'exact_duplicate' || finding.type === 'near_duplicate'))
+  const canEditEvidence = Boolean(onSaveEvidence && !['requested', 'recovered', 'not_recovered'].includes(state.recoveryStage ?? '') && hasRecoveryGate(finding.type))
 
   return (
     <>
@@ -477,7 +478,7 @@ export function CaseDetail(props: CaseDetailProps) {
             </section>
           ) : null}
 
-          {/* Only duplicate rules have a recovery gate; savings and security findings never collect recovery evidence. */}
+          {/* Only duplicate and overpayment rules have a recovery gate; savings and security findings never collect recovery evidence. */}
           {/* Duplicates ask these checks in the evidence questions below, so the short checklist would repeat them. */}
           <Evidence finding={finding} checklist={!canEditEvidence} />
 
@@ -558,7 +559,7 @@ export function CaseDetail(props: CaseDetailProps) {
             <div className="wk-panelcard-head">
               <div>
                 <h2 id="case-decision">{state.decision === null ? 'Your decision' : 'Decision'}</h2>
-                <p>{state.decision === null ? <>Next: <strong>{nextActionLabel(finding, gate.eligible)}</strong>. {!internal ? 'Nothing is sent to a vendor until you authorize it.' : duplicate ? 'Fill in “Review the evidence” and save, and this becomes money you can ask the vendor for. If it’s clearly not a duplicate, choose Not an issue.' : 'This is checked inside your business. It is not money owed by a vendor.'}</> : 'Recorded on this finding.'}</p>
+                <p>{state.decision === null ? <>Next: <strong>{nextActionLabel(finding, gate.eligible)}</strong>. {!internal ? 'Nothing is sent to a vendor until you authorize it.' : duplicate ? `Fill in “Review the evidence” and save, and this becomes money you can ask the vendor for. If it’s clearly not ${finding.type === 'overpayment' ? 'an overpayment' : 'a duplicate'}, choose Not an issue.` : 'This is checked inside your business. It is not money owed by a vendor.'}</> : 'Recorded on this finding.'}</p>
               </div>
             </div>
             <div className="wk-panelcard-body">

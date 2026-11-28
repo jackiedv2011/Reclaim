@@ -20,7 +20,29 @@ export const EVIDENCE_CHECKS = [
   ['installment', 'Not installments, splits or retainage'], ['recurring', 'Not separate recurring obligations'],
   ['customerConfirmation', 'Customer confirms the duplicate payment'],
 ] as const
-export type EvidenceCheck = typeof EVIDENCE_CHECKS[number][0]
+/**
+ * An overpayment is one payment above its bill. Before it is money owed, rule out what
+ * usually explains the gap: the payment also covered other bills, the bill grew later
+ * (change order, freight, tax, a fee), or the extra was a deposit toward a later bill.
+ */
+export const OVERPAYMENT_EVIDENCE_CHECKS = [
+  ['refund', 'Refund search complete'], ['credit', 'Credit search complete'],
+  ['void', 'Void search: the payment was not voided'], ['reversal', 'Reversal search: the payment was not reversed'],
+  ['combinedPayment', 'The payment covered only this bill'],
+  ['adjustment', 'No later charge or change explains the difference'],
+  ['prepayment', 'Not a deposit or prepayment toward a later bill'],
+  ['customerConfirmation', 'Customer confirms the overpayment'],
+] as const
+export type EvidenceCheck = typeof EVIDENCE_CHECKS[number][0] | typeof OVERPAYMENT_EVIDENCE_CHECKS[number][0]
+/** The rules a supplier request can come from. Every other rule is a review, a saving or a security check. */
+export const RECOVERY_RULES: readonly Finding['type'][] = ['exact_duplicate', 'near_duplicate', 'overpayment']
+export const hasRecoveryGate = (type: Finding['type']) => RECOVERY_RULES.includes(type)
+/** The checks a reviewer answers for this rule, as [key, label] pairs. */
+export function evidenceChecksFor(type: Finding['type']): ReadonlyArray<readonly [EvidenceCheck, string]> {
+  return type === 'overpayment' ? OVERPAYMENT_EVIDENCE_CHECKS : EVIDENCE_CHECKS
+}
+/** Every check label by key, across rules (labels for shared keys differ only in wording). */
+export const EVIDENCE_CHECK_LABELS = Object.fromEntries([...OVERPAYMENT_EVIDENCE_CHECKS, ...EVIDENCE_CHECKS]) as Record<EvidenceCheck, string>
 /** A field filled from a source system rather than typed. It informs the reviewer; it never counts as an attestation. */
 export interface EvidenceAutofill { source: 'quickbooks'; pulledAt: number; txnIds: string[] }
 export interface RecoveryEvidence {
@@ -57,7 +79,9 @@ const supportedCurrency = (code: string) => ['USD'].includes(code)
 export function evaluateEligibility(finding: ClaimFinding, evidence: RecoveryEvidence | undefined = finding.evidence, otherFindings: Finding[] = []) {
   const missingEvidence: string[] = []
   const contradictoryEvidence = [...(evidence?.contradictions ?? []), ...(finding.contradictoryEvidence ?? [])].filter(Boolean)
-  if (!['exact_duplicate','near_duplicate'].includes(finding.type)) missingEvidence.push('This rule has no supported recovery evidence gate.')
+  if (!hasRecoveryGate(finding.type)) missingEvidence.push('This rule has no supported recovery evidence gate.')
+  // A duplicate is two or more payments for one bill; an overpayment is one or more payments above it.
+  const minimumRecords = finding.type === 'overpayment' ? 1 : 2
   if (finding.suppressionReason) contradictoryEvidence.push(finding.suppressionReason)
   const records = finding.relatedRecords
   const knownEntities = new Set(records.map((record) => record.company?.trim().toLowerCase()).filter(Boolean))
@@ -73,7 +97,7 @@ export function evaluateEligibility(finding: ClaimFinding, evidence: RecoveryEvi
   const currency = obligation?.currency?.trim().toUpperCase() ?? null
   if (!currency || !supportedCurrency(currency)) missingEvidence.push('USD currency is required; recovery for other currencies is not yet supported.')
   if (!obligation || !attested(obligation) || !obligation.obligationId?.trim() || !minor(obligation.amountMinor)) missingEvidence.push('An attested invoice or obligation and its amount are required.')
-  if (records.length < 2 || payments.length !== records.length || new Set(payments.map(p => p.recordId)).size !== records.length || records.some(r => !payments.some(p => p.recordId === r.id))) missingEvidence.push('Supply payment evidence for every supporting ledger record.')
+  if (records.length < minimumRecords || payments.length !== records.length || new Set(payments.map(p => p.recordId)).size !== records.length || records.some(r => !payments.some(p => p.recordId === r.id))) missingEvidence.push('Supply payment evidence for every supporting ledger record.')
   // A blank ID is an unanswered question (reported as missing below), not two payments with the same identity.
   const paymentIds = payments.map(p => p.paymentId?.trim().toLowerCase()).filter(Boolean)
   if (new Set(paymentIds).size !== paymentIds.length) contradictoryEvidence.push('Payment identities are not distinct.')
@@ -88,7 +112,7 @@ export function evaluateEligibility(finding: ClaimFinding, evidence: RecoveryEvi
     else if (obligation?.obligationId?.trim() && payment.obligationId !== obligation.obligationId) contradictoryEvidence.push(`Payment ${payment.recordId}: same obligation must be confirmed.`)
     if (record?.importStatus && ['exact_duplicate','possible_overlap','rejected'].includes(record.importStatus)) missingEvidence.push(`Payment ${payment.recordId}: resolve import identification first.`)
   }
-  for (const [key,label] of EVIDENCE_CHECKS) if (!evidence?.checks?.[key]?.confirmed || !attested(evidence.checks[key])) missingEvidence.push(label + ': confirmation, search/explanation reference, person and time required.')
+  for (const [key,label] of evidenceChecksFor(finding.type)) if (!evidence?.checks?.[key]?.confirmed || !attested(evidence.checks[key])) missingEvidence.push(label + ': confirmation, search/explanation reference, person and time required.')
   const total = payments.reduce((sum,p) => sum + p.amountMinor,0)
   if (!Number.isSafeInteger(total)) missingEvidence.push('Payment total exceeds supported exact arithmetic.')
   const amount = total - (obligation?.amountMinor ?? 0)

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import type { Finding } from '@/types'
 import type { ImportBatch } from '@/ledger/store'
 import { formatCurrency, formatDate } from '@/lib/format'
-import { EVIDENCE_CHECKS, evaluateEligibility, type ClaimFinding, type EvidenceCheck, type PriorReturn, type RecoveryEvidence } from '@/recovery/eligibility'
+import { evaluateEligibility, evidenceChecksFor, type ClaimFinding, type EvidenceCheck, type PriorReturn, type RecoveryEvidence } from '@/recovery/eligibility'
 import { autofillKey, quickBooksEvidence } from '@/recovery/quickbooksEvidence'
 import { LIMITS, validEmail } from '@/recovery/validation'
 import { formatMoney } from '../money'
@@ -21,6 +21,15 @@ const CHECK_QUESTION: Record<EvidenceCheck, string> = {
   installment: 'It isn’t an installment, a split or retainage',
   recurring: 'These aren’t two separate recurring bills',
   customerConfirmation: 'I confirm the bill was paid more than once',
+  combinedPayment: 'This payment covered only this bill',
+  adjustment: 'Nothing added to the bill later explains the difference',
+  prepayment: 'The extra wasn’t a deposit or prepayment toward a later bill',
+}
+/** An overpayment is one payment, so a few questions read differently. */
+const OVERPAYMENT_QUESTION: Partial<Record<EvidenceCheck, string>> = {
+  void: 'The payment wasn’t voided',
+  reversal: 'The payment wasn’t reversed',
+  customerConfirmation: 'I confirm we paid more than the bill',
 }
 const CHECK_HINT: Record<EvidenceCheck, string> = {
   duplicateImport: 'For example: both show on the bank statement',
@@ -31,10 +40,18 @@ const CHECK_HINT: Record<EvidenceCheck, string> = {
   installment: 'For example: the bill shows one full amount',
   recurring: 'For example: same bill number and date on both',
   customerConfirmation: 'For example: matched both payments to the same bill',
+  combinedPayment: 'For example: the remittance lists only this bill',
+  adjustment: 'For example: no change order, freight, tax or late fee on the bill',
+  prepayment: 'For example: no deposit agreed in the order or contract',
 }
-// Together these ask every check in EVIDENCE_CHECKS once (EvidencePanel.test.tsx holds that).
+const OVERPAYMENT_HINT: Partial<Record<EvidenceCheck, string>> = {
+  refund: 'For example: searched deposits since the payment',
+  customerConfirmation: 'For example: the bill says $1,200 and we paid $1,500',
+}
+// Together these ask every check for the rule once (EvidencePanel.test.tsx holds that).
 const MONEY_BACK_CHECKS: EvidenceCheck[] = ['refund', 'credit', 'void', 'reversal']
 const REALLY_DUPLICATE_CHECKS: EvidenceCheck[] = ['duplicateImport', 'installment', 'recurring', 'customerConfirmation']
+const REALLY_OVERPAID_CHECKS: EvidenceCheck[] = ['combinedPayment', 'adjustment', 'prepayment', 'customerConfirmation']
 
 const centsToDollars = (cents: number) => (cents > 0 ? (cents / 100).toFixed(2) : '')
 
@@ -74,12 +91,12 @@ type Gate = ReturnType<typeof evaluateEligibility>
  * What is still missing, in the words of the questions below it. The gate's own
  * list names rules and rows; the person answering needs to know which box.
  */
-function missingAnswers(gate: Gate, evidence: RecoveryEvidence, paymentName: (recordId: string) => string): string[] {
+function missingAnswers(finding: Finding, gate: Gate, evidence: RecoveryEvidence, paymentName: (recordId: string) => string, question: (key: EvidenceCheck) => string): string[] {
   const items = gate.missingEvidence.flatMap((text) => {
-    const check = EVIDENCE_CHECKS.find(([, label]) => text.startsWith(`${label}:`))
+    const check = evidenceChecksFor(finding.type).find(([, label]) => text.startsWith(`${label}:`))
     if (check) {
       const answer = evidence.checks[check[0]]
-      return [`${CHECK_QUESTION[check[0]]}: ${answer?.confirmed ? 'say where you checked' : answer?.reference.trim() ? 'tick it once you are sure' : 'tick it and say where you checked'}`]
+      return [`${question(check[0])}: ${answer?.confirmed ? 'say where you checked' : answer?.reference.trim() ? 'tick it once you are sure' : 'tick it and say where you checked'}`]
     }
     const row = /^Payment (\S+): (.*)$/.exec(text)
     if (row) {
@@ -96,7 +113,7 @@ function missingAnswers(gate: Gate, evidence: RecoveryEvidence, paymentName: (re
     if (text.startsWith('Confirm one stable supplier')) return [...(evidence.supplier?.supplierId.trim() ? [] : ['Supplier account or vendor ID']), ...(evidence.supplier?.reference.trim() ? [] : ['Where the supplier ID is shown'])]
     if (text.startsWith('USD currency')) return [evidence.obligation.currency.trim() ? `Currency: recovery works in US dollars for now, and this is ${evidence.obligation.currency}` : 'Currency']
     if (text.startsWith('An attested invoice')) return [...(evidence.obligation.obligationId.trim() ? [] : ['Bill or invoice number']), ...(evidence.obligation.amountMinor > 0 ? [] : ['Bill amount']), ...(evidence.obligation.reference.trim() ? [] : ['Link to the bill, or where it’s filed'])]
-    if (text.startsWith('The settled payments must exceed')) return evidence.obligation.amountMinor > 0 ? ['The payments have to add up to more than the bill'] : []
+    if (text.startsWith('The settled payments must exceed')) return evidence.obligation.amountMinor > 0 ? [finding.relatedRecords.length === 1 ? 'The payment has to be more than the bill' : 'The payments have to add up to more than the bill'] : []
     return [text]
   })
   return [...new Set(items)]
@@ -119,6 +136,9 @@ function conflictingAnswers(gate: Gate, paymentName: (recordId: string) => strin
 export function EvidencePanel({ finding, findings, imports = [], initialEvidence, recordedReturns = [], onSave }: { finding: ClaimFinding; findings: Finding[]; imports?: ImportBatch[]; initialEvidence?: RecoveryEvidence; /** References already recorded as returns on this case; they cannot be counted again here. */ recordedReturns?: string[]; onSave: (evidence: RecoveryEvidence) => void }) {
   const emptyStamp = { reference: '', confirmedBy: '', confirmedAt: 0 }
   const auth = useOptionalAuth()
+  const overpayment = finding.type === 'overpayment'
+  const question = (key: EvidenceCheck) => (overpayment ? OVERPAYMENT_QUESTION[key] : undefined) ?? CHECK_QUESTION[key]
+  const hint = (key: EvidenceCheck) => (overpayment ? OVERPAYMENT_HINT[key] : undefined) ?? CHECK_HINT[key]
   // Saved evidence wins; otherwise start from what QuickBooks already knows, then from what the ledger says.
   const [evidence, setEvidence] = useState<RecoveryEvidence>(() => finding.evidence ?? initialEvidence ?? quickBooksEvidence(finding, imports) ?? fromLedger(finding))
   const [billAmount, setBillAmount] = useState(() => centsToDollars(evidence.obligation.amountMinor))
@@ -188,14 +208,14 @@ export function EvidencePanel({ finding, findings, imports = [], initialEvidence
     checks: Object.fromEntries(Object.entries(evidence.checks).map(([key, value]) => [key, { ...value, ...asIfSaved }])),
     priorReturns: priorReturns.map((entry) => ({ ...entry, ...asIfSaved })),
   }, findings)
-  const missing = [...missingAnswers(draftGate, evidence, paymentName), ...(actor.trim() ? [] : ['Your name, as the person confirming these facts'])]
+  const missing = [...missingAnswers(finding, draftGate, evidence, paymentName, question), ...(actor.trim() ? [] : ['Your name, as the person confirming these facts'])]
   const conflicts = conflictingAnswers(draftGate, paymentName)
   const billAmountInvalid = billAmount.trim() !== '' && dollarsToCents(billAmount) === 0
   const answered = Boolean(evidence.entity?.entityId || evidence.supplier?.supplierId || evidence.obligation.obligationId.trim() || evidence.payments.some(p=>p.paymentId.trim() || p.settled) || Object.values(evidence.checks).some(c=>c?.confirmed))
 
   const check = (key:EvidenceCheck) => <div className="wk-evq-check" key={key}>
-    <label className="wk-evq-tick"><input type="checkbox" checked={evidence.checks[key]?.confirmed ?? false} onChange={event=>edit([autofillKey.check(key)],prev=>({...prev,checks:{...prev.checks,[key]:{...emptyStamp,...prev.checks[key],confirmed:event.target.checked}}}))}/> <span>{CHECK_QUESTION[key]}</span> {fromQuickBooks(autofillKey.check(key))}</label>
-    {field(key === 'customerConfirmation' ? 'How you know' : 'Where you checked',evidence.checks[key]?.reference ?? '',value=>edit([autofillKey.check(key)],prev=>({...prev,checks:{...prev.checks,[key]:{...emptyStamp,confirmed:false,...prev.checks[key],reference:value}}})),undefined,{placeholder:CHECK_HINT[key]})}
+    <label className="wk-evq-tick"><input type="checkbox" checked={evidence.checks[key]?.confirmed ?? false} onChange={event=>edit([autofillKey.check(key)],prev=>({...prev,checks:{...prev.checks,[key]:{...emptyStamp,...prev.checks[key],confirmed:event.target.checked}}}))}/> <span>{question(key)}</span> {fromQuickBooks(autofillKey.check(key))}</label>
+    {field(key === 'customerConfirmation' ? 'How you know' : 'Where you checked',evidence.checks[key]?.reference ?? '',value=>edit([autofillKey.check(key)],prev=>({...prev,checks:{...prev.checks,[key]:{...emptyStamp,confirmed:false,...prev.checks[key],reference:value}}})),undefined,{placeholder:hint(key)})}
   </div>
 
   const status = gate.eligible
@@ -245,8 +265,8 @@ export function EvidencePanel({ finding, findings, imports = [], initialEvidence
           </details>
         </fieldset>
 
-        <fieldset className="wk-evq-group"><legend>2. Is this one bill?</legend>
-          <p className="wk-field-hint">The bill or invoice both payments were for. {!finding.evidence && !autofillDates.length ? 'Filled in from your ledger. Check it against the bill.' : null}</p>
+        <fieldset className="wk-evq-group"><legend>2. {overpayment ? 'Which bill, and for how much?' : 'Is this one bill?'}</legend>
+          <p className="wk-field-hint">{overpayment ? 'The bill this payment was for. Use the amount on the bill itself, not the one in your ledger.' : 'The bill or invoice both payments were for.'} {!finding.evidence && !autofillDates.length ? 'Filled in from your ledger. Check it against the bill.' : null}</p>
           <div className="wk-evq-grid">
             {field('Bill or invoice number',evidence.obligation.obligationId,value=>edit([autofillKey.obligationId],prev=>({...prev,obligation:{...prev.obligation,obligationId:value},payments:prev.payments.map(p=>({...p,obligationId:value}))})),autofillKey.obligationId,{placeholder:finding.relatedRecords[0]?.invoiceNumber ?? 'INV-1001',maxLength:LIMITS.identifier})}
             {field('Bill amount, in dollars',billAmount,value=>{setBillAmount(value);edit([autofillKey.obligationAmount],prev=>({...prev,obligation:{...prev.obligation,amountMinor:dollarsToCents(value)}}))},autofillKey.obligationAmount,{placeholder:'0.00',inputMode:'decimal',hint:billAmountInvalid ? 'Enter an amount like 1250.00' : undefined,invalid:billAmountInvalid})}
@@ -255,8 +275,8 @@ export function EvidencePanel({ finding, findings, imports = [], initialEvidence
           </div>
         </fieldset>
 
-        <fieldset className="wk-evq-group"><legend>3. Did {evidence.payments.length === 2 ? 'both' : 'all the'} payments clear?</legend>
-          <p className="wk-field-hint">Check your bank statement for each one.</p>
+        <fieldset className="wk-evq-group"><legend>3. {evidence.payments.length === 1 ? 'Did the payment clear?' : `Did ${evidence.payments.length === 2 ? 'both' : 'all the'} payments clear?`}</legend>
+          <p className="wk-field-hint">{evidence.payments.length === 1 ? 'Check your bank statement for it.' : 'Check your bank statement for each one.'}</p>
           {evidence.payments.map((payment,index)=>{const record=recordOf(payment.recordId);return <div className="wk-evq-payment" key={payment.recordId}>
             <strong className="wk-evq-payment-title">{formatMoney(payment.amountMinor / 100, payment.currency || 'USD')}{record ? ` paid ${formatDate(record.paymentDate)}` : ''}</strong>
             <div className="wk-evq-grid">
@@ -275,7 +295,7 @@ export function EvidencePanel({ finding, findings, imports = [], initialEvidence
           {MONEY_BACK_CHECKS.map(check)}
           <details className="wk-evq-details">
             <summary>Refunds and applied credits already confirmed</summary>
-            <p className="wk-field-hint">Use the bank deposit or accounting entry for money already returned against this duplicate.</p>
+            <p className="wk-field-hint">Use the bank deposit or accounting entry for money already returned against this {overpayment ? 'overpayment' : 'duplicate'}.</p>
             {priorReturns.map((entry, index) => (
               <div className="wk-inline-form" key={index}>
                 <span>{formatMoney(entry.amountMinor / 100, evidence.obligation.currency || 'USD')} · {entry.method === 'refund' ? 'Refund' : 'Applied credit'} · {entry.reference}</span>
@@ -298,13 +318,13 @@ export function EvidencePanel({ finding, findings, imports = [], initialEvidence
           </details>
         </fieldset>
 
-        <fieldset className="wk-evq-group"><legend>5. Is it really a duplicate?</legend>
-          {REALLY_DUPLICATE_CHECKS.map(check)}
+        <fieldset className="wk-evq-group"><legend>5. {overpayment ? 'Is it really an overpayment?' : 'Is it really a duplicate?'}</legend>
+          {(overpayment ? REALLY_OVERPAID_CHECKS : REALLY_DUPLICATE_CHECKS).map(check)}
         </fieldset>
 
         <div className="wk-evq-grid" data-columns="1">
           <label className="wk-field">Anything else worth noting<textarea className="wk-input" maxLength={LIMITS.text} value={evidence.notes} onChange={e=>setEvidence(prev=>({...prev,notes:e.target.value}))}/></label>
-          <label className="wk-field">Anything that says it isn’t a duplicate? One reason per line.<textarea className="wk-input" maxLength={LIMITS.text} value={evidence.contradictions.join('\n')} onChange={e=>setEvidence(prev=>({...prev,contradictions:e.target.value.split('\n')}))}/></label>
+          <label className="wk-field">Anything that says it isn’t {overpayment ? 'an overpayment' : 'a duplicate'}? One reason per line.<textarea className="wk-input" maxLength={LIMITS.text} value={evidence.contradictions.join('\n')} onChange={e=>setEvidence(prev=>({...prev,contradictions:e.target.value.split('\n')}))}/></label>
         </div>
 
         <div className="wk-evq-save">
@@ -322,7 +342,7 @@ export function EvidencePanel({ finding, findings, imports = [], initialEvidence
           {finding.relatedRecords.some((record) => record.suggestedVendorAlias) ? <div><dt>Alias suggestions</dt><dd>{[...new Set(finding.relatedRecords.map((record) => record.suggestedVendorAlias).filter(Boolean))].join(', ')} · requires human review</dd></div> : null}
           {evidence.payments.map(payment=><div key={payment.recordId}><dt>Ledger record {payment.recordId}</dt><dd>{payment.amountMinor} cents</dd></div>)}
         </dl>
-        <p className="wk-field-hint">A repeated import, void, reversal, refund, credit, installment, split or recurring bill can explain records like these.</p>
+        <p className="wk-field-hint">{overpayment ? 'A payment that covered several bills, a later charge on the bill, a deposit, a void, a reversal, a refund or a credit can explain a record like this.' : 'A repeated import, void, reversal, refund, credit, installment, split or recurring bill can explain records like these.'}</p>
         {finding.evidence && <><h3 className="wk-subhead">Who confirmed what</h3><ul>{[...finding.evidence.payments,finding.evidence.obligation,...Object.values(finding.evidence.checks)].map((item,index)=>item && <li key={index}>{item.reference || 'No reference'} · {item.confirmedBy || 'Not confirmed'} · {item.confirmedAt ? new Date(item.confirmedAt).toLocaleString() : 'No confirmation time'}</li>)}</ul></>}
       </details>
     </div>

@@ -93,6 +93,6 @@ All additive `CREATE TABLE IF NOT EXISTS`, every row carries `user_id` so accoun
 ## Remaining limitations
 
 - No live provider, mailbox, domain, model or ledger has been exercised. Rule-based reply classification accuracy on real mail is unknown.
-- Overpayment and credit cases still cannot be approved (gate is duplicates-only until Sid's facts exist).
+- Overpayment cases can be approved since 2026-11-27 (their own evidence questions in `src/recovery/eligibility.ts`). Unclaimed-discount and credit cases still cannot.
 - A verified return reversal has no case transition yet; until Sid adds one, a reversal must be handled by a person.
 - Privacy page (`PrivacyPage.tsx`) does not yet describe the new AI policy, consent and pseudonymisation; Aditya/legal to update before customers see it.
