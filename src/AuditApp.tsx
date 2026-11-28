@@ -348,7 +348,11 @@ export function AuditApp() {
       return
     }
     if (!environmentRef.current) {
-      if (params.get('sample') === '1') void runImport(sampleImportInput(), { replaceEnvironment: true, persist: false })
+      // "Run a free audit" on the site links to `?entry=sample`. A visitor without an account
+      // came to see the sample, so it runs straight away rather than waiting on a second click.
+      if (params.get('sample') === '1' || (params.get('entry') === 'sample' && !account)) {
+        void runImport(sampleImportInput(), { replaceEnvironment: true, persist: false })
+      }
       return
     }
     if (window.location.search === '') {
