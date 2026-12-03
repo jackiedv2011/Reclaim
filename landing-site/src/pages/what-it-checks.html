@@ -11,18 +11,21 @@ template: what-it-checks
     <div class="wc-hero-copy">
       <div class="eyebrow type-mono">What it checks</div>
       <h1 class="type-h1" data-split="h1">Eight checks.<br>Every payment.</h1>
-      <p class="type-body-large">Pick one to see what it catches. Every result shows the records behind it, and you decide what’s real.</p>
+      <p class="type-body-large">Every result shows the records behind it, and you decide what’s real. Pick a row to see an example.</p>
     </div>
-    <ol class="wc-tiles">
-      <li><a class="wc-tile" href="#exact-duplicate"><span class="type-mono">01</span><b>Exact duplicate payment</b><span class="wc-tile-looks">Same vendor · Same invoice · Same amount</span></a></li>
-      <li><a class="wc-tile" href="#near-duplicate"><span class="type-mono">02</span><b>Near-duplicate payment</b><span class="wc-tile-looks">Same vendor · Same amount · Different invoice</span></a></li>
-      <li><a class="wc-tile" href="#overpayment"><span class="type-mono">03</span><b>Overpayment</b><span class="wc-tile-looks">Matches an invoice · Paid more than invoiced</span></a></li>
-      <li><a class="wc-tile" href="#bank-change"><span class="type-mono">04</span><b>Vendor bank account change</b><span class="wc-tile-looks">Same vendor · Different bank account</span></a></li>
-      <li><a class="wc-tile" href="#large-payment"><span class="type-mono">05</span><b>Unusually large payment</b><span class="wc-tile-looks">Same vendor’s history · Well above typical</span></a></li>
-      <li><a class="wc-tile" href="#shared-invoice"><span class="type-mono">06</span><b>Invoice number shared across vendors</b><span class="wc-tile-looks">Same invoice number · Different vendor</span></a></li>
-      <li><a class="wc-tile" href="#unclaimed-discount"><span class="type-mono">07</span><b>Unclaimed early-payment discount</b><span class="wc-tile-looks">Paid within the window · Discount not applied</span></a></li>
-      <li><a class="wc-tile" href="#missed-discount"><span class="type-mono">08</span><b>Missed early-payment discount</b><span class="wc-tile-looks">Discount was available · Paid after it closed</span></a></li>
-    </ol>
+    <div class="wc-index">
+      <div class="wc-index-head type-mono" aria-hidden="true"><span>No.</span><span>Check</span><span>What it looks for</span><span>Group</span></div>
+      <ol class="wc-rows">
+      <li><a class="wc-row" href="#exact-duplicate" data-group="mint"><span class="type-mono wc-row-n">01</span><b>Exact duplicate payment</b><span class="wc-row-looks">Same vendor · Same invoice · Same amount</span><span class="type-mono wc-row-group">Paid twice, or too much</span></a></li>
+      <li><a class="wc-row" href="#near-duplicate" data-group="mint"><span class="type-mono wc-row-n">02</span><b>Near-duplicate payment</b><span class="wc-row-looks">Same vendor · Same amount · Different invoice</span><span class="type-mono wc-row-group">Paid twice, or too much</span></a></li>
+      <li><a class="wc-row" href="#overpayment" data-group="mint"><span class="type-mono wc-row-n">03</span><b>Overpayment</b><span class="wc-row-looks">Matches an invoice · Paid more than invoiced</span><span class="type-mono wc-row-group">Paid twice, or too much</span></a></li>
+      <li><a class="wc-row" href="#bank-change" data-group="lavender"><span class="type-mono wc-row-n">04</span><b>Vendor bank account change</b><span class="wc-row-looks">Same vendor · Different bank account</span><span class="type-mono wc-row-group">Worth looking into</span></a></li>
+      <li><a class="wc-row" href="#large-payment" data-group="lavender"><span class="type-mono wc-row-n">05</span><b>Unusually large payment</b><span class="wc-row-looks">Same vendor’s history · Well above typical</span><span class="type-mono wc-row-group">Worth looking into</span></a></li>
+      <li><a class="wc-row" href="#shared-invoice" data-group="lavender"><span class="type-mono wc-row-n">06</span><b>Invoice number shared across vendors</b><span class="wc-row-looks">Same invoice number · Different vendor</span><span class="type-mono wc-row-group">Worth looking into</span></a></li>
+      <li><a class="wc-row" href="#unclaimed-discount" data-group="peach"><span class="type-mono wc-row-n">07</span><b>Unclaimed early-payment discount</b><span class="wc-row-looks">Paid within the window · Discount not applied</span><span class="type-mono wc-row-group">Discounts you could have had</span></a></li>
+      <li><a class="wc-row" href="#missed-discount" data-group="peach"><span class="type-mono wc-row-n">08</span><b>Missed early-payment discount</b><span class="wc-row-looks">Discount was available · Paid after it closed</span><span class="type-mono wc-row-group">Discounts you could have had</span></a></li>
+      </ol>
+    </div>
   </section>
 
   <section class="wc-explorer" id="checks" theme="white">
