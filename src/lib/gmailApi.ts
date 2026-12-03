@@ -3,6 +3,7 @@
  * never holds a Google token: connecting is a full-page trip through the
  * server to Google and back, and a send asks the server to send.
  */
+import { withWorkspace } from '@/lib/workspace'
 export interface GmailStatus {
   /** False for guests, when the server is unreachable, or when it has no Gmail key. */
   available: boolean
@@ -46,7 +47,7 @@ export type GmailSendResult =
 export const gmailConnectUrl = (next?: string) => `/api/integrations/gmail/connect${next ? `?next=${encodeURIComponent(next)}` : ''}`
 
 async function call(path: string, method: 'GET' | 'POST' = 'GET', payload: unknown = {}): Promise<{ status: number; body: Record<string, unknown> | null }> {
-  const res = await fetch(path, { method, credentials: 'same-origin', headers: method === 'POST' ? { 'Content-Type': 'application/json' } : undefined, body: method === 'POST' ? JSON.stringify(payload) : undefined })
+  const res = await fetch(path, withWorkspace({ method, credentials: 'same-origin', headers: method === 'POST' ? { 'Content-Type': 'application/json' } : undefined, body: method === 'POST' ? JSON.stringify(payload) : undefined }))
   const text = await res.text()
   try {
     return { status: res.status, body: text ? (JSON.parse(text) as Record<string, unknown>) : null }

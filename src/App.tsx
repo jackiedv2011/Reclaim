@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from '@/lib/auth/AuthContext'
 import { ErrorBoundary } from '@/pages/ErrorBoundary'
 import { loginUrlFor, nextAfterAuth, redirectTo } from '@/pages/authRedirect'
 import { TermsUpdateGate } from '@/legal/TermsUpdateGate'
+import { pendingInvite } from '@/lib/workspace'
 
 const SiteLanding = lazy(() =>
   import('@/components/site/SiteLanding').then((module) => ({ default: module.SiteLanding }))
@@ -25,6 +26,7 @@ const VerifyEmailPage = lazy(() =>
 const PrivacyPage = lazy(() => import('@/pages/PrivacyPage').then((module) => ({ default: module.PrivacyPage })))
 const TermsPage = lazy(() => import('@/pages/TermsPage').then((module) => ({ default: module.TermsPage })))
 const CheckoutPage = lazy(() => import('@/pages/CheckoutPage').then((module) => ({ default: module.CheckoutPage })))
+const InvitePage = lazy(() => import('@/pages/InvitePage').then((module) => ({ default: module.InvitePage })))
 
 function Redirect({ to }: { to: string }) {
   useEffect(() => {
@@ -80,7 +82,7 @@ function ScannerRoute() {
 }
 
 /** Pages drawn in AuthSplit; index.html gives them the same data-route. */
-const AUTH_SPLIT_ROUTES = ['/login', '/signup', '/forgot-password', '/reset-password', '/verify-email']
+const AUTH_SPLIT_ROUTES = ['/login', '/signup', '/forgot-password', '/reset-password', '/verify-email', '/invite']
 
 function RouteFallback() {
   // The account pages are reached from the marketing site's fade-out, so they hold that blank
@@ -121,6 +123,21 @@ const ROUTES: Record<string, () => ReactElement> = {
   '/privacy': () => <PrivacyPage />,
   '/terms': () => <TermsPage />,
   '/checkout': () => <CheckoutPage />,
+  '/invite': () => <InvitePage />,
+}
+
+/**
+ * An invitation opened before the person had an account: once they are signed
+ * in (after sign-up and confirming their email, say), they go back to it.
+ */
+function PendingInvite() {
+  const { user, status } = useAuth()
+  useEffect(() => {
+    if (status !== 'ready' || !user || user.isGuest || window.location.pathname === '/invite') return
+    const token = pendingInvite()
+    if (token) redirectTo(`/invite?token=${encodeURIComponent(token)}`)
+  }, [user, status])
+  return null
 }
 
 function App() {
@@ -132,6 +149,7 @@ function App() {
       <AuthProvider>
         <Suspense fallback={<RouteFallback />}>{page}</Suspense>
         <TermsUpdateGate />
+        <PendingInvite />
       </AuthProvider>
     </ErrorBoundary>
   )

@@ -35,7 +35,9 @@ export interface TenantContext {
   actorLabel: string
   permissions: ReadonlySet<Permission>
   /** Where these permissions came from, so nothing mistakes the fixture for real roles. */
-  source: 'single_user_fixture' | 'system_job'
+  source: 'single_user_fixture' | 'system_job' | 'workspace_member'
+  /** A teammate in a shared workspace (server/team.ts): whether the workspace requires a second person to approve. */
+  distinctApprover?: boolean
 }
 
 export function tenantForUser(user: { id: string; email: string }): TenantContext {

@@ -20,6 +20,8 @@ interface DecisionDialogProps {
   onSave: (input: DecisionInput) => void
   /** The choice already selected when the dialog opens. */
   initial?: DecisionValue
+  /** False when someone else approves the request (a bookkeeper, or a second-approver workspace). */
+  selfApproves?: boolean
 }
 
 const OPTIONS: Array<{ value: DecisionValue; title: string; body: string }> = [
@@ -32,7 +34,7 @@ const OPTIONS: Array<{ value: DecisionValue; title: string; body: string }> = [
  * The one decision a reviewer makes on a finding, asked once, in one place,
  * with room to say why. Nothing is saved until "Save decision".
  */
-export function DecisionDialog({ finding, open, onOpenChange, onSave, initial = 'confirmed' }: DecisionDialogProps) {
+export function DecisionDialog({ finding, open, onOpenChange, onSave, initial = 'confirmed', selfApproves = true }: DecisionDialogProps) {
   // A recovery candidate that no longer passes the evidence gate cannot be confirmed for vendor outreach.
   // Review signals may still be confirmed for an internal investigation (see the confirmed option's internal text).
   const eligible = finding.classification !== 'recovery_candidate' || evaluateEligibility(finding).eligible
@@ -67,7 +69,7 @@ export function DecisionDialog({ finding, open, onOpenChange, onSave, initial = 
                 <input type="radio" name="decision" value={option.value} checked={decision === option.value} onChange={() => setDecision(option.value)} />
                 <span>
                   <b>{option.value === 'confirmed' && finding.class !== 'recoverable' ? 'Open internal review' : option.title}</b>
-                  <span className="wk-dim">{option.value === 'confirmed' && finding.class !== 'recoverable' ? 'Keep this finding for an internal investigation. Reclaim will prepare a note for your team; this does not record recoverable money.' : option.body}</span>
+                  <span className="wk-dim">{option.value === 'confirmed' && finding.class !== 'recoverable' ? 'Keep this finding for an internal investigation. Reclaim will prepare a note for your team; this does not record recoverable money.' : option.value === 'confirmed' && !selfApproves ? 'Your evidence checks out. Review the amount to request, then send it for approval before anyone contacts the vendor.' : option.body}</span>
                 </span>
               </label>
             ))}

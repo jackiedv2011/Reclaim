@@ -164,3 +164,25 @@ it('refuses a $0 vendor figure before it reaches the server', () => {
   expect(screen.getByRole('alert')).toHaveTextContent('above $0')
   expect(onVendorUpdate).not.toHaveBeenCalled()
 })
+
+it('records a refund that bounced after the case closed as paid, and shows a reversed one as history', () => {
+  const refund: SettlementInput = { amount: 1000, method: 'refund', source: 'bank', reference: 'CHK-4471', settledAt: Date.now() - 86_400_000 }
+  const paid = verifyRecovery(startRecoveryRequest(approveRecovery(confirmCase(null), { knownBeforeReclaim: false }), 1000), refund)
+  const onReverse = vi.fn()
+  const { unmount } = render(<RecoveryAccountingPanel finding={finding} state={paid} onReconcile={vi.fn()} onReverse={onReverse} />)
+  fireEvent.click(screen.getByRole('button', { name: 'The $1,000.00 return, CHK-4471, bounced or was reversed' }))
+  expect(screen.getByRole('option', { name: 'The refund bounced' })).toBeInTheDocument()
+  expect(screen.queryByRole('option', { name: 'The vendor reversed the credit' })).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Record the reversal' }))
+  expect(screen.getByRole('alert')).toHaveTextContent(/where it shows/i)
+  fireEvent.change(screen.getByLabelText('Where it shows'), { target: { value: 'Returned item RI-2291' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Record the reversal' }))
+  expect(onReverse).toHaveBeenCalledWith('f1', expect.objectContaining({ key: settlementKey(refund), reason: 'bounced', reference: 'Returned item RI-2291', note: null }))
+  unmount()
+
+  const reversed = { ...paid, recoveryStage: 'requested' as const, recoveredAmount: null, recoverySettlements: [{ ...paid.recoverySettlements![0], reversal: { reason: 'bounced' as const, at: Date.now(), reference: 'Returned item RI-2291', recordedAt: Date.now() } }] }
+  render(<RecoveryProgressPanel finding={finding} state={reversed} onVendorUpdate={vi.fn()} onFollowUp={vi.fn()} onVerify={vi.fn()} onReverse={vi.fn()} onClose={vi.fn()} />)
+  expect(screen.getByText('$1,000.00 came back, then was reversed')).toBeInTheDocument()
+  expect(screen.getByTestId('return-reversed')).toHaveTextContent('The refund bounced')
+  expect(screen.queryByRole('button', { name: /Correct the \$1,000.00 return/ })).not.toBeInTheDocument()
+})

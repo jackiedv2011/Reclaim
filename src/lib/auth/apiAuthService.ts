@@ -1,6 +1,7 @@
 import type { AuthError, AuthOutcome, AuthUser } from '@/lib/auth/types'
 import type { Entitlements, Plan } from '@/lib/plans'
 import type { OnboardingProfile } from '../../../server/onboarding.ts'
+import { withWorkspace, type WorkspaceChoice, type WorkspaceInfo } from '@/lib/workspace'
 
 /**
  * The browser side of the account system. Every call goes to the Reclaim
@@ -51,7 +52,7 @@ export function toAuthUser(user: ServerUser): AuthUser {
 export async function call<T>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<{ status: number; body: T }> {
   const headers = new Headers(init.headers)
   if (init.json !== undefined) headers.set('Content-Type', 'application/json')
-  const res = await fetchImpl(path, { ...init, headers, credentials: 'same-origin', body: init.json !== undefined ? JSON.stringify(init.json) : init.body })
+  const res = await fetchImpl(path, withWorkspace({ ...init, headers, credentials: 'same-origin', body: init.json !== undefined ? JSON.stringify(init.json) : init.body }))
   const text = await res.text()
   let body: unknown = null
   try {
@@ -114,8 +115,8 @@ export async function fetchProviders(): Promise<Providers> {
 
 export async function getSession(): Promise<AuthUser | null> {
   try {
-    const { status, body } = await call<{ user: ServerUser }>('/api/auth/me')
-    return status === 200 ? toAuthUser(body.user) : null
+    const { status, body } = await call<{ user: ServerUser; workspace?: WorkspaceInfo; workspaces?: WorkspaceChoice[] }>('/api/auth/me')
+    return status === 200 ? { ...toAuthUser(body.user), workspace: body.workspace ?? null, workspaces: body.workspaces ?? [] } : null
   } catch {
     return null
   }

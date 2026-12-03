@@ -40,6 +40,31 @@ export interface RecoveryVerification {
   receivedAmount?: number
   /** Request this return belongs to. Untagged historical rows belong to generation 1. */
   requestGeneration?: number
+  /**
+   * The return came undone after it was recorded: the refund bounced or was
+   * recalled, or the vendor took the credit back. It stays on the case as
+   * history and no longer counts as money back.
+   */
+  reversal?: SettlementReversal
+}
+
+export type ReversalReason = 'bounced' | 'recalled' | 'credit_reversed' | 'other'
+export const REVERSAL_REASON_LABEL: Record<ReversalReason, string> = {
+  bounced: 'The refund bounced',
+  recalled: 'The refund was recalled or charged back',
+  credit_reversed: 'The vendor reversed the credit',
+  other: 'Something else undid it',
+}
+
+export interface SettlementReversal {
+  reason: ReversalReason
+  /** When it came undone (the bank return or the vendor's notice). */
+  at: number
+  /** Where it shows: a bank return item, a notice number, the vendor's statement line. */
+  reference: string
+  note?: string | null
+  /** When it was recorded in Reclaim. */
+  recordedAt: number
 }
 
 /**
@@ -125,6 +150,12 @@ export interface CaseState {
   requestedEvidence?: string[] | null
   /** Customer approval to pursue the first vendor contact. Older cases may have no approval record. */
   approvedAt?: number | null
+  /** Who approved it (their email), when a signed-in person did. */
+  approvedBy?: string | null
+  /** A prepared request waiting for an owner or admin to approve it (shared workspaces). */
+  approvalRequest?: ApprovalRequest | null
+  /** The last prepared request someone sent back, and why, until the next one goes for approval. */
+  approvalReturned?: { by: string; at: number; note: string | null } | null
   /** Earlier approval quarantined during migration; retained as history, never authorizes contact. */
   legacyApprovedAt?: number | null
   knownBeforeReclaim?: boolean | null
@@ -141,9 +172,25 @@ export interface CaseState {
   rootCause?: string | null
 }
 
+/** Exactly what a preparer asked to have approved. An approver who needs a second person approves this, unchanged. */
+export interface ApprovalRequest {
+  subject: string
+  body: string
+  evidenceAttachment: string | null
+  recipientEmail: string
+  requestedAmount: number
+  method: RecoveryMethod
+  knownBeforeReclaim: boolean
+  knownBeforeNote: string | null
+  /** The preparer's email, as the case history records actors. */
+  preparedBy: string
+  preparedById: string
+  preparedAt: number
+}
+
 /** Request details preserved before a fresh review; case events and settlements stay case-wide. */
 export type ArchivedRequest = Pick<CaseState,
-  'decision' | 'reason' | 'decidedAt' | 'recoveryStage' | 'requestedAmount' | 'approvedAt' | 'legacyApprovedAt' |
+  'decision' | 'reason' | 'decidedAt' | 'recoveryStage' | 'requestedAmount' | 'approvedAt' | 'approvedBy' | 'legacyApprovedAt' |
   'knownBeforeReclaim' | 'knownBeforeNote' | 'recoveryDraft' | 'recoverySubject' | 'recoveryEvidenceAttachment' |
   'recoveryRecipientEmail' | 'requestedResolution' | 'recoveryRequestedAt' | 'recoverySentEmail' |
   'recoveryFollowUps' | 'followUpAfterDays' | 'vendorUpdates' | 'recoveryResolvedAt' |
@@ -301,7 +348,12 @@ export function withHistory(previous: CaseState, next: CaseState, actor: string 
   const listed = (state: CaseState) => state.recoverySettlements ?? (state.recoveryVerification ? [state.recoveryVerification] : [])
   const unchanged = (entries: RecoveryVerification[]) => { const kept = new Set(entries.map((entry) => JSON.stringify(entry))); return (entry: RecoveryVerification) => kept.has(JSON.stringify(entry)) }
   // One return corrected or removed while the case stays open; reopening an outcome has its own entry.
-  const takenOff = listed(previous).filter((entry) => !unchanged(listed(next))(entry))
+  // A return marked reversed is its own event, not a correction.
+  const key = (entry: RecoveryVerification) => [entry.method, entry.reference.trim().toLowerCase(), (entry.appliedToBill ?? '').trim().toLowerCase(), entry.requestGeneration ?? 1].join('|')
+  const reversedBefore = new Set(listed(previous).filter((entry) => entry.reversal).map(key))
+  const reversedNow = listed(next).filter((entry) => entry.reversal && !reversedBefore.has(key(entry)))
+  const reversedKeys = new Set(reversedNow.map(key))
+  const takenOff = listed(previous).filter((entry) => !unchanged(listed(next))(entry) && !reversedKeys.has(key(entry)))
   const settlementCorrected = takenOff.length > 0 && previous.recoveryStage === 'requested'
   const putOn = settlementCorrected ? listed(next).filter((entry) => !unchanged(listed(previous))(entry)) : []
   const settlementAdded = (next.recoverySettlements?.length ?? 0) > (previous.recoverySettlements?.length ?? 0)
@@ -310,11 +362,15 @@ export function withHistory(previous: CaseState, next: CaseState, actor: string 
   const followUpSent = (next.recoveryFollowUps?.length ?? 0) > (previous.recoveryFollowUps?.length ?? 0)
   const reconciliationChanged = (previous.reconciledAt ?? null) !== (next.reconciledAt ?? null)
   const reconciliationDetailsChanged = (previous.reconciliationNote ?? null) !== (next.reconciliationNote ?? null) || (previous.rootCause ?? null) !== (next.rootCause ?? null)
-  if (!requestArchived && !decisionChanged && !stageChanged && !amountChanged && !requestedChanged && !approvalChanged && !attributionChanged && !holdChanged && !vendorChanged && !settlementsChanged && !settlementCorrected && !followUpChanged && !followUpSent && !reconciliationChanged && !reconciliationDetailsChanged) return next
+  const approvalRequestChanged = (previous.approvalRequest?.preparedAt ?? null) !== (next.approvalRequest?.preparedAt ?? null)
+  if (!reversedNow.length && !requestArchived && !approvalRequestChanged && !decisionChanged && !stageChanged && !amountChanged && !requestedChanged && !approvalChanged && !attributionChanged && !holdChanged && !vendorChanged && !settlementsChanged && !settlementCorrected && !followUpChanged && !followUpSent && !reconciliationChanged && !reconciliationDetailsChanged) return next
 
   let action: string
   let summary: string
-  if (requestArchived) {
+  if (reversedNow.length) {
+    action = 'recovery:settlement_reversed'
+    summary = REVERSAL_REASON_LABEL[reversedNow[0].reversal!.reason]
+  } else if (requestArchived) {
     action = 'request:archived'
     summary = next.recoveryStage === 'confirmed' ? 'Paid request kept in history; a request for the rest can be prepared' : 'Earlier supplier request preserved; new review started'
   } else if (stageChanged && previous.recoveryStage === 'recovered' && next.recoveryStage === 'requested' && (previous.recoveredAmount ?? 0) > 0 && previous.recoveredAmount === next.recoveredAmount) {
@@ -369,6 +425,12 @@ export function withHistory(previous: CaseState, next: CaseState, actor: string 
   } else if (decisionChanged) {
     action = `decision:${next.decision}`
     summary = next.decision === 'confirmed' ? 'Confirmed as real' : next.decision === 'needs_info' ? 'Marked as needing more information' : 'Dismissed as expected'
+  } else if (approvalRequestChanged && next.approvalRequest) {
+    action = 'approval:requested'
+    summary = 'Sent for approval'
+  } else if (approvalRequestChanged) {
+    action = next.approvalReturned && next.approvalReturned !== previous.approvalReturned ? 'approval:returned' : 'approval:withdrawn'
+    summary = action === 'approval:returned' ? 'Sent back for changes' : 'Approval request withdrawn'
   } else if (amountChanged) {
     action = 'outcome:amount_changed'
     summary = 'Recovered amount corrected'
@@ -385,28 +447,32 @@ export function withHistory(previous: CaseState, next: CaseState, actor: string 
 
   const lastSettlement = next.recoverySettlements?.at(-1)
   const lastVendorUpdate = next.vendorUpdates?.at(-1)
-  const activeReturned = (state: CaseState) => (state.recoverySettlements ?? (state.recoveryVerification ? [state.recoveryVerification] : [])).filter((entry) => (entry.requestGeneration ?? 1) === (state.activeRequestGeneration ?? 1)).reduce((sum, entry) => sum + entry.amount, 0)
+  const activeReturned = (state: CaseState) => (state.recoverySettlements ?? (state.recoveryVerification ? [state.recoveryVerification] : [])).filter((entry) => !entry.reversal && (entry.requestGeneration ?? 1) === (state.activeRequestGeneration ?? 1)).reduce((sum, entry) => sum + entry.amount, 0)
   const remaining = next.requestedAmount == null ? null : Math.max(0, Math.round(next.requestedAmount * 100) - Math.round(activeReturned(next) * 100)) / 100
   let eventAmount: number | null = null
   if (action === 'outcome:reopened') eventAmount = previous.recoveryStage === 'not_recovered' ? previous.requestedAmount ?? null : -((previous.activeRequestGeneration ?? 1) > 1 ? activeReturned(previous) : (previous.recoveredAmount ?? 0))
   else if (action === 'recovery:remainder_reopened') eventAmount = Math.max(0, Math.round((previous.requestedAmount ?? 0) * 100) - Math.round(activeReturned(previous) * 100)) / 100
   else if (action === 'recovery:remainder_closed' || action === 'outcome:not_recovered') eventAmount = remaining
   else if (action === 'recovery:settlement_recorded') eventAmount = lastSettlement?.amount ?? null
+  else if (action === 'recovery:settlement_reversed') eventAmount = -reversedNow.reduce((sum, entry) => sum + Math.round(entry.amount * 100), 0) / 100
   else if (action === 'recovery:settlement_corrected') eventAmount = -takenOff.reduce((sum, entry) => sum + Math.round(entry.amount * 100), 0) / 100
   else if (action.startsWith('vendor:')) eventAmount = lastVendorUpdate?.amount ?? null
-  else if (action === 'recovery:approved' || action === 'stage:requested' || action === 'request:amount_changed') eventAmount = next.requestedAmount ?? null
+  else if (action === 'recovery:approved' || action === 'stage:requested' || action === 'request:amount_changed' || action === 'approval:requested') eventAmount = next.requestedAmount ?? null
   else if (action === 'outcome:recovered' || action === 'outcome:amount_changed' || action.startsWith('accounting:')) eventAmount = next.recoveredAmount ?? null
   let eventMethod: RecoveryMethod | null = null
   if (action === 'recovery:settlement_recorded') eventMethod = lastSettlement?.method ?? null
+  else if (action === 'recovery:settlement_reversed') eventMethod = reversedNow[0].method
   else if (action.startsWith('vendor:')) eventMethod = lastVendorUpdate?.method ?? null
   else if (action === 'recovery:approved' || action === 'stage:requested' || action === 'request:amount_changed') eventMethod = next.requestedResolution ?? null
   else if (action === 'outcome:recovered' || action === 'outcome:amount_changed') eventMethod = next.recoveredVia ?? null
   let eventNote: string | null = null
   if (action === 'recovery:settlement_recorded') eventNote = lastSettlement?.reference ?? null
+  else if (action === 'recovery:settlement_reversed') eventNote = reversedNow.map((entry) => [`${entry.reference} reversed`, entry.reversal!.reference, entry.reversal!.note].filter(Boolean).join(' · ')).join('; ')
   else if (action === 'recovery:settlement_corrected') eventNote = `Was ${takenOff.map((entry) => entry.reference).join(', ')}`
   else if (action.startsWith('accounting:')) eventNote = next.reconciliationNote ?? null
   else if (action.startsWith('vendor:')) eventNote = lastVendorUpdate?.note ?? null
   else if (action === 'recovery:contact_held') eventNote = next.contactHold ?? null
+  else if (action === 'approval:returned') eventNote = next.approvalReturned?.note ?? null
   else if (action === 'stage:requested' && next.recoverySentEmail) eventNote = sentEmailNote(next.recoverySentEmail)
   else if (action === 'recovery:followup_sent' && next.recoveryFollowUps?.length) eventNote = sentEmailNote(next.recoveryFollowUps[next.recoveryFollowUps.length - 1])
   else if (action === 'recovery:followup_changed' && next.nextFollowUpAt) eventNote = new Date(next.nextFollowUpAt).toLocaleDateString()
@@ -415,7 +481,8 @@ export function withHistory(previous: CaseState, next: CaseState, actor: string 
   else if (action.startsWith('decision:')) eventNote = next.reason ?? null
 
   let eventAt = Date.now()
-  if (settlementAdded && lastSettlement?.settledAt) eventAt = lastSettlement.settledAt
+  if (reversedNow.length) eventAt = reversedNow[0].reversal!.at
+  else if (settlementAdded && lastSettlement?.settledAt) eventAt = lastSettlement.settledAt
   else if ((reconciliationChanged || reconciliationDetailsChanged) && next.reconciledAt) eventAt = next.reconciledAt
   else if (approvalChanged && next.approvedAt) eventAt = next.approvedAt
   else if (vendorChanged && lastVendorUpdate?.at) eventAt = lastVendorUpdate.at
@@ -559,7 +626,7 @@ export function reopenOutcome(state: CaseState): CaseState {
   if (state.recoveryStage !== 'recovered' && state.recoveryStage !== 'not_recovered') return state
   if ((state.activeRequestGeneration ?? 1) > 1) {
     const prior = (state.recoverySettlements ?? []).filter((entry) => (entry.requestGeneration ?? 1) !== state.activeRequestGeneration)
-    return { ...state, recoveryStage: 'requested', recoveredAmount: Math.round(prior.reduce((sum, entry) => sum + entry.amount, 0) * 100) / 100, recoveredVia: null, recoveryOutcomeNote: null, recoveryResolvedAt: null, recoveryVerification: null, recoverySettlements: prior, reconciledAt: null, reconciliationNote: null, rootCause: null }
+    return { ...state, recoveryStage: 'requested', recoveredAmount: Math.round(prior.filter((entry) => !entry.reversal).reduce((sum, entry) => sum + entry.amount, 0) * 100) / 100, recoveredVia: null, recoveryOutcomeNote: null, recoveryResolvedAt: null, recoveryVerification: null, recoverySettlements: prior, reconciledAt: null, reconciliationNote: null, rootCause: null }
   }
   return { ...state, recoveryStage: 'requested', recoveredAmount: null, recoveredVia: null, recoveryOutcomeNote: null, recoveryResolvedAt: null, recoveryVerification: null, recoverySettlements: null, reconciledAt: null, reconciliationNote: null, rootCause: null }
 }

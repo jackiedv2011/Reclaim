@@ -1,3 +1,4 @@
+import { withWorkspace } from '@/lib/workspace'
 import { isoDay } from '@/lib/format'
 import type { CaseState, RecoveryMethod } from '@/ledger/caseState'
 import type { Finding } from '@/types'
@@ -77,12 +78,12 @@ export class DraftUnavailableError extends Error {}
 
 /** Ask the server to draft the letter. The server holds the API key; the browser never sees it. */
 export async function requestAiDraft(request: DraftRequest, fetchImpl: typeof fetch = fetch): Promise<DraftResponse> {
-  const response = await fetchImpl('/api/ai/draft', {
+  const response = await fetchImpl('/api/ai/draft', withWorkspace({
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'same-origin',
     body: JSON.stringify(request),
-  })
+  }))
   if (response.status === 503) throw new DraftUnavailableError('AI drafting is not configured on this server.')
   if (!response.ok) {
     // 402/429/502 carry a message written for the reviewer; anything else stays generic.

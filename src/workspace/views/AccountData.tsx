@@ -69,6 +69,8 @@ export function AccountData({ onDeleted = () => window.location.assign('/?accoun
                 <DialogPrimitive.Title className="wk-display wk-h2">Delete your account?</DialogPrimitive.Title>
                 <DialogPrimitive.Description className="wk-dim">
                   This permanently deletes your account, every audit, finding and recovery note, and your sign-in. QuickBooks and Gmail are disconnected. Download your data first if you want a copy.
+                  {user.workspace?.personal && user.workspace.memberCount > 1 ? ` Everyone you invited to ${user.workspace.name} loses access to it too.` : ''}
+                  {(user.workspaces ?? []).some((w) => !w.personal) ? ' You also leave every team workspace you were invited to; their audits stay with their owners.' : ''}
                 </DialogPrimitive.Description>
               </div>
               <DialogPrimitive.Close className="wk-panel-close" aria-label="Close">

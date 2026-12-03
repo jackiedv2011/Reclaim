@@ -3,8 +3,8 @@ import type { DatabaseSync } from 'node:sqlite'
 import { z } from 'zod'
 import { HttpError } from './http.ts'
 import type { ProjectStore } from './projectStore.ts'
-import { applyDecision, DISMISSAL_TAG_LABEL, type DismissalTag, recordEvidenceReview, reopenDecision, reopenOutcome, updateRecoveryPackage, withHistory, type CaseState, type RecoveryVerification, type VendorUpdate } from '../src/ledger/caseState.ts'
-import { approveRecovery, beginNewRequestReview, closeWithoutRecovery, fileInternalReview, recordEmailSent, recordFollowUpSent, recordHistoricalSettlement, recordVendorUpdate, reconcileRecovery, reopenRemainingBalance, setContactHold, setFollowUpAfterDays, setNextFollowUp, startRecoveryRequest, verifyRecovery } from '../src/recovery/model.ts'
+import { applyDecision, DISMISSAL_TAG_LABEL, type ApprovalRequest, type DismissalTag, recordEvidenceReview, reopenDecision, reopenOutcome, updateRecoveryPackage, withHistory, type CaseState, type RecoveryVerification, type VendorUpdate } from '../src/ledger/caseState.ts'
+import { approveRecovery, beginNewRequestReview, closeWithoutRecovery, fileInternalReview, recordEmailSent, recordFollowUpSent, recordHistoricalSettlement, recordVendorUpdate, reconcileRecovery, reopenRemainingBalance, reverseSettlement, setContactHold, setFollowUpAfterDays, setNextFollowUp, startRecoveryRequest, verifyRecovery } from '../src/recovery/model.ts'
 import { activeReturned, settlementKey, validSettlements, verifiedReturned } from '../src/recovery/financials.ts'
 import { assertRecoveryEligible, evaluateEligibility, type ClaimFinding, type RecoveryEvidence } from '../src/recovery/eligibility.ts'
 import { claimContext } from '../src/recovery/claimLinks.ts'
@@ -40,11 +40,33 @@ const commandSchema = z.object({
   commandId: z.uuid(),
   expectedRevision: z.number().int().nonnegative(),
   findingId: z.string().min(1).max(150),
-  type: z.enum(['decision', 'evidence', 'approve', 'approve_and_request', 'request', 'email_sent', 'followup_sent', 'followup_days', 'contact_hold', 'followup', 'vendor_update', 'settlement', 'historical_settlement', 'begin_new_request_review', 'close', 'file_internal_review', 'close_internal_review', 'reconcile', 'reopen', 'reopen_balance']),
+  type: z.enum(['decision', 'evidence', 'submit_for_approval', 'cancel_approval_request', 'approve', 'approve_and_request', 'request', 'email_sent', 'followup_sent', 'followup_days', 'contact_hold', 'followup', 'vendor_update', 'settlement', 'reverse_settlement', 'historical_settlement', 'begin_new_request_review', 'close', 'file_internal_review', 'close_internal_review', 'reconcile', 'reopen', 'reopen_balance']),
   input: z.unknown(),
 })
 const CLOCK_DRIFT = 600_000
+const approvalInput = z.object({ package: packageSchema, knownBeforeReclaim: z.boolean(), knownBeforeNote: text.nullable() })
 type Command = z.infer<typeof commandSchema>
+
+/**
+ * Who may do what to a case, from the workspace the command runs in
+ * (server/team.ts). One person in their own workspace may do everything, as
+ * before teams; a viewer may do nothing; a bookkeeper may prepare and send a
+ * request for approval but not approve it; with a second approver required,
+ * an approval must be of a request someone else prepared, exactly as they
+ * prepared it.
+ */
+export interface CasePolicy {
+  actorId: string
+  canWrite: boolean
+  canApprove: boolean
+  secondApprover: boolean
+}
+export const soloPolicy = (actorId: string): CasePolicy => ({ actorId, canWrite: true, canApprove: true, secondApprover: false })
+
+const sameRequest = (pending: ApprovalRequest, data: z.infer<typeof approvalInput>) =>
+  pending.subject === data.package.subject && pending.body === data.package.body && (pending.evidenceAttachment ?? null) === (data.package.evidenceAttachment ?? null) &&
+  pending.recipientEmail === data.package.recipientEmail && pending.requestedAmount === data.package.requestedAmount && pending.method === data.package.method &&
+  pending.knownBeforeReclaim === data.knownBeforeReclaim && (pending.knownBeforeNote ?? null) === (data.knownBeforeReclaim ? data.knownBeforeNote?.trim() || null : null)
 type StoredEnvironment = { records?: Array<Record<string, unknown> & { id: string }>; result?: { findings?: Array<Record<string, unknown> & { id: string }> }; caseStates?: Record<string, CaseState>; historicalFindings?: unknown[] }
 type EventRow = { command_hash: string; revision: number }
 
@@ -62,7 +84,7 @@ function parse<T>(schema: z.ZodType<T>, input: unknown): T {
 }
 
 /** Null when the command left the case exactly as it was (a repeated save): that is a success with nothing to store. */
-function applyCommand(db: DatabaseSync, userId: string, projectId: string, project: Record<string, unknown>, cmd: Command, actor: string, at: number): { project: Record<string, unknown>; sourceRefs: string[] } | null {
+function applyCommand(db: DatabaseSync, userId: string, projectId: string, project: Record<string, unknown>, cmd: Command, actor: string, at: number, policy: CasePolicy): { project: Record<string, unknown>; sourceRefs: string[] } | null {
   const env = project.environment as StoredEnvironment | undefined
   const stored = env && factFinding(env, cmd.findingId)
   if (!env || !stored) throw new HttpError(404, 'That case is not in this account.')
@@ -87,7 +109,7 @@ function applyCommand(db: DatabaseSync, userId: string, projectId: string, proje
       .get(userId, projectId, cmd.findingId, priorGeneration)
     if (send) throw new HttpError(409, 'A Gmail send is in progress or has a receipt waiting to be recorded. Check the send before changing the request.', 'gmail_receipt_pending')
   }
-  if (prior.requiresRevalidation && !internalFiling && (cmd.type === 'approve' || cmd.type === 'approve_and_request' || cmd.type === 'request')) {
+  if (prior.requiresRevalidation && !internalFiling && (cmd.type === 'approve' || cmd.type === 'approve_and_request' || cmd.type === 'request' || cmd.type === 'submit_for_approval')) {
     throw new HttpError(409, 'Revalidate the case evidence before approving or recording another request.', 'revalidation_required')
   }
   if (prior.requiresRevalidation && (cmd.type === 'followup' || cmd.type === 'followup_days')) {
@@ -141,13 +163,46 @@ function applyCommand(db: DatabaseSync, userId: string, projectId: string, proje
         next = recordEvidenceReview(prior, gate.eligible, actor, at)
         break
       }
-      case 'approve':
-      case 'approve_and_request': {
-        const data = parse(z.object({ package: packageSchema, knownBeforeReclaim: z.boolean(), knownBeforeNote: text.nullable() }), cmd.input)
-        if (prior.decision !== 'confirmed' || prior.recoveryStage !== 'confirmed') throw new Error('Review the case before approval.')
+      case 'submit_for_approval': {
+        const data = parse(approvalInput, cmd.input)
+        if (prior.decision !== 'confirmed' || prior.recoveryStage !== 'confirmed') throw new Error('Review the case before sending it for approval.')
+        if (prior.approvedAt) throw new Error('This request is already approved.')
+        if (prior.contactHold) throw new Error('Remove the vendor contact hold before sending the request for approval.')
+        const knownBeforeNote = data.knownBeforeNote?.trim() || null
+        if (data.knownBeforeReclaim && !knownBeforeNote) throw new Error('Explain how your team already knew about this issue in a disclosure note.')
         assertRecoveryEligible(finding, all, data.package.requestedAmount)
         checkNewAmount(data.package.requestedAmount)
-        const approved = approveRecovery(updateRecoveryPackage(prior, { ...data.package, evidenceAttachment: data.package.evidenceAttachment ?? null, requestedResolution: data.package.method }), { at, knownBeforeReclaim: data.knownBeforeReclaim, knownBeforeNote: data.knownBeforeNote })
+        const request: ApprovalRequest = {
+          subject: data.package.subject, body: data.package.body, evidenceAttachment: data.package.evidenceAttachment ?? null, recipientEmail: data.package.recipientEmail,
+          requestedAmount: data.package.requestedAmount, method: data.package.method, knownBeforeReclaim: data.knownBeforeReclaim, knownBeforeNote: data.knownBeforeReclaim ? knownBeforeNote : null,
+          preparedBy: actor, preparedById: policy.actorId, preparedAt: at,
+        }
+        next = { ...updateRecoveryPackage(prior, { ...data.package, evidenceAttachment: request.evidenceAttachment, requestedResolution: data.package.method }), approvalRequest: request, approvalReturned: null }
+        break
+      }
+      case 'cancel_approval_request': {
+        const data = parse(z.object({ note: text.max(1000).nullable().optional() }), cmd.input)
+        const pending = prior.approvalRequest
+        if (!pending) throw new Error('Nothing on this case is waiting for approval.')
+        const ownRequest = pending.preparedById === policy.actorId
+        if (!ownRequest && !policy.canApprove) throw new HttpError(403, 'Only the person who prepared this request, the owner or an admin can take it back.', 'forbidden')
+        next = { ...prior, approvalRequest: null, approvalReturned: ownRequest ? prior.approvalReturned ?? null : { by: actor, at, note: data.note?.trim() || null } }
+        break
+      }
+      case 'approve':
+      case 'approve_and_request': {
+        const data = parse(approvalInput, cmd.input)
+        if (!policy.canApprove) throw new HttpError(403, 'Only the owner or an admin can approve a request. Send it for approval instead.', 'approval_not_allowed')
+        if (prior.decision !== 'confirmed' || prior.recoveryStage !== 'confirmed') throw new Error('Review the case before approval.')
+        if (policy.secondApprover) {
+          const pending = prior.approvalRequest
+          if (!pending) throw new HttpError(409, 'This workspace needs a second person to approve. Send the request for approval first.', 'approval_request_required')
+          if (pending.preparedById === policy.actorId) throw new HttpError(403, 'Someone other than the person who prepared this request must approve it.', 'separation_of_duties')
+          if (!sameRequest(pending, data)) throw new HttpError(409, 'The request changed after it was sent for approval. Send the new version for approval first.', 'approval_request_changed')
+        }
+        assertRecoveryEligible(finding, all, data.package.requestedAmount)
+        checkNewAmount(data.package.requestedAmount)
+        const approved = { ...approveRecovery(updateRecoveryPackage(prior, { ...data.package, evidenceAttachment: data.package.evidenceAttachment ?? null, requestedResolution: data.package.method }), { at, knownBeforeReclaim: data.knownBeforeReclaim, knownBeforeNote: data.knownBeforeNote }), approvedBy: actor, approvalRequest: null, approvalReturned: null }
         next = cmd.type === 'approve_and_request' ? startRecoveryRequest(approved, data.package.requestedAmount, at, finding.dollarImpact) : approved
         break
       }
@@ -211,6 +266,11 @@ function applyCommand(db: DatabaseSync, userId: string, projectId: string, proje
         next = verifyRecovery(prior, { ...data, settledAt: notAhead(data.settledAt), supportedAmount: gate.potentialAmountMinor === null ? undefined : gate.potentialAmountMinor / 100 }, at)
         break
       }
+      case 'reverse_settlement': {
+        const data = parse(z.object({ key: text.min(1).max(LIMITS.text), reason: z.enum(['bounced', 'recalled', 'credit_reversed', 'other']), at: z.number().finite().positive(), reference: text.min(1).max(LIMITS.reference), note: text.max(LIMITS.text).nullable().optional() }), cmd.input)
+        next = reverseSettlement(prior, { ...data, at: notAhead(data.at) }, at)
+        break
+      }
       case 'historical_settlement': {
         const data = parse(settlementSchema.extend({ generation: z.number().int().positive() }), cmd.input)
         data.settledAt = notAhead(data.settledAt)
@@ -254,6 +314,8 @@ function applyCommand(db: DatabaseSync, userId: string, projectId: string, proje
     if (error instanceof HttpError) throw error
     throw new HttpError(409, error instanceof Error ? error.message : 'Invalid case transition.', 'invalid_transition')
   }
+  // A request waiting for approval is about the case as it stood; new evidence or a changed review takes it back.
+  if (next.approvalRequest && (cmd.type === 'evidence' || next.decision !== 'confirmed' || next.recoveryStage !== 'confirmed' || Boolean(next.approvedAt))) next = { ...next, approvalRequest: null }
   const changed = JSON.stringify(next) !== JSON.stringify(prior) || Boolean(revisedFinding)
   if (!changed) return null
   const nextState = withHistory(prior, next, actor, internal)
@@ -315,8 +377,9 @@ export class CaseCommands {
     return count
   }
 
-  execute(userId: string, actor: string, projectId: string, untrusted: unknown): { revision: number; project: Record<string, unknown>; replayed: boolean } {
+  execute(userId: string, actor: string, projectId: string, untrusted: unknown, policy: CasePolicy = soloPolicy(actor)): { revision: number; project: Record<string, unknown>; replayed: boolean } {
     const cmd = parse(commandSchema, untrusted)
+    if (!policy.canWrite) throw new HttpError(403, 'You can look at this workspace but not change it. Ask its owner for edit access.', 'forbidden')
     const hash = createHash('sha256').update(JSON.stringify(cmd)).digest('hex')
     this.db.exec('BEGIN IMMEDIATE')
     try {
@@ -331,7 +394,7 @@ export class CaseCommands {
       const revision = this.projects.revision(userId, projectId)
       if (!project || revision === null) throw new HttpError(404, 'That project is not in this account.')
       if (cmd.expectedRevision !== revision) throw new HttpError(409, 'This project changed on another device. Reload and review the newer version before retrying.', 'revision_conflict', { revision: String(revision) })
-      const result = applyCommand(this.db, userId, projectId, project, cmd, actor, Date.now())
+      const result = applyCommand(this.db, userId, projectId, project, cmd, actor, Date.now(), policy)
       // Saving the same thing twice is a success; there is nothing new to store or log.
       if (!result) {
         this.db.exec('COMMIT')

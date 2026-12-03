@@ -17,6 +17,7 @@ import { CountUp } from './CountUp'
 import { findingReference } from './findingText'
 import { formatCauseValue } from './amounts'
 import { CoverageNote } from './CoverageNote'
+import { uploadPatterns } from '../prevention'
 
 interface DashboardProps {
   env: LedgerEnvironment
@@ -27,6 +28,8 @@ interface DashboardProps {
   onSeeFindingsKind: (kind: 'recoverable' | 'review' | 'opportunity') => void
   onSearchFindings: (query: string) => void
   onNavigate: (mode: WorkspaceMode) => void
+  /** Opens the file picker for another file in this audit; absent where adding is not allowed. */
+  onAddRecords?: () => void
 }
 
 const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
@@ -57,7 +60,7 @@ function eventIcon(event: CaseEvent): { icon: typeof Clock; tone: StatusTone } {
   return { icon: Clock, tone: 'neutral' }
 }
 
-export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindings, onSeeFindingsKind, onSearchFindings, onNavigate }: DashboardProps) {
+export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindings, onSeeFindingsKind, onSearchFindings, onNavigate, onAddRecords }: DashboardProps) {
   const { prefs } = usePreferences()
   const money = useHeadlineMoney()
   const moneyOf = (o: Pick<Opportunity, 'finding'>, value: number) => money(value, exposureCurrencyOf(o.finding))
@@ -118,6 +121,7 @@ export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindin
   const commitments = vendorCommitments(env)
   const aging = recoveryAging(env, now).filter((bucket) => bucket.count > 0)
   const confirmedCauses = recordedRootCauses(env)
+  const patterns = uploadPatterns(env)
   const latestReturns = recentReturns(env).slice(0, 3)
 
   // Recovery work that is waiting on the customer, soonest due first; internal reviews after.
@@ -135,7 +139,7 @@ export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindin
     .slice(0, 6)
 
   const shown = prefs.sections.filter((s) => s.visible).map((s) => s.id)
-  const wide: OverviewSectionId[] = ['tasks', 'next', 'types', 'activity']
+  const wide: OverviewSectionId[] = ['tasks', 'next', 'types', 'prevent', 'activity']
   const side: OverviewSectionId[] = ['pipeline', 'vendors']
 
   const sections: Record<OverviewSectionId, () => React.ReactNode> = {
@@ -341,6 +345,88 @@ export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindin
               </dl>
             </div>
           ) : null}
+        </section>
+      )
+    },
+
+    prevent: () => {
+      const uploadCount = patterns.uploads.length
+      if (uploadCount === 0 || (uploadCount < 2 && !all.length)) return null
+      const first = patterns.uploads[0]
+      const latest = patterns.latest!
+      const redact = !entitlements.limits.advancedReports
+      const warnings = patterns.earlyWarnings.slice(0, 4)
+      const repeats = patterns.repeatVendors.slice(0, 5)
+      const nothingRepeats = !patterns.repeatVendors.length && !patterns.repeatTypes.length
+      const byVendor = (
+        <>
+          {warnings.length ? (
+            <div className="wk-panelcard-body wk-stack" data-testid="prevent-warnings">
+              <h3 className="wk-subhead">New in {latest.label}, from vendors flagged before</h3>
+              <div className="wk-queue">
+                {warnings.map((w, i) => {
+                  const locked = redact || !visible.has(w.findingId)
+                  return (
+                    <button key={redact ? i : w.findingId} type="button" className="wk-queue-row" data-locked={locked || undefined} onClick={locked ? undefined : () => onOpenCase(w.findingId)} aria-label={locked ? `${w.typeLabel}, part of Growth and Flat` : `${w.vendor}, ${w.typeLabel}, ${money(w.amount, w.currency)}, flagged in an earlier upload`}>
+                      <span className="wk-queue-main">
+                        <strong>{locked ? w.typeLabel : w.vendor}</strong>
+                        <span><em>{locked ? null : `${w.typeLabel} · `}{w.confirmedBefore ? 'Confirmed as a mistake before' : w.earlierUploads === 1 ? 'Flagged before' : `Flagged in ${w.earlierUploads} earlier uploads`}</em></span>
+                      </span>
+                      <span className="wk-queue-amount">{locked ? REDACTED_MONEY : money(w.amount, w.currency)}</span>
+                      <span className="wk-queue-go">{locked ? <Lock aria-hidden="true" /> : <>Review<ArrowRight aria-hidden="true" /></>}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ) : null}
+          {repeats.length ? (
+            <div className="wk-panelcard-body wk-stack" data-testid="prevent-vendors">
+              <h3 className="wk-subhead">Vendors flagged in more than one upload</h3>
+              <div className="wk-bars">
+                {repeats.map((v, i) => (
+                  <button type="button" className="wk-bars-row" key={redact ? i : v.vendor} onClick={redact ? undefined : () => onSearchFindings(v.vendor)}>
+                    <span><em>{redact ? REDACTED_VENDOR : v.vendor}</em></span>
+                    <strong>{v.uploads} of {uploadCount} uploads</strong>
+                    <span className="wk-bars-track"><i style={{ width: `${(v.uploads / uploadCount) * 100}%` }} /></span>
+                    <small>{v.findings} {plural(v.findings, 'finding')} · {v.types.join(', ')}{v.flagged !== null && !redact ? ` · ${money(v.flagged)} flagged` : ''}{v.inLatest ? ' · again in the latest' : ''}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </>
+      )
+      return (
+        <section className="wk-panelcard" aria-labelledby="ov-prevent" key="prevent" data-testid="overview-prevent">
+          <div className="wk-panelcard-head">
+            <div>
+              <h2 id="ov-prevent">Where mistakes keep starting</h2>
+              <p>{uploadCount < 2 ? 'Which vendors and mistakes come back from one upload to the next' : uploadCount === 2 ? `Comparing 2 uploads: ${first.label}, then ${latest.label}` : `Comparing ${uploadCount} uploads, from ${first.label} to ${latest.label}`}</p>
+            </div>
+          </div>
+          {uploadCount < 2 ? (
+            <div className="wk-queue-empty" data-testid="prevent-one-upload">
+              <p>This audit has one upload so far. Add the next month’s payments to it, and this shows which vendors and kinds of mistake come back, so the cause can be fixed where it starts.</p>
+              {onAddRecords ? <button type="button" className="wk-btn" data-variant="outline" data-size="sm" onClick={onAddRecords}>Add next month’s payments</button> : null}
+            </div>
+          ) : nothingRepeats ? (
+            <div className="wk-queue-empty" data-testid="prevent-none">
+              <p>No vendor or kind of mistake has come up in more than one upload. Each upload’s findings were new ones.</p>
+            </div>
+          ) : (
+            <>
+              {warnings.length || repeats.length ? (redact ? <Locked title="Repeat vendors are part of Growth and Flat" note="Which vendors keep coming back, and what is new from them in your latest upload.">{byVendor}</Locked> : byVendor) : null}
+              {patterns.repeatTypes.length ? (
+                <div className="wk-panelcard-body wk-subsection wk-stack" data-testid="prevent-types">
+                  <h3 className="wk-subhead">Mistakes that came back</h3>
+                  <dl className="wk-kv">
+                    {patterns.repeatTypes.map((t) => <div key={t.type}><dt>{t.label}</dt><dd>{t.uploads} of {uploadCount} uploads · {t.findings} {plural(t.findings, 'finding')}</dd></div>)}
+                  </dl>
+                </div>
+              ) : null}
+            </>
+          )}
         </section>
       )
     },

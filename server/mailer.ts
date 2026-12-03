@@ -37,6 +37,29 @@ export class DevMailer implements Mailer {
   }
 }
 
+/** Domains reserved for testing (RFC 2606/6761): no real inbox can exist there. */
+const RESERVED_TEST_DOMAIN = /\.(test|example|invalid|localhost)$/i
+
+/**
+ * Away from production, mail for a reserved test address (`someone@reclaim.test`)
+ * goes to the dev mailbox instead of the real provider, so testing an invite or
+ * a sign-up locally never sends mail that bounces back to the sender's inbox.
+ */
+export class TestAddressMailer implements Mailer {
+  readonly kind: Mailer['kind']
+  private readonly real: Mailer
+  private readonly dev: DevMailer
+  constructor(real: Mailer, dev: DevMailer) {
+    this.real = real
+    this.dev = dev
+    this.kind = real.kind
+  }
+  send(mail: OutgoingMail): Promise<void> {
+    const domain = mail.to.trim().split('@').pop() ?? ''
+    return RESERVED_TEST_DOMAIN.test(domain) ? this.dev.send(mail) : this.real.send(mail)
+  }
+}
+
 /** Resend (https://resend.com) over plain HTTPS. The API key comes from the environment and is never logged. */
 export class ResendMailer implements Mailer {
   readonly kind = 'resend' as const

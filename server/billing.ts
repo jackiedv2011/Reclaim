@@ -715,6 +715,8 @@ interface Settlement {
   reference: string
   settledAt: number
   appliedToBill?: string
+  /** Set when the return bounced or was reversed (src/ledger/caseState.ts). */
+  reversal?: unknown
 }
 
 /**
@@ -727,6 +729,8 @@ export function validSettlements(state: { recoverySettlements?: Settlement[] | n
   return (Array.isArray(all) ? all : []).filter(
     (e) =>
       !!e &&
+      // A return that bounced or was reversed is history, not money back.
+      !e.reversal &&
       typeof e.amount === 'number' &&
       Number.isFinite(e.amount) &&
       e.amount > 0 &&

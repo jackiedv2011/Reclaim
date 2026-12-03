@@ -6,7 +6,7 @@ import { openDatabase } from './db.ts'
 import { DevMailer } from './mailer.ts'
 import { ProjectStore } from './projectStore.ts'
 import { authorizedProject } from './testProject.ts'
-import { ApprovalService } from './approvals.ts'
+import { ApprovalService, originMayPropose, ProposalPayloadSchema } from './approvals.ts'
 import { createSealer } from './sealedJson.ts'
 import { PERMISSIONS, tenantForUser, type TenantContext } from './tenant.ts'
 
@@ -185,5 +185,14 @@ describe('approval queue', () => {
     expect((await caseState(c, findingId)).recoveryFollowUps ?? []).toHaveLength(0)
     seedRequested(user.id, 'sample1', 'sample')
     expect((await c.post('/api/approvals', { projectId: 'sample1', findingId: 'exact_duplicate-sample1', reason: 'due', sourceRefs: [], payload: followUp })).body.code).toBe('sample_outreach_disabled')
+  })
+})
+
+describe('who may propose that a return came undone', () => {
+  const reversal = ProposalPayloadSchema.parse({ kind: 'case_command', command: 'reverse_settlement', input: { key: 'refund|chk-1|', reason: 'bounced', at: 1, reference: 'Returned item RI-1' } })
+  it('is a person or the return matcher, never supplier text, a model or a document', () => {
+    expect(originMayPropose('user', reversal)).toBe(true)
+    expect(originMayPropose('return_match', reversal)).toBe(true)
+    for (const origin of ['ai', 'inbound', 'document', 'job'] as const) expect(originMayPropose(origin, reversal)).toBe(false)
   })
 })
