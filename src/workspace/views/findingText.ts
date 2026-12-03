@@ -15,8 +15,8 @@ export function findingReference(finding: Finding): string {
 }
 
 /** The one next step a finding offers. "Start recovery" never appears on an ineligible finding. */
-export function nextActionLabel(finding: Finding, eligible: boolean): string {
-  if (eligible) return 'Approve the request to the vendor'
+export function nextActionLabel(finding: Finding, eligible: boolean, mayApprove = true): string {
+  if (eligible) return mayApprove ? 'Approve the request to the vendor' : 'Send the request to the vendor for approval'
   if (finding.classification === 'preventive_security') return 'Check the new bank details with the vendor'
   if (finding.classification === 'future_savings') return 'Decide if this is worth fixing'
   if (finding.type === 'exact_duplicate' || finding.type === 'near_duplicate') return 'Answer the evidence questions'

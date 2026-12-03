@@ -1,3 +1,4 @@
+import { withWorkspace } from '@/lib/workspace'
 import type { QuickBooksFacts } from '../../server/quickbooksFacts.ts'
 
 /**
@@ -21,7 +22,7 @@ export interface QuickBooksStatus {
 export const QUICKBOOKS_CONNECT_URL = '/api/integrations/quickbooks/connect'
 
 async function call(path: string, method: 'GET' | 'POST' = 'GET', payload: Record<string, unknown> = {}): Promise<{ status: number; body: Record<string, unknown> | null }> {
-  const res = await fetch(path, { method, credentials: 'same-origin', headers: method === 'POST' ? { 'Content-Type': 'application/json' } : undefined, body: method === 'POST' ? JSON.stringify(payload) : undefined })
+  const res = await fetch(path, withWorkspace({ method, credentials: 'same-origin', headers: method === 'POST' ? { 'Content-Type': 'application/json' } : undefined, body: method === 'POST' ? JSON.stringify(payload) : undefined }))
   const text = await res.text()
   try {
     return { status: res.status, body: text ? (JSON.parse(text) as Record<string, unknown>) : null }

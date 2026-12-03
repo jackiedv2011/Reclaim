@@ -1,4 +1,4 @@
-import { markRecoveryRequested, recordRecoveryOutcome, type ArchivedRequest, type CaseState, type RecoveryMethod, type RecoveryVerification, type SentEmail, type VendorUpdate } from '../ledger/caseState.ts'
+import { markRecoveryRequested, recordRecoveryOutcome, REVERSAL_REASON_LABEL, type ArchivedRequest, type CaseState, type RecoveryMethod, type RecoveryVerification, type ReversalReason, type SentEmail, type VendorUpdate } from '../ledger/caseState.ts'
 import { normalizeVendor } from '../lib/format.ts'
 import type { APRecord, Finding } from '../types.ts'
 import { latestVendorPosition, VENDOR_STATUS } from './vendorStatus.ts'
@@ -244,6 +244,7 @@ export function verifyRecovery(state: CaseState, input: SettlementInput, now = D
   const recorded = settlementsOf(state)
   const replacing = input.replaces === undefined ? -1 : recorded.findIndex((entry) => (entry.requestGeneration ?? 1) === generation && settlementKey(entry) === input.replaces)
   if (input.replaces !== undefined && replacing < 0) throw new Error('That return is no longer on this case.')
+  if (replacing >= 0 && recorded[replacing].reversal) throw new Error('A reversed return stays on the case as history and can’t be corrected.')
   const prior = recorded.filter((_, index) => index !== replacing)
   // Everything below is judged as if the entry being corrected had never been recorded.
   const base: CaseState = replacing < 0 ? state : { ...state, recoverySettlements: prior, recoveryVerification: prior.at(-1) ?? null }
@@ -257,9 +258,9 @@ export function verifyRecovery(state: CaseState, input: SettlementInput, now = D
   const remainingCents = Math.round(requested * 100) - Math.round(alreadyReturned * 100)
   const reference = input.reference.trim()
   const appliedToBill = input.appliedToBill?.trim()
-  if (prior.some((entry) => settlementKey(entry) === settlementKey({ method: input.method, reference, appliedToBill }))) {
-    throw new Error('This settlement reference was already recorded.')
-  }
+  const same = prior.find((entry) => settlementKey(entry) === settlementKey({ method: input.method, reference, appliedToBill }))
+  if (same?.reversal) throw new Error('That reference belongs to a return marked reversed. If the same payment came in again, add something to tell them apart, such as “-redeposit”.')
+  if (same) throw new Error('This settlement reference was already recorded.')
   const { amount } = input
   if (!isWholeCents(amount)) throw new Error('Settled amount must be recorded in whole cents.')
   const receivedCents = Math.round(amount * 100)
@@ -314,6 +315,52 @@ export function recordHistoricalSettlement(state: CaseState, generation: number,
   if (supportedAmount !== undefined && ['confirmed', 'requested'].includes(state.recoveryStage ?? '') && Math.round(((state.requestedAmount ?? 0) - activeReturned(state)) * 100) > Math.round((supportedAmount - total) * 100)) {
     return { ...next, approvedAt: state.recoveryStage === 'confirmed' ? null : state.approvedAt, contactHold: 'Earlier request received a return; review the supported balance before further contact.', nextFollowUpAt: null }
   }
+  return next
+}
+
+export interface ReversalInput {
+  /** The return that came undone, by settlementKey. */
+  key: string
+  reason: ReversalReason
+  /** When it came undone. */
+  at: number
+  /** Where it shows: a bank return item, the vendor's notice or statement line. */
+  reference: string
+  note?: string | null
+}
+
+/**
+ * A recorded return came undone: the refund bounced or was recalled, or the
+ * vendor took the credit back. The entry stays on the case, marked reversed,
+ * and stops counting as money back. A request that was closed as paid opens
+ * again for what is now unpaid, with a follow-up due, and its reconciliation
+ * is cleared so the books are checked again.
+ */
+export function reverseSettlement(state: CaseState, input: ReversalInput, now = Date.now()): CaseState {
+  const recorded = settlementsOf(state)
+  const index = recorded.findIndex((entry) => settlementKey(entry) === input.key && !entry.reversal)
+  if (index < 0) throw new Error('That return is no longer on this case, or it was already marked reversed.')
+  if (!(input.reason in REVERSAL_REASON_LABEL)) throw new Error('Choose what happened to the return.')
+  const entry = recorded[index]
+  if ((input.reason === 'bounced' || input.reason === 'recalled') && entry.method !== 'refund') throw new Error('Only a cash refund can bounce or be recalled. For a credit or offset, choose “The vendor reversed the credit”.')
+  const reference = input.reference.trim()
+  if (!reference) throw new Error('Say where the reversal shows, such as the bank’s return notice or the vendor’s statement.')
+  if (!Number.isFinite(input.at) || input.at <= 0) throw new Error('Enter the date the return came undone.')
+  if (input.at > now + CLOCK_SLACK) throw new Error('A reversal cannot be dated in the future.')
+  if (input.at < startOfDay(entry.settledAt)) throw new Error('A return can’t come undone before it arrived.')
+  const reversed: RecoveryVerification = { ...entry, reversal: { reason: input.reason, at: input.at, reference, note: input.note?.trim() || null, recordedAt: now } }
+  const settlements = recorded.map((item, i) => (i === index ? reversed : item))
+  const counted = settlements.filter((item) => !item.reversal)
+  const base: CaseState = { ...state, recoverySettlements: settlements, recoveryVerification: counted.at(-1) ?? null }
+  const total = verifiedReturned(base)
+  const next: CaseState = { ...base, recoveredAmount: total > 0 ? total : null, recoveredVia: counted.at(-1)?.method ?? null }
+  // A return on an earlier, archived request changes only the totals.
+  if ((entry.requestGeneration ?? 1) !== (state.activeRequestGeneration ?? 1)) return next
+  const unpaidCents = Math.round((state.requestedAmount ?? 0) * 100) - Math.round(activeReturned(next) * 100)
+  if (state.recoveryStage === 'recovered' && unpaidCents > 0) {
+    return { ...next, recoveryStage: 'requested', recoveryResolvedAt: null, recoveryOutcomeNote: counted.at(-1)?.reference ?? null, reconciledAt: null, nextFollowUpAt: now }
+  }
+  if (state.recoveryStage === 'requested') return { ...next, nextFollowUpAt: state.nextFollowUpAt && state.nextFollowUpAt < now ? state.nextFollowUpAt : now }
   return next
 }
 
@@ -389,6 +436,7 @@ export function recoveryNextAction(state: CaseState, now = Date.now(), internal 
   if (state.recoveryStage === 'confirmed') {
     if (internal) return { label: 'File internal note', detail: 'Review the investigation note and record it for your team.' }
     if (state.contactHold) return { label: 'Contact on hold', detail: state.contactHold }
+    if (!state.approvedAt && state.approvalRequest) return { label: 'Waiting for approval', detail: `${state.approvalRequest.preparedBy} sent the request for approval. An owner or admin approves it or sends it back.` }
     if (!state.approvedAt) return { label: 'Approve recovery', detail: 'Review the evidence, amount, recipient and proposed request.' }
     return { label: 'Send the request', detail: 'Copy the approved draft into your email, then record that you sent it.' }
   }

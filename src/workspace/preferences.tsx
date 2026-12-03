@@ -9,7 +9,7 @@ import { formatMoney } from './money'
  */
 export type Density = 'comfortable' | 'compact'
 export type Accent = 'green' | 'blue' | 'pink' | 'orange' | 'purple' | 'mono'
-export type OverviewSectionId = 'totals' | 'tasks' | 'next' | 'pipeline' | 'types' | 'vendors' | 'activity'
+export type OverviewSectionId = 'totals' | 'tasks' | 'next' | 'pipeline' | 'types' | 'prevent' | 'vendors' | 'activity'
 
 export interface OverviewSection {
   id: OverviewSectionId
@@ -40,6 +40,7 @@ export const SECTION_LABEL: Record<OverviewSectionId, { title: string; detail: s
   next: { title: 'Up next', detail: 'The findings worth your time first, largest first' },
   pipeline: { title: 'Recovery progress', detail: 'Where confirmed money has got to' },
   types: { title: 'By finding type', detail: 'Which checks caught the money' },
+  prevent: { title: 'Where mistakes keep starting', detail: 'Vendors and checks that come back from one upload to the next' },
   vendors: { title: 'Top vendors', detail: 'Vendors with the most money in play' },
   activity: { title: 'Recent activity', detail: 'Decisions, requests and money back' },
 }
@@ -55,6 +56,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
     { id: 'next', visible: true },
     { id: 'pipeline', visible: true },
     { id: 'types', visible: true },
+    { id: 'prevent', visible: true },
     { id: 'vendors', visible: true },
     { id: 'activity', visible: true },
   ],

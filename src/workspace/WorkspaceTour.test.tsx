@@ -36,6 +36,23 @@ function Harness() {
 
 const title = () => screen.getByRole('dialog').querySelector('h2')?.textContent
 const settle = async (ms = 3000) => { for (let t = 0; t < ms; t += 100) await act(async () => { vi.advanceTimersByTime(100) }) }
+const offer = () => screen.queryByRole('region', { name: 'Want a quick tour of the rest?' })
+
+/** A first finding opened and closed again: the moment the tour is offered. */
+async function openAFindingAndComeBack() {
+  fireEvent.click(screen.getByRole('button', { name: 'Review Acme' }))
+  await settle(800)
+  fireEvent.click(screen.getByRole('button', { name: 'dashboard' }))
+  await settle(800)
+}
+
+/** Render, look at a first finding, and take the tour from the offer. */
+async function startFromOffer() {
+  render(<Harness />)
+  await openAFindingAndComeBack()
+  fireEvent.click(screen.getByRole('button', { name: 'Take the tour' }))
+  await settle(300)
+}
 
 describe('Dashboard tour', () => {
   const realRect = Element.prototype.getBoundingClientRect
@@ -46,12 +63,41 @@ describe('Dashboard tour', () => {
     Element.prototype.getBoundingClientRect = () => ({ top: 100, left: 100, width: 120, height: 32, right: 220, bottom: 132, x: 100, y: 100, toJSON: () => ({}) })
     Element.prototype.scrollIntoView = () => {}
   })
-  afterEach(() => { Element.prototype.getBoundingClientRect = realRect; vi.useRealTimers() })
+  afterEach(() => { Element.prototype.getBoundingClientRect = realRect; vi.useRealTimers(); window.localStorage.clear() })
 
-  it('opens once for a new account, waits for real clicks, and walks into a finding', async () => {
+  it('never opens over a first look: after a first finding it is offered in a corner card that blocks nothing', async () => {
     auth.user = user(null)
     render(<Harness />)
+    await settle(2000)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(offer()).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Review Acme' }))
+    await settle(2000)
+    // Not while the finding is open, either.
+    expect(offer()).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'dashboard' }))
     await settle(800)
+    expect(offer()).not.toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    // The page underneath still works.
+    fireEvent.click(screen.getByRole('button', { name: 'findings' }))
+    expect(screen.getByText('Search findings')).toBeInTheDocument()
+  })
+
+  it('"Not now" puts the offer away and records it on the account', async () => {
+    auth.user = user(null)
+    render(<Harness />)
+    await openAFindingAndComeBack()
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }))
+    expect(offer()).toBeNull()
+    expect(auth.markTourSeen).toHaveBeenCalledTimes(1)
+  })
+
+  it('opens from the offer, waits for real clicks, and walks into a finding', async () => {
+    auth.user = user(null)
+    await startFromOffer()
     expect(title()).toBe('Welcome to Reclaim')
     fireEvent.click(screen.getByRole('button', { name: 'Start the tour' }))
     await settle(500)
@@ -70,8 +116,7 @@ describe('Dashboard tour', () => {
 
   it('Skip section jumps to the next part of the tour', async () => {
     auth.user = user(null)
-    render(<Harness />)
-    await settle(800)
+    await startFromOffer()
     fireEvent.click(screen.getByRole('button', { name: 'Start the tour' }))
     await settle(500)
     expect(screen.getByRole('dialog')).toHaveTextContent('Overview · 1 of')
@@ -88,8 +133,7 @@ describe('Dashboard tour', () => {
 
   it('Skip tour closes it and records it on the account', async () => {
     auth.user = user(null)
-    render(<Harness />)
-    await settle(800)
+    await startFromOffer()
     fireEvent.click(screen.getByRole('button', { name: 'Skip tour' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(auth.markTourSeen).toHaveBeenCalledTimes(1)
@@ -98,8 +142,10 @@ describe('Dashboard tour', () => {
   it('never opens by itself for an account that has already seen it, but Settings can replay it', async () => {
     auth.user = user(Date.now())
     render(<Harness />)
+    await openAFindingAndComeBack()
     await settle(2000)
     expect(screen.queryByRole('dialog')).toBeNull()
+    expect(offer()).toBeNull()
     await act(async () => { window.dispatchEvent(new Event('reclaim:tour')) })
     expect(title()).toBe('Welcome to Reclaim')
   })

@@ -407,7 +407,7 @@ describe('onboarding and plans', () => {
     expect(screen.queryByTestId('onboarding')).not.toBeInTheDocument()
   })
 
-  it('someone who arrives for the sample sees its results first; onboarding waits for their next visit', async () => {
+  it('someone who arrives for the sample sees its results first; onboarding waits until there is nothing to look at', async () => {
     const finn = { ...carol, firstName: 'Finn', email: 'finn@example.com' }
     await registerViaApi(finn)
     mountWorkspace('/audit?entry=sample')
@@ -417,7 +417,15 @@ describe('onboarding and plans', () => {
     await screen.findByRole('heading', { name: 'Up next' })
     expect(screen.queryByTestId('onboarding')).not.toBeInTheDocument()
 
+    // A reload keeps the sample, and onboarding still stays out of the way.
     cleanup()
+    mountWorkspace()
+    await screen.findByRole('heading', { name: 'Up next' })
+    expect(screen.queryByTestId('onboarding')).not.toBeInTheDocument()
+
+    // A new tab with nothing to look at: now it is the way in.
+    cleanup()
+    for (const key of Object.keys(window.sessionStorage)) if (key.includes('reclaim.sample-session')) window.sessionStorage.removeItem(key)
     mountWorkspace()
     await screen.findByTestId('onboarding')
   })

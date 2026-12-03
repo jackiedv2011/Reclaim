@@ -1,8 +1,9 @@
 import { evaluateEligibility, type ClaimFinding, type SupplierContact } from '@/recovery/eligibility'
 import { LIMITS, validEmail } from '@/recovery/validation'
+import { validSettlements } from '@/recovery/financials'
 import { projectSync } from '@/ledger/projectSync'
 import { useEffect, useMemo, useState } from 'react'
-import { CircleCheck, Copy, Download, Lightbulb, PauseCircle, Sparkles } from 'lucide-react'
+import { CircleCheck, Clock3, Copy, Download, Lightbulb, PauseCircle, Sparkles, Undo2 } from 'lucide-react'
 import { formatCurrency } from '@/lib/format'
 import { billName, generateLetter } from '@/lib/letters'
 import type { SenderProfile } from '@/lib/senderProfile'
@@ -18,6 +19,22 @@ const METHOD_LABEL: Record<RecoveryMethod, string> = {
   credit: 'Account credit',
   offset: 'Offset against our next payment',
 }
+
+/**
+ * What the signed-in person may do with a request in this workspace
+ * (server/team.ts). The server checks it again; this only decides which
+ * buttons to show.
+ */
+export interface ApprovalRole {
+  canApprove: boolean
+  /** Someone other than the preparer must approve. */
+  secondApprover: boolean
+  userId: string | null
+  /** More than one person works in the workspace, so the case says who approved. */
+  team: boolean
+}
+const SOLO: ApprovalRole = { canApprove: true, secondApprover: false, userId: null, team: false }
+const shortDate = (ts: number) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(ts))
 
 export interface RequestPackage {
   subject: string
@@ -55,6 +72,9 @@ export function RecoveryRequestPanel({
   onContactHold,
   recommendation,
   sample = false,
+  approval = SOLO,
+  onSubmitForApproval,
+  onCancelApprovalRequest,
 }: {
   finding: ClaimFinding
   suggestedContact?: SupplierContact
@@ -70,9 +90,14 @@ export function RecoveryRequestPanel({
   onContactHold: (reason: string | null) => void
   recommendation?: { method: RecoveryMethod; reason: string }
   sample?: boolean
+  approval?: ApprovalRole
+  /** A bookkeeper (or anyone, when a second approver is required) sends the request to be approved. */
+  onSubmitForApproval?: (pkg: RequestPackage, knownBeforeReclaim: boolean, knownBeforeNote: string | null) => void
+  /** The preparer takes it back, or an approver sends it back with a note. */
+  onCancelApprovalRequest?: (note: string | null) => void
 }) {
   const gate = evaluateEligibility(finding)
-  const previousReturned = (state.recoverySettlements ?? (state.recoveryVerification ? [state.recoveryVerification] : []))
+  const previousReturned = validSettlements(state)
     .filter((entry) => (entry.requestGeneration ?? 1) !== (state.activeRequestGeneration ?? 1))
     .reduce((sum, entry) => sum + entry.amount, 0)
   const supportedAmount = Math.max(0, Math.round((gate.potentialAmountMinor ?? 0) - previousReturned * 100) / 100)
@@ -91,9 +116,12 @@ export function RecoveryRequestPanel({
   const [context, setContext] = useState('')
   const contact = suggestedContact
   const [recipientEmail, setRecipientEmail] = useState(state.recoveryRecipientEmail ?? contact?.email ?? '')
-  const [recipientConfirmed, setRecipientConfirmed] = useState(Boolean(state.approvedAt && state.recoveryRecipientEmail))
-  const [knownBeforeReclaim, setKnownBeforeReclaim] = useState<boolean | null>(state.knownBeforeReclaim ?? null)
-  const [knownBeforeNote, setKnownBeforeNote] = useState(state.knownBeforeNote ?? '')
+  const [recipientConfirmed, setRecipientConfirmed] = useState(Boolean((state.approvedAt || state.approvalRequest) && state.recoveryRecipientEmail))
+  // A request sent for approval carries the preparer's answers, so the approver sees exactly what they said.
+  const [knownBeforeReclaim, setKnownBeforeReclaim] = useState<boolean | null>(state.knownBeforeReclaim ?? state.approvalRequest?.knownBeforeReclaim ?? null)
+  const [knownBeforeNote, setKnownBeforeNote] = useState(state.knownBeforeNote ?? state.approvalRequest?.knownBeforeNote ?? '')
+  const [sendBackOpen, setSendBackOpen] = useState(false)
+  const [sendBackNote, setSendBackNote] = useState('')
   const [holdOpen, setHoldOpen] = useState(Boolean(state.contactHold))
   const [holdReason, setHoldReason] = useState(state.contactHold ?? '')
   const [drafting, setDrafting] = useState(false)
@@ -141,6 +169,15 @@ export function RecoveryRequestPanel({
     (state.knownBeforeNote ?? null) === disclosureNote &&
     recipientConfirmed && !state.contactHold
   const disclosureMissing = knownBeforeReclaim === null || (knownBeforeReclaim === true && !knownBeforeNote.trim())
+  const pending = state.approvalRequest ?? null
+  const pendingMine = Boolean(pending && approval.userId && pending.preparedById === approval.userId)
+  const pendingForCurrent = Boolean(pending) &&
+    pending!.subject === pkg.subject && pending!.body === pkg.body && (pending!.evidenceAttachment ?? null) === (pkg.evidenceAttachment ?? null) &&
+    pending!.requestedAmount === amount && pending!.method === method && pending!.recipientEmail === pkg.recipientEmail &&
+    pending!.knownBeforeReclaim === knownBeforeReclaim && (pending!.knownBeforeNote ?? null) === disclosureNote
+  // With a second approver required, an approval is of someone else's request, exactly as they sent it.
+  const mayApproveHere = approval.canApprove && (!approval.secondApprover || (pending !== null && !pendingMine && pendingForCurrent))
+  const waitingForApproval = pending !== null && pendingForCurrent && !mayApproveHere
   const canApprove = !amountError && !state.contactHold && !disclosureMissing && recipientValid && recipientConfirmed && Boolean(pkg.subject && pkg.body) && pkg.subject.length <= LIMITS.subject && pkg.body.length <= LIMITS.text && (!includeEvidence || Boolean(pkg.evidenceAttachment))
 
   const copy = async () => {
@@ -192,7 +229,9 @@ export function RecoveryRequestPanel({
           <h2 id="request-title">{isVendorLetter ? 'Recovery request' : 'Internal note'}</h2>
           <p>
             {isVendorLetter
-              ? 'Written from the records on this page. Edit it, approve it, then send it from your Gmail or your own email. Nothing reaches a vendor until you send it.'
+              ? approval.canApprove && !approval.secondApprover
+                ? 'Written from the records on this page. Edit it, approve it, then send it from your Gmail or your own email. Nothing reaches a vendor until you send it.'
+                : 'Written from the records on this page. Edit it, send it for approval, then once it’s approved send it from your Gmail or your own email. Nothing reaches a vendor until it’s sent.'
               : 'This finding needs checking inside your business before anyone contacts the vendor.'}
           </p>
         </div>
@@ -315,9 +354,51 @@ export function RecoveryRequestPanel({
             <p>{pkg.evidenceAttachment ? 'Included attachment · payment-evidence.txt' : 'No attachments'}</p>
           </details>
           <div>
-            <h3 id="approval-title" className="wk-subhead">Approve before it goes out</h3>
-            <p className="wk-field-hint">Check the amount, method, recipient and message. Approving records your go-ahead; it does not send an email.</p>
+            <h3 id="approval-title" className="wk-subhead">{mayApproveHere || approvedForCurrent ? 'Approve before it goes out' : 'Get it approved before it goes out'}</h3>
+            <p className="wk-field-hint">
+              {mayApproveHere || approvedForCurrent
+                ? 'Check the amount, method, recipient and message. Approving records your go-ahead; it does not send an email.'
+                : approval.canApprove
+                  ? 'Your workspace needs a second person to approve every request. Send it for approval; someone else approves it.'
+                  : 'Check the amount, method, recipient and message, then send it for approval. The owner or an admin approves it.'}
+            </p>
           </div>
+
+          {pending && !pendingMine && approval.canApprove && !approvedForCurrent ? (
+            <div className="wk-callout" role="status" data-testid="approval-waiting">
+              <Clock3 aria-hidden="true" />
+              <div className="wk-callout-body">
+                <p><strong>{pending.preparedBy} sent this for approval</strong> on {shortDate(pending.preparedAt)}.{pendingForCurrent ? ' Check it, then approve it or send it back.' : ' You’ve changed it since: approve their version as sent, or send yours for approval.'}</p>
+                {onCancelApprovalRequest ? (sendBackOpen ? (
+                  <div className="wk-inline-form" style={{ marginTop: 10 }}>
+                    <div className="wk-field">
+                      <label htmlFor={`send-back-${finding.id}`}>What needs to change? (optional)</label>
+                      <input id={`send-back-${finding.id}`} className="wk-input" value={sendBackNote} onChange={(e) => setSendBackNote(e.target.value)} placeholder="For example, attach the second remittance" />
+                    </div>
+                    <button type="button" className="wk-btn" data-variant="outline" data-size="sm" onClick={() => { onCancelApprovalRequest(sendBackNote.trim() || null); setSendBackOpen(false); setSendBackNote('') }}>Send back</button>
+                  </div>
+                ) : (
+                  <button type="button" className="wk-linklike" style={{ marginTop: 6 }} onClick={() => setSendBackOpen(true)}>Send it back for changes</button>
+                )) : null}
+              </div>
+            </div>
+          ) : null}
+          {pending && pendingMine && !approvedForCurrent ? (
+            <div className="wk-callout" role="status" data-testid="approval-sent">
+              <Clock3 aria-hidden="true" />
+              <div className="wk-callout-body">
+                <p><strong>Sent for approval</strong> on {shortDate(pending.preparedAt)}. {approval.secondApprover ? 'Someone else in your workspace approves it.' : 'The owner or an admin approves it.'} It shows here as approved when they do.</p>
+              </div>
+            </div>
+          ) : null}
+          {!pending && state.approvalReturned && !approvedForCurrent ? (
+            <div className="wk-callout" data-tone="warn" role="status" data-testid="approval-returned">
+              <Undo2 aria-hidden="true" />
+              <div className="wk-callout-body">
+                <p><strong>{state.approvalReturned.by} sent this back</strong> on {shortDate(state.approvalReturned.at)}.{state.approvalReturned.note ? ` “${state.approvalReturned.note}”` : ''} Change what’s needed and send it again.</p>
+              </div>
+            </div>
+          ) : null}
 
           <fieldset className="wk-radio-set">
             <legend>Was this issue already known before Reclaim found it?</legend>
@@ -346,17 +427,26 @@ export function RecoveryRequestPanel({
 
           <div className="wk-actions">
             {approvedForCurrent ? (
-              <button type="button" className="wk-btn" data-variant="outline" data-size="sm" data-state="done" disabled><CircleCheck aria-hidden="true" />Approved for outreach</button>
-            ) : (
+              <button type="button" className="wk-btn" data-variant="outline" data-size="sm" data-state="done" disabled><CircleCheck aria-hidden="true" />Approved for outreach{state.approvedBy && approval.team ? ` by ${state.approvedBy}` : ''}</button>
+            ) : mayApproveHere ? (
               <button type="button" className="wk-btn" data-variant="primary" data-size="sm" disabled={!canApprove} onClick={() => { if (knownBeforeReclaim !== null) onApprove(pkg, knownBeforeReclaim, disclosureNote) }}>
                 Approve recovery request
+              </button>
+            ) : waitingForApproval ? (
+              <>
+                <button type="button" className="wk-btn" data-variant="outline" data-size="sm" disabled><Clock3 aria-hidden="true" />Waiting for approval</button>
+                {pendingMine && onCancelApprovalRequest ? <button type="button" className="wk-btn" data-variant="ghost" data-size="sm" onClick={() => onCancelApprovalRequest(null)}>Take it back</button> : null}
+              </>
+            ) : (
+              <button type="button" className="wk-btn" data-variant="primary" data-size="sm" disabled={!canApprove || !onSubmitForApproval} onClick={() => { if (knownBeforeReclaim !== null) onSubmitForApproval?.(pkg, knownBeforeReclaim, disclosureNote) }}>
+                Send for approval
               </button>
             )}
             {/* The next step is the green one: approve first, then mark it sent once it has gone out. */}
             <button type="button" className="wk-btn" data-variant={approvedForCurrent ? 'primary' : 'outline'} data-size="sm" disabled={Boolean(amountError) || !approvedForCurrent} onClick={() => onMarkRequested(pkg)}>
               {sample ? 'Simulate sending request' : 'Mark request sent'}
             </button>
-            {!sample && !approvedForCurrent && onApproveAndSend ? (
+            {!sample && !approvedForCurrent && mayApproveHere && onApproveAndSend ? (
               <button type="button" className="wk-btn" data-variant="ghost" data-size="sm" disabled={!canApprove} title="Already sent it yourself? Approve it and record it as sent in one step." onClick={() => { if (knownBeforeReclaim !== null) onApproveAndSend(pkg, knownBeforeReclaim, disclosureNote) }}>
                 Approve and mark sent
               </button>
@@ -373,7 +463,11 @@ export function RecoveryRequestPanel({
                   ? 'This isolated sample records a simulated send. External sending is disabled.'
                 : approvedForCurrent
                   ? 'Approved. Now send it from your email (Copy puts the message on your clipboard), then press Mark request sent.'
-                  : 'First approve the request. Then send it and mark it sent. Already sent it yourself? Use Approve and mark sent.'}
+                  : waitingForApproval
+                    ? 'Nothing can go to the vendor until it’s approved.'
+                    : !mayApproveHere
+                      ? 'Send it for approval first. Once it’s approved, send it and mark it sent.'
+                      : 'First approve the request. Then send it and mark it sent. Already sent it yourself? Use Approve and mark sent.'}
           </p>
 
           <div className="wk-disclosure">

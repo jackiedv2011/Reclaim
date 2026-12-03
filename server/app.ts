@@ -6,7 +6,7 @@ import { ProjectStore } from './projectStore.ts'
 import { CaseCommands } from './caseCommands.ts'
 import { accountRoutes } from './account.ts'
 import { AuthService, normalizeEmail } from './auth.ts'
-import { DevMailer, GmailMailer, ResendMailer, type Mailer } from './mailer.ts'
+import { DevMailer, GmailMailer, ResendMailer, TestAddressMailer, type Mailer } from './mailer.ts'
 import { createGoogleClient, type GoogleClient } from './google.ts'
 import { DraftRequestSchema, type DraftService } from './ai.ts'
 import { answerCaseQuestion } from './assistant.ts'
@@ -28,7 +28,6 @@ import { resealLedger } from './ledger.ts'
 import { OnboardingProfileSchema } from './onboarding.ts'
 import { serveStatic } from './staticFiles.ts'
 // Recovery automation and secure AI workstream (docs/workstream-recovery-ai).
-import { tenantForUser } from './tenant.ts'
 import { createSealer } from './sealedJson.ts'
 import { AiExecutionService } from './aiGateway/service.ts'
 import { createAnthropicProvider, type AiProvider } from './aiGateway/providers.ts'
@@ -40,6 +39,8 @@ import { createJobRoutes } from './jobs/routes.ts'
 import { createInboundRoutes } from './inbound/routes.ts'
 import { createDocumentRoutes } from './documents/routes.ts'
 import { DEFAULT_WORKSTREAM_SETTINGS, type WorkstreamDeps, type WorkstreamSettings } from './workstream.ts'
+import { canApprove, canDeleteAudits, canManageIntegrations, canWrite, createTeam, requireWrite, type Workspace } from './team.ts'
+import { GMAIL_PATH } from './gmail.ts'
 
 const SESSION_COOKIE = 'reclaim_session'
 const OAUTH_STATE_COOKIE = 'reclaim_oauth_state'
@@ -88,7 +89,8 @@ export function createApp(deps: AppDependencies): App {
   if (sealedLedger) console.log(`  sealed ${sealedLedger} server ledger rows at rest`)
   const caseCommands = new CaseCommands(db, projects)
   caseCommands.migrateLegacy()
-  const mailer = deps.mailer ?? (config.resend ? new ResendMailer(config.resend.apiKey, config.resend.from) : config.gmail ? new GmailMailer(config.gmail.user, config.gmail.appPassword) : new DevMailer(db))
+  const providerMailer = config.resend ? new ResendMailer(config.resend.apiKey, config.resend.from) : config.gmail ? new GmailMailer(config.gmail.user, config.gmail.appPassword) : null
+  const mailer = deps.mailer ?? (providerMailer === null ? new DevMailer(db) : config.devMailbox ? new TestAddressMailer(providerMailer, new DevMailer(db)) : providerMailer)
   const google = deps.google !== undefined ? deps.google : config.google ? createGoogleClient(config.google.clientId, config.google.clientSecret) : null
   const aiProvider = deps.aiProvider !== undefined ? deps.aiProvider : config.anthropicApiKey ? createAnthropicProvider(config.anthropicApiKey, config.anthropicModel) : null
   const ai = registerAiTasks(new AiExecutionService({ db, providers: [deps.drafts ? draftServiceProvider(deps.drafts) : null, aiProvider], getProject: (tenantId, projectId) => projects.get(tenantId, projectId), now: deps.now }))
@@ -99,6 +101,11 @@ export function createApp(deps: AppDependencies): App {
     sessionMs: config.sessionDays * 24 * 60 * 60 * 1000,
     rememberMeMs: config.rememberMeDays * 24 * 60 * 60 * 1000,
   })
+  /** For modules keyed by account id (Gmail, intelligence): the workspace's owner id, the signed-in person's name. Null when signed out. */
+  function workspaceUserFor(req: Request) {
+    const user = auth.userForSession(req.cookies[SESSION_COOKIE])
+    return user ? team.dataUser(team.workspaceFor(user, team.requestedWorkspace(req))) : null
+  }
   const credentialLimiter = new RateLimiter(20, 60 * 1000)
   // Per address, whatever IP asks: stops password guessing spread over many IPs,
   // and stops anyone using Reclaim to flood someone's inbox with its emails.
@@ -109,7 +116,7 @@ export function createApp(deps: AppDependencies): App {
   const quickbooksSyncLimiter = new RateLimiter(20, 60 * 60 * 1000)
   const gmailSendLimiter = new RateLimiter(30, 60 * 60 * 1000)
   const gmailClient = deps.gmail !== undefined ? deps.gmail : config.gmailSend ? createGmailClient(config.gmailSend.clientId, config.gmailSend.clientSecret) : null
-  const gmailRoutes = createGmailRoutes({ db, appOrigin: config.appOrigin, production: config.production, gmail: gmailClient && config.gmailSend ? { client: gmailClient, tokenKey: config.gmailSend.tokenKey } : null, userFor: (req) => auth.userForSession(req.cookies[SESSION_COOKIE]), getProject: (userId, projectId) => projects.get(userId, projectId), listProjects: (userId) => projects.list(userId), allowSend: (id) => gmailSendLimiter.check(`gmail:${id}`), now: deps.now })
+  const gmailRoutes = createGmailRoutes({ db, appOrigin: config.appOrigin, production: config.production, gmail: gmailClient && config.gmailSend ? { client: gmailClient, tokenKey: config.gmailSend.tokenKey } : null, userFor: (req) => workspaceUserFor(req), getProject: (userId, projectId) => projects.get(userId, projectId), listProjects: (userId) => projects.list(userId), allowSend: (id) => gmailSendLimiter.check(`gmail:${id}`), now: deps.now })
 
   const intelligenceReadLimiter = new RateLimiter(300, 60 * 60 * 1000)
   // Product intelligence (off unless RECLAIM_INTELLIGENCE_API=1). The approval queue and job system
@@ -119,7 +126,7 @@ export function createApp(deps: AppDependencies): App {
   let intelligenceJobs: JobSystem | null = null
   const intelligenceRoutes = config.intelligenceApi ? createIntelligenceRoutes({
     projects, db, keys: config.dataKeys, serverLedger: config.serverLedger === true,
-    userFor: (req) => auth.userForSession(req.cookies[SESSION_COOKIE]),
+    userFor: (req) => workspaceUserFor(req),
     allowRead: (id) => intelligenceReadLimiter.check(`intelligence:${id}`), now: deps.now,
     ai, approvals: () => intelligenceApprovals, jobs: () => intelligenceJobs, snapshots: insightSnapshots,
   }) : null
@@ -192,9 +199,21 @@ export function createApp(deps: AppDependencies): App {
   const limit = (limiter: RateLimiter, key: string) => {
     if (!limiter.check(key)) throw new HttpError(429, `Too many attempts. Wait ${waits.get(limiter) ?? 'an hour'} and try again.`, 'rate_limited')
   }
+  // ---------- teams (server/team.ts) ----------
+  const inviteLimiter = new RateLimiter(20, 60 * 60 * 1000)
+  const team = createTeam({ db, mailer, appOrigin: config.appOrigin, findUser: (id) => auth.findUserById(id), requireUser, limitInvites: (id) => limit(inviteLimiter, `invite:${id}`), now: deps.now })
+  team.ensure()
+  /** The workspace this request acts in: the browser's choice, checked against the person's memberships. */
+  const requireWorkspace = (req: Request): Workspace => team.workspaceFor(requireUser(req), team.requestedWorkspace(req))
+  const casePolicy = (ws: Workspace) => ({ actorId: ws.actor.id, canWrite: canWrite(ws.role), canApprove: canApprove(ws.role), secondApprover: ws.secondApprover })
+  const forbidden = (message: string) => new HttpError(403, message, 'forbidden')
   const ledgerImportLimiter = new RateLimiter(60, 60 * 60 * 1000)
   const ledgerMappingLimiter = new RateLimiter(120, 60 * 60 * 1000)
-  const ledgerRoutes = createLedgerRoutes({ db, keys: config.dataKeys, enabled: config.serverLedger === true, requireUser, requireJson, limitImport: (userId) => limit(ledgerImportLimiter, `ledger-import:${userId}`), limitMapping: (userId) => limit(ledgerMappingLimiter, `ledger-mapping:${userId}`) })
+  const ledgerRoutes = createLedgerRoutes({ db, keys: config.dataKeys, enabled: config.serverLedger === true, requireUser: (req) => {
+    const ws = requireWorkspace(req)
+    if (req.method !== 'GET') requireWrite(ws)
+    return { id: ws.dataUserId }
+  }, requireJson, limitImport: (userId) => limit(ledgerImportLimiter, `ledger-import:${userId}`), limitMapping: (userId) => limit(ledgerMappingLimiter, `ledger-mapping:${userId}`) })
 
   // QuickBooks Online (GET-only adapter, write-capable OAuth scope; sandbox or production per QBO_ENVIRONMENT). Tokens are sealed at rest under a
   // key from the environment; they are never logged and never sent to the browser.
@@ -337,7 +356,17 @@ export function createApp(deps: AppDependencies): App {
     if (path === '/api/auth/me' && method === 'GET') {
       const user = auth.userForSession(req.cookies[SESSION_COOKIE])
       if (!user) return json(401, { message: 'Not logged in.', code: 'unauthenticated' }, { 'Set-Cookie': clearSessionCookie() })
-      return json(200, { user: publicUser(user) })
+      // A workspace the browser remembers but the person has left: answer with the one they can use, and say so.
+      let workspaceReset = false
+      let ws: Workspace
+      try {
+        ws = team.workspaceFor(user, team.requestedWorkspace(req))
+      } catch (err) {
+        if (!(err instanceof HttpError) || err.code !== 'workspace_unavailable') throw err
+        ws = team.workspaceFor(user, null)
+        workspaceReset = true
+      }
+      return json(200, { user: publicUser(user), workspace: team.describe(ws), workspaces: team.workspacesOf(user), ...(workspaceReset ? { workspaceReset } : {}) })
     }
 
     if (path === '/api/auth/forgot-password' && method === 'POST') {
@@ -391,9 +420,9 @@ export function createApp(deps: AppDependencies): App {
 
     // ---------- QuickBooks Online (GET-only adapter; OAuth permission also permits writes) ----------
     if (path === QBO_PATH && method === 'GET') {
-      const user = requireUser(req)
+      const ws = requireWorkspace(req)
       if (!qbo) return json(200, { available: false })
-      const row = qboConnection(user.id)
+      const row = qboConnection(ws.dataUserId)
       return json(200, { available: true, environment: qbo.client.environment, connected: Boolean(row), companyName: row?.company_name ?? null, connectedAt: row?.connected_at ?? null, lastSyncAt: row?.last_sync_at ?? null, linkedAuditId: row?.linked_project_id ?? null })
     }
 
@@ -402,18 +431,23 @@ export function createApp(deps: AppDependencies): App {
       const user = auth.userForSession(req.cookies[SESSION_COOKIE])
       if (!user) return redirect(`/login?next=${encodeURIComponent(`${QBO_PATH}/connect`)}`)
       if (!qbo) return redirect('/audit?entry=upload&quickbooks=unavailable')
+      const ws = team.workspaceFor(user, null)
+      if (!canManageIntegrations(ws.role)) return redirect('/audit?entry=upload&quickbooks=not_allowed')
       const { token: state } = newToken()
       const url = await qbo.client.authorizationUrl({ redirectUri: qboRedirectUri, state })
-      // The state names the account that started, so a callback can only finish its own user's connection.
-      return redirect(url, { 'Set-Cookie': serializeCookie(QBO_STATE_COOKIE, `${state}.${user.id}`, { maxAge: 600, secure: config.production, path: QBO_PATH }) })
+      // The state names the workspace that started, so a callback can only finish its own connection.
+      return redirect(url, { 'Set-Cookie': serializeCookie(QBO_STATE_COOKIE, `${state}.${ws.dataUserId}`, { maxAge: 600, secure: config.production, path: QBO_PATH }) })
     }
 
     if (path === `${QBO_PATH}/callback` && method === 'GET') {
       const clearState = serializeCookie(QBO_STATE_COOKIE, '', { maxAge: 0, secure: config.production, path: QBO_PATH })
       const back = (status: string) => redirect(`/audit?entry=upload&quickbooks=${status}`, { 'Set-Cookie': clearState })
       if (!qbo) return back('unavailable')
-      const user = auth.userForSession(req.cookies[SESSION_COOKIE])
-      if (!user) return back('signed_out')
+      const signedIn = auth.userForSession(req.cookies[SESSION_COOKIE])
+      if (!signedIn) return back('signed_out')
+      const ws = team.workspaceFor(signedIn, null)
+      if (!canManageIntegrations(ws.role)) return back('not_allowed')
+      const user = { id: ws.dataUserId }
       const params = req.url.searchParams
       if (params.get('error') === 'access_denied') return back('cancelled')
       if (params.get('error')) return back('failed')
@@ -442,7 +476,9 @@ export function createApp(deps: AppDependencies): App {
     }
 
     if (path === `${QBO_PATH}/sync` && method === 'POST') {
-      const user = requireUser(req)
+      const ws = requireWorkspace(req)
+      requireWrite(ws)
+      const user = { id: ws.dataUserId }
       if (!qbo) throw new HttpError(503, 'QuickBooks is not set up on this server.', 'quickbooks_unavailable')
       limit(quickbooksSyncLimiter, user.id)
       const row = qboConnection(user.id)
@@ -476,7 +512,9 @@ export function createApp(deps: AppDependencies): App {
 
     // Which audit this connection keeps up to date when the user signs in.
     if (path === `${QBO_PATH}/link` && method === 'POST') {
-      const user = requireUser(req)
+      const ws = requireWorkspace(req)
+      requireWrite(ws)
+      const user = { id: ws.dataUserId }
       requireJson(req)
       const { auditId } = await req.json<{ auditId?: unknown }>()
       if (typeof auditId !== 'string' || !/^[\w-]{1,100}$/.test(auditId)) throw new HttpError(400, 'Send the audit to link.')
@@ -491,8 +529,9 @@ export function createApp(deps: AppDependencies): App {
     // Intuit doesn't say which company, so check the stored connection: a refused refresh means it really is gone.
     if (path === `${QBO_PATH}/disconnected` && method === 'GET') {
       const back = (status: string | null) => redirect(status ? `/audit?entry=upload&quickbooks=${status}` : '/audit?entry=upload')
-      const user = auth.userForSession(req.cookies[SESSION_COOKIE])
-      if (!user) return redirect(`/login?next=${encodeURIComponent(`${QBO_PATH}/disconnected`)}`)
+      const signedIn = auth.userForSession(req.cookies[SESSION_COOKIE])
+      if (!signedIn) return redirect(`/login?next=${encodeURIComponent(`${QBO_PATH}/disconnected`)}`)
+      const user = { id: team.workspaceFor(signedIn, null).dataUserId }
       if (!qbo) return back('unavailable')
       const row = qboConnection(user.id)
       if (!row) return back('disconnected')
@@ -511,11 +550,16 @@ export function createApp(deps: AppDependencies): App {
     }
 
     if (path === `${QBO_PATH}/disconnect` && method === 'POST') {
-      const user = requireUser(req)
-      await revokeQuickBooks(user.id)
-      dropQboConnection(user.id)
+      const ws = requireWorkspace(req)
+      if (!canManageIntegrations(ws.role)) throw forbidden('Only the owner or an admin can disconnect QuickBooks.')
+      await revokeQuickBooks(ws.dataUserId)
+      dropQboConnection(ws.dataUserId)
       return json(200, { ok: true })
     }
+
+    // ---------- teams: members, invitations, switching workspace ----------
+    const teamResponse = await team.route(req)
+    if (teamResponse) return teamResponse
 
     // ---------- billing (server/billing.ts) ----------
     const billed = await billing.route(req)
@@ -527,8 +571,8 @@ export function createApp(deps: AppDependencies): App {
 
     // ---------- plan / entitlements ----------
     if (path === '/api/account/entitlements' && method === 'GET') {
-      const user = requireUser(req)
-      return json(200, entitlements(user))
+      // A teammate works under the workspace owner's plan.
+      return json(200, entitlements(requireWorkspace(req).owner))
     }
 
     if (path === '/api/account/onboarding-seen' && method === 'POST') {
@@ -572,7 +616,7 @@ export function createApp(deps: AppDependencies): App {
 
     // ---------- account data ----------
     if (path === '/api/projects' && method === 'GET') {
-      const user = requireUser(req)
+      const user = { id: requireWorkspace(req).dataUserId }
       // The index: enough for a browser to tell which of its copies are current, then fetch the others one at a time.
       if (req.url.searchParams.get('index') === '1') return json(200, { revisions: projects.revisions(user.id) })
       const { projects: saved, unreadable } = projects.listAll(user.id)
@@ -582,23 +626,26 @@ export function createApp(deps: AppDependencies): App {
 
     const commandMatch = path.match(/^\/api\/projects\/([\w-]+)\/case-commands$/)
     if (commandMatch && method === 'POST') {
-      const user = requireUser(req)
+      const ws = requireWorkspace(req)
       requireJson(req)
-      const result = caseCommands.execute(user.id, user.email, commandMatch[1], await req.json())
-      billing.recordRecoveries(user.id, result.project)
+      const result = caseCommands.execute(ws.dataUserId, ws.actor.email, commandMatch[1], await req.json(), casePolicy(ws))
+      billing.recordRecoveries(ws.dataUserId, result.project)
       if (wantsMinimal(req)) return json(200, { revision: result.revision, replayed: result.replayed, ...changedCase(result.project, await req.json()) })
       return json(200, result)
     }
 
     const projectMatch = path.match(/^\/api\/projects\/([\w-]+)$/)
     if (projectMatch && method === 'GET') {
-      const user = requireUser(req)
+      const user = { id: requireWorkspace(req).dataUserId }
       const revision = projects.revision(user.id, projectMatch[1])
       if (revision === null) throw new HttpError(404, 'That audit is not in this account.', 'project_not_found')
       return json(200, { project: projects.get(user.id, projectMatch[1]), revision })
     }
     if (projectMatch && method === 'PUT') {
-      const user = requireUser(req)
+      const ws = requireWorkspace(req)
+      requireWrite(ws)
+      // Stored under, counted against and billed to the workspace owner.
+      const user = ws.owner
       requireJson(req)
       const project = await req.json<Record<string, unknown>>(auditBody)
       if (project.id !== projectMatch[1] || !isProjectShape(project)) throw new HttpError(400, 'Malformed project.')
@@ -634,13 +681,16 @@ export function createApp(deps: AppDependencies): App {
       return json(200, wantsMinimal(req) ? { ok: true, revision } : { ok: true, revision, project })
     }
     if (projectMatch && method === 'DELETE') {
-      const user = requireUser(req)
-      projects.delete(user.id, projectMatch[1])
+      const ws = requireWorkspace(req)
+      if (!canDeleteAudits(ws.role)) throw forbidden('Only the owner or an admin can delete an audit.')
+      projects.delete(ws.dataUserId, projectMatch[1])
       return json(200, { ok: true })
     }
 
     if (path === '/api/projects/import' && method === 'POST') {
-      const user = requireUser(req)
+      const ws = requireWorkspace(req)
+      requireWrite(ws)
+      const user = ws.owner
       requireJson(req)
       const { projects: incoming } = await req.json<{ projects?: Array<Record<string, unknown>> }>(auditBody)
       if (!Array.isArray(incoming)) throw new HttpError(400, 'Send projects to import.')
@@ -679,7 +729,7 @@ export function createApp(deps: AppDependencies): App {
 
     // ---------- ai drafting ----------
     if (path === '/api/assistant/ask' && method === 'POST') {
-      const user = requireUser(req)
+      const user = { id: requireWorkspace(req).dataUserId }
       requireJson(req)
       limit(draftLimiter, `assistant:${user.id}`)
       const body = await req.json<{ projectId?: unknown; findingId?: unknown; question?: unknown }>()
@@ -687,7 +737,9 @@ export function createApp(deps: AppDependencies): App {
       return json(200, answerCaseQuestion(db, projects, user.id, body.projectId, body.findingId, body.question))
     }
     if (path === '/api/ai/draft' && method === 'POST') {
-      const user = requireUser(req)
+      const ws = requireWorkspace(req)
+      requireWrite(ws)
+      const user = team.dataUser(ws)
       if (!entitlements(user).limits.aiDrafts) throw new HttpError(402, 'AI recovery drafts are part of the Pro plan.', 'plan_limit', { feature: 'ai' })
       if (!ai.providerFor('draft_recovery_request')) throw new HttpError(503, 'AI drafting is not configured on this server.', 'ai_unavailable')
       requireJson(req)
@@ -708,6 +760,12 @@ export function createApp(deps: AppDependencies): App {
       return json(200, { messages: rows })
     }
 
+    if (path.startsWith(`${GMAIL_PATH}/`) && auth.userForSession(req.cookies[SESSION_COOKIE])) {
+      const ws = requireWorkspace(req)
+      const action = path.slice(GMAIL_PATH.length + 1)
+      if ((action === 'connect' || action === 'callback' || action === 'disconnect') && !canManageIntegrations(ws.role)) throw forbidden('Only the owner or an admin can connect or disconnect Gmail.')
+      if (method !== 'GET') requireWrite(ws)
+    }
     const gmailResponse = await gmailRoutes.route(req)
     if (gmailResponse) return gmailResponse
     const intelligenceResponse = intelligenceRoutes ? await intelligenceRoutes.route(req) : null
@@ -732,7 +790,7 @@ export function createApp(deps: AppDependencies): App {
   approvals.recoverInterrupted()
   const workstream: WorkstreamDeps = {
     db, projects, caseCommands, ai, approvals, sealer: createSealer(config.dataKeys),
-    requireUser, tenantFor: tenantForUser,
+    requireUser: (req) => team.dataUser(requireWorkspace(req)), tenantFor: (user) => team.tenantFor(user),
     afterCaseCommand: (userId, project) => billing.recordRecoveries(userId, project),
     // An internal call to this server's own routes, as the same signed-in person and with the same checks.
     dispatch: (req, method, path, payload) => route({ ...req, method, url: new URL(path, req.url), headers: { ...req.headers, 'content-type': 'application/json' }, json: async <T>() => payload as T, text: async () => JSON.stringify(payload) }),

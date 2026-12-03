@@ -1,17 +1,31 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { MousePointerClick } from 'lucide-react'
 import { useOptionalAuth } from '@/lib/auth/AuthContext'
+import { storageKey } from '@/lib/storageScope'
 import type { WorkspaceMode } from './WorkspaceShell'
 import './tour.css'
 
 /**
- * The dashboard tour: the first time an account reaches the Overview, a guided walk through the whole
+ * The dashboard tour: a guided walk through the whole
  * workspace, one part at a time. It's split into sections (the Overview, one finding up close, then each
  * sidebar page, then the controls around the edges); any section can be skipped, or the whole tour.
- * Sidebar steps and the "open a finding" step wait for the person to click the real thing. Finishing or
- * skipping records it on the account, so it opens by itself once per person, on any device; Settings can
- * replay it ("reclaim:tour" event) without changing that record.
+ * Sidebar steps and the "open a finding" step wait for the person to click the real thing.
+ *
+ * It never opens by itself over someone's first look. Once they have opened a finding of their own and
+ * come back to the Overview, a small card offers it; taking it, finishing, skipping or "Not now" records
+ * it on the account, so the offer comes once per person, on any device. Settings can replay it
+ * ("reclaim:tour" event) without changing that record.
  */
+
+const OPENED_A_FINDING = () => storageKey('reclaim.opened-a-finding.v1')
+
+function hasOpenedAFinding(): boolean {
+  try {
+    return window.localStorage.getItem(OPENED_A_FINDING()) === '1'
+  } catch {
+    return false
+  }
+}
 
 /** A CSS selector, or a heading on the page (the tour spotlights the section it heads). */
 type Target = string | { heading: string; up?: string }
@@ -54,7 +68,7 @@ const ed = spot('edges', 'dashboard')
 const decide = (n: number) => `section[aria-labelledby="case-decision"] .wk-decide-btn:nth-of-type(${n})`
 
 const STEPS: Step[] = [
-  { kind: 'intro', section: null, title: 'Welcome to Reclaim', body: 'This tour shows you every part of Reclaim, one thing at a time, and you’ll open a real finding along the way. It comes in sections. Use Skip section to jump past any of them, or Skip tour to leave. It only opens by itself once.' },
+  { kind: 'intro', section: null, title: 'Welcome to Reclaim', body: 'This tour shows you every part of Reclaim, one thing at a time, and you’ll open a real finding along the way. It comes in sections. Use Skip section to jump past any of them, or Skip tour to leave. You can take it again any time from Settings.' },
 
   // ---------- Overview ----------
   { kind: 'nav', section: 'overview', mode: 'dashboard', label: 'Overview', title: 'Overview', body: 'Your home page: everything Reclaim found in the open audit, and what to do next.' },
@@ -218,18 +232,39 @@ export function WorkspaceTour({ mode, caseOpen = false, onModeChange, onMobileNa
   /** The way the tour is moving, so a step with nothing to show is passed over in that direction. */
   const heading = useRef<1 | -1>(1)
   const startedFrom = useRef<WorkspaceMode>('dashboard')
+  const [openedAFinding, setOpenedAFinding] = useState(hasOpenedAFinding)
+  const [offer, setOffer] = useState(false)
   const step = STEPS[index]
   const page: Page = caseOpen ? 'case' : mode
   const measuredOn = useRef<Page | null>(null)
   const caseOpenNow = useRef(caseOpen)
   caseOpenNow.current = caseOpen
 
-  // Once per account: the first time the Overview is on screen and the account hasn't seen the tour.
+  // Remember the first finding opened (outside the tour), in this browser and for this account or guest.
   useEffect(() => {
-    if (!autoStart || open || !user || user.tourSeenAt || mode !== 'dashboard' || caseOpen) return
-    const timer = window.setTimeout(() => { startedFrom.current = 'dashboard'; heading.current = 1; setIndex(0); setOpen(true) }, 700)
+    if (!caseOpen || open || openedAFinding) return
+    try {
+      window.localStorage.setItem(OPENED_A_FINDING(), '1')
+    } catch {
+      // without storage the offer still comes this visit
+    }
+    setOpenedAFinding(true)
+  }, [caseOpen, open, openedAFinding])
+
+  // Once per account: back on the Overview after a first finding, and the tour not yet taken or turned down.
+  useEffect(() => {
+    if (!autoStart || open || offer || !user || user.tourSeenAt || !openedAFinding || mode !== 'dashboard' || caseOpen) return
+    const timer = window.setTimeout(() => setOffer(true), 700)
     return () => window.clearTimeout(timer)
-  }, [autoStart, open, user, mode, caseOpen])
+  }, [autoStart, open, offer, user, openedAFinding, mode, caseOpen])
+
+  const takeTour = useCallback(() => {
+    setOffer(false)
+    startedFrom.current = mode
+    heading.current = 1
+    setIndex(0)
+    setOpen(true)
+  }, [mode])
 
   // Settings → "Take the tour again".
   useEffect(() => {
@@ -347,7 +382,19 @@ export function WorkspaceTour({ mode, caseOpen = false, onModeChange, onMobileNa
     return () => document.removeEventListener('keydown', onKey)
   }, [open, step, next, back])
 
-  if (!open) return null
+  if (!open) {
+    if (!offer || user?.tourSeenAt || mode !== 'dashboard' || caseOpen) return null
+    return (
+      <aside className="wk-tour-offer" role="region" aria-labelledby="wk-tour-offer-title">
+        <h2 id="wk-tour-offer-title">Want a quick tour of the rest?</h2>
+        <p>About two minutes on Recoveries, Reports, Plans and the controls around the edges. It's also in Settings any time.</p>
+        <div className="wk-tour-actions">
+          <button type="button" className="wk-btn" data-variant="ghost" data-size="sm" onClick={() => { setOffer(false); void auth?.markTourSeen() }}>Not now</button>
+          <button type="button" className="wk-btn" data-variant="primary" data-size="sm" onClick={takeTour}>Take the tour</button>
+        </div>
+      </aside>
+    )
+  }
 
   // Dimmed panels around the spotlight also catch clicks; only a step that waits on a click lets one through.
   const waitsOnClick = step.kind === 'nav' || step.kind === 'click'

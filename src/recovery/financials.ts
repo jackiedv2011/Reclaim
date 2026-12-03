@@ -9,7 +9,7 @@ export function eligiblePotential(finding: ClaimFinding, findings: Finding[]): n
   return result.eligible && result.currency === 'USD' && result.potentialAmountMinor !== null ? result.potentialAmountMinor / 100 : null
 }
 export function validSettlements(state: CaseState): RecoveryVerification[] {
-  return settlementsOf(state).filter((entry) =>
+  return settlementsOf(state).filter((entry) => !entry.reversal &&
     Number.isFinite(entry.amount) && entry.amount > 0 && Number.isFinite(entry.settledAt) && entry.settledAt > 0 &&
     Boolean(entry.reference?.trim()) && ['bank', 'accounting', 'document', 'manual'].includes(entry.source) &&
     (entry.method === 'refund' || ((entry.method === 'credit' || entry.method === 'offset') && Boolean(entry.appliedToBill?.trim()))))

@@ -1,3 +1,4 @@
+import { withWorkspace } from '@/lib/workspace'
 import { useState } from 'react'
 import { useOptionalAuth } from '@/lib/auth/AuthContext'
 
@@ -20,7 +21,7 @@ export function CaseAssistant({ projectId, findingId }: { projectId?: string; fi
     setError(null)
     setAnswer(null)
     try {
-      const response = await fetch('/api/assistant/ask', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, findingId, question: value }) })
+      const response = await fetch('/api/assistant/ask', withWorkspace({ method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, findingId, question: value }) }))
       if (!response.ok) throw new Error(response.status === 404 ? 'This case is not saved to your account yet.' : 'Could not answer from the saved case. Check the account sync status and try again.')
       setAnswer(await response.json() as Answer)
     } catch (cause) {

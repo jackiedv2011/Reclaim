@@ -9,6 +9,7 @@
  * own key, so two tabs share one queue without overwriting each other's, and
  * a project whose step is refused holds up only itself.
  */
+import { withWorkspace } from '@/lib/workspace'
 import { getStorageScope, storageKey } from '@/lib/storageScope'
 
 type Raw = Record<string, unknown>
@@ -179,6 +180,8 @@ export class ProjectSync {
   private waiting: SyncIssueDetail | null = null
   private local: LocalProjects | null = null
   private fetchImpl: typeof fetch = (...args) => fetch(...args)
+  /** Every call names the workspace this tab has open, so a save never lands in another one. */
+  private send = (input: string, init?: RequestInit) => this.fetchImpl(input, withWorkspace(init))
   private listeners = new Set<(pending: number) => void>()
 
   /** Tests inject a fetch bound to a live server. */
@@ -419,7 +422,7 @@ export class ProjectSync {
 
   /** The account's audits and their revisions. Throws when the list can't be had: that is not an empty account. */
   async remoteRevisions(): Promise<Record<string, number>> {
-    const res = await this.fetchImpl('/api/projects?index=1', { credentials: 'same-origin' })
+    const res = await this.send('/api/projects?index=1', { credentials: 'same-origin' })
     if (!res.ok) throw await answerError(res)
     const data = (await res.json()) as { revisions?: Record<string, number> } | null
     if (typeof data?.revisions !== 'object' || data.revisions === null) throw new Error('The list of audits could not be read.')
@@ -428,7 +431,7 @@ export class ProjectSync {
 
   /** One audit from the account, or null when it isn't there. */
   async fetchRemote(id: string): Promise<{ project: Raw; revision: number } | null> {
-    const res = await this.fetchImpl(`/api/projects/${encodeURIComponent(id)}`, { credentials: 'same-origin' })
+    const res = await this.send(`/api/projects/${encodeURIComponent(id)}`, { credentials: 'same-origin' })
     if (res.status === 404) return null
     if (!res.ok) throw await answerError(res)
     const remote = (await res.json()) as { project?: Raw; revision?: number } | null
@@ -492,7 +495,7 @@ export class ProjectSync {
     for (const project of projects) {
       try {
         const { body, headers } = await encodeBody(`{"projects":[${project.json}]}`)
-        const res = await this.fetchImpl('/api/projects/import', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...headers }, body })
+        const res = await this.send('/api/projects/import', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...headers }, body })
         if (!res.ok) throw await answerError(res)
         const answer = (await res.json()) as Partial<ImportResult>
         result.imported.push(...(answer.imported ?? []))
@@ -664,7 +667,7 @@ export class ProjectSync {
 
   /** Throws for anything worth retrying (and a lost session); returns every other answer. */
   private async request(path: string, init: RequestInit): Promise<Response> {
-    const res = await this.fetchImpl(path, { credentials: 'same-origin', ...init })
+    const res = await this.send(path, { credentials: 'same-origin', ...init })
     if (res.status === 401 || isTransient(res.status)) throw await answerError(res)
     return res
   }

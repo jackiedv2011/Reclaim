@@ -18,3 +18,19 @@ describe('Gmail delivery', () => {
     await expect(mailer.send({ to: 'a@b.test', subject: 's', body: 'b' })).rejects.toThrow(/^Email delivery failed \(gmail\)$/)
   })
 })
+
+describe('test addresses away from production', () => {
+  it('keeps mail for reserved test domains in the dev mailbox and sends the rest', async () => {
+    const { DatabaseSync } = await import('node:sqlite')
+    const { DevMailer, TestAddressMailer } = await import('./mailer.ts')
+    const db = new DatabaseSync(':memory:')
+    db.exec('CREATE TABLE mailbox (id INTEGER PRIMARY KEY, to_email TEXT, subject TEXT, body TEXT, link TEXT, created_at INTEGER)')
+    const sent: string[] = []
+    const real = { kind: 'gmail' as const, send: async (mail: { to: string }) => void sent.push(mail.to) }
+    const mailer = new TestAddressMailer(real, new DevMailer(db))
+    for (const to of ['ben@reclaim.test', 'a@b.example', 'x@host.localhost', 'owner@bakery.com']) await mailer.send({ to, subject: 'Hi', body: 'Body' })
+    expect(sent).toEqual(['owner@bakery.com'])
+    expect(db.prepare('SELECT to_email FROM mailbox ORDER BY id').all().map((r) => r.to_email)).toEqual(['ben@reclaim.test', 'a@b.example', 'x@host.localhost'])
+    expect(mailer.kind).toBe('gmail')
+  })
+})

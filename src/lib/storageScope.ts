@@ -36,4 +36,15 @@ export function clearStorageScope(id: string): void {
     if (key && key.startsWith(prefix)) doomed.push(key)
   }
   doomed.forEach((key) => window.localStorage.removeItem(key))
+  // The tab's own copies (the sample kept through a reload) go too.
+  try {
+    const tabDoomed: string[] = []
+    for (let i = 0; i < window.sessionStorage.length; i++) {
+      const key = window.sessionStorage.key(i)
+      if (key && key.startsWith(prefix)) tabDoomed.push(key)
+    }
+    tabDoomed.forEach((key) => window.sessionStorage.removeItem(key))
+  } catch {
+    // sessionStorage can be blocked; nothing of ours is there then
+  }
 }

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { CalendarClock, CircleCheck } from 'lucide-react'
 import { formatCurrency } from '@/lib/format'
-import { type CaseState, type RecoveryMethod, type RecoveryVerification, type VendorUpdate, type VendorUpdateStatus } from '@/ledger/caseState'
+import { REVERSAL_REASON_LABEL, type CaseState, type RecoveryMethod, type RecoveryVerification, type ReversalReason, type VendorUpdate, type VendorUpdateStatus } from '@/ledger/caseState'
 import { latestVendorPosition, VENDOR_STATUS, VENDOR_STATUS_ORDER } from '@/recovery/vendorStatus'
-import { activeReturned, settlementKey, settlementsOf, verifiedReturned } from '@/recovery/financials'
+import { activeReturned, settlementKey, settlementsOf, validSettlements, verifiedReturned } from '@/recovery/financials'
 import { evaluateEligibility } from '@/recovery/eligibility'
-import type { SettlementInput } from '@/recovery/model'
+import type { ReversalInput, SettlementInput } from '@/recovery/model'
 import { isWholeCents, LIMITS } from '@/recovery/validation'
 import type { Finding } from '@/types'
 
@@ -43,12 +43,13 @@ type Tab = 'reply' | 'money' | 'close'
  * conversation stays in view; the three things you can do next (log a reply,
  * record money back, close) sit behind a switch so only one form shows at once.
  */
-export function RecoveryProgressPanel({ finding, state, onVendorUpdate, onFollowUp, onVerify, onClose }: {
+export function RecoveryProgressPanel({ finding, state, onVendorUpdate, onFollowUp, onVerify, onReverse, onClose }: {
   finding: Finding
   state: CaseState
   onVendorUpdate: (id: string, update: VendorUpdate) => void
   onFollowUp: (id: string, at: number | null) => void
   onVerify: (id: string, proof: RecoveryVerification) => void
+  onReverse?: (id: string, reversal: ReversalInput) => void
   onClose: (id: string, reason: string) => void
 }) {
   const requested = state.requestedAmount ?? 0
@@ -209,11 +210,16 @@ export function RecoveryProgressPanel({ finding, state, onVendorUpdate, onFollow
                   {entry.update.amount !== undefined ? <small>{formatCurrency(entry.update.amount)}{entry.update.amountInferred ? ' · the full remaining claim' : ''}{entry.update.expectedAt ? ` · expected ${short.format(entry.update.expectedAt)}` : ''}</small> : entry.update.expectedAt ? <small>Expected {short.format(entry.update.expectedAt)}</small> : null}
                 </li>
               ) : (
-                <li key={`m-${entry.at}-${index}`} data-kind="money">
-                  <div><strong>{formatCurrency(entry.settlement.amount)} came back</strong><time>{short.format(entry.settlement.settledAt)}</time></div>
+                <li key={`m-${entry.at}-${index}`} data-kind={entry.settlement.reversal ? 'reversed' : 'money'}>
+                  <div><strong>{formatCurrency(entry.settlement.amount)} came back{entry.settlement.reversal ? ', then was reversed' : ''}</strong><time>{short.format(entry.settlement.settledAt)}</time></div>
                   <p>{SETTLEMENT_METHOD_LABEL[entry.settlement.method]} · {entry.settlement.reference}{entry.settlement.appliedToBill ? ` · applied to ${entry.settlement.appliedToBill}` : ''}</p>
                   <ExcessNote entry={entry.settlement} />
-                  <button type="button" className="wk-linklike" onClick={() => startCorrection(entry.settlement)} aria-label={`Correct the ${formatCurrency(entry.settlement.amount)} return, ${entry.settlement.reference}`}>Correct this entry</button>
+                  {entry.settlement.reversal ? <ReversalNote entry={entry.settlement} /> : (
+                    <div className="wk-actions">
+                      <button type="button" className="wk-linklike" onClick={() => startCorrection(entry.settlement)} aria-label={`Correct the ${formatCurrency(entry.settlement.amount)} return, ${entry.settlement.reference}`}>Correct this entry</button>
+                      {onReverse ? <ReverseReturn finding={finding} entry={entry.settlement} onReverse={onReverse} /> : null}
+                    </div>
+                  )}
                 </li>
               ))}
           </ol>
@@ -362,18 +368,97 @@ export function RecoveryProgressPanel({ finding, state, onVendorUpdate, onFollow
 }
 
 /** A return that was larger than the claim: what arrived, and what of it counts. */
+/** What undid a return, kept on the case. */
+function ReversalNote({ entry }: { entry: RecoveryVerification }) {
+  const reversal = entry.reversal
+  if (!reversal) return null
+  return (
+    <p className="wk-field-hint" data-testid="return-reversed">
+      <strong>{REVERSAL_REASON_LABEL[reversal.reason]}</strong> on {short.format(reversal.at)} · {reversal.reference}{reversal.note ? ` · ${reversal.note}` : ''}. It no longer counts as money back. If it was recorded in your books, record the reversal there too.
+    </p>
+  )
+}
+
+/**
+ * "It bounced or was reversed": the refund didn't stick, or the vendor took
+ * the credit back. The return stays on the case as history and stops
+ * counting; a request closed as paid opens again for what is now unpaid.
+ */
+function ReverseReturn({ finding, entry, onReverse }: { finding: Finding; entry: RecoveryVerification; onReverse: (id: string, reversal: ReversalInput) => void }) {
+  const refund = entry.method === 'refund'
+  const [open, setOpen] = useState(false)
+  const [reason, setReason] = useState<ReversalReason>(refund ? 'bounced' : 'credit_reversed')
+  const [on, setOn] = useState(() => dateValue(Date.now()))
+  const [reference, setReference] = useState('')
+  const [note, setNote] = useState('')
+  const [error, setError] = useState('')
+  const reasons = (Object.keys(REVERSAL_REASON_LABEL) as ReversalReason[]).filter((r) => refund ? r !== 'credit_reversed' : r === 'credit_reversed' || r === 'other')
+  const id = `reverse-${settlementKey(entry).replace(/[^a-z0-9]+/gi, '-')}`
+
+  if (!open) {
+    return <button type="button" className="wk-linklike" onClick={() => setOpen(true)} aria-label={`The ${formatCurrency(entry.amount)} return, ${entry.reference}, bounced or was reversed`}>It bounced or was reversed</button>
+  }
+
+  const save = () => {
+    const now = Date.now()
+    const at = on === dateValue(now) ? now : dateFromInput(on)
+    if (!at) { setError('Enter the date it came undone.'); return }
+    if (!reference.trim()) { setError(refund ? 'Say where it shows, such as the bank’s returned-item notice.' : 'Say where it shows, such as the vendor’s statement or notice.'); return }
+    try {
+      onReverse(finding.id, { key: settlementKey(entry), reason, at, reference: reference.trim(), note: note.trim() || null })
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'That reversal could not be recorded.')
+      return
+    }
+    setOpen(false)
+  }
+
+  return (
+    <div className="wk-card wk-stack" data-testid="reverse-return" style={{ marginTop: 8, flexBasis: '100%', width: '100%' }}>
+      <p style={{ fontWeight: 500 }}>The {formatCurrency(entry.amount)} {refund ? 'refund' : 'credit'} ({entry.reference}) came undone</p>
+      <div className="wk-fields">
+        <div className="wk-field">
+          <label htmlFor={`${id}-reason`}>What happened</label>
+          <select id={`${id}-reason`} className="wk-input" value={reason} onChange={(event) => setReason(event.target.value as ReversalReason)}>
+            {reasons.map((r) => <option key={r} value={r}>{REVERSAL_REASON_LABEL[r]}</option>)}
+          </select>
+        </div>
+        <div className="wk-field">
+          <label htmlFor={`${id}-on`}>When</label>
+          <input id={`${id}-on`} type="date" className="wk-input" value={on} min={dateValue(entry.settledAt)} max={dateValue(Date.now())} onChange={(event) => setOn(event.target.value)} />
+        </div>
+        <div className="wk-field" data-wide="true">
+          <label htmlFor={`${id}-reference`}>Where it shows</label>
+          <input id={`${id}-reference`} className="wk-input" maxLength={LIMITS.reference} value={reference} onChange={(event) => setReference(event.target.value)} placeholder={refund ? 'Returned item notice RI-2291, Chase' : 'Vendor statement, Apr 30'} />
+        </div>
+        <div className="wk-field" data-wide="true">
+          <label htmlFor={`${id}-note`}>Anything else (optional)</label>
+          <input id={`${id}-note`} className="wk-input" maxLength={LIMITS.text} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Insufficient funds; vendor says they'll reissue" />
+        </div>
+      </div>
+      <p className="wk-field-hint">It stays in the case history and stops counting as money back. If the request was closed as paid, it opens again for what is now unpaid, with a follow-up due.</p>
+      {error ? <p className="wk-field-error" role="alert">{error}</p> : null}
+      <div className="wk-actions">
+        <button type="button" className="wk-btn" data-variant="primary" data-size="sm" onClick={save}>Record the reversal</button>
+        <button type="button" className="wk-btn" data-variant="ghost" data-size="sm" onClick={() => { setOpen(false); setError('') }}>Cancel</button>
+      </div>
+    </div>
+  )
+}
+
 function ExcessNote({ entry }: { entry: RecoveryVerification }) {
   if (entry.receivedAmount === undefined || entry.receivedAmount <= entry.amount) return null
   return <p className="wk-field-hint">{formatCurrency(entry.receivedAmount)} arrived. {formatCurrency(Math.round((entry.receivedAmount - entry.amount) * 100) / 100)} is more than this claim and is not counted as recovered. Check with the vendor what it was for.</p>
 }
 
 /** After money came back: the closeout in the customer's own books. */
-export function RecoveryAccountingPanel({ finding, state, onReconcile }: { finding: Finding; state: CaseState; onReconcile: (id: string, note: string, rootCause: string) => void }) {
+export function RecoveryAccountingPanel({ finding, state, onReconcile, onReverse }: { finding: Finding; state: CaseState; onReconcile: (id: string, note: string, rootCause: string) => void; onReverse?: (id: string, reversal: ReversalInput) => void }) {
   const [note, setNote] = useState(state.reconciliationNote ?? '')
   const [rootCause, setRootCause] = useState(state.rootCause ?? '')
   const [error, setError] = useState('')
   const [editing, setEditing] = useState(false)
-  const settlements = state.recoverySettlements ?? (state.recoveryVerification ? [state.recoveryVerification] : [])
+  const settlements = validSettlements(state)
+  const reversed = settlementsOf(state).filter((entry) => entry.reversal)
   const hasRefund = settlements.some((entry) => entry.method === 'refund')
   const hasAppliedCredit = settlements.some((entry) => entry.method === 'credit' || entry.method === 'offset')
   const returned = verifiedReturned(state)
@@ -398,6 +483,20 @@ export function RecoveryAccountingPanel({ finding, state, onReconcile }: { findi
       </div>
       <div className="wk-panelcard-body wk-stack">
         {settlements.map((entry) => <ExcessNote key={settlementKey(entry)} entry={entry} />)}
+        {reversed.map((entry) => <div key={`reversed-${settlementKey(entry)}`}><p className="wk-field-hint">{formatCurrency(entry.amount)} {SETTLEMENT_METHOD_LABEL[entry.method].toLowerCase()} · {entry.reference}</p><ReversalNote entry={entry} /></div>)}
+        {onReverse && settlements.length ? (
+          <ul className="wk-list" aria-label="Recorded returns">
+            {settlements.filter((entry) => (entry.requestGeneration ?? 1) === (state.activeRequestGeneration ?? 1)).map((entry) => (
+              <li key={`return-${settlementKey(entry)}`} style={{ flexWrap: 'wrap' }}>
+                <div>
+                  <div style={{ fontWeight: 500 }}>{formatCurrency(entry.amount)} · {SETTLEMENT_METHOD_LABEL[entry.method]}</div>
+                  <div className="wk-table-sub">{entry.reference} · {short.format(entry.settledAt)}{entry.appliedToBill ? ` · applied to ${entry.appliedToBill}` : ''}</div>
+                </div>
+                <ReverseReturn finding={finding} entry={entry} onReverse={onReverse} />
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {state.reconciledAt && !editing ? (
           <div className="wk-callout" data-tone="done">
             <CircleCheck aria-hidden="true" />

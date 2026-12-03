@@ -8,6 +8,8 @@ import { forgetScope, hasUnsavedWork, loadAccountProjects, loadOverflow, markStr
 import { projectSync, ServerAnswer } from '@/ledger/projectSync'
 import { entitlementsFor, type Entitlements, type Plan } from '@/lib/plans'
 import { readProfile, type OnboardingProfile } from '../../../server/onboarding.ts'
+import { cacheScopeFor, setActiveWorkspace } from '@/lib/workspace'
+import { switchWorkspace as askToSwitch } from '@/lib/teamApi'
 
 // A guest lives for the tab, so its onboarding does too.
 const GUEST_SEEN_KEY = 'reclaim.tour.seen'
@@ -74,6 +76,8 @@ interface AuthContextValue {
   deleteAccount: (confirmEmail: string) => Promise<{ ok: true } | AuthError>
   /** Accepts the current Terms and Privacy Policy (shown when they changed since the account accepted). */
   acceptTerms: () => Promise<AuthOutcome>
+  /** Opens another workspace the person belongs to. Saves first; the page reloads into it. */
+  switchWorkspace: (workspaceId: string) => Promise<{ ok: true } | { ok: false; message: string }>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -84,8 +88,10 @@ const AuthContext = createContext<AuthContextValue | null>(null)
  * account's (or an empty) cache.
  */
 async function enterAccount(user: AuthUser): Promise<AuditsProblem | null> {
-  setStorageScope(user.id)
-  releaseStranded(user.id)
+  // Every request from here names this workspace; its audits are cached apart from any other's.
+  setActiveWorkspace(user.workspace?.id ?? null)
+  setStorageScope(cacheScopeFor(user))
+  releaseStranded(cacheScopeFor(user))
   await loadOverflow()
   // A guest's audits in this browser are offered to the account (legacyMigration.ts); the large ones are in the database.
   await loadOverflow('reclaim.u.guest.')
@@ -124,13 +130,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const signedInId = user && !user.isGuest ? user.id : null
+  const workspaceId = user?.workspace?.id ?? null
   const refreshAccount = useCallback(async () => {
     const [next, ent] = await Promise.all([api.getSession(), api.fetchEntitlements()])
     if (!mounted.current || !next || next.id !== signedInId) return
+    // Taken out of this workspace (or it was deleted) since the page loaded: start again in the one the server opened.
+    if (workspaceId && next.workspace && next.workspace.id !== workspaceId) {
+      window.location.assign('/audit')
+      return
+    }
     // Same object when nothing changed, so the workspace doesn't re-render for nothing.
     setUser((prev) => (prev && JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
     if (ent) setEntitlements((prev) => (prev && JSON.stringify(prev) === JSON.stringify(ent) ? prev : ent))
-  }, [signedInId])
+  }, [signedInId, workspaceId])
 
   useEffect(() => {
     if (!signedInId) return
@@ -155,7 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // A guest tab can come back signed in (Google sends it here with a session): the account wins.
       const serverUser = await api.getSession()
       // Caches other accounts left unsent at log-out are kept a week at most (projects.ts).
-      sweepStranded(Date.now(), serverUser?.id)
+      sweepStranded(Date.now(), serverUser ? cacheScopeFor(serverUser) : null)
       if (guestUser?.isGuest && !serverUser) {
         setStorageScope('guest')
         await loadOverflow()
@@ -180,12 +192,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const adopt = useCallback(async (next: AuthUser) => {
+  const adopt = useCallback(async (signedIn: AuthUser) => {
     guest.logOut()
+    // The answer to logging in doesn't say which workspace opens; the session does.
+    const next = (await api.getSession()) ?? signedIn
     setAuditsProblem(await enterAccount(next))
     const ent = await api.fetchEntitlements()
     setEntitlements(ent)
     setUser(next)
+  }, [])
+
+  /** An account answer without the workspace (onboarding, the tour, terms) keeps the one already open. */
+  const takeUser = useCallback((next: AuthUser) => {
+    setUser((prev) => (prev && prev.id === next.id && next.workspace === undefined ? { ...next, workspace: prev.workspace, workspaces: prev.workspaces } : next))
   }, [])
 
   const reloadAudits = useCallback(async () => {
@@ -211,8 +230,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return
     }
     const next = await api.markOnboardingSeen()
-    if (next) setUser(next)
-  }, [user])
+    if (next) takeUser(next)
+  }, [user, takeUser])
 
   const markTourSeen = useCallback(async () => {
     if (!user || user.tourSeenAt) return
@@ -227,8 +246,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return
     }
     const next = await api.markTourSeen()
-    if (next && mounted.current) setUser(next)
-  }, [user])
+    if (next && mounted.current) takeUser(next)
+  }, [user, takeUser])
 
   const saveOnboarding = useCallback(
     async (profile: OnboardingProfile) => {
@@ -245,20 +264,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       const next = await api.saveOnboarding(profile)
       // If the save failed, onboarding still ends: nobody is held on step 8 by a network error.
-      setUser(next ?? { ...user, onboardingSeenAt: Date.now(), onboardingProfile: profile })
+      takeUser(next ?? { ...user, onboardingSeenAt: Date.now(), onboardingProfile: profile })
     },
-    [user]
+    [user, takeUser]
   )
 
   const setDevPlan = useCallback(
     async (plan: Plan) => {
       const next = await api.setDevPlan(plan)
       if (next) {
-        setUser(next)
+        takeUser(next)
         await refreshEntitlements()
       }
     },
-    [refreshEntitlements]
+    [refreshEntitlements, takeUser]
   )
 
   const signUp = useCallback<AuthContextValue['signUp']>(
@@ -302,13 +321,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await api.logOut()
       // Nothing that has not reached the server is cleared at once: it stays for
       // this account's next log-in, which sends it, but for a week at most.
-      if (hasUnsavedWork()) markStranded(leaving.id)
-      else forgetScope(leaving.id)
+      if (hasUnsavedWork()) markStranded(cacheScopeFor(leaving))
+      else forgetScope(cacheScopeFor(leaving))
     } else if (leaving?.isGuest) {
       forgetScope('guest')
     }
     guest.logOut()
     projectSync.reset(Boolean(leaving && !leaving.isGuest))
+    setActiveWorkspace(null)
     setStorageScope(null)
     setAuditsProblem(null)
     setEntitlements(null)
@@ -345,8 +365,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!deleted) projectSync.resume()
       }
       projectSync.reset()
-      forgetScope(leaving.id)
+      forgetScope(cacheScopeFor(leaving))
+      if (cacheScopeFor(leaving) !== leaving.id) forgetScope(leaving.id)
       guest.logOut()
+      setActiveWorkspace(null)
       setStorageScope(null)
       setAuditsProblem(null)
       setEntitlements(null)
@@ -358,9 +380,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const acceptTerms = useCallback<AuthContextValue['acceptTerms']>(async () => {
     const result = await api.acceptTerms(TERMS_VERSION)
-    if (result.ok) setUser(result.user)
+    if (result.ok) takeUser(result.user)
     return result
-  }, [])
+  }, [takeUser])
+
+  const switchWorkspace = useCallback<AuthContextValue['switchWorkspace']>(
+    async (id) => {
+      const leaving = user
+      if (!leaving || leaving.isGuest) return { ok: false, message: 'Log in to open a team workspace.' }
+      if (leaving.workspace?.id === id) return { ok: true }
+      // Everything changed here reaches the server first; nothing is left behind in a cache nobody opens.
+      await projectSync.flush()
+      if (hasUnsavedWork()) return { ok: false, message: 'Some changes haven’t reached your account yet. Try again when you’re back online.' }
+      const result = await askToSwitch(id)
+      if (!result.ok) return result
+      forgetScope(cacheScopeFor(leaving))
+      // A fresh page opens the new workspace with nothing of the old one in memory.
+      window.location.assign('/audit')
+      return { ok: true }
+    },
+    [user]
+  )
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -388,8 +428,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       reloadAudits,
       deleteAccount,
       acceptTerms,
+      switchWorkspace,
     }),
-    [user, status, providers, entitlements, refreshEntitlements, refreshAccount, markOnboardingSeen, markTourSeen, saveOnboarding, setDevPlan, signUp, verifyEmail, logIn, continueAsGuest, logOut, resetPassword, exportAccountData, auditsProblem, reloadAudits, deleteAccount, acceptTerms]
+    [user, status, providers, entitlements, refreshEntitlements, refreshAccount, markOnboardingSeen, markTourSeen, saveOnboarding, setDevPlan, signUp, verifyEmail, logIn, continueAsGuest, logOut, resetPassword, exportAccountData, auditsProblem, reloadAudits, deleteAccount, acceptTerms, switchWorkspace]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

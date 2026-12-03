@@ -45,7 +45,8 @@ export function createRecoveryRoutes(deps: WorkstreamDeps): RecoveryRoutes {
   async function runCommand(user: UserRow, tenant: TenantContext, p: ProposalView, type: string, input: unknown, commandId = p.commandId) {
     const expectedRevision = deps.projects.revision(tenant.tenantId, p.projectId)
     if (expectedRevision === null) throw new HttpError(404, 'That project is not in this account.')
-    const result = deps.caseCommands.execute(user.id, tenant.actorLabel, p.projectId, { commandId, expectedRevision, findingId: p.findingId, type, input })
+    // The approval queue already required an approver (and, where the workspace asks, a different one) before this runs.
+    const result = deps.caseCommands.execute(user.id, tenant.actorLabel, p.projectId, { commandId, expectedRevision, findingId: p.findingId, type, input }, { actorId: tenant.actorId, canWrite: true, canApprove: tenant.permissions.has('case.approve'), secondApprover: false })
     deps.afterCaseCommand(user.id, result.project)
     return result
   }
