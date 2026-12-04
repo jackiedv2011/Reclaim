@@ -52,6 +52,16 @@
         "--strictPort"
       ],
       "port": 5182
+    },
+    {
+      "name": "reclaim-v4",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--config",
+        "design-lab/10-reclaim-v4/vite.config.ts"
+      ],
+      "port": 5541
     }
   ]
 }
