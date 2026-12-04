@@ -1,0 +1,9 @@
+/* Shared list pieces from FindingsTable.tsx (GroupHeader, ListFooter; Payments and Vendors use them). The Findings table
+   itself is the system .table (system.css), laid out in v4-findings.css. */
+.grp { height: var(--row-dense); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-6); background: var(--sunken);
+  font: var(--t-ui); font-weight: var(--w-medium); letter-spacing: var(--tr-ui); color: var(--ink-1); }
+.grp .ct { color: var(--ink-3); font-weight: var(--w-regular); }
+.grp > span { display: flex; align-items: center; gap: var(--s-2); }
+
+/* footer: count only, never money (D2); pinned to the bottom when the list is short */
+.lfoot { min-height: var(--row); flex: none; display: flex; align-items: center; padding: 0 var(--s-6); margin-top: auto; color: var(--ink-2); }

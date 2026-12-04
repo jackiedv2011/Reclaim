@@ -1,0 +1,29 @@
+ok   dock: / opens
+ok   dock: answer shows .src chips
+ok   dock: Apply filter acts (navigates or marks Applied)
+ok   dock: rating shows pressed
+ok   dock: Esc closes
+ok   dock: × closes
+ok   ask: failed state shows Try again
+ok   ask: Try again resumes running
+ok   ask: Run starts
+ok   ask: send enables when typing
+ok   ask: rail card opens
+ok   insights: vendor filter changes figures
+ok   insights: Month → Quarter regroups
+ok   insights: date filter moves the brush
+ok   insights: View all shows more
+ok   insights: hover shows ghost actions
+ok   insights: Mark reviewed toasts with Undo
+ok   settings: tiers below the floor disabled (Quick check)
+ok   settings: save bar appears
+ok   settings: chip shows the new tier
+ok   settings: Save clears the bar
+ok   settings: Undo puts the tier back
+ok   settings: switch toggles
+ok   settings: switch on uses --accent
+ok   settings: Discard
+ok   settings: Appearance sets dark
+ok   settings: strip's Ask opens the dock
+ok   settings: Back to app
+no page errors

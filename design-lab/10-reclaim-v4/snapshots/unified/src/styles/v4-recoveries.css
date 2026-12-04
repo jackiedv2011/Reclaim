@@ -1,0 +1,93 @@
+/* Approvals (#/approvals) and Marco's phone page (#/approve/:id), V4: Ramp's layouts (ramp/29 list, ramp/39 approver
+   page) drawn with the system (SYSTEM.md). This sheet only places system components and applies system tokens. */
+
+.v4-ap { font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); }
+.v4-ap .fields a, .v4-ap .ap-rec a { color: var(--accent-ink); }
+.v4-ap .fields a:hover { text-decoration: underline; }
+
+/* ---------- the approver page (ramp/39) */
+.ap-eyebrow { margin-top: var(--s-6); font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-2); } /* Ramp 39 sets the amount line at 20 */
+.ap-title { margin-top: var(--s-1); font: var(--t-title); letter-spacing: var(--tr-title); color: var(--ink-1); }
+.ap-meta { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); margin-top: var(--s-2); }
+.v4-ap .ap-tabs { margin-top: var(--s-6); }
+
+.ap-rec { margin-top: var(--s-6); }
+.ap-rec .card-title { margin-top: var(--s-3); }
+.ap-rec p + p, .ap-verdict { margin-top: var(--s-3); }
+.ap-rec .card-label { margin-top: var(--s-4); }
+.ap-rec ul { margin-top: var(--s-1); padding-left: var(--s-6); list-style: disc; }
+.ap-rec li + li { margin-top: var(--s-1); }
+
+.ap-sec { margin-top: var(--s-12); }
+.ap-sec h2 { font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1); margin-bottom: var(--s-3); }
+.ap-sec h2 button, .ap-sec h2 .h2in { display: flex; align-items: center; gap: var(--s-3); }
+.ap-sec h2 button { flex-direction: row-reverse; justify-content: flex-end; gap: var(--s-2); } /* chevron after the heading */
+.ap-sec h2 .i { color: var(--ink-3); transition: transform var(--dur-quick) var(--ease-out); }
+.ap-sec h2 .i.shut { transform: rotate(-90deg); }
+.ap-dt { display: inline-flex; align-items: center; gap: var(--s-2); }
+.ap-dt .i { color: var(--ink-3); }
+.ap-activity { margin-top: var(--s-6); }
+.ap-activity li { min-height: var(--row); display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); border-bottom: 1px solid var(--line-1); }
+.ap-activity b { font-weight: var(--w-medium); color: var(--ink-1); }
+.ap-activity time { white-space: nowrap; }
+
+/* Ramp's sticky decision footer */
+.rp-foot { height: var(--s-16); display: flex; align-items: center; gap: var(--s-2); background: var(--canvas); border-top: 1px solid var(--line-1); }
+.ap-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-top: var(--s-6); color: var(--ink-3); }
+.ap-comment-btn { margin: var(--s-2) 0 0 calc(-1 * var(--s-3)); }
+.ap-result { flex: 1; min-width: 0; }
+.ap-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line-1); }
+.ap-prog b { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform 1s linear; }
+.ap-other { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-2); }
+.ap-other .menu-label { padding: 0; }
+.ap-other .btn { align-self: flex-start; }
+.ap-comment { margin-top: var(--s-4); }
+.ap-field { display: block; width: 100%; padding: 6px var(--s-3); background: var(--canvas); border: 1px solid var(--line-2); border-radius: var(--r-control);
+  resize: vertical; }
+input.ap-field { height: var(--control); }
+.ap-field:focus-visible { border-color: var(--accent); box-shadow: none; }
+.ap-cmt-acts { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-2); }
+.ap-said { margin-top: var(--s-8); }
+
+/* phone: 390 wide, no shell, the footer pinned to the viewport with two full-width phone buttons */
+.rp-phone { min-height: 100vh; max-width: 390px; margin: 0 auto; }
+.rp-phone .ap-body { padding: var(--s-3) var(--s-4) calc(var(--s-16) + var(--s-8)); }
+.rp-phone .ap-title { overflow-wrap: anywhere; }
+.rp-phone .email { padding: var(--s-4); }
+.rp-phone .email .fields > div { grid-template-columns: 72px minmax(0, 1fr); } /* From/To/Subject/Attached fit 72; the 120 column leaves the address no room at 390 */
+.v4-ap .email .fields dd { overflow-wrap: anywhere; }
+.rp-phone .rp-foot { position: fixed; left: 0; right: 0; bottom: 0; max-width: 390px; margin: 0 auto; padding: 0 var(--s-4); }
+.rp-phone .ap-reject { flex: 1; min-width: 0; }
+.rp-phone .ap-reject > .btn { width: 100%; }
+.rp-phone .ap-approve { flex: 2; min-width: 0; }
+.rp-phone .menu.ap-menu { left: 0; right: auto; max-width: calc(100vw - 32px); } /* anchored to Reject's left edge at x 16: 16 + 240 < 390 */
+
+/* desktop approver page inside the shell: Ramp's 720 column at x 101, the footer sticky in the scroller */
+.rp-desk { min-height: 100%; display: flex; flex-direction: column; }
+.rp-desk .ap-body { flex: 1; width: calc(101px + 720px); padding: var(--s-8) 0 var(--s-16) 101px; }
+.rp-desk .rp-foot { position: sticky; bottom: 0; padding: 0 max(var(--s-4), calc(100% - 101px - 720px)) 0 93px; }
+
+/* ---------- the list (ramp/29): title, pill tabs, the filter band, the table at 50 */
+.ap-listpage { min-height: 100%; padding: var(--s-6) 0 var(--s-12); }
+.ap-ptitle { min-height: var(--control); margin-left: var(--s-6); font: var(--t-title); letter-spacing: var(--tr-title); color: var(--ink-1); }
+.v4-ap .ap-ptabs { margin: var(--s-6) 0 var(--s-3) var(--s-6); }
+.ap-band { height: var(--s-12); display: flex; align-items: center; gap: var(--s-3); padding: 0 var(--s-6) 0 57px; background: var(--sunken); }
+.ap-search { width: 240px; cursor: text; }
+.ap-search input { flex: 1; min-width: 0; outline: none; }
+.ap-search input::placeholder { color: var(--ink-4); }
+.ap-search:focus-within { border-color: var(--accent); }
+.ap-seg { display: inline-flex; align-items: center; gap: var(--s-2); }
+.ap-seg > span { margin-right: var(--s-1); }
+.ap-table tbody tr { cursor: pointer; }
+.ap-table .status-line { flex-wrap: wrap; row-gap: 0; white-space: nowrap; } /* narrow (Ask docked): the wait drops under its tag, two lines inside --row-table */
+.ap-table :is(th, td):nth-child(2) { padding-left: 0; }
+.ap-table .ap-cb { width: 57px; padding: 0 var(--s-3) 0 var(--s-6); }
+.ap-cb input { display: block; width: var(--icon); height: var(--icon); accent-color: var(--accent); cursor: pointer; }
+.ap-keb { width: 56px; }
+.ap-act { width: 140px; }
+.ap-who { display: flex; align-items: center; gap: var(--s-3); }
+.ap-who b { display: block; font-weight: var(--w-medium); color: var(--ink-1); }
+.ap-who .sub { display: block; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+.v4-ap .menu.ap-kmenu { left: auto; right: 0; }
+.ap-empty { padding: var(--s-6) 57px; color: var(--ink-3); }
+.ap-tfoot { padding: var(--s-4) var(--s-6); text-align: right; color: var(--ink-3); }

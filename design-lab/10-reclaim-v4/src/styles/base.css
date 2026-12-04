@@ -1,0 +1,53 @@
+/* Base: reset, a few legacy helpers and the record chip. Components (.btn, .tag, .chip, .avatar, .i …) live in system.css. */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #root { height: 100%; }
+body {
+  font: var(--t-body); letter-spacing: var(--tr-body);
+  color: var(--ink-2); background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea, select { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; }
+button { cursor: pointer; text-align: left; }
+button:disabled:where(:not(.btn)) { cursor: default; color: var(--ink-4); } /* .btn dims by opacity instead */
+a { color: inherit; text-decoration: none; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-weight: var(--w-regular); }
+:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* legacy helpers, kept for screens that use them (new code: system.css utilities) */
+.ink1 { color: var(--ink-1); } .ink2 { color: var(--ink-2); } .ink3 { color: var(--ink-3); } .ink4 { color: var(--ink-4); }
+.meta { font-size: var(--fs-meta); line-height: var(--lh-meta); letter-spacing: var(--tr-small); }
+.amt { white-space: nowrap; } /* tabular only in columns (.table .amt, .num): the display face spaces its tabular comma and point */
+/* Mercury raises the cents on every amount */
+.amt .cents { font-size: var(--cents); vertical-align: var(--cents-raise); line-height: 0; margin-left: .03em; }
+.slabel { font-size: var(--fs-body); font-weight: var(--w-regular); color: var(--ink-2); }
+.sp { flex: 1; }
+.nowrap { white-space: nowrap; }
+
+/* status glyphs */
+.g { width: 12px; height: 12px; flex: none; color: var(--ink-3); }
+.g.g-info { color: var(--caution-ink); }
+.g.g-off { color: var(--ink-4); }
+.status { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--ink-2); white-space: nowrap; }
+
+/* key hint: the small keycap (search ⌘ K, palette footer) */
+.khint { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--r-tag);
+  background: var(--fill); color: var(--ink-3); font: var(--t-label); letter-spacing: 0; }
+.btn .khint { margin-left: 2px; }
+.btn.primary .khint { background: rgb(8 16 12 / .1); color: var(--on-accent); }
+
+/* record chips (the sentence-ends-in-its-sources chip, EvidenceChip): not SYSTEM's filter .chip, which is a button */
+:is(span, a).chip { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; margin-left: var(--s-1);
+  border-radius: var(--r-tag); background: var(--neutral-fill); color: var(--neutral-ink); font-size: var(--fs-meta);
+  line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: 1px; }
+:is(span, a).chip:hover { background: var(--selected); }
+.inline-act { margin-left: var(--s-2); color: var(--accent-ink); }
+.inline-act:hover { color: var(--accent); }
+
+/* verdict word; dashed mark where confirmed and unconfirmed mix */
+.verdict.unconfirmed { text-decoration: underline dashed var(--dash-unconfirmed) 1px; text-underline-offset: var(--s-1); }
+
+/* Reclaim's placeholder mark (no final logo yet), in Mercury's workspace-mark box */
+.mark { width: var(--mark); height: var(--mark); border-radius: var(--r-control); background: var(--accent); display: grid; place-items: center; flex: none; }
+.mark.small { width: var(--control-xs); height: var(--control-xs); border-radius: var(--r-tag); }
+.mark svg { width: 100%; height: 100%; }

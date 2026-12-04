@@ -1,0 +1,291 @@
+/* Reclaim V4 system (SYSTEM.md, binding). Every token and every shared component lives here; screen sheets only lay
+   components out. Imported first in main.tsx, so any screen rule of equal specificity still wins until it is migrated.
+   Old names (--m-*, V3) are aliases in tokens.css; don't use them in new code. */
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-opsz-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mono";
+  src: url("/fonts/plexmono-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  /* ---------- Type: Inter only, 400 and 500; Mono for IDs and bill numbers ---------- */
+  --font: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --w-regular: 400;
+  --w-medium: 500;
+
+  --t-label:   400 12px/16px var(--font); --tr-label: 0;          /* column headers, meta, axis, timestamps */
+  --t-small:   400 13px/20px var(--font); --tr-small: 0;          /* secondary lines, help, chips, tags (500) */
+  --t-ui:      400 14px/20px var(--font); --tr-ui: -0.006em;      /* tables, fields, lists, rails, buttons */
+  --t-body:    400 15px/24px var(--font); --tr-body: -0.011em;    /* nav, reading text, email bodies, answers */
+  --t-heading: 500 20px/28px var(--font); --tr-heading: -0.015em; /* section and card headings, drawer title */
+  --t-title:   400 26px/32px var(--font); --tr-title: -0.02em;    /* page titles */
+  --t-figure:  400 32px/40px var(--font); --tr-figure: -0.02em;   /* the main amount on a page, card or drawer */
+  --cents: .62em; --cents-raise: .38em;
+
+  /* ---------- Ink ---------- */
+  --ink-1: #0d0d14; /* titles, figures */
+  --ink-2: #2b2b31; /* body and table text */
+  --ink-3: #6f6e73; /* secondary text, column headers, idle icons */
+  --ink-4: #9c9b9e; /* placeholder, disabled, empty values */
+  --on-accent: #ffffff;
+
+  /* ---------- Surfaces ---------- */
+  --canvas: #ffffff;   /* the page */
+  --sidebar: #fafbfd;  /* the sidebar */
+  --sunken: #f5f6f8;   /* page bands, the frame grey, the proof pane */
+  --fill: #eff0f4;     /* secondary buttons, chips (on), selected nav, tags (neutral) */
+  --hover: #f7f8fa;    /* row hover */
+  --selected: #f2f3f7; /* current row */
+
+  /* ---------- Lines ---------- */
+  --line-1: #edeef0; /* rules, row dividers, section rules */
+  --line-2: #e3e4e8; /* inputs, chips, outline controls */
+  --ring: 0 0 0 1px #ebebef, 0 1px 2px rgb(20 20 40 / .06); /* cards */
+
+  /* ---------- Accent: one, indigo ---------- */
+  --accent: #5266e6;       /* primary fill, focus, selection, chart series 1 */
+  --accent-hover: #4558d8; /* primary hover */
+  --accent-ink: #4f5bb3;   /* links, accent text */
+  --accent-tint: #eef0fd;  /* selected chip, Ask surfaces */
+  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--accent);
+
+  /* ---------- Status: tint fill, dark ink ---------- */
+  --risk-fill: #fbeef3;     --risk-ink: #b0315f;     /* risk, failed, rejected */
+  --caution-fill: #fbf3e1;  --caution-ink: #7a5410;  /* waiting too long, can't tell */
+  --positive-fill: #e9f5ee; --positive-ink: #1d7048; /* approved, holds up */
+  --neutral-fill: var(--fill); --neutral-ink: var(--ink-2); /* every other status */
+  --returned: #1d7048; /* the only green text: money proven back, money in */
+
+  /* ---------- Charts ---------- */
+  --chart-1: var(--accent);
+  --chart-2: #cfd3dc; /* history and every other series */
+  --chart-flag: var(--risk-ink);
+
+  /* ---------- Shape ---------- */
+  --r-tag: 4px;     /* tags, keycaps, checkboxes */
+  --r-control: 8px; /* inputs, chips, menu items, nav items, search */
+  --r-card: 12px;   /* cards, drawer, panels, menus, toasts, canvases */
+  --r-pill: 999px;  /* every button and every tab */
+  --r-circle: 50%;  /* avatars only */
+
+  /* ---------- Space ---------- */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px; --s-8: 32px; --s-12: 48px; --s-16: 64px;
+
+  /* ---------- Elevation ---------- */
+  --float: 0 8px 24px -8px rgb(20 20 40 / .14), 0 0 0 1px #e6e7eb; /* drawer, menus, toasts, popovers, docked panel edge */
+  --modal: 0 24px 48px -16px rgb(20 20 40 / .20), 0 0 0 1px #e6e7eb; /* palette */
+
+  /* ---------- Rows and controls ---------- */
+  --row-dense: 36px; /* ledger, answer tables */
+  --row: 44px;       /* lists, field rows, Linear lists, Home tables */
+  --row-table: 50px; /* Mercury main tables: Findings, Vendors, Approvals list */
+  --control-xs: 24px;    /* icon-only in rows, keycaps */
+  --control: 32px;       /* every button, chip, input and tab */
+  --control-lg: 40px;    /* the band's search and its icon circles */
+  --control-phone: 44px; /* phone full-width buttons */
+  --icon: 16px; --icon-stroke: 1.5px;
+  --field-label: 120px;  /* .fields label column */
+  --panel-head: 56px;    /* .panel header row */
+
+  /* ---------- Motion ---------- */
+  --dur-instant: 80ms; --dur-quick: 140ms; --dur-base: 200ms; --dur-exit: 140ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1); --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-instant: 0ms; --dur-quick: 0ms; --dur-base: 0ms; --dur-exit: 0ms; }
+}
+
+/* Dark: Mercury 17's dark block (from tokens.css) on the new names. System preference applies unless data-theme is set.
+   The accent fill stays #5266e6 so white on a primary is 4.77:1 (hover #4558d8, 5.6:1); only --accent-ink lightens. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink-1: #f2f2f5; --ink-2: #d9d9de; --ink-3: #9a9aa2; --ink-4: #6f6f78;
+    --canvas: #121216; --sidebar: #17171c; --sunken: #1d1d23; --fill: #24242b; --hover: #1a1a1f; --selected: #202026;
+    --line-1: #24242b; --line-2: #2c2c34;
+    --ring: 0 0 0 1px #2a2a31, 0 1px 2px rgb(0 0 0 / .3);
+    --accent: #5266e6; --accent-hover: #4558d8; --accent-ink: #9aa5f5; --accent-tint: #1c2040;
+    --risk-fill: #2a1520; --risk-ink: #f08fb5;
+    --caution-fill: #2a2110; --caution-ink: #e9c77f;
+    --positive-fill: #132a1e; --positive-ink: #3ccf7a;
+    --returned: #3ccf7a;
+    --chart-2: #3a3d48;
+    --float: 0 8px 24px -8px rgb(0 0 0 / .5), 0 0 0 1px #34343c;
+    --modal: 0 24px 48px -16px rgb(0 0 0 / .6), 0 0 0 1px #34343c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ink-1: #f2f2f5; --ink-2: #d9d9de; --ink-3: #9a9aa2; --ink-4: #6f6f78;
+  --canvas: #121216; --sidebar: #17171c; --sunken: #1d1d23; --fill: #24242b; --hover: #1a1a1f; --selected: #202026;
+  --line-1: #24242b; --line-2: #2c2c34;
+  --ring: 0 0 0 1px #2a2a31, 0 1px 2px rgb(0 0 0 / .3);
+  --accent: #5266e6; --accent-hover: #4558d8; --accent-ink: #9aa5f5; --accent-tint: #1c2040;
+  --risk-fill: #2a1520; --risk-ink: #f08fb5;
+  --caution-fill: #2a2110; --caution-ink: #e9c77f;
+  --positive-fill: #132a1e; --positive-ink: #3ccf7a;
+  --returned: #3ccf7a;
+  --chart-2: #3a3d48;
+  --float: 0 8px 24px -8px rgb(0 0 0 / .5), 0 0 0 1px #34343c;
+  --modal: 0 24px 48px -16px rgb(0 0 0 / .6), 0 0 0 1px #34343c;
+  color-scheme: dark;
+}
+
+/* ---------- Type utilities: font + tracking, always as a pair ---------- */
+.t-label   { font: var(--t-label);   letter-spacing: var(--tr-label); }
+.t-small   { font: var(--t-small);   letter-spacing: var(--tr-small); }
+.t-ui      { font: var(--t-ui);      letter-spacing: var(--tr-ui); }
+.t-body    { font: var(--t-body);    letter-spacing: var(--tr-body); }
+.t-heading { font: var(--t-heading); letter-spacing: var(--tr-heading); }
+.t-title   { font: var(--t-title);   letter-spacing: var(--tr-title); }
+.t-figure  { font: var(--t-figure);  letter-spacing: var(--tr-figure); font-variant-numeric: tabular-nums; }
+.t-figure .cents { font-size: var(--cents); vertical-align: var(--cents-raise); line-height: 0; }
+.t-mono    { font-family: var(--font-mono); font-weight: var(--w-regular); }
+.w-medium  { font-weight: var(--w-medium); }
+.num       { font-variant-numeric: tabular-nums; }
+.ink-1 { color: var(--ink-1); } .ink-2 { color: var(--ink-2); } .ink-3 { color: var(--ink-3); } .ink-4 { color: var(--ink-4); }
+
+/* ---------- Icon (components/Icon.tsx): 16, 1.5 stroke, currentColor, round caps ---------- */
+.i { width: var(--icon); height: var(--icon); flex: none; fill: none; stroke: currentColor; stroke-width: var(--icon-stroke);
+  stroke-linecap: round; stroke-linejoin: round; }
+.i * { vector-effect: non-scaling-stroke; }
+
+/* ---------- 1. Button: pill, 32, --t-ui 500, 0 14. Default (no kind) = secondary ---------- */
+.btn { height: var(--control); display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); flex: none;
+  padding: 0 14px; border: 0; border-radius: var(--r-pill); font: var(--t-ui); font-weight: var(--w-medium);
+  letter-spacing: var(--tr-ui); white-space: nowrap; cursor: pointer; text-decoration: none;
+  background: var(--fill); color: var(--ink-2);
+  transition: background var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out); }
+.btn:not(:disabled):is(:hover, .is-hover) { background: color-mix(in srgb, var(--fill), var(--ink-1) 5%); }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.primary:not(:disabled):is(:hover, .is-hover) { background: var(--accent-hover); }
+.btn:is(.ghost, .text, .icon) { background: transparent; color: var(--ink-3); }
+.btn:is(.ghost, .text, .icon):not(:disabled):is(:hover, .is-hover) { background: var(--fill); }
+.btn.danger { background: transparent; color: var(--risk-ink); border: 1px solid var(--risk-ink); }
+.btn.danger:not(:disabled):is(:hover, .is-hover) { background: var(--risk-fill); }
+.btn.icon { width: var(--control); padding: 0; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .4; cursor: default; }
+.btn.lg { height: var(--control-phone); padding: 0 var(--s-6); } /* phone full-width only */
+.btn .i { width: var(--icon); height: var(--icon); }
+
+/* ---------- 2. Chip: filters and pickers (evidence chips are span/a.chip, see base.css) ---------- */
+:is(button, label).chip { height: var(--control); display: inline-flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-3);
+  border: 1px solid var(--line-2); border-radius: var(--r-control); background: var(--canvas); color: var(--ink-2);
+  font: var(--t-ui); letter-spacing: var(--tr-ui); white-space: nowrap; cursor: pointer; }
+:is(button, label).chip:is(:hover, .is-hover) { background: var(--hover); }
+:is(button, label).chip .i { color: var(--ink-3); }
+:is(button, label).chip:is(.on, [aria-pressed="true"]) {
+  background: var(--accent-tint); border-color: var(--accent-tint); color: var(--accent-ink); }
+:is(button, label).chip:is(.on, [aria-pressed="true"]) .i { color: var(--accent-ink); }
+.chip .chip-caret { margin-right: calc(-1 * var(--s-1)); }
+
+/* ---------- 3. Tag: status, 20 tall, --t-small 500, plain text ---------- */
+.tag { height: 20px; display: inline-flex; align-items: center; padding: 0 6px; border-radius: var(--r-tag);
+  font: var(--t-small); font-weight: var(--w-medium); letter-spacing: var(--tr-small); white-space: nowrap;
+  background: var(--neutral-fill); color: var(--neutral-ink); }
+.tag.risk { background: var(--risk-fill); color: var(--risk-ink); }
+.tag.caution { background: var(--caution-fill); color: var(--caution-ink); }
+.tag.positive { background: var(--positive-fill); color: var(--positive-ink); }
+.status-line { display: inline-flex; align-items: center; gap: var(--s-2); font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
+
+/* ---------- 4. Tabs: pills, 32, --t-ui 500; selected = --fill + --ink-1 ---------- */
+.tabs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); }
+.tabs > :is(a, button) { height: var(--control); display: inline-flex; align-items: center; gap: 6px; padding: 0 14px;
+  border-radius: var(--r-pill); font: var(--t-ui); font-weight: var(--w-medium); letter-spacing: var(--tr-ui);
+  color: var(--ink-3); white-space: nowrap; transition: background var(--dur-instant) var(--ease-out); }
+.tabs > :is(a, button):is(:hover, .is-hover) { color: var(--ink-2); }
+.tabs > :is(.on, [aria-selected="true"], [aria-current="page"]) { background: var(--fill); color: var(--ink-1); }
+.tabs .ct { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* ---------- 5. Table: 36 header in --t-label, rows at --row-table (or .list 44 / .dense 36) ---------- */
+.table { width: 100%; border-collapse: collapse; font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); }
+.table :is(th, [role="columnheader"]) { height: 36px; padding: 0 var(--s-3); text-align: left; vertical-align: middle;
+  font: var(--t-label); letter-spacing: var(--tr-label); color: var(--ink-3); border-bottom: 1px solid var(--line-1); white-space: nowrap; }
+.table :is(td, [role="cell"]) { height: var(--row-table); padding: 0 var(--s-3); vertical-align: middle; border-bottom: 1px solid var(--line-1); }
+.table.list :is(td, [role="cell"]) { height: var(--row); }
+.table.dense :is(td, [role="cell"]) { height: var(--row-dense); }
+.table tbody tr:is(:hover, .is-hover), .table [role="row"]:is(:hover, .is-hover) { background: var(--hover); }
+.table :is(tr, [role="row"]):is([aria-selected="true"], .on) { background: var(--selected); }
+.table .r, .table .amt { text-align: right; font-variant-numeric: tabular-nums; }
+.table .muted { color: var(--ink-3); }
+
+/* ---------- 6. Card ---------- */
+.card { background: var(--canvas); border-radius: var(--r-card); box-shadow: var(--ring); padding: var(--s-6); }
+.card-title { font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1); }
+.card-label { font: var(--t-ui); font-weight: var(--w-medium); letter-spacing: var(--tr-ui); color: var(--ink-2); }
+
+/* ---------- 7. Field rows: <dl class="fields"><div><dt/><dd/></div>…</dl>, label 120, pitch --row ---------- */
+.fields > div { display: grid; grid-template-columns: var(--field-label) minmax(0, 1fr); align-items: center; column-gap: var(--s-3); min-height: var(--row); }
+.fields dt { font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-3); }
+.fields dd { font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); min-width: 0; }
+
+/* ---------- 8. Avatar: circle, 24 (rows) or 32 (.lg, headers), --fill, --ink-2 initials ---------- */
+.avatar { width: var(--control-xs); height: var(--control-xs); flex: none; display: inline-grid; place-items: center;
+  border-radius: var(--r-circle); background: var(--fill); color: var(--ink-2);
+  font: var(--t-label); font-weight: var(--w-medium); letter-spacing: 0; }
+.avatar.lg { width: var(--control); height: var(--control); }
+
+/* ---------- 11. Panel: drawer, payment side panel, docked Ask, menus ---------- */
+.panel { background: var(--canvas); border-radius: var(--r-card); box-shadow: var(--float); display: flex; flex-direction: column; min-height: 0; }
+/* Placement, one rule for every panel (drawer, payment panel, docked Ask): floats inset --s-2 from the right and bottom,
+   starting --s-2 below the band. Settings and the finding page have no band, so there it starts --s-2 from the window
+   top. Docked Ask keeps a grid column of its own (shell.css), so the page reflows beside it; other panels sit to its left. */
+.panel { position: fixed; z-index: 21; top: calc(var(--band) + var(--s-2)); right: var(--s-2); bottom: var(--s-2); }
+.app.chromeless .panel { top: var(--s-2); }
+.app.dock .panel:not(.panel-dock) { right: calc(var(--panel-w) + 2 * var(--s-2)); }
+.panel-head { height: var(--panel-head); flex: none; display: flex; align-items: center; gap: var(--s-1); padding: 0 var(--s-3) 0 var(--s-6);
+  border-bottom: 1px solid var(--line-1); }
+.panel-head .panel-title { flex: 1; min-width: 0; font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panel-body { padding: var(--s-6); overflow: auto; min-height: 0; }
+
+/* ---------- 12. Email: one draft object. Header is .fields, body --t-body, actions .btn ---------- */
+.email { background: var(--canvas); border-radius: var(--r-card); box-shadow: var(--ring); padding: var(--s-6); }
+.email .email-body { margin-top: var(--s-4); font: var(--t-body); letter-spacing: var(--tr-body); color: var(--ink-2); }
+.email .email-body p + p { margin-top: var(--s-3); }
+.email .email-acts { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-6); }
+
+/* ---------- Added by the orchestrator for the migrators (SYSTEM.md 2, status text, checkbox) ---------- */
+/* Source chip: the small record pill that ends an AI sentence. Not a filter chip. */
+.src { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: var(--r-tag); background: var(--fill);
+  color: var(--ink-2); font: 400 13px/20px var(--font); vertical-align: 1px; white-space: nowrap; text-decoration: none; }
+.src.mono, .src .mono { font: 400 12px/16px var(--font-mono); }
+/* Pressed state for an icon toggle (e.g. Group by track). */
+.btn.icon[aria-pressed="true"] { color: var(--ink-1); background: var(--fill); }
+a.src:hover { background: color-mix(in srgb, var(--fill), var(--ink-1) 5%); }
+/* Link: a text link that goes somewhere is --accent-ink everywhere (an action that stays is a ghost .btn). */
+.link { display: inline-flex; align-items: center; gap: var(--s-1); color: var(--accent-ink); white-space: nowrap; }
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Text in a status or money colour, for words that are not a tag. */
+.ink-risk { color: var(--risk-ink); }
+.ink-caution { color: var(--caution-ink); }
+.ink-returned { color: var(--returned); }
+/* Checkbox: 16 square, --r-tag, --line-2; checked is the accent. */
+.check { appearance: none; width: 16px; height: 16px; margin: 0; border: 1px solid var(--line-2); border-radius: var(--r-tag); background: var(--canvas); display: inline-grid; place-content: center; cursor: pointer; }
+.check:checked { background: var(--accent); border-color: var(--accent); }
+.check:checked::after { content: ""; width: 8px; height: 5px; border: 1.5px solid #fff; border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg); }
+.check:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Text input and textarea: 32 tall (textarea grows), --r-control, --line-2, --t-ui. */
+.input { height: var(--control); padding: 0 10px; border: 1px solid var(--line-2); border-radius: var(--r-control); background: var(--canvas);
+  color: var(--ink-2); font: 400 14px/20px var(--font); }
+textarea.input { height: auto; min-height: 80px; padding: 6px 10px; resize: vertical; }
+.input::placeholder { color: var(--ink-4); }
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+
+/* ---------- Legacy guards ----------
+   Screens not yet migrated already use some of these class names for their own things. Each guard below resets only
+   what the system rule would add (same specificity, so the screen's own rules still win). Delete a guard when its
+   screen moves onto the system. */
+
+/* State hooks for the style guide (#/system): show hover and focus without a pointer */
+.is-focus { box-shadow: var(--focus-ring); }

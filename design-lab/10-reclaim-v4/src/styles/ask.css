@@ -1,0 +1,58 @@
+/* Docked Ask Reclaim = Claude's side panel (claude 21), matching #/ask (ask-ws.css). Scoped under .v4-askp. */
+.v4-askp { width: var(--panel-w); } /* placement is the system .panel's; shell.css keeps its column, so the page reflows */
+.v4-askp .ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.v4-askp .panel-title { display: inline-flex; align-items: center; gap: var(--s-2); }
+.v4-askp .panel-title .brand { color: var(--ink-1); }
+
+/* the thread's title under the header, as Claude's "Month-end close" */
+.v4-askp .ttl { flex: none; padding: var(--s-1) var(--s-4) var(--s-2); font: var(--t-ui); font-weight: var(--w-medium); letter-spacing: var(--tr-ui); color: var(--ink-1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* thread, anchored to the composer */
+.v4-askp .athread { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; padding: 0 var(--s-4); }
+.v4-askp .flow { margin-top: auto; display: flex; flex-direction: column; padding: var(--s-4) 0; font: var(--t-body); letter-spacing: var(--tr-body); color: var(--ink-1); }
+.v4-askp .turn { display: flex; flex-direction: column; }
+.v4-askp .turn + .turn { margin-top: var(--s-6); }
+.v4-askp .bubble { align-self: flex-end; max-width: 85%; padding: 10px var(--s-4); background: var(--fill); border-radius: var(--r-card); color: var(--ink-1); }
+.v4-askp .tools { align-self: flex-start; display: flex; align-items: center; gap: var(--s-1); margin-top: var(--s-6);
+  font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-3); }
+.v4-askp .tools:hover { color: var(--ink-1); }
+.v4-askp .turn > p { margin-top: var(--s-3); }
+.v4-askp .turn > p.after { color: var(--ink-3); }
+
+/* object card the answer proposes, then its button */
+.v4-askp .card { display: flex; align-items: center; gap: var(--s-2); margin: var(--s-4) 0 var(--s-2); padding: var(--s-3); }
+.v4-askp .tile { width: var(--control-xs); height: var(--control-xs); flex: none; display: grid; place-items: center;
+  border-radius: var(--r-tag); background: var(--fill); color: var(--ink-2); }
+.v4-askp .card .txt { flex: 1; min-width: 0; }
+.v4-askp .card .line { display: flex; align-items: center; gap: var(--s-2); font: var(--t-ui); font-weight: var(--w-medium); letter-spacing: var(--tr-ui); color: var(--ink-1); }
+.v4-askp .card .line .ell { flex: 1; }
+.v4-askp .card .sub { font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
+.v4-askp .apply { align-self: flex-start; }
+
+/* Claude's end of an answer: four grey icons; follow-ups as chips; the mark */
+.v4-askp .acts { display: flex; gap: 2px; margin: var(--s-3) 0 0 calc(-1 * var(--s-2)); color: var(--ink-3); }
+.v4-askp .ups { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-4); }
+.v4-askp .ups .chip { max-width: 100%; height: auto; min-height: var(--control); padding-block: 6px; text-align: left; white-space: normal; }
+.v4-askp .ups .chip .i { color: var(--ink-3); }
+.v4-askp .endmark { align-self: flex-start; margin-top: var(--s-4); color: var(--ink-1); }
+
+/* empty: the mark, one question, the starters (Claude's new chat, small) */
+.v4-askp .hello { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); }
+.v4-askp .hmark { color: var(--ink-1); }
+.v4-askp .hq { font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1); }
+.v4-askp .hello .ups { margin-top: var(--s-1); }
+
+/* Claude's composer, as on #/ask */
+.v4-askp .cmp { flex: none; margin: 0 var(--s-3); display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3) var(--s-2) var(--s-2) var(--s-3);
+  background: var(--canvas); border-radius: var(--r-sheet); box-shadow: var(--float); }
+.v4-askp .cmp:focus-within { box-shadow: var(--float), 0 0 0 1px var(--line-2); }
+.v4-askp .cmp-in { display: block; width: 100%; min-height: 44px; resize: none; outline: none; box-shadow: none; background: none; border: 0;
+  font: var(--t-body); letter-spacing: var(--tr-body); color: var(--ink-1); }
+.v4-askp .cmp-in::placeholder { color: var(--ink-4); }
+.v4-askp .cmp-tools { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.v4-askp .cmp-tools .chip { min-width: 0; max-width: 200px; cursor: default; }
+.v4-askp .cmp-tools button.chip { cursor: pointer; }
+.v4-askp .send { margin-left: auto; }
+.v4-askp .send:disabled { opacity: .4; }
+.v4-askp .fine { flex: none; padding: var(--s-2) var(--s-4) var(--s-3); text-align: center; font: var(--t-label); letter-spacing: var(--tr-label); color: var(--ink-3); }

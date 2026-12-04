@@ -1,0 +1,118 @@
+/* #/ask = Perplexity 05's layout (answer, inline citations, sources rail, composer), drawn with the system.
+   Scoped under .v4-ask. The shell's sidebar stands where Perplexity's sidebar is; everything right of it is copied. */
+.v4-ask { height: 100%; display: grid; grid-template-rows: var(--panel-head) minmax(0, 1fr); background: var(--canvas);
+  font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); }
+
+/* header: back, title, status tag, actions */
+.v4-ask .hd { display: flex; align-items: center; gap: var(--s-2); min-width: 0; padding: 0 var(--s-3) 0 var(--s-2); border-bottom: 1px solid var(--line-1); }
+.v4-ask .title { font: var(--t-ui); font-weight: var(--w-medium); letter-spacing: var(--tr-ui); color: var(--ink-1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.v4-ask .hacts { margin-left: auto; display: flex; gap: var(--s-2); flex: none; }
+
+/* workspace: thread (prose + docked composer) and the rail */
+.v4-ask .ws { display: flex; min-height: 0; padding: 0 var(--s-12) 0 var(--s-4); }
+.v4-ask .pthread { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.v4-ask .scroll { flex: 1; min-height: 0; overflow: auto; padding: var(--s-4) 0 var(--s-8); }
+.v4-ask .rail { width: 334px; flex: none; display: flex; flex-direction: column; gap: var(--s-4); padding-top: var(--s-8); overflow: auto; }
+
+/* the answer: --t-body prose; 8 inside a topic, 16 between topics */
+.v4-ask .prose { width: 710px; max-width: 100%; margin: 0 auto; font: var(--t-body); letter-spacing: var(--tr-body); color: var(--ink-2); }
+.v4-ask .prose > * + * { margin-top: var(--s-4); }
+.v4-ask .prose > h3 + *, .v4-ask .prose > .meta + .q { margin-top: var(--s-2); }
+.v4-ask .prose h3 { font: var(--t-ui); font-weight: var(--w-medium); letter-spacing: var(--tr-ui); color: var(--ink-1); }
+.v4-ask .prose > ul { padding-left: 38px; }
+.v4-ask .prose > ul li + li { margin-top: var(--s-2); }
+.v4-ask .prose > ul li::before { content: ''; float: left; width: 5px; height: 5px; margin: 10px 0 0 -20px; border-radius: var(--r-circle); background: var(--ink-4); }
+.v4-ask .q { font: var(--t-title); letter-spacing: var(--tr-title); color: var(--ink-1); }
+.v4-ask .meta { font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-3); }
+.v4-ask .worked { display: inline-flex; align-items: center; gap: var(--s-1); font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-3); }
+.v4-ask .worked:hover:not(:disabled) { color: var(--ink-1); }
+.v4-ask .worked:disabled { cursor: default; color: var(--ink-3); }
+.v4-ask .prose > .worked + .steps { margin-top: var(--s-2); }
+
+/* steps of the work, as rail-style rows */
+.v4-ask .steps { display: flex; flex-direction: column; font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); }
+.v4-ask .steps li { display: grid; grid-template-columns: var(--control-xs) minmax(0, 1fr) auto; column-gap: var(--s-2); padding: 6px 0; }
+.v4-ask .steps .n { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.v4-ask .steps .mt { color: var(--ink-3); white-space: nowrap; }
+.v4-ask .steps li.todo .tx { color: var(--ink-3); }
+.v4-ask .steps li.running .mt, .v4-ask .steps li.input .mt { color: var(--ink-1); }
+.v4-ask .steps li.failed .mt { color: var(--risk-ink); }
+
+/* objects a person accepts (plan, proposal): a .card; the email draft is the system .email */
+.v4-ask .obj { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-4); }
+.v4-ask .obj > p { font: var(--t-ui); letter-spacing: var(--tr-ui); }
+.v4-ask .obj h3 span { color: var(--ink-3); font-weight: var(--w-regular); }
+.v4-ask .obj .steps li { padding: var(--s-1) 0; }
+.v4-ask .obj .done { color: var(--ink-3); }
+.v4-ask .chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.v4-ask .chips .chip { cursor: default; }
+.v4-ask .acts { display: flex; gap: var(--s-2); }
+.v4-ask textarea.input { display: block; width: 100%; min-height: 192px; }
+.v4-ask .email-body p + p { margin-top: var(--s-4); }
+
+.v4-ask .skel { display: flex; flex-direction: column; gap: var(--s-3); }
+.v4-ask .skel span { height: 10px; border-radius: var(--r-tag); background: var(--fill); }
+.v4-ask .skel span:nth-child(2) { width: 92%; }
+.v4-ask .skel span:nth-child(3) { width: 60%; }
+.v4-ask .skel .btn { align-self: flex-start; }
+
+/* an answer's table: the system table, dense rows */
+.v4-ask .atbl th { padding-left: 0; }
+.v4-ask .atbl td { padding-left: 0; white-space: nowrap; }
+
+/* action row: task icon left; sources, ratings right. Outdents so the icon edges meet the text edges. */
+.v4-ask .actions { display: flex; align-items: center; margin-inline: calc(-1 * var(--s-2)); color: var(--ink-3); }
+.v4-ask .prose > .actions { margin-top: var(--s-6); }
+.v4-ask .act-group { margin-left: auto; display: flex; align-items: center; gap: var(--s-1); }
+.v4-ask .sources { display: inline-flex; align-items: center; gap: 6px; margin-right: var(--s-2); font: var(--t-ui); letter-spacing: var(--tr-ui); }
+
+/* related questions, Perplexity's list under the answer */
+.v4-ask .related ul { margin-top: var(--s-2); }
+.v4-ask .related li + li { border-top: 1px solid var(--line-1); }
+.v4-ask .related button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: 10px 0; }
+.v4-ask .related button:hover { color: var(--ink-1); }
+.v4-ask .related .i { color: var(--ink-3); }
+
+/* needs input: tag, question, choices */
+.v4-ask .input-q { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); }
+.v4-ask .choices { align-self: stretch; display: flex; flex-direction: column; font: var(--t-ui); letter-spacing: var(--tr-ui); }
+.v4-ask .choices label { display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--line-1); cursor: pointer; }
+.v4-ask .choices label:first-child { border-top: 1px solid var(--line-1); }
+.v4-ask .choices input { position: absolute; opacity: 0; width: 0; height: 0; }
+.v4-ask .choices .dot { width: var(--icon); height: var(--icon); flex: none; margin-top: 2px; border-radius: var(--r-circle); border: 1px solid var(--ink-3); background: var(--canvas); }
+.v4-ask .choices label.on .dot { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 4px var(--canvas); }
+.v4-ask .choices input:focus-visible + .dot { box-shadow: var(--focus-ring); }
+.v4-ask .choices .tx { display: flex; flex-direction: column; }
+
+/* composer, docked at the bottom of the thread: a .panel-style surface with a --line-2 edge */
+.v4-ask .dock { flex: none; position: relative; padding-bottom: var(--s-4); }
+/* Perplexity's fade: the page dissolves the thread just above the composer instead of a hard edge */
+.v4-ask .dock::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; pointer-events: none;
+  background: linear-gradient(to top, var(--canvas), transparent); }
+.v4-ask .composer { width: 720px; max-width: 100%; margin: 0 auto; padding: var(--s-3); background: var(--canvas); border: 1px solid var(--line-2);
+  border-radius: var(--r-card); box-shadow: var(--float); }
+.v4-ask .composer:focus-within { border-color: var(--accent); }
+.v4-ask .qin { display: block; width: 100%; height: 36px; padding: var(--s-1) var(--s-2) var(--s-2); outline: none; box-shadow: none;
+  font: var(--t-body); letter-spacing: var(--tr-body); color: var(--ink-1); }
+.v4-ask .qin::placeholder { color: var(--ink-4); }
+.v4-ask .tools { display: flex; align-items: center; gap: var(--s-2); }
+.v4-ask .tools .chip { cursor: default; }
+.v4-ask .send { margin-left: auto; }
+
+/* rail: cards with the value and chevron at the right; opening one lists what it counts */
+.v4-ask .rail .card { padding: 0; }
+.v4-ask .rail .card > button { width: 100%; height: var(--row); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-4); border-radius: var(--r-card); }
+.v4-ask .rail .card > button:hover { background: var(--hover); }
+.v4-ask .rail .card .val { margin-left: auto; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.v4-ask .rail .card .i { color: var(--ink-3); }
+.v4-ask .list { margin-top: var(--s-2); display: flex; flex-direction: column; }
+.v4-ask .list a, .v4-ask .list li > span { display: flex; flex-direction: column; padding: 6px var(--s-3); border-radius: var(--r-control); }
+.v4-ask .list a:hover { background: var(--hover); }
+.v4-ask .list a.on { background: var(--selected); }
+.v4-ask .list .lb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v4-ask .list .mt { font: var(--t-label); letter-spacing: var(--tr-label); color: var(--ink-3); }
+.v4-ask .rnote { padding: var(--s-2) var(--s-3) 0; color: var(--ink-3); }
+
+/* on this page the composer owns the bottom: lift the shared toast above it */
+.app:has(.v4-ask) .toast { bottom: 150px; }

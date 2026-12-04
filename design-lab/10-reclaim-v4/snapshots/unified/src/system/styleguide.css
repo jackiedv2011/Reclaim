@@ -1,0 +1,28 @@
+/* #/system layout only: every colour, font, radius and shadow comes from system.css tokens. */
+.sg-body { padding: 0 var(--m-gutter) var(--s-16); display: flex; flex-direction: column; gap: var(--s-12); max-width: 1180px; }
+.sg .phead { padding-bottom: var(--s-8); }
+.sg-sec { display: flex; flex-direction: column; gap: var(--s-4); padding-top: var(--s-8); border-top: 1px solid var(--line-1); }
+.sg-group { display: flex; flex-direction: column; gap: var(--s-3); }
+.sg-gap { margin-top: var(--s-6); }
+.sg-name { width: 160px; flex: none; }
+.sg-rows { display: flex; flex-direction: column; gap: var(--s-3); }
+.sg-type { display: grid; grid-template-columns: 160px minmax(0, 1fr) 360px; align-items: baseline; gap: var(--s-4); }
+.sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--s-4); }
+.sg-swatch { display: flex; flex-direction: column; gap: var(--s-1); }
+.sg-chip { height: 48px; border-radius: var(--r-control); box-shadow: inset 0 0 0 1px var(--line-1); }
+.sg-radius { width: 64px; height: 48px; background: var(--fill); }
+.sg-elev { height: 64px; border-radius: var(--r-card); background: var(--canvas); margin-bottom: var(--s-2); }
+.sg-space { display: flex; align-items: center; gap: var(--s-4); }
+.sg-bar { height: var(--s-3); background: var(--accent); border-radius: var(--r-tag); }
+.sg-size { width: 64px; background: var(--fill); border-radius: var(--r-tag); }
+.sg-line { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-6); }
+.sg-state { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); }
+.sg-who { display: inline-flex; align-items: center; gap: var(--s-3); }
+.sg-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6); }
+.sg-cards .card-title { margin-bottom: var(--s-2); }
+.sg-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: var(--s-2); }
+.sg-icon { height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-2); color: var(--ink-2); }
+.sg-panel.panel { position: relative; inset: auto; z-index: auto; width: 400px; } /* a specimen, not placed */
+.sg-email { max-width: 640px; }
+@media (max-width: 720px) { .sg-type { grid-template-columns: minmax(0, 1fr); } .sg-cards { grid-template-columns: minmax(0, 1fr); } .sg-panel { width: 100%; } }
+.sg .tabs { margin-top: 0; } /* the shell gives page tab rows a top margin; here tabs sit in rows */

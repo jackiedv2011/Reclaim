@@ -1,0 +1,19 @@
+ok   row click opens drawer #/findings?open=f-pp-dup
+ok   J moves to next #/findings?open=f-nl-dup
+ok   K moves back
+ok   proof gate: Confirm disabled while checks left
+ok   C does nothing while gated
+ok   proof gate opens after checks
+ok   C confirms and advances #/findings?open=f-nl-dup
+ok   row after confirm: Nov 13PPPacific Produce Co.Ready to request$2,180.00Duplicate paymentCheck 1047Holds up
+ok   Undo brings finding back #/findings?open=f-pp-dup
+ok   I marks needs info and advances #/findings?open=f-nl-dup
+ok   D opens dismiss reasons
+ok   reason 1 dismisses #/findings?open=f-nl-dup
+ok   tab link works #/findings?tab=all
+ok   grouping on: 3 groups
+ok   grouping off
+ok   Ask dock opens with /
+ok   primaries in view: 2
+ok   page help button opens Ask
+no page errors

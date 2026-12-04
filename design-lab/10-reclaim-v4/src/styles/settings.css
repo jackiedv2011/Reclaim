@@ -1,0 +1,72 @@
+/* #/settings = Linear 36's layout (team settings) drawn with the system: the settings nav on the --sunken frame, a
+   rounded --canvas page, .card groups, picker chips, switches in --accent. Scoped under .v4-set. Full window. */
+.v4-set { --strip-h: 36px;
+  position: relative; height: 100%; display: flex; background: var(--side-bg); font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); }
+
+/* the settings nav: rows 1 px apart, small group headings */
+.v4-set .snav { width: 244px; flex: none; display: flex; flex-direction: column; padding: var(--s-4) var(--s-3) 0; }
+.v4-set .sgrp { display: flex; flex-direction: column; gap: 1px; }
+.v4-set .sgrp + .sgrp { margin-top: var(--s-3); }
+.v4-set .snav .head, .v4-set .snav a { height: var(--control); display: flex; align-items: center; gap: var(--s-2); padding-left: 10px; white-space: nowrap; }
+.v4-set .snav .head { font: var(--t-small); letter-spacing: var(--tr-small); color: var(--side-ink-dim); }
+/* black like the app sidebar (founder, 2026-12-04): grey-white items, white on hover, the current tab white with a green icon */
+.v4-set .snav a { border-radius: var(--r-control); color: var(--side-ink);
+  transition: background var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out); }
+.v4-set .snav a .i { color: inherit; }
+.v4-set .snav a:hover { background: var(--side-hover); color: var(--side-ink-hi); }
+.v4-set .snav a.sel { background: var(--side-on); color: var(--side-ink-hi); font-weight: var(--w-medium); }
+.v4-set .snav a.sel .i { color: var(--side-mark); }
+.v4-set .snav .sback { margin-bottom: var(--s-3); }
+
+/* the page: --canvas, rounded, inset on the frame; it scrolls on its own and stops above the status strip */
+.v4-set .canvas { flex: 1; min-width: 0; position: relative; overflow: auto;
+  background: var(--canvas); border-radius: var(--r-sheet) 0 0 var(--r-sheet); box-shadow: var(--sheet-edge); } /* the same sheet as the app: flush, rounded toward the nav */
+.v4-set .crumb { position: sticky; top: 0; z-index: 1; height: 48px; display: flex; align-items: center; gap: var(--s-1); padding-left: var(--s-4); color: var(--ink-2); }
+.v4-set .crumb .i { color: var(--ink-3); }
+.v4-set .column { width: 640px; max-width: calc(100% - var(--s-8)); margin: 0 auto; padding: var(--s-6) 0 var(--s-16); }
+.v4-set h1 { padding-inline: var(--s-4); font: var(--t-title); letter-spacing: var(--tr-title); color: var(--ink-1); }
+.v4-set h1 + .expl { margin-top: var(--s-2); }
+.v4-set h1 + section h2 { margin-top: var(--s-8); }
+.v4-set h2, .v4-set .expl { padding-inline: var(--s-4); }
+.v4-set h2 { margin-top: var(--s-12); font: var(--t-ui); font-weight: var(--w-medium); letter-spacing: var(--tr-ui); color: var(--ink-1); }
+.v4-set .expl { margin-top: var(--s-1); color: var(--ink-3); }
+.v4-set .expl a { display: inline-flex; align-items: center; gap: 2px; color: var(--accent-ink); }
+
+/* the group: a .card; rows split by --line-1 rules inset 16 */
+.v4-set .group { margin-top: var(--s-4); padding: 0; }
+.v4-set .srow { display: flex; align-items: center; gap: var(--s-3); min-height: 62px; padding: var(--s-3) var(--s-4); }
+.v4-set .srow + .srow { background: linear-gradient(var(--line-1), var(--line-1)) var(--s-4) 0 / calc(100% - 2 * var(--s-4)) 1px no-repeat; }
+.v4-set .tile { width: var(--control); height: var(--control); flex: none; display: grid; place-items: center; border-radius: var(--r-control); background: var(--fill); color: var(--ink-2); }
+.v4-set .txt { flex: 1; min-width: 0; }
+.v4-set .txt b { display: block; font-weight: var(--w-medium); color: var(--ink-1); }
+.v4-set .txt span { display: block; font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
+.v4-set .txt em { font-style: normal; color: var(--ink-1); }
+
+/* right side: value (+ chevron), picker chip, switch, ghost button */
+.v4-set .val { flex: none; display: flex; align-items: center; gap: var(--s-2); color: var(--ink-3); white-space: nowrap; }
+.v4-set .val.link { height: var(--control); padding: 0 0 0 var(--s-2); border-radius: var(--r-control); }
+.v4-set .val.link:hover { color: var(--ink-1); }
+.v4-set .val .btn { margin-right: calc(-1 * var(--s-2)); }
+.v4-set .pick { position: relative; flex: none; }
+.v4-set .pick:focus-within { box-shadow: var(--focus-ring); }
+.v4-set .pick select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+/* the switch: an --accent track when on. The button stays transparent; its span is the track. */
+.v4-set .tgl { flex: none; display: grid; padding: 2px; border-radius: var(--r-pill); }
+.v4-set .tgl span { position: relative; width: var(--control); height: 20px; border-radius: var(--r-pill); background: var(--line-2);
+  transition: background var(--dur-quick) var(--ease-out); }
+.v4-set .tgl span::after { content: ""; position: absolute; top: 2px; left: 2px; width: var(--s-4); height: var(--s-4); border-radius: var(--r-circle);
+  background: var(--on-accent); box-shadow: var(--ring); transition: transform var(--dur-quick) var(--ease-out); }
+.v4-set .tgl[aria-checked="true"] span { background: var(--accent); }
+.v4-set .tgl[aria-checked="true"] span::after { transform: translateX(12px); }
+
+/* unsaved changes: a floating panel at the bottom of the page, Save the view's primary */
+.v4-set .savebar { position: sticky; bottom: var(--s-4); margin-top: var(--s-6); height: var(--row); display: flex; align-items: center; gap: var(--s-2);
+  padding: 0 6px 0 var(--s-4); background: var(--canvas); border-radius: var(--r-card); box-shadow: var(--float); }
+.v4-set .savebar > span { flex: 1; color: var(--ink-1); }
+
+/* Linear's bottom status strip: 36 tall on the frame, under both the nav and the page */
+.v4-set .sstrip { position: absolute; left: 0; width: 244px; bottom: 0; height: var(--strip-h); display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--s-1) 0 var(--s-2); } /* at the foot of the black nav */
+
+.v4-set .sstrip .btn { color: var(--side-ink); }
+.v4-set .sstrip .btn:hover { background: var(--side-hover); color: var(--side-ink-hi); }

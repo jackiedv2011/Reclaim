@@ -1,0 +1,98 @@
+/* #/settings = Linear 36 (team settings: AI section, danger zone) with Linear 24's page title and switch.
+   Token block ported from 04-coded-recreations/linear-36-settings (CSS px at 1.2698; evidence in that notes.md).
+   Scoped under .v4-set. The shell's sidebar stays; Linear's settings nav sits on the frame beside the canvas. */
+.v4-set {
+  --sidebar-w: 244px; --inset: 8px;
+  --row: 28px; --row-gap: 1px; --icon: 16px; --icon-gap: 6px; --item-pad: 10px; --sidebar-pad: 12px; --settings-top: 16px; --sec: 9px; --crumb-h: 48px;
+  --col-w: 640px; --page-end: 64px; --section-gap: 48px; --head-gap: 15px; --title-gap: 32px;
+  --group-pad: 16px; --srow-pad: 14px; --srow-min: 62px; --tile: 32px; --tile-gap: 12px; --value-gap: 12px; --ctl-h: 30px;
+  --r-canvas: 12px; --r-group: 10px; --r-tile: 7px; --r-nav: 6px; --r-pill: 999px;
+  --fs-ui: 13px; --lh-ui: 16px; --fs-small: 12px; --fs-head: 15px; --lh-head: 24px; --lh-title: 20px; --lh-desc: 16px; --lh-expl: 24px;
+  --fs-page: 24px; --lh-page: 32px;
+  --fw-regular: 400; --fw-value: 450; --fw-medium: 500;
+  --frame: #f3f3f3; --canvas: #fcfcfc; --surface: #ffffff; --tile-bg: #eeeeee; --nav-sel: #e5e5e5;
+  --line-canvas: #ebebeb; --line-group: #f0f0f0; --line-row: #f2f2f2; --line-ctl: #e6e6e6;
+  --ink-title: #040404; --ink-action: #181818; --ink-nav: #474747; --ink-head: #5c5c5c; --ink-desc: #555555; --ink-value: #565656;
+  --ink-icon: #3c3c3c; --ink-chev: #4a4a4a; --ink-expl: #525252;
+  --indigo: #5e6ad2; --switch-off: #e2e2e2;
+
+  --strip-h: 36px;
+  position: relative; height: 100%; display: flex; background: var(--frame); color: var(--ink-title);
+  font: var(--fw-regular) var(--fs-ui)/var(--lh-ui) "E-Inter", sans-serif; font-optical-sizing: auto; -webkit-font-smoothing: antialiased;
+}
+.v4-set button, .v4-set select { font: inherit; color: inherit; }
+.v4-set .ei { width: var(--icon); height: var(--icon); stroke-width: 1.35; }
+
+/* Linear's settings nav: 28 px rows, 1 px apart, small group headings */
+.v4-set .snav { width: var(--sidebar-w); flex: none; display: flex; flex-direction: column; padding: var(--settings-top) var(--sidebar-pad) 0; color: var(--ink-nav); }
+.v4-set .sgrp { display: flex; flex-direction: column; gap: var(--row-gap); }
+.v4-set .sgrp + .sgrp { margin-top: 12px; }
+.v4-set .snav .head, .v4-set .snav a { height: var(--row); display: flex; align-items: center; gap: var(--icon-gap); padding-left: var(--item-pad); white-space: nowrap; }
+.v4-set .snav .head { color: var(--ink-head); }
+.v4-set .snav a { border-radius: var(--r-nav); }
+.v4-set .snav a:hover { background: #ebebeb; }
+.v4-set .snav a.sel { background: var(--nav-sel); color: #3e3e3e; }
+
+/* the canvas: rounded, slightly lighter than the frame, the column centred in it */
+/* it scrolls on its own and stops 36 above the bottom, where the status strip sits; radius 12 on all four corners */
+.v4-set .canvas { flex: 1; min-width: 0; position: relative; overflow: auto; margin: var(--inset) var(--inset) var(--strip-h) 0; background: var(--canvas); border-radius: var(--r-canvas);
+  box-shadow: 0 0 0 1px var(--line-canvas), 0 1px 3px rgba(0,0,0,.035); }
+.v4-set .crumb { position: sticky; top: 0; z-index: 1; height: var(--crumb-h); display: flex; align-items: center; gap: 4px; padding-left: 16px; color: #4b4b4b; }
+.v4-set .crumb .ei { stroke-width: 1.6; transform: scale(.75); }
+.v4-set .column { width: var(--col-w); max-width: calc(100% - 32px); margin: 0 auto; padding: 24px 0 var(--page-end); }
+.v4-set h1 { padding-inline: var(--group-pad); font-size: var(--fs-page); line-height: var(--lh-page); font-weight: var(--fw-medium); letter-spacing: -.01em; color: #0b0b0b; }
+.v4-set h1 + .expl { margin-top: 8px; }
+.v4-set h1 + section h2 { margin-top: var(--title-gap); }
+.v4-set h2, .v4-set .expl { padding-inline: var(--group-pad); }
+.v4-set h2 { margin-top: var(--section-gap); font-size: var(--fs-head); line-height: var(--lh-head); font-weight: var(--fw-medium); }
+.v4-set .expl { line-height: var(--lh-expl); color: var(--ink-expl); }
+.v4-set .expl a { display: inline-flex; align-items: center; gap: 2px; color: #0b0b0b; font-weight: var(--fw-medium); }
+.v4-set .expl a .ei { width: 12px; height: 12px; stroke-width: 1.6; }
+
+/* the group: white, hairline border, radius 10; rows split by rules inset 16 */
+.v4-set .group { margin-top: var(--head-gap); background: var(--surface); border: 1px solid var(--line-group); border-radius: var(--r-group); box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+.v4-set .srow { display: flex; align-items: center; gap: var(--tile-gap); min-height: var(--srow-min); padding: var(--srow-pad) var(--group-pad); }
+.v4-set .srow + .srow { background: linear-gradient(var(--line-row), var(--line-row)) var(--group-pad) 0 / calc(100% - 2 * var(--group-pad)) 1px no-repeat; }
+.v4-set .tile { width: var(--tile); height: var(--tile); flex: none; display: grid; place-items: center; border-radius: var(--r-tile); background: var(--tile-bg); color: var(--ink-icon); }
+.v4-set .txt { flex: 1; min-width: 0; }
+.v4-set .txt b { display: block; font-weight: var(--fw-value); line-height: var(--lh-title); }
+.v4-set .txt span { display: block; font-size: var(--fs-small); line-height: var(--lh-desc); color: var(--ink-desc); }
+.v4-set .txt em { font-style: normal; color: var(--ink-title); }
+
+/* right side: value (+ chevron), select pill, switch, text button */
+.v4-set .val { flex: none; display: flex; align-items: center; gap: var(--value-gap); font-size: var(--fs-small); color: var(--ink-value); white-space: nowrap; }
+.v4-set .val .ei { stroke-width: 1.6; color: var(--ink-chev); transform: scale(.75); }
+.v4-set .val.link { padding: 4px 0 4px 8px; border-radius: var(--r-nav); }
+.v4-set .val.link:hover { color: var(--ink-title); }
+.v4-set .act { padding: 0 8px; font-size: var(--fs-ui); font-weight: var(--fw-value); color: var(--ink-action); border-radius: var(--r-nav); line-height: 28px; }
+.v4-set .act:hover { background: #f3f3f3; }
+.v4-set .select { position: relative; flex: none; display: flex; align-items: center; }
+.v4-set .select select { appearance: none; height: var(--ctl-h); padding: 0 30px 0 12px; border: 0; border-radius: var(--r-pill); background: var(--surface); cursor: pointer;
+  box-shadow: 0 0 0 1px var(--line-ctl), 0 1px 1px rgba(0,0,0,.05); font-weight: var(--fw-value); color: #202020; }
+.v4-set .select select:focus-visible { outline: 2px solid var(--indigo); outline-offset: 1px; }
+.v4-set .select .ei { position: absolute; right: 10px; width: 12px; height: 12px; stroke-width: 1.6; pointer-events: none; }
+.v4-set .tgl { position: relative; flex: none; width: 30px; height: 19px; border-radius: var(--r-pill); background: var(--switch-off); transition: background .15s; }
+.v4-set .tgl::after { content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s; }
+.v4-set .tgl.on { background: var(--indigo); }
+.v4-set .tgl.on::after { transform: translateX(11px); }
+.v4-set .tgl:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+
+/* unsaved changes: a floating bar at the bottom of the canvas, Save in Linear's indigo */
+.v4-set .savebar { position: sticky; bottom: 16px; margin-top: 24px; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 16px;
+  background: var(--surface); border: 1px solid var(--line-ctl); border-radius: var(--r-group); box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+.v4-set .savebar > span { flex: 1; }
+.v4-set .primary { height: 28px; padding: 0 12px; border-radius: var(--r-nav); background: var(--indigo); color: #fff; font-weight: var(--fw-medium); }
+.v4-set .primary:hover { background: #4f5bc4; }
+
+/* Linear 36's "Back to app" row at the top of the settings nav. */
+.v4-set .snav .sback { height: var(--row); display: flex; align-items: center; gap: var(--icon-gap); padding-left: var(--item-pad); margin-bottom: 12px; color: var(--ink-nav); border-radius: var(--r-nav); }
+.v4-set .snav .sback:hover { background: #ebebeb; }
+
+/* Linear's bottom status strip: 36 tall on the frame, under both the nav and the canvas */
+.v4-set .sstrip { position: absolute; left: 0; right: 0; bottom: 0; height: var(--strip-h); display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--inset) 0 var(--sidebar-pad); color: var(--ink-nav); }
+.v4-set .sstrip .sq { width: 24px; height: 24px; display: grid; place-items: center; border-radius: var(--r-nav); }
+.v4-set .sstrip .sask { height: 24px; display: inline-flex; align-items: center; gap: var(--icon-gap); padding: 0 8px; border-radius: var(--r-nav); font-size: var(--fs-small); }
+.v4-set .sstrip button:hover { background: #ebebeb; color: var(--ink-title); }
+.v4-set .sstrip .ei { width: 14px; height: 14px; }

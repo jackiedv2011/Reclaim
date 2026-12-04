@@ -1,0 +1,40 @@
+/* Toast, copied from Mercury 12 ("Merchant blocked on card"): a dark 47 px pill centred low in the window.
+   ⌘K palette, copied from Mercury 41: 800 wide at 143 from the top, 48 input row, 44 rows, keycap footer. */
+.toast { position: fixed; z-index: 30; left: 50%; bottom: 49px; transform: translateX(-50%); min-height: 47px;
+  display: flex; align-items: center; gap: var(--s-3); padding: 0 var(--s-2) 0 20px; background: #1f2027; color: #fff;
+  border-radius: var(--m-r-nav); box-shadow: 0 6px 18px rgb(20 20 40 / .18); overflow: hidden; max-width: calc(100vw - 2 * var(--m-gutter));
+  animation: toast-in var(--dur-base) var(--ease-out); }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, var(--s-2)); } }
+.toast > span:first-child { padding: 11px 0; }
+.toast .btn { background: rgb(255 255 255 / .12); color: #fff; }
+.toast .btn:hover { background: rgb(255 255 255 / .2); }
+.toast .ibtn { width: 28px; height: 28px; color: #b9bac4; }
+.toast .ibtn:hover:not(:disabled) { background: rgb(255 255 255 / .12); color: #fff; }
+.toast .prog { position: absolute; left: 0; right: 0; bottom: 0; height: var(--s-half); background: rgb(255 255 255 / .12); }
+.toast .prog b { display: block; height: 100%; background: #9aa5f5; transform-origin: left; transition: transform 1s linear; }
+
+.palette-layer { position: fixed; inset: 0; z-index: 40; }
+.palette { position: absolute; left: 50%; top: 143px; width: 800px; max-width: calc(100% - 2 * var(--m-gutter));
+  transform: translateX(-50%); background: var(--m-canvas); border: 1px solid var(--m-line-card); border-radius: 12px;
+  box-shadow: 0 12px 40px rgb(20 20 40 / .10), 0 1px 3px rgb(20 20 40 / .06); overflow: hidden; animation: pal-in var(--dur-quick) var(--ease-out); }
+@keyframes pal-in { from { opacity: 0; } }
+.palette-in { height: 48px; display: flex; align-items: center; gap: 13px; padding: 0 13px 0 20px; border-bottom: 1px solid var(--m-line-div); }
+.palette-in > .i { width: 16px; height: 16px; color: var(--m-ink-chev); }
+.palette-in input { flex: 1; min-width: 0; height: 100%; outline: none; font-size: 17px; letter-spacing: -.011em; color: var(--m-ink-1); }
+.palette-in input:focus-visible { box-shadow: none; }
+.palette-in input::placeholder { color: var(--m-ink-ph); }
+.palette-ai { display: flex; align-items: center; gap: 9px; color: var(--m-ink-grey); font-size: var(--m-fs-sub); letter-spacing: 0; white-space: nowrap; }
+.palette-ai-i { width: 24px; height: 24px; border-radius: 6px; background: #1f2027; color: #fff; display: grid; place-items: center; }
+.palette-ai-i .i { width: 13px; height: 13px; }
+.palette-list { max-height: 480px; overflow: auto; padding: 8px; }
+.palette-group { padding: 14px 12px 6px; color: var(--m-ink-grey); font-size: var(--m-fs-small); line-height: var(--m-lh-small); letter-spacing: var(--m-tr-label); }
+.palette-row { width: 100%; height: 44px; display: flex; align-items: center; gap: var(--s-3); padding: 0 12px; border-radius: var(--m-r-nav); color: var(--m-ink-2); }
+.palette-row.on { background: #f4f4f7; }
+.palette-row .lb { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.palette-row .mt { color: var(--m-ink-grey); font-size: var(--m-fs-sub); letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.palette-row > .i { width: 14px; height: 14px; color: var(--m-ink-kebab); }
+.palette-foot { height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 20px; border-top: 1px solid var(--m-line-div);
+  color: var(--m-ink-grey); font-size: var(--m-fs-small); letter-spacing: var(--m-tr-label); }
+.pk { min-width: 19px; height: 19px; padding: 0 4px; display: inline-grid; place-items: center; border: 1px solid #e3e3e6; border-radius: 4px;
+  color: var(--m-ink-3); font-size: 11px; line-height: 1; }
+.pk.gap { margin-left: 12px; }

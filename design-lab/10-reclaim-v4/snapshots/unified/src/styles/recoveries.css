@@ -1,0 +1,139 @@
+/* Recoveries list (#/recoveries, linear/02 + /04) and the recovery page (#/recoveries/:id, linear/19), V4.
+   Linear's layout, drawn with the system (SYSTEM.md): this sheet only places system components and applies system
+   tokens. No local colours, sizes, radii or fonts; no frame inside the shell. */
+
+.v4-rc, .v4-rcp { font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); }
+.v4-rc { min-height: 100%; }
+.v4-rcp { height: 100%; display: flex; flex-direction: column; }
+.v4-rc a:not(.btn):hover, .v4-rcp .fields a:hover { text-decoration: underline; }
+.v4-rcp .fields a { color: var(--accent-ink); }
+.rc-empty { padding: var(--s-4) var(--s-6); color: var(--ink-3); }
+.rc-menu.menu { left: auto; right: 0; }
+:is(.v4-rc, .v4-rcp) .tabs { margin-top: 0; } /* shell.css spaces Mercury page tabs under a title */
+
+/* ---------- header row and view-tab row (shared by list and page) */
+.rc-head { height: var(--row); flex: none; display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-3) 0 var(--s-6);
+  border-bottom: 1px solid var(--line-1); white-space: nowrap; }
+.rc-head h1 { font: var(--t-ui); font-weight: var(--w-medium); letter-spacing: var(--tr-ui); color: var(--ink-1); }
+.rc-head .crumb { color: var(--ink-3); }
+.rc-head .crumb:hover { color: var(--ink-1); text-decoration: none; }
+.rc-head .sep { color: var(--ink-4); }
+.rc-right { margin-left: auto; display: flex; align-items: center; gap: var(--s-2); }
+.rc-tabrow { height: var(--panel-head); flex: none; display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-6) 0 var(--s-4); }
+
+/* ---------- list: group bands (36) and rows (44) */
+.rc-list { padding: 0 var(--s-4) var(--s-6); }
+.rc-band { height: var(--row-dense); display: flex; align-items: center; margin-top: var(--s-1); border-radius: var(--r-control); background: var(--sunken); }
+.rc-band:first-child { margin-top: 0; }
+.rc-band-in { display: flex; align-items: center; gap: var(--s-2); padding-left: var(--s-3); }
+.rc-band-in > .i { color: var(--ink-4); margin-right: var(--s-1); }
+.rc-band .nm { font-weight: var(--w-medium); color: var(--ink-1); }
+.rc-row { height: var(--row); display: flex; align-items: center; gap: var(--s-3); padding: 0 var(--s-4) 0 var(--s-3);
+  border-radius: var(--r-control); cursor: pointer; white-space: nowrap; }
+.rc-row:hover, .rc-row:focus-visible { background: var(--hover); }
+.rc-check { width: var(--icon); height: var(--icon); flex: none; margin-right: var(--s-4); border-radius: var(--r-tag);
+  box-shadow: inset 0 0 0 1px var(--line-2); background: var(--canvas); visibility: hidden; }
+.rc-row:hover .rc-check { visibility: visible; }
+.rc-id { width: 80px; flex: none; color: var(--ink-3); }
+.rc-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s-2); overflow: hidden; }
+.rc-title b { font-weight: var(--w-medium); color: var(--ink-1); }
+.rc-title .i { color: var(--ink-4); }
+.rc-title .par { min-width: 0; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; }
+.rc-amt { min-width: 88px; text-align: right; }
+.rc-noav { width: var(--control-xs); display: inline-block; }
+.rc-date { min-width: 48px; text-align: right; color: var(--ink-3); }
+
+/* ---------- recovery page: doc column + rail, each its own scroller */
+.rc-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 389px; column-gap: var(--s-6); padding-right: var(--s-4); }
+.rc-doc { overflow: auto; min-height: 0; }
+.rc-docin { max-width: 860px; padding: var(--s-8) var(--s-6) var(--s-12) var(--s-12); }
+.rc-title-xl { margin-top: var(--s-4); font: var(--t-title); letter-spacing: var(--tr-title); color: var(--ink-1); }
+.rc-desc, .rc-prose { font: var(--t-body); letter-spacing: var(--tr-body); color: var(--ink-2); }
+.rc-desc { margin-top: var(--s-2); }
+.rc-props { margin-top: var(--s-4); }
+.rc-props > div { align-items: start; }
+.rc-props dt { padding-top: var(--s-3); }
+.rc-props dd { padding: 6px 0; }
+.rc-lines { display: flex; flex-direction: column; }
+.rc-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-1); }
+.rc-pchip { height: var(--control); display: inline-flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-2); margin-left: calc(-1 * var(--s-2));
+  margin-right: var(--s-2); border-radius: var(--r-control); white-space: nowrap; }
+.rc-pchip > .i { color: var(--ink-3); }
+a.rc-pchip:hover { background: var(--hover); text-decoration: none; }
+
+/* the "Latest update" card and its milestone list */
+.rc-update { margin-top: var(--s-6); }
+.rc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-top: var(--s-3); }
+.rc-by { display: inline-flex; align-items: center; gap: var(--s-2); margin-left: var(--s-2); }
+.rc-by > .i { margin: 0 var(--s-1); }
+.rc-prose p + p { margin-top: var(--s-3); }
+.rc-update .rc-prose { margin-top: var(--s-3); }
+.rc-steps { margin-top: var(--s-4); padding-left: var(--s-4); border-left: 2px solid var(--line-1); }
+.rc-steps ol { margin-top: var(--s-1); }
+.rc-steps li { min-height: var(--control); display: grid; grid-template-columns: 64px auto auto minmax(0, 1fr); align-items: center; column-gap: var(--s-3); }
+.rc-steps .n { color: var(--ink-1); font-weight: var(--w-medium); }
+.rc-steps .next .n { color: var(--ink-3); font-weight: var(--w-regular); }
+.rc-steps .returned, .rc-prog .returned { color: var(--returned); }
+
+/* sections after the card: thread, draft, start/redraft */
+.rc-sec { margin-top: var(--s-8); }
+.rc-sechead { display: flex; gap: var(--s-2); margin-bottom: var(--s-3); }
+.rc-thread.card { padding: 0; }
+.rc-thread li + li { border-top: 1px solid var(--line-1); }
+.rc-thread .msg-row { width: 100%; height: var(--row); display: flex; gap: var(--s-2); align-items: center; padding: 0 var(--s-4); border-radius: var(--r-card); }
+.rc-thread .msg-row:hover { background: var(--hover); }
+.rc-thread .who { flex: none; font-weight: var(--w-medium); color: var(--ink-1); }
+.rc-thread .peek { flex: 1; min-width: 0; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-thread time { flex: none; margin-left: var(--s-2); font: var(--t-label); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.rc-thread .msg { padding: var(--s-1) var(--s-4) var(--s-4) 48px; font: var(--t-body); letter-spacing: var(--tr-body); white-space: pre-line; }
+.rc-thread .msg p + p { margin-top: var(--s-3); }
+.rc-thread .msg-note { font: var(--t-ui); color: var(--ink-3); }
+.rc-quiet { max-width: 640px; }
+.rc-acts { display: flex; gap: var(--s-2); margin-top: var(--s-3); }
+
+/* the draft (system .email): its action row heads the card and sticks to the top of the doc scroller, so Send stays in
+   view while any of the draft is on screen and never sits on top of a line (review: a bottom bar sliced the From row) */
+.v4-rcp .email { padding-top: 0; }
+.v4-rcp .email-acts { position: sticky; top: 0; z-index: 1; margin: 0 calc(-1 * var(--s-6)) var(--s-2); padding: var(--s-3) var(--s-6);
+  background: var(--canvas); border-bottom: 1px solid var(--line-1); border-radius: var(--r-card) var(--r-card) 0 0; }
+.email-edit { display: block; width: 100%; min-height: calc(8 * 24px); padding: var(--s-2) var(--s-3); border: 1px solid var(--line-2);
+  border-radius: var(--r-control); resize: vertical; }
+.email-files { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); }
+.email-files > span { display: inline-flex; align-items: center; gap: var(--s-2); }
+.email-files .i { color: var(--ink-3); }
+.email-att { margin-top: var(--s-2); }
+
+/* ---------- rail cards: Details, Progress, Activity */
+.rc-rail { overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-1) 2px var(--s-6); }
+.rc-rail .card { flex: none; }
+.rc-rail .card-label + * { margin-top: var(--s-2); }
+.rc-rail .fields dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-acts-list { display: flex; flex-direction: column; gap: var(--s-3); }
+.rc-acts-list li { display: flex; align-items: flex-start; gap: var(--s-3); }
+.rc-acts-list li > .i { margin-top: 2px; color: var(--ink-3); }
+.rc-acts-list b { font-weight: var(--w-medium); color: var(--ink-1); }
+.rc-acts-list .q { display: block; margin-top: 2px; color: var(--ink-2); }
+
+/* Linear 19's Progress card: three counters, the step chart (system chart colours), pill tabs, people rows */
+.rc-prog .legend { display: grid; grid-template-columns: repeat(3, 1fr); color: var(--ink-3); }
+.rc-prog .legend > span { display: flex; flex-direction: column; }
+.rc-prog .legend > :is(.k1, .k2)::before { content: ""; position: absolute; width: var(--s-2); height: var(--s-2); margin: 6px 0 0 -12px;
+  border-radius: var(--r-tag); background: var(--chart-2); }
+.rc-prog .legend > .k1::before { background: var(--chart-1); }
+.rc-prog .legend > span { position: relative; padding-left: var(--s-3); }
+.rc-prog .legend b { font-weight: var(--w-medium); color: var(--ink-1); }
+.rc-prog .legend b.returned { color: var(--returned); }
+.rc-prog .chart { margin-top: var(--s-6); }
+.rc-prog .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rc-prog .grid { stroke: var(--line-1); stroke-width: 1; }
+.rc-prog .scope { fill: none; stroke: var(--chart-2); stroke-width: 1.5; }
+.rc-prog .scope-pt { fill: var(--chart-2); }
+.rc-prog .axis .end { margin-left: auto; }
+.rc-prog .done { fill: none; stroke: var(--chart-1); stroke-width: 1.5; }
+.rc-prog .dm { fill: var(--ink-4); }
+.rc-prog .axis { display: flex; justify-content: space-between; white-space: nowrap; margin-top: var(--s-1); font: var(--t-label); color: var(--ink-3); }
+.rc-prog .tabs.seg { margin-top: var(--s-6); }
+.rc-prog .who { margin-top: var(--s-2); }
+.rc-prog .who li { height: var(--row); display: flex; align-items: center; gap: var(--s-2); }
+.rc-prog .who .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-prog .who .pct { width: 96px; flex: none; color: var(--ink-3); }

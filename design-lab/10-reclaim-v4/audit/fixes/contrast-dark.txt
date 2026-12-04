@@ -1,0 +1,14 @@
+#/home  "Review 8 findings"  rgb(82, 102, 230) on rgb(255, 255, 255): 4.77:1, hover rgb(69, 88, 216): 5.77:1
+#/recoveries/r-coastline  "Send"  rgb(82, 102, 230) on rgb(255, 255, 255): 4.77:1, hover rgb(69, 88, 216): 5.77:1
+#/recoveries/r-bayview  "Draft the request"  rgb(82, 102, 230) on rgb(255, 255, 255): 4.77:1, hover rgb(69, 88, 216): 5.77:1
+#/vendors/sierra  "Ask about Sierra"  rgb(82, 102, 230) on rgb(255, 255, 255): 4.77:1, hover rgb(69, 88, 216): 5.77:1
+#/approvals?id=a-harbor  "Nudge Marco"  rgb(82, 102, 230) on rgb(255, 255, 255): 4.77:1, hover rgb(69, 88, 216): 5.77:1
+#/ask?t=q-sierra-november  "Apply filter"  rgb(82, 102, 230) on rgb(255, 255, 255): 4.77:1, hover rgb(69, 88, 216): 5.77:1
+#/ask?t=q-returned&state=plan  "Run"  rgb(82, 102, 230) on rgb(255, 255, 255): 4.77:1, hover rgb(69, 88, 216): 5.77:1
+#/approve/a-harbor  "Approve and send"  rgb(82, 102, 230) on rgb(255, 255, 255): 4.77:1, hover rgb(69, 88, 216): 5.77:1
+#/system  "Approve and send"  rgb(82, 102, 230) on rgb(255, 255, 255): 4.77:1, hover rgb(69, 88, 216): 5.77:1
+#/system  "Approve and send"  rgb(69, 88, 216) on rgb(255, 255, 255): 5.77:1, hover rgb(69, 88, 216): 5.77:1
+#/system  "Approve and send"  rgb(82, 102, 230) on rgb(255, 255, 255): 4.77:1, hover rgb(69, 88, 216): 5.77:1
+#/system  "New"  rgb(82, 102, 230) on rgb(255, 255, 255): 4.77:1, hover rgb(69, 88, 216): 5.77:1
+#/system  "Send"  rgb(82, 102, 230) on rgb(255, 255, 255): 4.77:1, hover rgb(69, 88, 216): 5.77:1
+13 dark primaries, worst 4.77:1 PASS

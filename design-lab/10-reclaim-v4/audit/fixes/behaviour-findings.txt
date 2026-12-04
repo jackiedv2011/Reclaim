@@ -1,0 +1,24 @@
+ok   row click opens drawer #/findings?open=f-pp-dup
+ok   J moves to next #/findings?open=f-nl-dup
+ok   K moves back
+ok   proof gate: Confirm disabled while checks left
+ok   C does nothing while gated
+ok   checklist heading above the fold
+ok   Finish the checks focuses the first open item, in view ({"inList":true,"unchecked":true,"visible":true})
+ok   proof gate opens after checks
+ok   C confirms and advances #/findings?open=f-nl-dup
+ok   row after confirm shows Ready to request
+ok   Undo brings finding back
+ok   I marks needs info and advances #/findings?open=f-pp-disc
+ok   D opens dismiss reasons
+ok   reason 1 dismisses #/findings?open=f-sc-disc
+ok   tab link works #/findings?tab=all
+ok   grouping on: 3 groups
+ok   grouping off
+ok   Ask dock opens with /
+ok   one primary in view with Ask docked over the drawer: 1
+ok   drawer and Ask share one placement (top, bottom) [[72,8],[72,8]]
+ok   finding page fills the window (gap under the panes: 0px)
+ok   page help button opens Ask
+ok   Ask on a chromeless page starts at the window top + 8 (8)
+no page errors
