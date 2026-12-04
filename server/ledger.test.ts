@@ -405,7 +405,7 @@ describe('HTTP routes', () => {
       expect(signup.status).toBe(201)
       const mail = await call(`/api/dev/mailbox?to=${encodeURIComponent(email)}`)
       const token = new URL(mail.body.messages[0].link).searchParams.get('token')
-      expect((await call('/api/auth/verify-email', { method: 'POST', json: { token } })).status).toBe(200)
+      expect((await call('/api/auth/verify-email', { method: 'POST', json: { token, password: 'correct-horse-battery' } })).status).toBe(200)
     }
     return { call, signIn, signOut: () => (cookie = '') }
   }

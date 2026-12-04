@@ -171,23 +171,26 @@ their Gmail Sent folder before they can try again.
 
 ```bash
 docker exec reclaim node server/backup.ts
-# backup written: /data/backups/reclaim-2026-10-17T09-30-00-123Z.sqlite (412 KB, integrity ok)
+# backup written: /data/backups/reclaim-2026-10-17T09-30-00-123Z.sqlite.enc (412 KB, encrypted, integrity ok)
 ```
 
 A backup on the same volume is not a backup. Copy each one off the server, then
 delete it from the volume:
 
 ```bash
-docker cp reclaim:/data/backups/reclaim-2026-10-17T09-30-00-123Z.sqlite ./
-docker exec reclaim rm /data/backups/reclaim-2026-10-17T09-30-00-123Z.sqlite
+docker cp reclaim:/data/backups/reclaim-2026-10-17T09-30-00-123Z.sqlite.enc ./
+docker exec reclaim rm /data/backups/reclaim-2026-10-17T09-30-00-123Z.sqlite.enc
 ```
 
 - Schedule it at least daily (host cron, or the platform's scheduled job), and keep 30 days.
 - Audits in a backup stay sealed under the `DATA_KEY` of the day it was taken.
   **A backup is useless without that key**, and a backup together with its key
   is all the data. Keep the key and the backups in separate places.
-- Account details (emails, names, company names, password hashes) and the
-  QuickBooks company name are not sealed. Store backups encrypted at rest, with access limited to the founders.
+- The whole backup file is encrypted (AES-256-GCM, under a key derived from
+  `DATA_KEY`), account details included. In production the script refuses to
+  write a backup without `DATA_KEY`. Inside the live database, account details
+  (emails, names, company names, password hashes) are not sealed, which is why
+  the host volume must be encrypted at rest.
 - Test a restore once before the pilot starts and once a month.
 - A volume snapshot from the host is a good second layer, but take it after a
   `server/backup.ts` run or with the container stopped. A snapshot of a live
@@ -198,7 +201,10 @@ docker exec reclaim rm /data/backups/reclaim-2026-10-17T09-30-00-123Z.sqlite
 1. `docker stop reclaim`
 2. Keep the current file in case you need it back: `docker run --rm -v reclaim-data:/data alpine mv /data/reclaim.sqlite /data/reclaim.sqlite.before-restore`
 3. Remove any leftover `/data/reclaim.sqlite-wal` and `/data/reclaim.sqlite-shm`. They belong to the old file and must not be replayed onto the restored one.
-4. Copy the backup in as `/data/reclaim.sqlite`, owned by uid 1000 (`docker cp` then `chown 1000:1000`, or a helper container).
+4. Decrypt it with the key that was current when it was taken:
+   `DATA_KEY=... node server/backup.ts --restore reclaim-<date>.sqlite.enc reclaim.sqlite`
+   (if the key has been rotated since, set the old one as `DATA_KEY_PREVIOUS`; both are tried).
+   Copy the result in as `/data/reclaim.sqlite`, owned by uid 1000 (`docker cp` then `chown 1000:1000`, or a helper container).
 5. Make sure `DATA_KEY` is the key that was current when the backup was taken.
    If it has been rotated since, set the old one as `DATA_KEY_PREVIOUS` and the
    server re-seals the restored audits under the current key at startup.

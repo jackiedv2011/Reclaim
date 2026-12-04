@@ -3,7 +3,7 @@ import { hashPassword, hashToken, newId, newToken, verifyPassword } from './cryp
 import type { UserRow } from './db.ts'
 import { HttpError } from './http.ts'
 import { KeyedLock } from './keyedLock.ts'
-import type { Mailer, OutgoingMail } from './mailer.ts'
+import { mailErrorCode, type Mailer, type OutgoingMail } from './mailer.ts'
 import { planOf, type Plan } from './plans.ts'
 import { readProfile, type OnboardingProfile } from './onboarding.ts'
 
@@ -31,7 +31,35 @@ export interface PublicUser {
 
 const VERIFY_TTL_MS = 24 * 60 * 60 * 1000
 const RESET_TTL_MS = 60 * 60 * 1000
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+/** How fresh a sign-in must be to stand in for a password (accounts that only use Google). */
+const RECENT_SIGN_IN_MS = 15 * 60 * 1000
+/** RFC 5321's limit on a whole address. Longer input is refused before any pattern runs on it. */
+export const MAX_EMAIL_LENGTH = 254
+export const MAX_NAME_LENGTH = 100
+export const MAX_COMPANY_LENGTH = 200
+
+/**
+ * One `@`, something before it, and a dot inside the domain. Checked by hand:
+ * the obvious regex backtracks on input like "a@....@", and a long enough one
+ * froze the whole server for every customer.
+ */
+export function isValidEmail(value: unknown): value is string {
+  if (typeof value !== 'string') return false
+  const email = value.trim()
+  if (email.length > MAX_EMAIL_LENGTH || /\s/.test(email)) return false
+  const at = email.indexOf('@')
+  if (at < 1 || at !== email.lastIndexOf('@')) return false
+  const domain = email.slice(at + 1)
+  const dot = domain.lastIndexOf('.')
+  return dot > 0 && dot < domain.length - 1
+}
+
+/** Names and company go into emails Reclaim sends to other people, so they can't carry links or markup. */
+function nameProblem(value: string, max: number): string | null {
+  if (value.length > max) return `Keep this under ${max} characters.`
+  if (/[<>]|https?:|www\.|:\/\//i.test(value)) return 'Leave out links and angle brackets.'
+  return null
+}
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase()
@@ -114,9 +142,12 @@ export class AuthService {
     const errors: Record<string, string> = {}
     const s = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
     if (!s(input.firstName)) errors.firstName = 'Enter your first name.'
+    else if (nameProblem(s(input.firstName), MAX_NAME_LENGTH)) errors.firstName = nameProblem(s(input.firstName), MAX_NAME_LENGTH)!
     if (!s(input.lastName)) errors.lastName = 'Enter your last name.'
-    if (!EMAIL_RE.test(s(input.email))) errors.email = 'Enter a valid email address.'
+    else if (nameProblem(s(input.lastName), MAX_NAME_LENGTH)) errors.lastName = nameProblem(s(input.lastName), MAX_NAME_LENGTH)!
+    if (!isValidEmail(input.email)) errors.email = 'Enter a valid email address.'
     if (!s(input.company)) errors.company = 'Enter your company name.'
+    else if (nameProblem(s(input.company), MAX_COMPANY_LENGTH)) errors.company = nameProblem(s(input.company), MAX_COMPANY_LENGTH)!
     if (typeof input.password !== 'string' || input.password.length < 8) errors.password = 'Use at least 8 characters.'
     else if (input.password.length > 256) errors.password = 'That password is too long.'
     if (input.confirmPassword !== input.password) errors.confirmPassword = 'The passwords do not match.'
@@ -190,7 +221,7 @@ export class AuthService {
     try {
       await send()
     } catch (err) {
-      console.error('sign-up email failed:', err instanceof Error ? err.message : 'unknown error')
+      console.error('sign-up email failed:', mailErrorCode(err))
       throw new HttpError(503, 'We couldn’t send the confirmation email just now. No account was created. Try again in a few minutes.', 'mail_unavailable')
     }
   }
@@ -200,7 +231,7 @@ export class AuthService {
    * for (or fails with) the mail provider would say which addresses are registered.
    */
   private sendInBackground(mail: () => Promise<void>): void {
-    void mail().catch((err) => console.error('email failed:', err instanceof Error ? err.message : 'unknown error'))
+    void mail().catch((err) => console.error('email failed:', mailErrorCode(err)))
   }
 
   async sendVerification(user: UserRow): Promise<void> {
@@ -222,10 +253,32 @@ export class AuthService {
     this.sendInBackground(() => this.sendVerification(user))
   }
 
-  verifyEmail(token: string): UserRow {
-    const row = this.consumeToken(token, 'verify')
-    this.db.prepare('UPDATE users SET email_verified = 1 WHERE id = ?').run(row.user_id)
-    return this.findUserById(row.user_id)!
+  /**
+   * The link alone isn't enough: the account's password is asked for too. A
+   * link only proves someone can read that inbox, and links get forwarded. Without
+   * the password, an attacker could (a) send a victim the link to the
+   * attacker's own new account, so the victim is silently logged into it and
+   * uploads their ledgers there; or (b) sign up with the victim's address and a
+   * password the attacker knows, and wait for the victim to click "confirm".
+   * A wrong password leaves the link unused, so the real owner can still use it.
+   */
+  async verifyEmail(token: string, password: string): Promise<UserRow> {
+    const row = this.peekToken(token, 'verify')
+    const user = this.findUserById(row.user_id)
+    const ok = typeof password === 'string' && password.length <= 1024 && (await verifyPassword(password, user?.password_hash ?? null))
+    if (!user || !ok) throw new HttpError(401, 'That password doesn’t match this account. Use the one you chose when you signed up.', 'invalid_credentials')
+    this.consumeToken(token, 'verify')
+    this.db.prepare('UPDATE users SET email_verified = 1 WHERE id = ?').run(user.id)
+    return this.findUserById(user.id)!
+  }
+
+  /** The user a verify link belongs to, for rate limits; null for a link that isn't one. */
+  verifyTokenOwner(token: string): string | null {
+    try {
+      return this.peekToken(token, 'verify').user_id
+    } catch {
+      return null
+    }
   }
 
   // ---------- log-in ----------
@@ -250,6 +303,24 @@ export class AuthService {
     const ttl = rememberMe ? this.options.rememberMeMs : this.options.sessionMs
     this.db.prepare('INSERT INTO sessions (id, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)').run(hash, userId, now, now + ttl)
     return { token, maxAgeSeconds: Math.floor(ttl / 1000) }
+  }
+
+  /**
+   * Proof that the person at the keyboard is the account holder, for actions
+   * that can't be undone. A stolen session cookie alone isn't enough: password
+   * accounts re-enter the password; Google-only accounts must have signed in
+   * within the last 15 minutes.
+   */
+  async confirmIdentity(user: UserRow, password: unknown, sessionToken: string | undefined): Promise<void> {
+    if (user.password_hash) {
+      const ok = typeof password === 'string' && password.length > 0 && password.length <= 1024 && (await verifyPassword(password, user.password_hash))
+      if (!ok) throw new HttpError(401, 'That password doesn’t match this account.', 'invalid_credentials', { password: 'That password doesn’t match this account.' })
+      return
+    }
+    const session = sessionToken ? (this.db.prepare('SELECT created_at FROM sessions WHERE id = ?').get(hashToken(sessionToken)) as { created_at: number } | undefined) : undefined
+    if (!session || Date.now() - session.created_at > RECENT_SIGN_IN_MS) {
+      throw new HttpError(403, 'For your safety, sign in with Google again, then delete the account within 15 minutes.', 'reauth_required')
+    }
   }
 
   userForSession(token: string | undefined): UserRow | null {
@@ -305,7 +376,8 @@ export class AuthService {
     return this.findUserById(row.user_id)!
   }
 
-  private consumeToken(token: string, kind: 'verify' | 'reset'): { user_id: string } {
+  /** Checks a link without using it up. */
+  private peekToken(token: string, kind: 'verify' | 'reset'): { user_id: string } {
     const hash = hashToken(typeof token === 'string' ? token : '')
     const row = this.db.prepare('SELECT user_id, expires_at, used_at FROM tokens WHERE id = ? AND kind = ?').get(hash, kind) as
       | { user_id: string; expires_at: number; used_at: number | null }
@@ -313,8 +385,15 @@ export class AuthService {
     if (!row) throw new HttpError(400, 'This link is not valid. Request a new one.', 'token_invalid')
     if (row.used_at) throw new HttpError(400, 'This link has already been used. Request a new one.', 'token_used')
     if (row.expires_at < Date.now()) throw new HttpError(400, 'This link has expired. Request a new one.', 'token_expired')
-    this.db.prepare('UPDATE tokens SET used_at = ? WHERE id = ?').run(Date.now(), hash)
     return { user_id: row.user_id }
+  }
+
+  private consumeToken(token: string, kind: 'verify' | 'reset'): { user_id: string } {
+    const row = this.peekToken(token, kind)
+    // Only one request can use a link, even if two arrive together.
+    const used = this.db.prepare('UPDATE tokens SET used_at = ? WHERE id = ? AND used_at IS NULL').run(Date.now(), hashToken(token))
+    if (Number(used.changes) !== 1) throw new HttpError(400, 'This link has already been used. Request a new one.', 'token_used')
+    return row
   }
 
   // ---------- google identity ----------

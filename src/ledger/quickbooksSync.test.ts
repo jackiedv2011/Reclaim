@@ -132,7 +132,7 @@ describe('Free plan: re-importing a QuickBooks company is a sync, not a repeat u
     const pw = 'correct-horse-battery'
     expect((await server.api('/api/auth/signup', { method: 'POST', json: { firstName: 'Free', lastName: 'Test', email, company: 'Free Co', password: pw, confirmPassword: pw, acceptedTerms: true, termsVersion: '2026-01' } })).status).toBe(201)
     const [mail] = await server.inbox(email)
-    expect((await server.api('/api/auth/verify-email', { method: 'POST', json: { token: server.tokenFrom(mail.link) } })).status).toBe(200)
+    expect((await server.api('/api/auth/verify-email', { method: 'POST', json: { token: server.tokenFrom(mail.link), password: pw } })).status).toBe(200)
     const put = (id: string, env: LedgerEnvironment, revision?: number) => server.api(`/api/projects/${id}`, { method: 'PUT', headers: revision === undefined ? undefined : { 'If-Match': String(revision) }, json: { id, name: 'Sandbox Co', sourceLabel: 'quickbooks-sandbox-co.csv', mode: 'upload', createdAt: T0, updatedAt: Date.now(), environment: JSON.parse(serializeEnvironment(env)) } })
 
     const { env } = first()

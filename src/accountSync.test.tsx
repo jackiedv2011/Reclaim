@@ -91,7 +91,7 @@ beforeEach(async () => {
   live = await startLiveServer()
   await live.api('/api/auth/signup', { method: 'POST', json: alice })
   const [mail] = await live.inbox(alice.email)
-  await live.api('/api/auth/verify-email', { method: 'POST', json: { token: live.tokenFrom(mail.link) } })
+  await live.api('/api/auth/verify-email', { method: 'POST', json: { token: live.tokenFrom(mail.link), password: alice.password } })
   await live.api('/api/account/onboarding-seen', { method: 'POST' })
   await live.api('/api/auth/logout', { method: 'POST' })
   live.newBrowser()

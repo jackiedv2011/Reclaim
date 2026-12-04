@@ -60,7 +60,7 @@ async function signedIn(input: ReturnType<typeof person>) {
   const browser = new Browser()
   expect((await browser.post('/api/auth/signup', input)).status).toBe(201)
   const [mail] = await inbox(input.email)
-  const verified = await browser.post('/api/auth/verify-email', { token: tokenFrom(mail.link) })
+  const verified = await browser.post('/api/auth/verify-email', { token: tokenFrom(mail.link), password: 'correct-horse-battery' })
   expect(verified.status).toBe(200)
   return { browser, id: verified.body.user.id as string }
 }
@@ -245,5 +245,56 @@ describe('teams', () => {
     expect(me.body).toMatchObject({ workspaceReset: true, workspace: { personal: true } })
     // The owner can't be removed from their own workspace.
     expect((await alice.browser.del(`/api/team/members/${alice.id}`)).status).toBe(403)
+  })
+
+  describe('what a teammate cannot do, however they shape the request', () => {
+    it('a member cannot record money as received: that bills the success fee', async () => {
+      const alice = await signedIn(ALICE)
+      const { projectId, findingId } = seedAudit(alice.id)
+      const bob = await join(alice.browser, BOB, 'member')
+      const settled = { amount: 120, method: 'refund', source: 'manual', reference: 'ACH-1', settledAt: Date.now() }
+      const res = await command(bob.browser, projectId, findingId, 'settlement', settled)
+      expect(res.status).toBe(403)
+      expect(res.body.code).toBe('approval_not_allowed')
+      expect((await command(bob.browser, projectId, findingId, 'historical_settlement', { ...settled, generation: 1 })).status).toBe(403)
+    })
+
+    it('an admin cannot switch the second approver off; only the owner can', async () => {
+      const alice = await signedIn(ALICE)
+      const bob = await join(alice.browser, BOB, 'admin')
+      expect((await alice.browser.put('/api/team/policy', { secondApprover: true })).status).toBe(200)
+      expect((await bob.browser.put('/api/team/policy', { secondApprover: false })).status).toBe(403)
+      expect((await alice.browser.put('/api/team/policy', { secondApprover: false })).status).toBe(200)
+    })
+
+    it('a member cannot send a follow-up straight from the owner’s Gmail', async () => {
+      const alice = await signedIn(ALICE)
+      const bob = await join(alice.browser, BOB, 'member')
+      const res = await bob.browser.post('/api/integrations/gmail/follow-up', { projectId: 'p', findingId: 'f', to: 'ar@acme.test', subject: 's', body: 'b' })
+      expect(res.status).toBe(403)
+    })
+
+    it('nobody reaches another organisation’s ledger by naming it in ?tenant=', async () => {
+      // With the server ledger and the intelligence API switched on, as a pilot would run them.
+      await app.close()
+      app.db.close()
+      const db = openDatabase(':memory:')
+      app = createApp({ config: { ...config, serverLedger: true, intelligenceApi: true }, db, mailer: new DevMailer(db) })
+      base = `http://127.0.0.1:${await app.listen(0)}`
+      const alice = await signedIn(ALICE)
+      const cara = await signedIn(CARA)
+      const bob = await join(alice.browser, BOB, 'member')
+      const caraOrg = (await cara.browser.get('/api/team')).body.workspace.id as string
+      // Alice also helps out in Cara's workspace. Bob works in Alice's, so his requests act for Alice's data:
+      // that must not stretch to every other workspace Alice belongs to.
+      expect((await cara.browser.post('/api/team/invites', { email: ALICE.email, role: 'member' })).status).toBe(201)
+      const invite = (await inbox(ALICE.email)).find((m) => m.subject.includes('invited you'))!
+      expect((await alice.browser.post('/api/team/invites/accept', { token: tokenFrom(invite.link) })).status).toBe(200)
+      // Bob's own workspace answers; Cara's, named outright, does not exist as far as he can tell.
+      expect((await bob.browser.get('/api/ledger/imports')).status).toBe(200)
+      for (const path of [`/api/ledger/imports?tenant=${caraOrg}`, `/api/intelligence/insights?tenant=${caraOrg}`]) {
+        expect((await bob.browser.get(path)).status).toBe(404)
+      }
+    })
   })
 })

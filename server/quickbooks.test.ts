@@ -121,7 +121,7 @@ async function signedIn(first: string, email: string) {
   expect((await c.post('/api/auth/signup', person(first, email))).status).toBe(201)
   const { body } = await new Client().get(`/api/dev/mailbox?to=${encodeURIComponent(email)}`)
   const token = new URL(body.messages[0].link).searchParams.get('token')
-  expect((await c.post('/api/auth/verify-email', { token })).status).toBe(200)
+  expect((await c.post('/api/auth/verify-email', { token, password: 'correct-horse-battery' })).status).toBe(200)
   return c
 }
 

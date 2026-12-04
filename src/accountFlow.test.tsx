@@ -52,7 +52,7 @@ async function registerViaApi(input: typeof alice) {
   live.newBrowser()
   await live.api('/api/auth/signup', { method: 'POST', json: input })
   const [mail] = await live.inbox(input.email)
-  await live.api('/api/auth/verify-email', { method: 'POST', json: { token: live.tokenFrom(mail.link) } })
+  await live.api('/api/auth/verify-email', { method: 'POST', json: { token: live.tokenFrom(mail.link), password: 'correct-horse-battery' } })
   // These flows are not about onboarding; onboarding has its own tests below.
   if (!input.keepTour) await live.api('/api/account/onboarding-seen', { method: 'POST' })
   await live.api('/api/auth/logout', { method: 'POST' })

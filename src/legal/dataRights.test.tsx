@@ -20,7 +20,7 @@ async function register(termsVersion: string) {
   live.newBrowser()
   await live.api('/api/auth/signup', { method: 'POST', json: { ...person, termsVersion } })
   const [mail] = await live.inbox(person.email)
-  await live.api('/api/auth/verify-email', { method: 'POST', json: { token: live.tokenFrom(mail.link) } })
+  await live.api('/api/auth/verify-email', { method: 'POST', json: { token: live.tokenFrom(mail.link), password: 'correct-horse-battery' } })
   await live.api('/api/account/onboarding-seen', { method: 'POST' })
 }
 
@@ -108,6 +108,14 @@ describe('Settings → Delete my account', () => {
     fireEvent.change(field, { target: { value: 'someone@else.com' } })
     expect(confirm).toBeDisabled()
     fireEvent.change(field, { target: { value: 'Alice@Example.com' } })
+    // The password is asked for too: a session left open is not enough to delete everything.
+    expect(confirm).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Your password'), { target: { value: 'wrong-password' } })
+    await act(async () => {
+      fireEvent.click(confirm)
+    })
+    expect(await screen.findByRole('alert')).toHaveTextContent(/doesn’t match/)
+    fireEvent.change(screen.getByLabelText('Your password'), { target: { value: person.password } })
     await act(async () => {
       fireEvent.click(confirm)
     })

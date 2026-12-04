@@ -53,7 +53,7 @@ function seedCase(project: Record<string, unknown>) {
 async function signUpAndConnect(connectGmail = true) {
   await live.api('/api/auth/signup', { method: 'POST', json: owner })
   const [mail] = await live.inbox(owner.email)
-  await live.api('/api/auth/verify-email', { method: 'POST', json: { token: live.tokenFrom(mail.link) } })
+  await live.api('/api/auth/verify-email', { method: 'POST', json: { token: live.tokenFrom(mail.link), password: 'correct-horse-battery' } })
   if (!connectGmail) return
   const start = await live.fetch('/api/integrations/gmail/connect?next=%2Faudit%3Fcase%3Dx')
   const state = new URL(start.headers.get('location')!).searchParams.get('state')

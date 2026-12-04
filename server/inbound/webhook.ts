@@ -91,6 +91,13 @@ export function parseFrom(header: string): { address: string; domain: string; na
   return { address, domain, name: sanitizeLine(angled?.[1] ?? '', 120) }
 }
 
+/** Mail providers where one domain holds millions of unrelated people's mailboxes. */
+export const SHARED_MAIL_DOMAINS = new Set([
+  'gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'live.com', 'msn.com', 'yahoo.com', 'ymail.com', 'aol.com',
+  'icloud.com', 'me.com', 'mac.com', 'proton.me', 'protonmail.com', 'pm.me', 'gmx.com', 'gmx.net', 'mail.com', 'zoho.com',
+  'yandex.com', 'fastmail.com', 'hey.com', 'comcast.net', 'att.net', 'verizon.net', 'sbcglobal.net', 'bellsouth.net', 'cox.net',
+])
+
 const domainOf = (email: string | null | undefined) => {
   if (!email) return null
   const at = email.lastIndexOf('@')
@@ -158,9 +165,12 @@ export async function handleWebhook(deps: WorkstreamDeps, store: InboundStore, r
   else {
     if (route.generation !== generation) reasons.push('old_generation')
     if (c.state.recoveryStage !== 'requested') reasons.push('case_not_requested')
-    const recipientDomain = domainOf(c.state.recoverySentEmail?.to ?? c.state.recoveryRecipientEmail)
+    const recipient = (c.state.recoverySentEmail?.to ?? c.state.recoveryRecipientEmail ?? '').trim().toLowerCase()
+    const recipientDomain = domainOf(recipient)
     if (!recipientDomain) reasons.push('no_recorded_recipient')
     else if (from && from.domain !== recipientDomain) reasons.push('from_domain_mismatch')
+    // Anyone can open a mailbox at gmail.com and pass its DKIM and DMARC. On a shared provider only the exact address we wrote to counts.
+    else if (from && SHARED_MAIL_DOMAINS.has(recipientDomain) && from.address.toLowerCase() !== recipient) reasons.push('from_address_mismatch')
   }
 
   const body = sanitizeEmailBody({ text: envelope.text, html: envelope.html })

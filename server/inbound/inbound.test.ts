@@ -56,7 +56,7 @@ async function signedIn(first: string, email: string) {
   expect((await c.post('/api/auth/signup', person(first, email))).status).toBe(201)
   const { body } = await new Client().get(`/api/dev/mailbox?to=${encodeURIComponent(email)}`)
   const token = new URL(body.messages[0].link).searchParams.get('token')
-  expect((await c.post('/api/auth/verify-email', { token })).status).toBe(200)
+  expect((await c.post('/api/auth/verify-email', { token, password: 'correct-horse-battery' })).status).toBe(200)
   return c
 }
 
@@ -275,6 +275,21 @@ describe('the webhook', () => {
     expect(await reasons({})).toEqual(['old_generation'])
     expect(count('SELECT COUNT(*) AS n FROM action_proposals')).toBe(0)
     expect(count("SELECT COUNT(*) AS n FROM inbound_messages WHERE status = 'quarantined' AND proposal_id IS NULL")).toBe(9)
+  })
+
+  it('on a shared mail provider, only the exact supplier address passes, not any other mailbox there', async () => {
+    const c = await signedIn('Alice', 'alice@buyer.test')
+    const { userId, projectId, findingId, project } = await seedCase(c)
+    const supplier = 'sierra.billing@gmail.com'
+    await updateCase(userId, project, findingId, { recoveryRecipientEmail: supplier, recoverySentEmail: { channel: 'gmail', messageId: 'gmail-1', from: 'owner@buyer.test', to: supplier, cc: [], sentAt: clock - DAY } })
+    const route = await issue(c, projectId, findingId)
+
+    const stranger = await deliver(envelope(route.address, { from: 'Sierra Billing <someone.else@gmail.com>' }))
+    expect(stranger.body.status).toBe('quarantined')
+    expect((await c.get(`/api/inbound/messages/${stranger.body.id}`)).body.message.reasons).toEqual(['from_address_mismatch'])
+
+    const real = await deliver(envelope(route.address, { from: 'Sierra Billing <Sierra.Billing@gmail.com>', messageId: '<real-1@gmail.com>' }))
+    expect(real.body.status).toBe('accepted')
   })
 
   it('never lets one tenant read, classify or revoke another tenant’s replies', async () => {

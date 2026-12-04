@@ -82,7 +82,7 @@ beforeEach(async () => {
   // A signed-in session with the tour already seen; email verification is a separate flow.
   await live.api('/api/auth/signup', { method: 'POST', json: pat })
   const [mail] = await live.inbox(pat.email)
-  await live.api('/api/auth/verify-email', { method: 'POST', json: { token: live.tokenFrom(mail.link) } })
+  await live.api('/api/auth/verify-email', { method: 'POST', json: { token: live.tokenFrom(mail.link), password: 'correct-horse-battery' } })
   await live.api('/api/account/onboarding-seen', { method: 'POST' })
   card.paymentMethodId = 'pm_card_visa'
   card.onAuthenticate = () => {}

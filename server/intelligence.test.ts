@@ -44,7 +44,7 @@ async function signedIn(input: ReturnType<typeof person>): Promise<{ client: Cli
   const client = new Client()
   expect((await client.post('/api/auth/signup', input)).status).toBe(201)
   const mail = (await new Client().get(`/api/dev/mailbox?to=${encodeURIComponent(input.email)}`)).body.messages[0]
-  const verified = await client.post('/api/auth/verify-email', { token: new URL(mail.link).searchParams.get('token') })
+  const verified = await client.post('/api/auth/verify-email', { token: new URL(mail.link).searchParams.get('token'), password: 'correct-horse-battery' })
   expect(verified.status).toBe(200)
   return { client, userId: verified.body.user.id }
 }

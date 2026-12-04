@@ -52,7 +52,7 @@ async function signedIn(first: string): Promise<{ client: Client; userId: string
   const client = new Client()
   await client.post('/api/auth/signup', { firstName: first, lastName: 'Fixture', email, company: `${first} Co`, password: 'correct-horse-battery', confirmPassword: 'correct-horse-battery', acceptedTerms: true, termsVersion: '2026-01' })
   const mail = (await new Client().get(`/api/dev/mailbox?to=${encodeURIComponent(email)}`)).body.messages[0]
-  const verified = await client.post('/api/auth/verify-email', { token: new URL(mail.link).searchParams.get('token') })
+  const verified = await client.post('/api/auth/verify-email', { token: new URL(mail.link).searchParams.get('token'), password: 'correct-horse-battery' })
   return { client, userId: verified.body.user.id }
 }
 

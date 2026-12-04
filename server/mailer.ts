@@ -102,3 +102,13 @@ export class GmailMailer implements Mailer {
     }
   }
 }
+
+/**
+ * What a failed send is logged as. A provider's message often quotes the
+ * recipient's address, and logs are kept and shipped elsewhere: only a code.
+ */
+export function mailErrorCode(err: unknown): string {
+  const code = (err as { code?: unknown; responseCode?: unknown; statusCode?: unknown } | null)
+  const parts = [code?.code, code?.responseCode, code?.statusCode].filter((v) => typeof v === 'string' || typeof v === 'number')
+  return parts.length ? parts.join(' ') : err instanceof Error ? err.name : 'unknown error'
+}
