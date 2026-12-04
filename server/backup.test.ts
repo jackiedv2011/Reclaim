@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { backupDatabase } from './backup.ts'
+import { backupDatabase, restoreBackup } from './backup.ts'
 import { CaseCommands } from './caseCommands.ts'
 import { openDatabase } from './db.ts'
 import { ProjectStore } from './projectStore.ts'
@@ -118,5 +118,40 @@ describe('backupDatabase', () => {
     const now = new Date('2026-10-17T09:30:00Z')
     writeFileSync(join(dir, 'reclaim-2026-10-17T09-30-00-000Z.sqlite'), 'older')
     expect(() => backupDatabase(path, dir, now)).toThrow(/already exists/)
+  })
+
+  it('with a data key, writes only an encrypted file that hides even account emails', () => {
+    const path = join(dir, 'reclaim.sqlite')
+    const live = openDatabase(path)
+    live.prepare("INSERT INTO users (id, email, first_name, created_at) VALUES ('u1', 'owner@acme-dental.example', 'Priya', 1)").run()
+    live.close()
+    const key = randomBytes(32)
+
+    const { file } = backupDatabase(path, join(dir, 'backups'), new Date('2026-10-17T09:30:00.123Z'), key)
+    expect(file).toBe(join(dir, 'backups', 'reclaim-2026-10-17T09-30-00-123Z.sqlite.enc'))
+    const raw = readFileSync(file)
+    expect(raw.includes(Buffer.from('acme-dental'))).toBe(false)
+    expect(raw.includes(Buffer.from('Priya'))).toBe(false)
+    expect(raw.includes(Buffer.from('SQLite format'))).toBe(false)
+    // No plaintext copy is left beside it.
+    expect(() => readFileSync(join(dir, 'backups', 'reclaim-2026-10-17T09-30-00-123Z.sqlite'))).toThrow()
+
+    const restored = restoreBackup(file, join(dir, 'restored.sqlite'), [randomBytes(32), key])
+    const db = openDatabase(restored.file)
+    expect(db.prepare('SELECT email FROM users').get()).toEqual({ email: 'owner@acme-dental.example' })
+    db.close()
+  })
+
+  it('an encrypted backup will not open under the wrong key, or after tampering', () => {
+    const path = join(dir, 'reclaim.sqlite')
+    openDatabase(path).close()
+    const key = randomBytes(32)
+    const { file } = backupDatabase(path, dir, new Date(), key)
+    expect(() => restoreBackup(file, join(dir, 'a.sqlite'), [randomBytes(32)])).toThrow(/No key opens this backup/)
+
+    const raw = readFileSync(file)
+    raw[raw.length - 40] ^= 1
+    writeFileSync(file, raw)
+    expect(() => restoreBackup(file, join(dir, 'b.sqlite'), [key])).toThrow(/No key opens this backup/)
   })
 })

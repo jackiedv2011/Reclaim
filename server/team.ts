@@ -27,7 +27,7 @@ import { z } from 'zod'
 import { HttpError, json, type Request, type Response } from './http.ts'
 import { hashToken, newToken } from './crypto.ts'
 import { normalizeEmail } from './auth.ts'
-import type { Mailer } from './mailer.ts'
+import { mailErrorCode, type Mailer } from './mailer.ts'
 import type { UserRow } from './db.ts'
 import { PERMISSIONS, tenantForUser, type Permission, type TenantContext } from './tenant.ts'
 import { personalOrganizationId, revokeMember, setMemberRole, TenantAccessError, tenantContextFor } from './tenancy.ts'
@@ -326,7 +326,7 @@ export function createTeam(deps: TeamDeps): Team {
         })
       } catch (err) {
         db.prepare('UPDATE team_invites SET revoked_at = ? WHERE id = ?').run(now(), id)
-        console.error('invite email failed:', err instanceof Error ? err.message : 'unknown error')
+        console.error('invite email failed:', mailErrorCode(err))
         throw new HttpError(503, 'The invitation email could not be sent just now. Nothing was saved. Try again in a few minutes.', 'mail_unavailable')
       }
       return json(201, teamView(ws))
@@ -371,6 +371,8 @@ export function createTeam(deps: TeamDeps): Team {
     if (path === '/api/team/policy' && method === 'PUT') {
       if (!canManageTeam(ws.role)) throw forbidden('Only the owner or an admin can change who approves requests.')
       const { secondApprover } = await body(req, z.object({ secondApprover: z.boolean() }).strict(), 'Choose whether a second person must approve.')
+      // The rule exists to check admins, so an admin can't lift it, approve their own request, and put it back.
+      if (!secondApprover && ws.secondApprover && ws.role !== 'owner') throw forbidden('Only the owner can turn off the second approver.')
       if (secondApprover) {
         const approvers = (db.prepare("SELECT COUNT(*) AS n FROM memberships WHERE org_id = ? AND revoked_at IS NULL AND role IN ('owner', 'admin')").get(ws.orgId) as { n: number }).n
         if (ws.memberCount < 2) throw new HttpError(409, 'Invite someone first. A second approver needs a second person.', 'needs_teammate')

@@ -60,7 +60,7 @@ interface AuthContextValue {
   /** Development only: flip the account's plan. */
   setDevPlan: (plan: Plan) => Promise<void>
   signUp: (input: Omit<Parameters<typeof api.signUp>[0], 'termsVersion'>) => Promise<api.SignUpResult>
-  verifyEmail: (token: string) => Promise<AuthOutcome>
+  verifyEmail: (token: string, password: string) => Promise<AuthOutcome>
   resendVerification: (email: string) => Promise<void>
   logIn: (input: { email: string; password: string; rememberMe: boolean }) => Promise<api.LogInResult>
   continueAsGuest: () => void
@@ -73,7 +73,7 @@ interface AuthContextValue {
   auditsProblem: AuditsProblem | null
   reloadAudits: () => Promise<void>
   /** Deletes the account on the server, then everything cached for it in this browser. */
-  deleteAccount: (confirmEmail: string) => Promise<{ ok: true } | AuthError>
+  deleteAccount: (confirmEmail: string, password?: string) => Promise<{ ok: true } | AuthError>
   /** Accepts the current Terms and Privacy Policy (shown when they changed since the account accepted). */
   acceptTerms: () => Promise<AuthOutcome>
   /** Opens another workspace the person belongs to. Saves first; the page reloads into it. */
@@ -290,8 +290,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const verifyEmail = useCallback<AuthContextValue['verifyEmail']>(
-    async (token) => {
-      const result = await api.verifyEmail(token)
+    async (token, password) => {
+      const result = await api.verifyEmail(token, password)
       if (result.ok) await adopt(result.user)
       return result
     },
@@ -350,7 +350,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const deleteAccount = useCallback<AuthContextValue['deleteAccount']>(
-    async (confirmEmail) => {
+    async (confirmEmail, password) => {
       const leaving = user
       if (!leaving || leaving.isGuest) return { ok: false, message: 'Only a signed-in account can be deleted.' }
       // Nothing is written back while this is asked. Only once the account is
@@ -358,7 +358,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       projectSync.pause()
       let deleted = false
       try {
-        const result = await api.deleteAccount(confirmEmail)
+        const result = await api.deleteAccount(confirmEmail, password)
         if (!result.ok) return result
         deleted = true
       } finally {

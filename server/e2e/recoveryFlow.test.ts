@@ -83,7 +83,7 @@ async function owner() {
   const email = 'alice@buyer.test'
   expect((await c.post('/api/auth/signup', { firstName: 'Alice', lastName: 'Ng', email, company: 'Bean Co', password: 'correct-horse-battery', confirmPassword: 'correct-horse-battery', acceptedTerms: true, termsVersion: '2026-01' })).status).toBe(201)
   const mail = (await new Client().get(`/api/dev/mailbox?to=${encodeURIComponent(email)}`)).body.messages[0]
-  expect((await c.post('/api/auth/verify-email', { token: new URL(mail.link).searchParams.get('token') })).status).toBe(200)
+  expect((await c.post('/api/auth/verify-email', { token: new URL(mail.link).searchParams.get('token'), password: 'correct-horse-battery' })).status).toBe(200)
   await c.post('/api/dev/plan', { plan: 'growth' })
   const start = await c.get('/api/integrations/gmail/connect')
   const state = new URL(start.headers.get('location')!).searchParams.get('state')!

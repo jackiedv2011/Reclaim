@@ -23,7 +23,12 @@ export function createSealer(keys: Keys): Sealer {
       return keys ? sealSecret(json, keys.current, context) : json
     },
     open<T>(context: string, stored: string): T {
-      if (!stored.startsWith('v1.')) return JSON.parse(stored) as T
+      if (!stored.startsWith('v1.')) {
+        // With a key set every row is sealed at startup (resealRows.ts), so plain JSON here was put in by
+        // something other than this server, such as someone with write access to the database file. Refuse it.
+        if (keys) throw new Error('This record should be encrypted and is not.')
+        return JSON.parse(stored) as T
+      }
       if (!keys) throw new Error('This record is encrypted and DATA_KEY is not set.')
       try {
         return JSON.parse(openSecret(stored, keys.current, context)) as T

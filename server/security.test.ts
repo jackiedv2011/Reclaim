@@ -64,7 +64,7 @@ async function account(input: typeof alice, plan: 'free' | 'growth' | 'flat' = '
   await c.post('/api/auth/signup', input)
   // Tokens are stored hashed; the plaintext link is only in the (dev) mailbox.
   const mail = app.db.prepare('SELECT link FROM mailbox WHERE to_email = ? ORDER BY id DESC').get(input.email) as { link: string }
-  const verified = await c.post('/api/auth/verify-email', { token: new URL(mail.link).searchParams.get('token') })
+  const verified = await c.post('/api/auth/verify-email', { token: new URL(mail.link).searchParams.get('token'), password: 'correct-horse-battery' })
   expect(verified.status).toBe(200)
   if (plan !== 'free') app.db.prepare('UPDATE users SET plan = ? WHERE email = ?').run(plan, input.email)
   if (project) new ProjectStore(app.db, baseConfig.dataKeys).upsert(verified.body.user.id, project)

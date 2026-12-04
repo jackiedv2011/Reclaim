@@ -39,7 +39,7 @@ beforeEach(async () => {
   await call('/api/auth/signup', { method: 'POST', json: { firstName: 'A', lastName: 'N', email: 'a@example.com', company: 'Co', password: 'correct-horse-battery', confirmPassword: 'correct-horse-battery', acceptedTerms: true } })
   const mail = await call('/api/dev/mailbox?to=a@example.com')
   const token = new URL(mail.body.messages[0].link).searchParams.get('token')
-  await call('/api/auth/verify-email', { method: 'POST', json: { token } })
+  await call('/api/auth/verify-email', { method: 'POST', json: { token, password: 'correct-horse-battery' } })
 })
 afterEach(async () => {
   await app.close()

@@ -61,6 +61,8 @@ export interface CasePolicy {
   canApprove: boolean
   secondApprover: boolean
 }
+const MONEY_COMMANDS = new Set(['settlement', 'reverse_settlement', 'historical_settlement'])
+
 export const soloPolicy = (actorId: string): CasePolicy => ({ actorId, canWrite: true, canApprove: true, secondApprover: false })
 
 const sameRequest = (pending: ApprovalRequest, data: z.infer<typeof approvalInput>) =>
@@ -380,6 +382,9 @@ export class CaseCommands {
   execute(userId: string, actor: string, projectId: string, untrusted: unknown, policy: CasePolicy = soloPolicy(actor)): { revision: number; project: Record<string, unknown>; replayed: boolean } {
     const cmd = parse(commandSchema, untrusted)
     if (!policy.canWrite) throw new HttpError(403, 'You can look at this workspace but not change it. Ask its owner for edit access.', 'forbidden')
+    // Recording money as received (or undoing that) bills the success fee and closes the books on a case:
+    // the same people who may approve a request, as in the approvals queue.
+    if (MONEY_COMMANDS.has(cmd.type) && !policy.canApprove) throw new HttpError(403, 'Only the owner or an admin can record money received. Ask them to record it.', 'approval_not_allowed')
     const hash = createHash('sha256').update(JSON.stringify(cmd)).digest('hex')
     this.db.exec('BEGIN IMMEDIATE')
     try {

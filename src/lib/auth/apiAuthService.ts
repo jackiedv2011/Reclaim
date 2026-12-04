@@ -139,8 +139,8 @@ export async function signUp(input: {
   return user ? { ok: true, requiresVerification: false, user: toAuthUser(user) } : TROUBLE
 }
 
-export async function verifyEmail(token: string): Promise<AuthOutcome> {
-  return askForUser('/api/auth/verify-email', { token })
+export async function verifyEmail(token: string, password: string): Promise<AuthOutcome> {
+  return askForUser('/api/auth/verify-email', { token, password })
 }
 
 /** Throws with a message for the reader when the request didn't get through. */
@@ -229,9 +229,9 @@ export async function setDevPlan(plan: Plan): Promise<AuthUser | null> {
 /** Same-origin download of everything the account holds, as JSON (the server sets the filename). */
 export const ACCOUNT_EXPORT_URL = '/api/account/export'
 
-/** Deletes the account and all its data. The server checks the typed email; the session ends with it. */
-export async function deleteAccount(confirmEmail: string): Promise<{ ok: true } | AuthError> {
-  const result = await ask('/api/account/delete', { confirmEmail })
+/** Deletes the account and all its data. The server checks the typed email and the password (or a fresh Google sign-in); the session ends with it. */
+export async function deleteAccount(confirmEmail: string, password?: string): Promise<{ ok: true } | AuthError> {
+  const result = await ask('/api/account/delete', { confirmEmail, ...(password !== undefined ? { password } : {}) })
   return result.ok ? { ok: true } : result
 }
 

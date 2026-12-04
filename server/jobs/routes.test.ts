@@ -50,7 +50,7 @@ const person = (first: string, email: string) => ({ firstName: first, lastName: 
 async function signUp(client: Client, input: ReturnType<typeof person>): Promise<string> {
   expect((await client.post('/api/auth/signup', input)).status).toBe(201)
   const mail = (await new Client().get(`/api/dev/mailbox?to=${encodeURIComponent(input.email)}`)).body.messages[0]
-  const verified = await client.post('/api/auth/verify-email', { token: new URL(mail.link).searchParams.get('token') })
+  const verified = await client.post('/api/auth/verify-email', { token: new URL(mail.link).searchParams.get('token'), password: 'correct-horse-battery' })
   expect(verified.status).toBe(200)
   return (app.db.prepare('SELECT id FROM users WHERE email = ?').get(input.email.toLowerCase()) as { id: string }).id
 }
@@ -154,7 +154,7 @@ describe('account deletion', () => {
     const tables = ['jobs', 'job_events', 'notifications', 'notification_preferences', 'action_proposals']
     for (const t of tables) expect(rows(t, aliceId)).toBeGreaterThan(0)
 
-    expect((await alice.post('/api/account/delete', { confirmEmail: 'alice@example.test' })).status).toBe(200)
+    expect((await alice.post('/api/account/delete', { confirmEmail: 'alice@example.test', password: 'correct-horse-battery' })).status).toBe(200)
     for (const t of tables) expect(rows(t, aliceId)).toBe(0)
     for (const t of tables) expect(rows(t, bobId)).toBeGreaterThan(0)
   })

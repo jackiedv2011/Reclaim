@@ -9,26 +9,30 @@ export function AccountData({ onDeleted = () => window.location.assign('/?accoun
   const user = auth?.user
   const [open, setOpen] = useState(false)
   const [typed, setTyped] = useState('')
+  const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   if (!auth || !user || user.isGuest) return null
 
-  const matches = typed.trim().toLowerCase() === user.email.trim().toLowerCase()
+  // Password accounts re-enter it: a session left open somewhere is not enough to delete everything.
+  const needsPassword = (user.methods ?? []).includes('password')
+  const matches = typed.trim().toLowerCase() === user.email.trim().toLowerCase() && (!needsPassword || password.length > 0)
   const close = (next: boolean) => {
     if (busy) return
     setOpen(next)
     if (!next) {
       setTyped('')
+      setPassword('')
       setError(null)
     }
   }
   const confirm = async () => {
     setBusy(true)
     setError(null)
-    const result = await auth.deleteAccount(typed)
+    const result = await auth.deleteAccount(typed, needsPassword ? password : undefined)
     setBusy(false)
     if (!result.ok) {
-      setError(result.fields?.confirmEmail ?? result.message)
+      setError(result.fields?.confirmEmail ?? result.fields?.password ?? result.message)
       return
     }
     onDeleted()
@@ -90,6 +94,22 @@ export function AccountData({ onDeleted = () => window.location.assign('/?accoun
                 aria-invalid={error ? true : undefined}
                 onChange={(e) => setTyped(e.target.value)}
               />
+              {needsPassword ? (
+                <>
+                  <label htmlFor="delete-confirm-password" style={{ fontSize: 13, fontWeight: 500, marginTop: 8 }}>
+                    Your password
+                  </label>
+                  <input
+                    id="delete-confirm-password"
+                    className="wk-input"
+                    type="password"
+                    autoComplete="current-password"
+                    value={password}
+                    aria-invalid={error ? true : undefined}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </>
+              ) : null}
               {error ? (
                 <p className="wk-field-error" role="alert">
                   {error}

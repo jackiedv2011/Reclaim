@@ -101,7 +101,7 @@ async function signedIn(first: string, email: string) {
   expect((await c.post('/api/auth/signup', person(first, email))).status).toBe(201)
   const { body } = await new Client().get(`/api/dev/mailbox?to=${encodeURIComponent(email)}`)
   const token = new URL(body.messages[0].link).searchParams.get('token')
-  expect((await c.post('/api/auth/verify-email', { token })).status).toBe(200)
+  expect((await c.post('/api/auth/verify-email', { token, password: 'correct-horse-battery' })).status).toBe(200)
   return c
 }
 
@@ -681,7 +681,7 @@ describe('Gmail and the account', () => {
     const exported = await alice.get('/api/account/export')
     expect(exported.body.gmail).toMatchObject({ connectedAddress: 'owner@gmail.com', sent: [{ kind: 'request', gmailMessageId: 'msg-1', to: 'ap@sierra.test' }] })
     expect(exported.text).not.toMatch(/SECRET/)
-    expect((await alice.post('/api/account/delete', { confirmEmail: 'alice@example.com' })).status).toBe(200)
+    expect((await alice.post('/api/account/delete', { confirmEmail: 'alice@example.com', password: 'correct-horse-battery' })).status).toBe(200)
     expect(gmail.state.revoked).toEqual(['refresh-1-SECRET'])
     expect(app.db.prepare('SELECT COUNT(*) AS n FROM gmail_sends').get()).toEqual({ n: 0 })
   })

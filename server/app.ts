@@ -5,13 +5,13 @@ import { openDatabase } from './db.ts'
 import { ProjectStore } from './projectStore.ts'
 import { CaseCommands } from './caseCommands.ts'
 import { accountRoutes } from './account.ts'
-import { AuthService, normalizeEmail } from './auth.ts'
+import { AuthService, MAX_EMAIL_LENGTH, isValidEmail, normalizeEmail } from './auth.ts'
 import { DevMailer, GmailMailer, ResendMailer, TestAddressMailer, type Mailer } from './mailer.ts'
 import { createGoogleClient, type GoogleClient } from './google.ts'
 import { DraftRequestSchema, type DraftService } from './ai.ts'
 import { answerCaseQuestion } from './assistant.ts'
 import type { ServerConfig } from './config.ts'
-import { HttpError, RateLimiter, compressed, isCrossSiteWrite, json, redirect, serializeCookie, toRequest, writeResponse, type Request, type Response } from './http.ts'
+import { HttpError, RateLimiter, SMALL_BODY, compressed, isCrossSiteWrite, json, redirect, serializeCookie, toRequest, writeResponse, type Request, type Response } from './http.ts'
 import { newToken, openSecret, sealSecret } from './crypto.ts'
 import { createQuickBooksClient, migrateQuickBooksLink, syncLedger, QuickBooksReconnectError, QuickBooksUnauthorizedError, type QuickBooksClient, type QuickBooksTokens } from './quickbooks.ts'
 import { entitlementsFor, isPlan, monthStart, planOf, PLAN_LIMITS, type Plan } from './plans.ts'
@@ -29,6 +29,7 @@ import { OnboardingProfileSchema } from './onboarding.ts'
 import { serveStatic } from './staticFiles.ts'
 // Recovery automation and secure AI workstream (docs/workstream-recovery-ai).
 import { createSealer } from './sealedJson.ts'
+import { resealRows } from './resealRows.ts'
 import { AiExecutionService } from './aiGateway/service.ts'
 import { createAnthropicProvider, type AiProvider } from './aiGateway/providers.ts'
 import { draftServiceProvider } from './aiGateway/legacyDraft.ts'
@@ -109,7 +110,8 @@ export function createApp(deps: AppDependencies): App {
   const credentialLimiter = new RateLimiter(20, 60 * 1000)
   // Per address, whatever IP asks: stops password guessing spread over many IPs,
   // and stops anyone using Reclaim to flood someone's inbox with its emails.
-  const loginEmailLimiter = new RateLimiter(10, 15 * 60 * 1000)
+  const loginEmailLimiter = new RateLimiter(50, 15 * 60 * 1000)
+  const loginFailLimiter = new RateLimiter(10, 15 * 60 * 1000)
   const mailLimiter = new RateLimiter(5, 60 * 60 * 1000)
   const draftLimiter = new RateLimiter(30, 60 * 60 * 1000)
   const contactLimiter = new RateLimiter(5, 60 * 60 * 1000)
@@ -188,6 +190,9 @@ export function createApp(deps: AppDependencies): App {
       throw err
     }
   }
+  /** Routes that only ever take a few form fields get a small body limit; audits, imports and documents keep the large one. */
+  const bodyLimitFor = (path: string) =>
+    path.startsWith('/api/auth/') || path === '/api/contact' || path.startsWith('/api/team') || (path.startsWith('/api/billing') && path !== '/api/billing/webhook') || path.startsWith('/api/account/') ? SMALL_BODY : Number.POSITIVE_INFINITY
   const requireJson = (req: Request) => {
     if (!(req.headers['content-type'] ?? '').includes('application/json')) throw new HttpError(415, 'Send JSON.')
   }
@@ -209,8 +214,18 @@ export function createApp(deps: AppDependencies): App {
   const forbidden = (message: string) => new HttpError(403, message, 'forbidden')
   const ledgerImportLimiter = new RateLimiter(60, 60 * 60 * 1000)
   const ledgerMappingLimiter = new RateLimiter(120, 60 * 60 * 1000)
+  /**
+   * The ledger and intelligence routes resolve their organisation from the workspace owner's memberships.
+   * Pin them to the workspace this person chose: a teammate must never reach another organisation the
+   * owner happens to belong to by naming it in `?tenant=`.
+   */
+  const pinTenant = (req: Request, ws: Workspace) => {
+    const requested = req.url.searchParams.get('tenant')
+    if (requested !== null && requested !== ws.orgId) throw new HttpError(404, 'Organisation not found.', 'tenant_not_found')
+  }
   const ledgerRoutes = createLedgerRoutes({ db, keys: config.dataKeys, enabled: config.serverLedger === true, requireUser: (req) => {
     const ws = requireWorkspace(req)
+    pinTenant(req, ws)
     if (req.method !== 'GET') requireWrite(ws)
     return { id: ws.dataUserId }
   }, requireJson, limitImport: (userId) => limit(ledgerImportLimiter, `ledger-import:${userId}`), limitMapping: (userId) => limit(ledgerMappingLimiter, `ledger-mapping:${userId}`) })
@@ -248,7 +263,18 @@ export function createApp(deps: AppDependencies): App {
     await revokeQuickBooks(userId)
     await gmailRoutes.revoke(userId)
   }
-  const accountContext = { db, projects, requireUser, publicUser, clearSessionCookie, revokeIntegrations, endSubscription: billing.closeAccount }
+  const accountContext = {
+    db, projects, requireUser, publicUser, clearSessionCookie, revokeIntegrations, endSubscription: billing.closeAccount,
+    // Wrong passwords here count like failed log-ins, so this can't be used to guess one.
+    async confirmIdentity(req: Request, user: NonNullable<ReturnType<AuthService['findUserById']>>, password: unknown) {
+      const key = `login:${user.email}:${req.ip}`
+      if (loginFailLimiter.blocked(key)) throw new HttpError(429, 'Too many attempts. Wait 15 minutes and try again.', 'rate_limited')
+      await auth.confirmIdentity(user, password, req.cookies[SESSION_COOKIE]).catch((err) => {
+        if (err instanceof HttpError && err.code === 'invalid_credentials') loginFailLimiter.record(key)
+        throw err
+      })
+    },
+  }
   /** A usable access token, refreshed and re-sealed when it is about to expire (or when `force`d after a 401). */
   async function qboAccessToken(userId: string, row: ConnectionRow, force = false): Promise<string> {
     const tokens = qboTokens(userId, row)
@@ -322,8 +348,16 @@ export function createApp(deps: AppDependencies): App {
 
     if (path === '/api/auth/verify-email' && method === 'POST') {
       requireJson(req)
-      const { token } = await req.json<{ token?: string }>()
-      const user = auth.verifyEmail(token ?? '')
+      limit(credentialLimiter, `verify:${req.ip}`)
+      const { token, password } = await req.json<{ token?: string; password?: string }>()
+      if (typeof token !== 'string' || typeof password !== 'string' || !password) throw new HttpError(400, 'Enter your password to confirm this address.', 'validation')
+      // Wrong passwords on one account's link count like failed log-ins.
+      const owner = auth.verifyTokenOwner(token)
+      if (owner && loginEmailLimiter.blocked(`verify:${owner}`)) throw new HttpError(429, 'Too many attempts. Wait 15 minutes and try again.', 'rate_limited')
+      const user = await auth.verifyEmail(token, password).catch((err) => {
+        if (owner && err instanceof HttpError && err.code === 'invalid_credentials') loginEmailLimiter.record(`verify:${owner}`)
+        throw err
+      })
       const session = auth.createSession(user.id, false)
       return json(200, { user: publicUser(user) }, { 'Set-Cookie': sessionCookie(session.token, session.maxAgeSeconds) })
     }
@@ -333,7 +367,7 @@ export function createApp(deps: AppDependencies): App {
       limit(credentialLimiter, `resend:${req.ip}`)
       const { email } = await req.json<{ email?: string }>()
       // Over the per-address limit nothing is sent, and the answer is the same.
-      if (typeof email === 'string' && mailLimiter.check(`resend:${normalizeEmail(email)}`)) await auth.resendVerification(email)
+      if (isValidEmail(email) && mailLimiter.check(`resend:${normalizeEmail(email)}`)) await auth.resendVerification(email)
       return json(200, { ok: true })
     }
 
@@ -342,8 +376,19 @@ export function createApp(deps: AppDependencies): App {
       limit(credentialLimiter, `login:${req.ip}`)
       const { email, password, rememberMe } = await req.json<{ email?: string; password?: string; rememberMe?: boolean }>()
       if (typeof email !== 'string' || typeof password !== 'string') throw new HttpError(400, 'Enter your email and password.')
-      limit(loginEmailLimiter, `login:${normalizeEmail(email)}`)
-      const user = await auth.logIn(email, password)
+      if (email.length > MAX_EMAIL_LENGTH) throw new HttpError(401, "That email and password don't match.", 'invalid_credentials')
+      // Only failures count, so nobody can lock an owner out by logging in as them with the right password.
+      // Per address and IP is tight; per address alone is a higher ceiling for guessing spread over many IPs.
+      const who = normalizeEmail(email)
+      const failKeys = [`login:${who}:${req.ip}`, `login:${who}`]
+      if (loginFailLimiter.blocked(failKeys[0]) || loginEmailLimiter.blocked(failKeys[1])) throw new HttpError(429, 'Too many attempts. Wait 15 minutes and try again.', 'rate_limited')
+      const user = await auth.logIn(email, password).catch((err) => {
+        if (err instanceof HttpError && err.code === 'invalid_credentials') {
+          loginFailLimiter.record(failKeys[0])
+          loginEmailLimiter.record(failKeys[1])
+        }
+        throw err
+      })
       const session = auth.createSession(user.id, rememberMe === true)
       return json(200, { user: publicUser(user) }, { 'Set-Cookie': sessionCookie(session.token, session.maxAgeSeconds) })
     }
@@ -373,7 +418,7 @@ export function createApp(deps: AppDependencies): App {
       requireJson(req)
       limit(credentialLimiter, `forgot:${req.ip}`)
       const { email } = await req.json<{ email?: string }>()
-      if (typeof email === 'string' && email.trim() && mailLimiter.check(`forgot:${normalizeEmail(email)}`)) await auth.requestPasswordReset(email)
+      if (isValidEmail(email) && mailLimiter.check(`forgot:${normalizeEmail(email)}`)) await auth.requestPasswordReset(email)
       // Same answer whether or not the address is registered.
       return json(200, { ok: true })
     }
@@ -765,9 +810,18 @@ export function createApp(deps: AppDependencies): App {
       const action = path.slice(GMAIL_PATH.length + 1)
       if ((action === 'connect' || action === 'callback' || action === 'disconnect') && !canManageIntegrations(ws.role)) throw forbidden('Only the owner or an admin can connect or disconnect Gmail.')
       if (method !== 'GET') requireWrite(ws)
+      // A follow-up is free text sent from the owner's own mailbox to a supplier. Members can't send one
+      // directly: it would skip the approval (and second-approver) rule the queue enforces for the same thing.
+      if (action === 'follow-up' && method === 'POST' && !canApprove(ws.role)) throw forbidden('Only the owner or an admin can send a follow-up from the workspace’s Gmail. Send it for approval instead.')
     }
     const gmailResponse = await gmailRoutes.route(req)
     if (gmailResponse) return gmailResponse
+    if (intelligenceRoutes && path.startsWith('/api/intelligence') && auth.userForSession(req.cookies[SESSION_COOKIE])) {
+      const ws = requireWorkspace(req)
+      pinTenant(req, ws)
+      // Viewers read; asking the assistant or changing anything needs edit access.
+      if (method !== 'GET') requireWrite(ws)
+    }
     const intelligenceResponse = intelligenceRoutes ? await intelligenceRoutes.route(req) : null
     if (intelligenceResponse) return intelligenceResponse
 
@@ -799,6 +853,9 @@ export function createApp(deps: AppDependencies): App {
   }
   const recovery = createRecoveryRoutes(workstream)
   const workstreamRoutes = [recovery.route, createJobRoutes(workstream), createInboundRoutes(workstream), createDocumentRoutes(workstream)]
+  // Every store above has created its tables; seal leftovers and finish any DATA_KEY rotation.
+  const resealed = resealRows(db, config.dataKeys)
+  if (resealed) console.log(`  re-sealed ${resealed} documents, replies and proposals at rest`)
   if (config.intelligenceApi) {
     intelligenceApprovals = approvals
     intelligenceJobs = jobSystemFor(db)
@@ -809,7 +866,7 @@ export function createApp(deps: AppDependencies): App {
   const server = createServer(async (rawReq, rawRes) => {
     const options = { noStore: (rawReq.url ?? '').startsWith('/api/'), hsts: config.production }
     try {
-      const req = await toRequest(rawReq, { trustProxy: config.trustProxy })
+      const req = await toRequest(rawReq, { trustProxy: config.trustProxy, maxBody: bodyLimitFor })
       // Every route reads its body as an object; `null`, a list or a bare value is the caller's mistake, not a crash.
       const readJson = req.json
       req.json = async <T>(...limits: Parameters<typeof readJson>) => {
@@ -837,7 +894,9 @@ export function createApp(deps: AppDependencies): App {
     mailer,
     billingIdle: () => billing.idle(),
     listen(port = config.port) {
-      return new Promise((resolve) => server.listen(port, () => resolve((server.address() as { port: number }).port)))
+      // With the dev mailbox on, reset links can be read over HTTP: only this machine may connect.
+      const host = config.devMailbox ? '127.0.0.1' : undefined
+      return new Promise((resolve) => server.listen(port, host, () => resolve((server.address() as { port: number }).port)))
     },
     close() {
       return new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())))

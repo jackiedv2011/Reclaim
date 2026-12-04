@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { nextAfterAuth, redirectTo } from '@/pages/authRedirect'
 import { useAuth } from '@/lib/auth/AuthContext'
 import { isTemporary, messageOf } from '@/lib/auth/apiAuthService'
@@ -6,51 +6,77 @@ import type { AuthOutcome } from '@/lib/auth/types'
 import { AuthSplit, SplitField } from '@/pages/AuthSplit'
 
 /**
- * One request per token, shared across effect runs. React runs effects twice
- * in development (StrictMode), and a verification token is single-use — the
- * second run must reuse the first request rather than burn the token.
+ * `/verify-email?token=…` — the link from the confirmation email. The link
+ * alone doesn't confirm anything: the person also enters the password they
+ * signed up with. A forwarded link (or one an attacker sends for an account
+ * they made) can't log anyone in or confirm someone else's address.
  */
-const inflight = new Map<string, Promise<AuthOutcome>>()
-
-/** `/verify-email?token=…` — the link from the confirmation email. */
 export function VerifyEmailPage() {
   const { verifyEmail, resendVerification } = useAuth()
   const [token] = useState(() => new URLSearchParams(window.location.search).get('token') ?? '')
-  const [state, setState] = useState<{ kind: 'working' } | { kind: 'done' } | { kind: 'failed'; message: string; retry: boolean }>({ kind: 'working' })
-  const [attempt, setAttempt] = useState(0)
+  const [state, setState] = useState<{ kind: 'ask' } | { kind: 'working' } | { kind: 'done' } | { kind: 'failed'; message: string; retry: boolean }>(() =>
+    token ? { kind: 'ask' } : { kind: 'failed', message: 'This link is missing its token.', retry: false }
+  )
+  const [password, setPassword] = useState('')
+  const [passwordError, setPasswordError] = useState<string | null>(null)
   const [email, setEmail] = useState('')
   const [resent, setResent] = useState(false)
   const [resendError, setResendError] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!token) {
-      setState({ kind: 'failed', message: 'This link is missing its token.', retry: false })
+  const confirm = async () => {
+    if (!password) {
+      setPasswordError('Enter the password you chose when you signed up.')
       return
     }
-    let cancelled = false
-    let request = inflight.get(token)
-    if (!request) {
-      request = verifyEmail(token).catch((err): AuthOutcome => ({ ok: false, code: 'network', message: messageOf(err) }))
-      inflight.set(token, request)
+    setPasswordError(null)
+    setState({ kind: 'working' })
+    const result = await verifyEmail(token, password).catch((err): AuthOutcome => ({ ok: false, code: 'network', message: messageOf(err) }))
+    if (result.ok) {
+      setState({ kind: 'done' })
+      redirectTo(nextAfterAuth())
+    } else if (result.code === 'invalid_credentials' || result.code === 'rate_limited' || result.code === 'validation' || isTemporary(result)) {
+      // The link is still unused: let them try again.
+      setPasswordError(result.message)
+      setState({ kind: 'ask' })
+    } else {
+      setState({ kind: 'failed', message: result.message, retry: false })
     }
-    void request.then((result) => {
-      // Nothing was decided, so the link may still work: the next try asks again.
-      if (!result.ok && isTemporary(result)) inflight.delete(token)
-      if (cancelled) return
-      if (result.ok) {
-        setState({ kind: 'done' })
-        redirectTo(nextAfterAuth())
-      } else {
-        setState({ kind: 'failed', message: result.message, retry: isTemporary(result) })
-      }
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [token, verifyEmail, attempt])
+  }
 
-  if (state.kind === 'working') {
-    return <AuthSplit title={['Confirming']} lede="Confirming your email. One moment." />
+  if (state.kind === 'ask' || state.kind === 'working') {
+    return (
+      <AuthSplit title={['Confirm', 'your email']} titleSize="long" lede="Enter the password you chose when you signed up. That way nobody can confirm this address with a forwarded link.">
+        <form
+          className="rc-login-form"
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (state.kind !== 'working') void confirm()
+          }}
+          noValidate
+        >
+          <SplitField id="verify-password" label="Password" error={passwordError ?? undefined}>
+            <input
+              id="verify-password"
+              className="rc-input"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="Your password"
+              aria-invalid={passwordError ? 'true' : undefined}
+              aria-describedby={passwordError ? 'verify-password-error' : undefined}
+            />
+          </SplitField>
+          <button className="rc-btn" data-theme="green" type="submit" disabled={state.kind === 'working'}>
+            {state.kind === 'working' ? 'Confirming…' : 'Confirm my email'}
+          </button>
+        </form>
+        <a className="rc-btn" data-theme="dark" href="/forgot-password">
+          Forgot your password?
+        </a>
+      </AuthSplit>
+    )
   }
 
   if (state.kind === 'done') {
@@ -60,15 +86,7 @@ export function VerifyEmailPage() {
   if (state.retry) {
     return (
       <AuthSplit title={['Not', 'confirmed yet']} titleSize="long" lede={state.message}>
-        <button
-          className="rc-btn"
-          data-theme="green"
-          type="button"
-          onClick={() => {
-            setState({ kind: 'working' })
-            setAttempt((n) => n + 1)
-          }}
-        >
+        <button className="rc-btn" data-theme="green" type="button" onClick={() => setState({ kind: 'ask' })}>
           Try again
         </button>
         <a className="rc-btn" data-theme="dark" href="/login">

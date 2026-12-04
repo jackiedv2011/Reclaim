@@ -22,6 +22,8 @@ export interface AccountContext {
   revokeIntegrations(userId: string): Promise<void>
   /** Ends a paid subscription (billing.ts closeAccount). Throws when it can't, which stops the deletion. */
   endSubscription(userId: string): Promise<void>
+  /** Throws unless the request proves it's the account holder (password, or a fresh Google sign-in). */
+  confirmIdentity(req: Request, user: UserRow, password: unknown): Promise<void>
 }
 
 /**
@@ -42,10 +44,12 @@ export async function accountRoutes(req: Request, ctx: AccountContext): Promise<
   if (path === '/api/account/delete' && method === 'POST') {
     const user = ctx.requireUser(req)
     if (!(req.headers['content-type'] ?? '').includes('application/json')) throw new HttpError(415, 'Send JSON.')
-    const { confirmEmail } = await req.json<{ confirmEmail?: unknown }>()
+    const { confirmEmail, password } = await req.json<{ confirmEmail?: unknown; password?: unknown }>()
     if (typeof confirmEmail !== 'string' || normalizeEmail(confirmEmail) !== normalizeEmail(user.email)) {
       throw new HttpError(400, 'Type the email address on this account to confirm.', 'validation', { confirmEmail: 'This doesn’t match the email on this account.' })
     }
+    // Deleting can't be undone, so a session cookie on its own isn't enough.
+    await ctx.confirmIdentity(req, user, password)
     // Stripe first: an account that can't stop its subscription isn't deleted.
     await ctx.endSubscription(user.id)
     // Intuit and Google next, while the sealed tokens still exist to name the grants.
