@@ -24,7 +24,7 @@ The exit code is 0 only if every check passed and no journey threw.
 | `team` | Owner signs up and invites a bookkeeper. The bookkeeper prepares a request and the owner approves it. The request is then edited, and the stale approval is refused (409). The confirmed company name appears on the request. The bookkeeper is demoted to Viewer and presses the decide shortcut: the shortcut is refused with a message, and the case is unchanged after a reload. |
 | `precision` | QA Q16 and Q8, as a user sees them, on `precision-ledger.csv`. A KWD duplicate is listed as KWD 1.234, not rounded to 1.23. The control: the USD duplicate is $100.25. The home headline holds only USD, with KWD listed beside it. A two-seat subscription billed together raises no finding. The KWD request gate is covered by unit tests, not here. |
 | `routes` | Loads each public and signed-in route and records which ones rendered and which redirected. |
-| `network` | QA Q12. Records the outside domains contacted, listed separately for the public pages, the signed-in app and the guest sample. Each request is recorded with its cause and with whether it carried a body. |
+| `network` | QA Q12. Records the outside domains contacted, listed separately for the public pages, the signed-in app and the guest sample. Each request is recorded with its cause and with whether it carried a body. It fails if the signed-in app contacts any outside host. The marketing landing page `/` is only listed, since its CDN scripts and fonts are deliberate. |
 
 Every journey uses its own fresh browser profile in a temp folder; profiles are deleted when the run ends.
 
