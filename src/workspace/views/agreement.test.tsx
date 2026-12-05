@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
 import { parseCsv } from '@/lib/csv'
 import { formatCurrency } from '@/lib/format'
+import { formatMoney } from '../money'
 import { mergeImport, recordEvidence, setCaseState, type LedgerEnvironment } from '@/ledger/store'
 import { confirmCase, markExpected, markNeedsInfo, type CaseState } from '@/ledger/caseState'
 import { approveRecovery, closeWithoutRecovery, fileInternalReview, reconcileRecovery, startRecoveryRequest, verifyRecovery } from '@/recovery/model'
@@ -97,7 +98,7 @@ describe('the same quantity on every screen and in the export', () => {
     const expected = ladder(env).potential
     expect(Number(dashboard().querySelector<HTMLElement>('.wk-ov')!.dataset.potential)).toBe(expected)
     const report = reports()
-    expect(fact(report, 'Potential recovery (USD)')).toBe(formatCurrency(expected))
+    expect(fact(report, 'Potential recovery (USD)')).toBe(formatMoney(expected, 'USD', { cents: false }))
     expect(vendorColumn(report, 4)).toBe(expected)
     for (const active of [true, false]) expect(audits(active).querySelector('.wk-table tbody .wk-table-money')).toHaveTextContent(formatCurrency(expected))
     expect(exported('Potential recovery')).toBe(expected)
@@ -111,7 +112,7 @@ describe('the same quantity on every screen and in the export', () => {
     const foot = findings().querySelector('.wk-grid-foot')
     expect(foot).toHaveTextContent(`${formatCurrency(expected)} flagged for review, plus €300.00`)
     const report = reports()
-    expect(fact(report, 'Open flagged value (USD)')).toBe(formatCurrency(expected))
+    expect(fact(report, 'Open flagged value (USD)')).toBe(formatMoney(expected, 'USD', { cents: false }))
     expect(fact(report, 'Flagged exposure · EUR')).toBe('€300.00')
     expect(exported('Flagged for review')).toBe(expected)
     expect(exported('Flagged for review', 'EUR')).toBe(300)
@@ -142,7 +143,7 @@ describe('the same quantity on every screen and in the export', () => {
     const page = recoveries()
     expect(total(page, 'recovered')).toBe(expected)
     const report = reports()
-    expect(fact(report, 'Recovered')).toBe(formatCurrency(expected))
+    expect(fact(report, 'Recovered')).toBe(formatMoney(expected, 'USD', { cents: false }))
     expect(vendorColumn(report, 3)).toBe(expected)
     expect(exported('Returned')).toBe(expected)
   })
@@ -155,7 +156,7 @@ describe('the same quantity on every screen and in the export', () => {
     const byCheck = [...report.querySelectorAll('.wk-table')[0].querySelectorAll('tbody tr')]
     expect(sum(byCheck.map((row) => Number(row.querySelectorAll('td')[1].textContent)))).toBe(l.openCount)
     expect(audits(true).querySelectorAll('.wk-table tbody td')[2]).toHaveTextContent(String(l.openCount))
-    expect(fact(report, 'Payments to verify (USD)')).toBe(formatCurrency(l.atRisk))
+    expect(fact(report, 'Payments to verify (USD)')).toBe(formatMoney(l.atRisk, 'USD', { cents: false }))
     expect(exported('Payments to verify')).toBe(l.atRisk)
   })
 

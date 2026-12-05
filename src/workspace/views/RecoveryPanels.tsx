@@ -6,7 +6,8 @@ import { CircleCheck, Copy, Download, Lightbulb, PauseCircle, Sparkles } from 'l
 import { formatCurrency } from '@/lib/format'
 import { billName, generateLetter } from '@/lib/letters'
 import type { SenderProfile } from '@/lib/senderProfile'
-import { buildDraftRequest, DraftUnavailableError, requestAiDraft } from '@/lib/ai/draftClient'
+import { buildDraftRequest, DraftNeedsConsentError, DraftUnavailableError, requestAiDraft } from '@/lib/ai/draftClient'
+import { AiConsentSheet } from '@/components/ai/AiConsentSheet'
 import { type CaseState, type RecoveryMethod } from '@/ledger/caseState'
 import type { PlanLimits } from '@/lib/plans'
 import { UpgradeDialog } from '@/components/plan/UpgradeDialog'
@@ -97,6 +98,7 @@ export function RecoveryRequestPanel({
   const [holdOpen, setHoldOpen] = useState(Boolean(state.contactHold))
   const [holdReason, setHoldReason] = useState(state.contactHold ?? '')
   const [drafting, setDrafting] = useState(false)
+  const [consentOpen, setConsentOpen] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [evidenceAttachment, setEvidenceAttachment] = useState(state.recoveryEvidenceAttachment ?? '')
   const [includeEvidence, setIncludeEvidence] = useState(Boolean(state.recoveryEvidenceAttachment))
@@ -177,8 +179,9 @@ export function RecoveryRequestPanel({
       setSubject(draft.subject)
       setBody(draft.body)
       setEdited(true)
-      setNotice('Draft ready. Read it through before you send anything; it only knows what is on this page.')
+      setNotice('Draft ready. Read it through, then approve it again: approval covers the exact text that goes out, and the text just changed.')
     } catch (err) {
+      if (err instanceof DraftNeedsConsentError) return setConsentOpen(true)
       setNotice(err instanceof DraftUnavailableError ? err.message : 'Could not draft right now. The generated letter is still here.')
     } finally {
       setDrafting(false)
@@ -286,6 +289,18 @@ export function RecoveryRequestPanel({
               <Sparkles aria-hidden="true" />
               {drafting ? 'Drafting…' : limits.aiDrafts ? 'Draft with AI' : 'Draft with AI (paid plans)'}
             </button>
+          ) : null}
+          {isVendorLetter && projectId ? (
+            <AiConsentSheet
+              open={consentOpen}
+              onOpenChange={setConsentOpen}
+              task="draft_recovery_request"
+              projectId={projectId}
+              findingId={finding.id}
+              // Must match what the server's /api/ai/draft builds, so a one-time consent fits this exact request.
+              input={{ amountRequested: amount, method, userContext: context, sender: { businessName: sender.businessName, senderName: sender.senderName } }}
+              onAllowed={() => void draftWithAi()}
+            />
           ) : null}
           <button type="button" className="wk-btn" data-variant="outline" data-size="sm" onClick={copy}>
             <Copy aria-hidden="true" />

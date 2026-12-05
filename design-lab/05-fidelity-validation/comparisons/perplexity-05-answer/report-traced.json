@@ -1,0 +1,60 @@
+{
+  "reference": "04-coded-recreations/perplexity-05-answer/ref.png",
+  "recreation": "04-coded-recreations/perplexity-05-answer/render.png",
+  "size": [
+    1920,
+    1205
+  ],
+  "global": {
+    "ssim": 0.9034,
+    "mean_abs_diff": 7.32,
+    "pct_pixels_off": 5.17
+  },
+  "regions": {
+    "sidebar": {
+      "ssim": 0.9658,
+      "mean_abs_diff": 2.86,
+      "pct_pixels_off": 2.02
+    },
+    "header": {
+      "ssim": 0.9256,
+      "mean_abs_diff": 5.15,
+      "pct_pixels_off": 3.52
+    },
+    "answer-column": {
+      "ssim": 0.7556,
+      "mean_abs_diff": 17.48,
+      "pct_pixels_off": 13.21
+    },
+    "section-heading": {
+      "ssim": 0.7416,
+      "mean_abs_diff": 26.15,
+      "pct_pixels_off": 21.29
+    },
+    "paragraph-with-pill": {
+      "ssim": 0.6642,
+      "mean_abs_diff": 24.48,
+      "pct_pixels_off": 17.91
+    },
+    "bullets-with-pills": {
+      "ssim": 0.7611,
+      "mean_abs_diff": 16.29,
+      "pct_pixels_off": 12.56
+    },
+    "answer-actions": {
+      "ssim": 0.8889,
+      "mean_abs_diff": 5.68,
+      "pct_pixels_off": 5.19
+    },
+    "sources-rail": {
+      "ssim": 0.9562,
+      "mean_abs_diff": 2.83,
+      "pct_pixels_off": 1.77
+    },
+    "composer": {
+      "ssim": 0.8659,
+      "mean_abs_diff": 4.61,
+      "pct_pixels_off": 3.84
+    }
+  }
+}

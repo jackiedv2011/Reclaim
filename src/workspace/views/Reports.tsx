@@ -6,22 +6,40 @@ import { Locked } from '@/components/plan/Locked'
 import { REDACTED_MONEY, REDACTED_VENDOR } from '../planGates'
 import { useEntitlements } from '@/lib/auth/AuthContext'
 import { currencyLabel, formatCauseValue } from './amounts'
+import { useHeadlineMoney } from '../preferences'
+import { MonthlyBars, monthlyPayments, VendorSpark } from './AuditCharts'
+import { CHECK_CODE, CheckMix, checkMix, kindByType, VendorShare } from './ReportVisuals'
+import './reports.css'
 
 export function Facts({ rows }: { rows: Array<[string, string]> }) {
   return (
     <div className="wk-card-flat">
-      <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 22 }}>
+      <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 24 }}>
         {rows.map(([label, value]) => (
           <div key={label} style={{ minWidth: 0 }}>
             <dt className="wk-label">{label}</dt>
             {/* Long unbroken values (an email address) wrap inside their own column instead of running into the next. */}
-            <dd className="wk-num" style={{ margin: '7px 0 0', fontSize: 18, fontWeight: 600, letterSpacing: '-0.01em', overflowWrap: 'anywhere' }}>
+            <dd className="wk-num" style={{ margin: '8px 0 0', fontSize: 18, fontWeight: 500, overflowWrap: 'anywhere' }}>
               {value.includes('@') ? value.replace('@', '@\u200B') : value}
             </dd>
           </div>
         ))}
       </dl>
     </div>
+  )
+}
+
+/** Reports' own fact row: big figures with a mono label under each. Same dt/dd shape as Facts. */
+function ReportFacts({ rows }: { rows: Array<[string, string]> }) {
+  return (
+    <dl className="wk-rp-facts">
+      {rows.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 
@@ -33,30 +51,44 @@ export function Reports({ env }: { env: LedgerEnvironment }) {
   const causes = rootCauses(env)
   const rows = vendors(env)
   const clean = rows.filter((v) => v.caseCount === 0).length
+  const money = useHeadlineMoney()
+  const months = monthlyPayments(env.records, env.result.findings)
+  const biggestCause = Math.max(1, ...causes.map((c) => c.value))
+  const kinds = kindByType(env.result.findings)
+  // USD already leads the summary above; only other currencies get their own row.
+  const others = (byCurrency: Record<string, number>) => Object.entries(byCurrency).filter(([currency]) => currency !== 'USD')
+  const otherFacts: Array<[string, string]> = [
+    ...others(l.flaggedByCurrency).map(([currency, amount]): [string, string] => [`Flagged exposure · ${currencyLabel(currency)}`, formatCauseValue(amount, currency, money)]),
+    ...others(l.atRiskByCurrency).map(([currency, amount]): [string, string] => [`Payments to verify · ${currencyLabel(currency)}`, formatCauseValue(amount, currency, money)]),
+    ...others(l.recoveredByCurrency).map(([currency, amount]): [string, string] => [`Verified returned · ${currencyLabel(currency)}`, formatCauseValue(amount, currency, money)]),
+  ]
 
   return (
     <>
-      <section className="wk-section">
+      <section className="wk-section wk-rp">
         <h2 className="wk-display wk-h2">This audit</h2><p className="wk-dim">Totals are in USD; a file without a currency column is read as USD. Other currencies, and findings whose rows disagree on currency, appear separately below. Flagged exposure is not money owed.</p>
-        <Facts
+        <ReportFacts
           rows={[
             ['Payment records', String(s.recordCount)],
             ['Vendors', String(s.vendorCount)],
             ['Findings', String(l.openCount)],
-            ['Open flagged value (USD)', formatCurrency(l.flagged)],
-            ['Potential recovery (USD)', formatCurrency(l.potential)],
-            ['Payments to verify (USD)', formatCurrency(l.atRisk)],
-            ['Recovered', formatCurrency(l.recovered)],
+            ['Open flagged value (USD)', money(l.flagged)],
+            ['Potential recovery (USD)', money(l.potential)],
+            ['Payments to verify (USD)', money(l.atRisk)],
+            ['Recovered', money(l.recovered)],
           ]}
         />
       </section>
 
-      <section className="wk-section"><Facts rows={[
-        ...Object.entries(l.flaggedByCurrency).map(([currency, amount]): [string, string] => [`Flagged exposure · ${currencyLabel(currency)}`, formatCauseValue(amount, currency, formatCurrency)]),
-        ...Object.entries(l.atRiskByCurrency).map(([currency, amount]): [string, string] => [`Payments to verify · ${currencyLabel(currency)}`, formatCauseValue(amount, currency, formatCurrency)]),
-        ...Object.entries(l.recoveredByCurrency).map(([currency, amount]): [string, string] => [`Verified returned · ${currencyLabel(currency)}`, formatCauseValue(amount, currency, formatCurrency)]),
-      ]} /></section>
-      <section className="wk-section">
+      {otherFacts.length ? <section className="wk-section wk-rp"><ReportFacts rows={otherFacts} /></section> : null}
+      <section className="wk-section wk-rp wk-rp-bento">
+        <MonthlyBars months={months} money={(value) => money(value)} />
+        <div className="wk-rp-side">
+          <CheckMix slices={checkMix(causes, kinds)} money={(value) => money(value)} />
+          {entitlements.limits.advancedReports ? <VendorShare records={env.records} money={(value) => money(value)} /> : null}
+        </div>
+      </section>
+      <section className="wk-section wk-rp">
         <div className="wk-section-head">
           <h2 className="wk-display wk-h2">By check</h2>
           <p>Every open finding by the check that raised it, including security alerts and discounts; this is not money owed. Closed and dismissed findings are left out.</p>
@@ -67,20 +99,22 @@ export function Reports({ env }: { env: LedgerEnvironment }) {
             <p>No check produced a finding for this ledger.</p>
           </div>
         ) : (
-          <div className="wk-table-wrap">
+          <div className="wk-table-wrap wk-rp-table">
             <table className="wk-table">
               <thead>
                 <tr>
                   <th>Check</th>
                   <th>Findings</th>
+                  <th className="wk-col-bar" aria-hidden="true" />
                   <th className="wk-right">Value</th>
                 </tr>
               </thead>
               <tbody>
                 {causes.map((c) => (
                   <tr key={`${c.type}-${c.currency}`} style={{ cursor: 'default' }}>
-                    <td>{c.currency === 'USD' || c.currency === 'Unknown' ? c.label : `${c.label} · ${c.currency}`}</td>
+                    <td><b className="wk-rp-code" data-kind={kinds.get(c.type) ?? 'review'}>{CHECK_CODE[c.type] ?? 'CHK'}</b>{c.currency === 'USD' || c.currency === 'Unknown' ? c.label : `${c.label} · ${c.currency}`}</td>
                     <td className="wk-num">{c.count}</td>
+                    <td className="wk-col-bar" aria-hidden="true"><span className="wk-inline-bar"><i style={{ width: `${Math.max(2, (c.value / biggestCause) * 100)}%` }} /></span></td>
                     <td className="wk-right wk-table-money">{formatCauseValue(c.value, c.currency, formatCurrency)}</td>
                   </tr>
                 ))}
@@ -90,7 +124,7 @@ export function Reports({ env }: { env: LedgerEnvironment }) {
         )}
       </section>
 
-      <section className="wk-section">
+      <section className="wk-section wk-rp">
         <div className="wk-section-head">
           <h2 className="wk-display wk-h2">Every vendor checked</h2>
           <p>
@@ -118,7 +152,7 @@ export function Reports({ env }: { env: LedgerEnvironment }) {
             </div>
           </Locked>
         ) : rows.length > 0 ? (
-          <div className="wk-table-wrap">
+          <div className="wk-table-wrap wk-rp-table">
             <table className="wk-table">
               <thead>
                 <tr>
@@ -127,6 +161,7 @@ export function Reports({ env }: { env: LedgerEnvironment }) {
                   <th>Strongest evidence</th>
                   <th className="wk-right">Recovered (USD)</th>
                   <th className="wk-right">Potential recovery (USD)</th>
+                  <th className="wk-col-spark">Paid by month</th>
                 </tr>
               </thead>
               <tbody>
@@ -157,6 +192,7 @@ export function Reports({ env }: { env: LedgerEnvironment }) {
                       {v.recovered > 0 ? formatCurrency(v.recovered) : '—'}
                     </td>
                     <td className="wk-right wk-table-money">{v.potential > 0 ? formatCurrency(v.potential) : '—'}</td>
+                    <td className="wk-col-spark"><VendorSpark records={env.records} vendor={v.vendor} months={months} /></td>
                   </tr>
                 ))}
               </tbody>

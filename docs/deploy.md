@@ -36,7 +36,7 @@ A blank value counts as not set. A number that isn't one (`REMEMBER_ME_DAYS=30 d
 | `GOOGLE_CLIENT_SECRET` | **secret** | with the id | |
 | `GMAIL_TOKEN_KEY` | **secret** | no | 32 random bytes, base64: `openssl rand -base64 32`. With the two Google values, turns on "Send from your Gmail" (all plans). Seals stored Gmail refresh tokens. Needs the Google setup in §4a. Rotating it disconnects every Gmail user, like `QBO_TOKEN_KEY` (§6). |
 | `ANTHROPIC_API_KEY` | **secret** | no | Without it, "Draft with AI" reports itself unavailable. |
-| `ANTHROPIC_MODEL` | no | no | Default `claude-opus-5`. |
+| `ANTHROPIC_MODEL` | no | no | Default `claude-sonnet-5-5`. |
 | `DATA_KEY` | **secret** | **yes** | 32 random bytes, base64: `openssl rand -base64 32`. Encrypts every stored audit (AES-256-GCM). **Losing it loses every audit**, so keep a copy somewhere other than the server and the backups (§6). Must differ from `QBO_TOKEN_KEY`. |
 | `DATA_KEY_PREVIOUS` | **secret** | only while rotating | The old `DATA_KEY` during a rotation (§6). Remove it once the rotation is done. |
 | `QBO_CLIENT_ID` | no (public id) | no | QuickBooks Online GET-only adapter; Intuit's accounting OAuth scope permits writes. Sandbox is the default; production needs separate credentials and approval. All three `QBO_*` or none. |

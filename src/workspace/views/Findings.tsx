@@ -17,6 +17,9 @@ import { KindChip } from './KindChip'
 import { StatusChip } from './StatusChip'
 import { Strength } from './Strength'
 import { findingReference } from './findingText'
+import { FINDING_CODE, FindingsTimeline, KindTally, latestPayment } from './FindingsVisuals'
+import { useHeadlineMoney } from '../preferences'
+import './findings.css'
 
 interface FindingsProps {
   env: LedgerEnvironment
@@ -71,6 +74,7 @@ function decisionChip(o: Opportunity) {
 
 export function Findings({ env, visible, onOpenCase }: FindingsProps) {
   const entitlements = useEntitlements()
+  const headline = useHeadlineMoney()
   const [upgradeOpen, setUpgradeOpen] = useState(false)
   const [category, setCategory] = useState<Category>(() => initial('kind', categoryValues, 'all'))
   const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '')
@@ -102,6 +106,9 @@ export function Findings({ env, visible, onOpenCase }: FindingsProps) {
   })
   const lockedCount = ordered.filter((o) => !visible.has(o.finding.id)).length
   const decided = all.filter((o) => o.state.decision !== null).length
+  const plotItems = ordered.map((o) => ({ id: o.finding.id, vendor: o.finding.vendor, label: o.typeLabel, amount: o.finding.dollarImpact, kind: categoryOf(o.finding), locked: !visible.has(o.finding.id), code: FINDING_CODE[o.finding.type], at: latestPayment(o.finding) }))
+  const shownAmount = (o: Opportunity) => o.finding.flaggedAmount ?? o.finding.dollarImpact
+  const largest = Math.max(0, ...ordered.filter((o) => visible.has(o.finding.id)).map(shownAmount))
 
   const coverage = checkCoverage(env)
   const flaggedElsewhere = otherCurrencies(l.flaggedByCurrency)
@@ -112,24 +119,29 @@ export function Findings({ env, visible, onOpenCase }: FindingsProps) {
       <div className="wk-tabs" role="tablist" aria-label="Finding kind">{categories.map(({ id, label }) => <button type="button" role="tab" aria-selected={category === id} key={id} onClick={() => setCategory(id)}>{label}<span>{id === 'all' ? all.length : all.filter((o) => categoryOf(o.finding) === id).length}</span></button>)}</div>
     </div>
     <div className="wk-toolbar">
-      <label className="wk-search"><Search aria-hidden="true" /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search vendor, invoice or type…" aria-label="Search findings" /></label>
+      <label className="wk-search"><Search aria-hidden="true" /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search" aria-label="Search findings" /></label>
       <label className="wk-select" data-tour="findings-filter"><SlidersHorizontal aria-hidden="true" /><span className="wk-sr-only">Filter by decision</span><select value={status} onChange={(event) => setStatus(event.target.value as Status)}><option value="all">Any decision</option><option value="unreviewed">Not reviewed</option><option value="confirmed">Confirmed</option><option value="needs_info">Needs information</option><option value="expected">Expected</option></select></label>
       <label className="wk-select" data-tour="findings-sort"><span className="wk-sr-only">Sort findings</span><select value={sort} onChange={(event) => setSort(event.target.value as Sort)}><option value="priority">Sort: priority</option><option value="amount-desc">Sort: largest first</option><option value="amount-asc">Sort: smallest first</option><option value="vendor">Sort: vendor A–Z</option></select></label>
       <span className="wk-toolbar-spacer" />
       <button type="button" className="wk-btn" data-variant="outline" data-tour="findings-export" onClick={() => downloadCsv('reclaim-findings.csv', findingsExportRows(ordered.filter((o) => visible.has(o.finding.id)), env.result.findings))}><Download aria-hidden="true" />Export CSV</button>
     </div>
 
-    <div className="wk-grid-table" aria-label="Finding results">
+    {plotItems.length ? <div className="wk-fbento">
+      <FindingsTimeline items={plotItems} money={(item) => findingMoney(all.find((o) => o.finding.id === item.id)!.finding, item.amount)} headline={headline} onOpen={(item) => (item.locked ? setUpgradeOpen(true) : onOpenCase(item.id))} />
+      <KindTally items={plotItems} headline={headline} />
+    </div> : null}
+
+    <div className="wk-grid-table wk-findings-table" aria-label="Finding results">
       <div className="wk-grid-head"><span>Vendor and records</span><span>Finding</span><span>Evidence</span><span>Status</span><span style={{ textAlign: 'right' }}>Amount</span><span /></div>
       {ordered.map((o) => {
         // A locked row carries no vendor, invoice or amount: hiding them with CSS is not access control.
         const locked = !visible.has(o.finding.id)
         return <button type="button" className="wk-grid-row wk-finding-row" key={o.finding.id} data-amount={locked ? undefined : o.finding.dollarImpact} data-locked={locked || undefined} onClick={() => (locked ? setUpgradeOpen(true) : onOpenCase(o.finding.id))} aria-label={locked ? `${o.typeLabel}, part of Growth and Flat` : `${o.typeLabel}, ${o.finding.vendor}, ${findingMoney(o.finding, o.finding.dollarImpact)}`}>
           <span className="wk-cell-main">{locked ? <strong style={{ color: 'var(--text-muted)' }}>{REDACTED_VENDOR}</strong> : <><strong>{o.finding.vendor}</strong><small>{findingReference(o.finding)}</small></>}<span className="wk-mobile-meta" aria-hidden="true"><KindChip finding={o.finding} label={o.typeLabel} />{decisionChip(o)}</span></span>
-          <span><KindChip finding={o.finding} label={o.typeLabel} /></span>
+          <span className="wk-fkind"><b className="wk-fcode" data-kind={categoryOf(o.finding)} aria-hidden="true">{FINDING_CODE[o.finding.type]}</b><KindChip finding={o.finding} label={o.typeLabel} /></span>
           <span className="wk-finding-state">{locked ? <Strength level={o.evidence} /> : <EvidenceCell finding={o.finding} findings={all.map((x) => x.finding)} />}</span>
           <span>{decisionChip(o)}</span>
-          <span className="wk-cell-money wk-finding-amount">{locked ? REDACTED_MONEY : <>{findingMoney(o.finding, o.finding.flaggedAmount ?? o.finding.dollarImpact)}<small>{amountNote(o, env.result.findings)}</small></>}</span>
+          <span className="wk-cell-money wk-finding-amount">{locked ? REDACTED_MONEY : <>{findingMoney(o.finding, shownAmount(o))}<i className="wk-famt-bar" data-kind={categoryOf(o.finding)} aria-hidden="true"><i style={{ width: `${largest ? Math.max((shownAmount(o) / largest) * 100, 2) : 0}%` }} /></i><small>{amountNote(o, env.result.findings)}</small></>}</span>
           {locked ? <Lock aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
         </button>
       })}

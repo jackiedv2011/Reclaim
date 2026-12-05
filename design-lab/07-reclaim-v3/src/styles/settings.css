@@ -1,0 +1,39 @@
+/* Settings (#/settings): a 640 column on the page edge. Section heading 16 / 500 + explanation 14 ink-3, then rows
+   separated by rules, no outer box (amendment 9). Toggles are ink, never green; Save is the one green, and only when
+   something changed. Tiers below the floor are drawn but disabled (D5). Token variables only. */
+.st-col { max-width: calc(var(--w-settings) + 2 * var(--gutter)); padding: var(--s-4) var(--gutter) var(--s-16); }
+.st-sec { margin-top: var(--s-8); }
+.st-sec + .st-sec { margin-top: var(--s-12); }
+.st-h { font-size: var(--fs-reading); line-height: var(--lh-reading); font-weight: var(--fw-medium); }
+.st-x { margin-top: var(--s-1); color: var(--ink-3); }
+.st-gate { margin-top: var(--s-3); color: var(--ink-2); }
+.st-note { margin-top: var(--s-8); color: var(--ink-2); max-width: var(--w-prose); }
+.st-rows { margin-top: var(--s-3); }
+
+.st-row { min-height: var(--row-two); display: flex; align-items: center; gap: var(--s-4); padding: var(--s-2) 0; }
+.st-row + .st-row { border-top: var(--hair) solid var(--line-subtle); }
+.st-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.st-tx .d { margin-top: var(--s-half); color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.st-fixed { color: var(--ink-2); white-space: nowrap; }
+.st-val { display: flex; align-items: center; gap: var(--s-3); color: var(--ink-2); white-space: nowrap; }
+
+/* tighten-only tiers: the current tier is the filled segment, no box around the group */
+.st-seg { display: inline-flex; gap: var(--s-half); flex: none; }
+.st-seg button { height: var(--control-sm); padding: 0 var(--s-3); border-radius: var(--r-full); color: var(--ink-2); white-space: nowrap;
+  transition: background var(--dur-instant) var(--ease-out); }
+.st-seg button:hover:not(:disabled):not(.on) { background: var(--surface-hover-side); color: var(--ink-1); }
+.st-seg button.on { background: var(--surface-nav-active); color: var(--ink-1); font-weight: var(--fw-medium); cursor: default; }
+.st-seg button:disabled { color: var(--ink-4); }
+
+/* toggle 32 × 18, ink when on */
+.st-tg { width: var(--s-8); height: calc(var(--s-4) + var(--s-half)); flex: none; position: relative; border-radius: var(--r-full);
+  background: var(--line); transition: background var(--dur-quick) var(--ease-out); }
+.st-tg::after { content: ""; position: absolute; left: var(--s-half); top: var(--s-half); width: var(--check); height: var(--check);
+  border-radius: var(--r-full); background: var(--canvas); transition: transform var(--dur-quick) var(--ease-out); }
+.st-tg.on { background: var(--ink-1); }
+.st-tg.on::after { transform: translateX(calc(var(--s-8) - var(--check) - 2 * var(--s-half))); }
+
+/* unsaved changes: pinned to the bottom of the view, Save is the one primary */
+.st-save { position: sticky; bottom: var(--s-6); margin-top: var(--s-8); height: var(--toast-h); display: flex; align-items: center; gap: var(--s-2);
+  padding: 0 var(--s-2) 0 var(--s-4); background: var(--canvas); border: var(--hair) solid var(--line-float); border-radius: var(--r-surface);
+  box-shadow: var(--shadow-2); animation: toast-in var(--dur-base) var(--ease-out); }

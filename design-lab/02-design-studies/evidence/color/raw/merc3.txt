@@ -1,0 +1,39 @@
+== 01-reference-library/mercury/09-amount-filter-menu.jpg
+  patch menu interior          #ffffff (L=100.0%, hue 0, sat 0%, R-B +0.0 neutral)  noise 0.0
+  patch input fill             #fbfcfe (L=99.0%, hue 219, sat 60%, R-B -3.0 cool)  noise 0.0
+  prof  menu bottom shadow x1100 ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ebeaef e0dfe5 e8e7ec ecebf0 eaeaec ededef ececec efefef f0f0f0 f1f1f1 f3f3f3 f3f3f3 f4f4f6 f5f5f7 f6f5fa f7f6fb f7f7f9 f9f9f9 fafafa fbfbfb fbfbfb fbfbfb fcfcfc fdfdfd fcfcfc fdfdfd fefefe ffffff fefefe fefefe fefefe fefefe fefefe fefefe fefefe ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+  prof  menu left shadow y600  ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff fefefe fefefe fcfcfc fcfcfc fdfdfd fcfcfc fcfcfc fbfbfb fbfbfb fafafa f7f7f9 f8f8fa f5f5f7 f4f4f6 f7f7f9 e5e5e7 f3f3f5 ffffff fefeff fefeff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+  edge  menu edge left         #ffffff -> #e5e5e7 -> #ffffff  line contrast 1.258
+  radius menu BL               20.25 img px = 15.2 CSS px
+  radius input TL              7.5 img px = 5.6 CSS px
+  radius match receipts TL     19.25 img px = 14.4 CSS px
+  mode  match receipts fill    #f1f1f5 (L=95.3%, hue 240, sat 17%, R-B -4.0 cool)  share 19%
+  ink   move money text        #4f54ac (L=49.2%, hue 236, sat 37%, R-B -93.4 cool)  on #ffffff contrast 6.54
+  mode  radio on               #fffdff (L=99.6%, hue 300, sat 100%, R-B +0.0 neutral)  share 2%
+  ink   placeholder 0.00       #95969a (L=59.4%, hue 227, sat 2%, R-B -4.7 cool)  on #fbfdff contrast 2.89
+== 01-reference-library/mercury/16-home-banking.jpg
+  prof  card left edge y600    ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff fffffd fffffd fffffb ffffff ffffff feffff f1f4fd e8eaf6 eaeefa e7eafb e7eafb e7eafd e7eafd e7eafb e7eafb e8e9fb e8e9fb
+  edge  card border            #ffffff -> #ffffff -> #e7eafc  line contrast 1.000
+  prof  card bottom x700       fbfbfd fbfbfd fdfdff ffffff ffffff fcfcfc ffffff ffffff ffffff ffffff fffffd fffffd fffffd fffffd ffffff ffffff ffffff f3f3f3 f6f6f6 ffffff fdfdfd ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+  radius card TL               13.0 img px = 9.8 CSS px
+  mode  send fill              #5367e7 (L=61.6%, hue 231, sat 76%, R-B -148.0 cool)  share 4%
+  mode  secondary btn fill     #f1f1f5 (L=95.3%, hue 240, sat 17%, R-B -4.0 cool)  share 28%
+  radius send TL               19.75 img px = 14.8 CSS px
+  patch chart fill top         #e6e8fc (L=94.6%, hue 233, sat 82%, R-B -22.5 cool)  noise 0.3
+  patch chart fill bottom      #f9fafe (L=98.6%, hue 228, sat 71%, R-B -5.0 cool)  noise 0.0
+  mode  sidebar                #fbfdff (L=99.2%, hue 209, sat 100%, R-B -4.0 cool)  share 100%
+  mode  nav active             #edeff3 (L=94.1%, hue 220, sat 20%, R-B -6.0 cool)  share 89%
+== 01-reference-library/mercury/17-home-dark-mode.jpg
+  mode  dark sidebar           #11111b (L=8.6%, hue 240, sat 23%, R-B -10.0 cool)  share 100%
+  mode  dark canvas            #171721 (L=11.0%, hue 240, sat 18%, R-B -10.0 cool)  share 100%
+  mode  dark card              #1f1f2b (L=14.5%, hue 240, sat 16%, R-B -12.0 cool)  share 83%
+  mode  dark nav active        #1d1d27 (L=13.3%, hue 240, sat 15%, R-B -10.0 cool)  share 100%
+  prof  dark card edge y900    171721 171721 171721 171721 171721 171721 171721 181822 181822 181822 1d1d29 2b2b37 2b2b37 20202c 1d1d29 1f1f2b 1e1e2a 1e1e2a 1e1e2a 1e1e2a 1e1e2a 1e1e2a 1e1e2a 1e1e2a 1e1e2a 1e1e2a
+  edge  dark card border       #171721 -> #2b2b37 -> #1e1e2a  line contrast 1.273
+  edge  dark sidebar border    #10101a -> #24242e -> #171721  line contrast 1.230
+  ink   dark heading           #feffff (L=99.8%, hue 184, sat 97%, R-B -1.0 neutral)  on #171721 contrast 17.74
+  ink   dark label             #dcdce6 (L=88.3%, hue 240, sat 17%, R-B -10.4 cool)  on #1f1f2b contrast 11.97
+  ink   dark muted             #90909c (L=58.9%, hue 240, sat 6%, R-B -12.0 cool)  on #1f1f2b contrast 5.18
+  mode  dark send fill         #5367e7 (L=61.6%, hue 231, sat 76%, R-B -148.0 cool)  share 3%
+  ink   dark green             #95bfb0 (L=66.7%, hue 158, sat 25%, R-B -26.9 cool)  on #1f252b contrast 7.63
+  radius dark card TL          15.25 img px = 11.4 CSS px

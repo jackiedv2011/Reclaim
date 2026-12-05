@@ -1,0 +1,220 @@
+/* Approvals (#/approvals) and Marco's phone page (#/approve/:id), V4: a verbatim copy of Ramp.
+   The approver page is ramp/39; its token block is Phase 4's ramp-39-approval block (04-coded-recreations/ramp-39-approval,
+   CSS px at 1.60), without the device-pixel snap tokens (that recreation's notes: a live page uses whole-px borders).
+   The list is ramp/29 (Bill Pay > For approval, 1.73) and the email is ramp/55. Everything is scoped under .v4-ap. */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo-latin-wght.woff2") format("woff2"); /* Phase 4's Lausanne stand-in, fitted on 7 body lines */
+  font-weight: 400 700;
+  font-display: block;
+}
+
+.v4-ap {
+  /* ===== ramp-39-approval token block ===== */
+  --r-font: "Archivo", sans-serif;
+  --r-t-body: 400 14px/20px var(--r-font);      --r-tr-body: 0.004em;
+  --r-t-small: 400 12px/16px var(--r-font);
+  --r-t-h3: 500 16px/24px var(--r-font);        --r-tr-h3: -0.03em;
+  --r-t-h2: 500 20px/28px var(--r-font);        --r-tr-h2: -0.015em;
+  --r-t-eyebrow: 400 20px/28px var(--r-font);   --r-tr-eyebrow: -0.007em;
+  --r-t-title: 400 40px/50px var(--r-font);     --r-tr-title: -0.012em;
+  --r-w-strong: 650;
+  --r-ink: #1a1919; --r-ink-2: #6d6a68; --r-on-fill: #ffffff;
+  --r-page: #ffffff; --r-well: #fcfbfa; --r-key: #f4f2f0; --r-mark: #2b2b2b;
+  --r-line: #d2cecb; --r-line-soft: #e9e5e2;
+  --r-approve: #24863e; --r-reject-line: #cf491e; --r-reject-ink: #b74018;
+  --r-dot-y-hi: #ffe74a; --r-dot-y: #ffd901; --r-dot-y-lo: #ffd401;
+  --r-dot-g-hi: #32e132; --r-dot-g: #05b304; --r-dot-g-lo: #019a02;
+  --r-col: 720px; --r-col-x: 101px;
+  --r-logo: 64px; --r-btn-h: 40px; --r-row-h: 48px; --r-footer-h: 62px; --r-page-end: 110px;
+  --r-label-col: 210px; --r-icon: 14px; --r-ctl-h: 32px; --r-outdent: -30px;
+  /* ===== ramp/29 list (M: at 1.73) and ramp/55 email ===== */
+  --r-list-x: 57px;        /* M: title x 480 img − main 382 = 56.6 */
+  --r-list-row: 64px;      /* M: row pitch 111.5 img = 64.5 */
+  --r-list-head: 36px;     /* M: header band 478–535 img = 33 */
+  --r-chip-h: 22px;        /* M: chip 38 img */
+  --r-chip: #e1dfdd; --r-chip-ok: #e0eee2; --r-chip-ok-ink: #3a6e4b; --r-chip-bad: #f6e2dc;
+  --r-next: #6e5a39;       /* M: "Needs your approval" ink */
+  --r-sub: #676767;
+  --r-mail-frame: #e4dfdc; --r-mail-line: #e4e4e4; --r-mail-kind: #c4411b; --r-mail-link: #2b55b0; --r-mail-foot: #645f5d;
+
+  font: var(--r-t-body); letter-spacing: var(--r-tr-body); color: var(--r-ink); background: var(--r-page); -webkit-font-smoothing: antialiased;
+}
+.v4-ap .ri { width: var(--r-icon); height: var(--r-icon); flex: none; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.v4-ap .ul { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.v4-ap .dotted { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.v4-ap .sp { flex: 1; }
+.v4-ap button { font: inherit; letter-spacing: inherit; }
+/* Reclaim's shared bits in Ramp's type: record chips read as underlined references, the verdict word as plain bold */
+.v4-ap .chip { height: auto; padding: 0; margin-left: 4px; background: none; border-radius: 0; font-size: inherit; line-height: inherit; color: inherit;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; vertical-align: baseline; }
+.v4-ap .verdict, .v4-ap .verdict.v-doubt, .v4-ap .verdict.v-cant { color: inherit; }
+.v4-ap .status { gap: 8px; color: var(--r-ink); }
+
+/* ---------- the approver page (ramp/39) */
+.rp-logo { width: var(--r-logo); height: var(--r-logo); border-radius: 50%; background: var(--r-mark); color: #fff; display: grid; place-items: center;
+  font-size: 22px; font-weight: 500; letter-spacing: 0; flex: none; }
+.rp-logo.sm { width: 32px; height: 32px; font-size: 12px; }
+.rp-eyebrow { margin-top: 24px; font: var(--r-t-eyebrow); letter-spacing: var(--r-tr-eyebrow); }
+.rp-title { font: var(--r-t-title); letter-spacing: var(--r-tr-title); }
+.rp-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 14px; }
+.rp-req { color: var(--r-ink-2); padding-top: 10px; }
+.rp-options { margin: 10px 10px 0 0; white-space: nowrap; }
+.rp-tabs { display: flex; gap: 12px; margin-top: 26px; box-shadow: inset 0 -1px 0 var(--r-line-soft); }
+.rp-tabs button { padding: 12px 16px 14px; color: var(--r-ink-2); }
+.rp-tabs button:hover { color: var(--r-ink); }
+.rp-tabs button.on { color: var(--r-ink); box-shadow: inset 0 -2px 0 var(--r-ink); }
+
+.rp-rec { margin-top: 48px; padding: 16px; background: var(--r-well); box-shadow: inset 0 0 0 1px var(--r-line); }
+.rp-select { display: inline-flex; align-items: center; height: var(--r-ctl-h); padding: 0 14px 0 12px; background: var(--r-page);
+  box-shadow: inset 0 0 0 1px var(--r-line); font: var(--r-t-small); }
+.rp-rec h2 { margin-top: 16px; font: var(--r-t-h2); letter-spacing: var(--r-tr-h2); }
+.rp-rec h2:first-child { margin-top: 0; }
+.rp-rec p { margin-top: 13px; }
+.rp-rec b { font-weight: var(--r-w-strong); }
+.rp-rec h3 { margin-top: 8px; font: var(--r-t-h3); letter-spacing: var(--r-tr-h3); }
+.rp-rec ul { padding-left: 20px; list-style: disc; }
+.rp-dot { display: inline-block; width: var(--r-icon); height: var(--r-icon); margin-right: 3px; border-radius: 50%; vertical-align: -2px; }
+.rp-dot.y { background: radial-gradient(circle at 50% 30%, var(--r-dot-y-hi), var(--r-dot-y) 55%, var(--r-dot-y-lo)); }
+.rp-dot.g { background: radial-gradient(circle at 50% 30%, var(--r-dot-g-hi), var(--r-dot-g) 55%, var(--r-dot-g-lo)); }
+.rp-st { display: flex; }
+
+.rp-sec { margin-top: 48px; }
+.rp-sec h2 { font: var(--r-t-h2); letter-spacing: var(--r-tr-h2); }
+.rp-sec h2 button, .rp-sec h2 .h2in { display: flex; align-items: center; gap: 20px; }
+.rp-sec h2 .ri { width: 14px; height: 14px; stroke-width: 1.3; transition: transform 120ms; }
+.rp-sec h2 .ri.shut { transform: rotate(-90deg); }
+.rp-rows { margin-top: 12px; }
+.rp-rows > div { display: grid; grid-template-columns: var(--r-label-col) minmax(0, 1fr); align-items: center; min-height: var(--r-row-h); }
+.rp-rows dt { display: flex; align-items: center; gap: 8px; }
+.rp-rows dt .ri { width: 16px; height: 16px; stroke-width: 1; }
+.rp-rows dd { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.rp-rows dd .ri.sm { width: 12px; height: 12px; }
+.rp-activity { margin-top: 24px; }
+.rp-activity li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; box-shadow: inset 0 -1px 0 var(--r-line-soft); }
+.rp-activity b { font-weight: 500; }
+.rp-activity time { color: var(--r-ink-2); white-space: nowrap; }
+
+/* the email as Ramp's own emails show it (ramp/55): beige frame, white sheet */
+.rp-mail { margin-top: 16px; padding: 20px 4px 0; background: var(--r-mail-frame); }
+.rp-sheet { background: var(--r-page); padding: 32px 40px 36px; }
+.rp-mail-kind { color: var(--r-mail-kind); font-size: 15px; line-height: 20px; }
+.rp-mail-subj { margin-top: 16px; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.01em; }
+.rp-mail-body { margin-top: 16px; font-size: 15px; line-height: 22px; white-space: pre-line; }
+.rp-mail-body p + p { margin-top: 12px; }
+.rp-mail-att { margin-top: 24px; box-shadow: inset 0 0 0 1px var(--r-mail-line); padding: 6px 24px; }
+.rp-mail-att li { display: flex; flex-direction: column; padding: 10px 0; }
+.rp-mail-att li + li { box-shadow: inset 0 1px 0 var(--r-mail-line); }
+.rp-mail-att .nm { color: var(--r-mail-link); font-weight: 600; }
+.rp-mail-att .sub { color: var(--r-ink-2); font-size: 13px; line-height: 18px; }
+.rp-mail-foot { padding: 14px 16px 16px; color: var(--r-mail-foot); font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
+
+/* Ramp's sticky decision footer and buttons */
+.rp-foot { height: var(--r-footer-h); display: flex; align-items: center; gap: 8px; background: var(--r-page); box-shadow: inset 0 1px 0 var(--r-line-soft); }
+.rp-btn { height: var(--r-btn-h); display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 16px; white-space: nowrap;
+  color: var(--r-ink); background: var(--r-page); box-shadow: inset 0 0 0 1px var(--r-line); border-radius: 0; cursor: pointer; }
+.rp-btn:hover { background: var(--r-well); }
+.rp-btn.reject { color: var(--r-reject-ink); box-shadow: inset 0 0 0 1px var(--r-reject-line); }
+.rp-btn.approve { padding-left: 18px; background: var(--r-approve); color: var(--r-on-fill); box-shadow: none; }
+.rp-btn.approve:hover { background: #1f7636; }
+.rp-btn.ok { height: 32px; color: var(--r-approve); box-shadow: inset 0 0 0 1px var(--r-approve); }
+.rp-btn:disabled { color: #a19d9a; box-shadow: inset 0 0 0 1px var(--r-line-soft); background: var(--r-page); cursor: default; }
+.rp-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; color: var(--r-ink); cursor: pointer; white-space: nowrap; }
+.rp-note { margin-top: 24px; color: var(--r-ink-2); font: var(--r-t-small); }
+.rp-note .rp-link { margin-left: 8px; }
+.rp-result { flex: 1; min-width: 0; }
+.rp-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--r-line-soft); }
+.rp-prog b { display: block; height: 100%; background: var(--r-approve); transform-origin: left; transition: transform 1s linear; }
+.v4-ap .menu { border-radius: 0; border: 1px solid var(--r-line); box-shadow: 0 8px 24px -8px rgba(26, 25, 25, .18); background: var(--r-page); }
+.v4-ap .menu button { border-radius: 0; }
+.v4-ap .menu button:hover, .v4-ap .menu button:focus-visible { background: var(--r-key); }
+.v4-ap .menu-label { color: var(--r-ink-2); }
+.rp-other { display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+.rp-other .menu-label { padding: 0; }
+.v4-ap .menu .rp-other .rp-btn { width: auto; height: var(--r-ctl-h); align-self: flex-start; }
+.rp-comment { margin-top: 16px; }
+.rp-field { display: block; width: 100%; padding: 8px 12px; font: inherit; color: var(--r-ink); background: var(--r-page); box-shadow: inset 0 0 0 1px var(--r-line);
+  border: 0; border-radius: 0; resize: vertical; outline: none; }
+.rp-field:focus-visible { box-shadow: inset 0 0 0 2px var(--r-ink); }
+.rp-cmt-acts { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+.rp-said { font-size: 16px; line-height: 24px; }
+.rp-well { margin-top: 32px; padding: 16px; background: var(--r-well); box-shadow: inset 0 0 0 1px var(--r-line); }
+
+/* phone: 390 wide, no shell, the footer pinned to the viewport */
+.rp-phone { min-height: 100vh; max-width: 390px; margin: 0 auto; }
+.rp-phone .rp-pbody { padding: 12px 16px calc(var(--r-footer-h) + 32px); }
+.rp-phone .rp-title { overflow-wrap: anywhere; }
+.rp-phone .rp-rows > div { grid-template-columns: 128px minmax(0, 1fr); }
+.rp-phone .rp-sheet { padding: 24px 20px 28px; }
+.rp-phone .rp-mail-att { padding: 4px 16px; }
+.rp-phone .menu.rp-menu { left: 0; right: auto; max-width: calc(100vw - 32px); } /* anchored to Reject's left edge: x 98 + 240 = 338 < 390 */
+.rp-phone .rp-sec h2 button { flex-direction: row-reverse; justify-content: flex-end; gap: 8px; } /* chevron after the heading; no gutter to outdent into */
+.rp-phone .rp-foot { position: fixed; left: 0; right: 0; bottom: 0; max-width: 390px; margin: 0 auto; padding: 0 16px; }
+
+/* desktop approver page inside the shell: Ramp's 720 column at x 101, the footer sticky in the scroller */
+.rp-desk { min-height: 100%; display: flex; flex-direction: column; }
+.rp-desk .rp-pbody { flex: 1; width: calc(var(--r-col-x) + var(--r-col)); padding: 12px 0 var(--r-page-end) var(--r-col-x); }
+.rp-desk .rp-sec h2 button, .rp-desk .rp-sec h2 .h2in { margin-left: var(--r-outdent); }
+.rp-desk .rp-sec h2 .h2in { padding-left: 34px; }
+.rp-desk .rp-foot { position: sticky; bottom: 0; padding: 0 max(16px, calc(100% - var(--r-col-x) - var(--r-col) - 8px)) 0 calc(var(--r-col-x) - 8px); }
+.rp-desk .rp-foot .rp-btn .ri { width: 14px; height: 14px; stroke-width: 1.3; }
+
+/* ---------- the list (ramp/29): big title, underline tabs, vendor/submitter rows with chips */
+.rp-listpage { min-height: 100%; padding: 48px 0 48px; }
+.rp-ptitle { margin-left: var(--r-list-x); font: var(--r-t-title); letter-spacing: var(--r-tr-title); color: #111; }
+.rp-ptabs { display: flex; gap: 12px; margin-top: 32px; padding-left: calc(var(--r-list-x) - 16px); box-shadow: inset 0 -1px 0 var(--r-line-soft); }
+.rp-ptabs a { padding: 12px 16px 14px; color: var(--r-ink-2); white-space: nowrap; }
+.rp-ptabs a:hover { color: var(--r-ink); }
+.rp-ptabs a.on { color: var(--r-ink); box-shadow: inset 0 -2px 0 var(--r-ink); }
+.rp-ptabs .ct { margin-left: 8px; padding: 0 6px; background: var(--r-chip); border-radius: 10px; font-size: 12px; color: var(--r-ink); }
+.rp-table { margin-top: 0; }
+.rp-tr { display: grid; grid-template-columns: 40px 250px minmax(130px, 1fr) minmax(150px, 1.3fr) minmax(170px, 1.2fr) minmax(110px, 1fr) 182px 40px;
+  align-items: center; min-height: var(--r-list-row); padding: 0 8px 0 calc(var(--r-list-x) - 40px); box-shadow: inset 0 -1px 0 var(--r-line-soft); cursor: pointer; }
+.rp-tr > [role="cell"], .rp-tr > [role="columnheader"] { align-self: stretch; display: flex; align-items: center; padding: 0 16px; min-width: 0;
+  box-shadow: inset -1px 0 0 #efefef; }
+.rp-tr > .rp-cb, .rp-tr > .rp-keb { justify-content: center; padding: 0; box-shadow: none; }
+.rp-tr > .rp-cb + * { padding-left: 0; }
+.rp-tr > :nth-last-child(2) { box-shadow: none; }
+.rp-cb input { width: 16px; height: 16px; margin: 0; accent-color: var(--r-ink); cursor: pointer; }
+.rp-keb button { width: 28px; height: 28px; display: grid; place-items: center; color: var(--r-ink); }
+.rp-keb button:hover { background: var(--r-key); }
+.rp-keb .ri { width: 16px; height: 16px; }
+.v4-ap .menu.rp-kmenu { left: auto; right: 0; width: 200px; padding: 4px 0; }
+.v4-ap .rp-kmenu a { display: flex; align-items: center; height: 36px; padding: 0 12px; }
+.v4-ap .rp-kmenu a:hover { background: var(--r-key); }
+
+/* Ramp's warm filter band between the tabs and the table: pill search, locked label + segmented status chips */
+.rp-band { height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 24px 0 var(--r-list-x); background: #f3f1ef; }
+.rp-search { width: 200px; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; background: var(--r-page);
+  box-shadow: inset 0 0 0 1px var(--r-line); color: var(--r-ink-2); }
+.rp-search input { flex: 1; min-width: 0; border: 0; outline: none; background: none; font: inherit; color: var(--r-ink); }
+.rp-search:focus-within { box-shadow: inset 0 0 0 1.5px var(--r-ink); }
+.rp-seg { height: 32px; display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px; background: #e9e6e3; }
+.rp-seg .lk { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; color: var(--r-ink-2); }
+.rp-seg .lk .ri { width: 12px; height: 12px; }
+.rp-seg button { height: 28px; padding: 0 12px; border-radius: 999px; color: var(--r-ink); }
+.rp-seg button:hover { background: rgba(255, 255, 255, .6); }
+.rp-seg button.on { background: var(--r-page); box-shadow: 0 1px 2px rgba(26, 25, 25, .12); }
+.rp-tr:not(.rp-th):hover { background: var(--r-well); }
+.rp-tr:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--r-ink); }
+.rp-th { min-height: var(--r-list-head); color: var(--r-sub); cursor: default; }
+.rp-tr .r { justify-content: flex-end; }
+.rp-who { gap: 12px; }
+.rp-who b { display: block; font-size: 16px; line-height: 24px; font-weight: 400; color: #191919; }
+.rp-who .sub { display: block; color: var(--r-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-chip { height: var(--r-chip-h); display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 4px; background: var(--r-chip); white-space: nowrap; }
+.rp-chip.ok { background: var(--r-chip-ok); color: var(--r-chip-ok-ink); }
+.rp-chip.bad { background: var(--r-chip-bad); color: var(--r-reject-ink); }
+.rp-chip .g { color: var(--r-ink); }
+.rp-chip.grey .status { font-size: 14px; }
+.rp-next { font-size: 16px; color: var(--r-next); white-space: nowrap; }
+.rp-next.done { color: var(--r-ink-2); font-size: 14px; }
+.rp-amt { font-size: 16px; font-variant-numeric: tabular-nums; }
+.rp-act .rp-btn { width: 100%; max-width: 156px; }
+.rp-act { padding-right: 8px; }
+.rp-empty { padding: 24px var(--r-list-x); color: var(--r-ink-2); }
+.rp-tfoot { padding: 16px 24px; text-align: right; color: var(--r-sub); }
+
+/* Ramp prints amounts flat ("$25,000.00 for …"): undo the shell's raised Mercury cents inside these screens */
+.v4-ap .amt .cents { font-size: inherit; vertical-align: baseline; line-height: inherit; margin-left: 0; letter-spacing: inherit; }

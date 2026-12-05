@@ -1,0 +1,128 @@
+/* Recoveries list, recovery page, Approvals and Marco's phone page. Token variables only. */
+
+/* ---------- list: Findings' table grammar with its own columns */
+.rc-listhead { padding-bottom: var(--s-3); }
+.tbl.rc-tbl {
+  --cols: calc(var(--mono-sm) + var(--s-3)) minmax(0, 2.6fr) minmax(0, 2.2fr) minmax(0, 1.3fr) minmax(0, 1.9fr) minmax(0, 4.4fr) minmax(0, 0.8fr);
+}
+.rc-tbl .th { border-top: var(--hair) solid var(--line-subtle); }
+.rc-tbl .tr { cursor: pointer; }
+
+/* ---------- recovery page (720 + 48 + 280, from the finding page) */
+.rc-title { display: flex; align-items: center; gap: var(--s-3); }
+.rc-title h1 { font-size: var(--fs-entity); line-height: var(--lh-entity); letter-spacing: var(--tr-entity); }
+.rc-sub { margin-top: var(--s-2); color: var(--ink-2); }
+.rc-status { margin-top: var(--s-1); display: flex; align-items: center; gap: var(--s-tight); }
+
+/* the D2 path: one line, dots on it, a figure only where a D2 figure lives; returned money in ink green (amendment 1) */
+.rc-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--s-8); }
+.rc-steps li { position: relative; display: flex; flex-direction: column; padding: var(--s-4) var(--s-4) 0 0; border-top: var(--s-half) solid var(--line); }
+.rc-steps li::before { content: ""; position: absolute; left: 0; top: calc(-1 * (var(--tl-dot) + var(--s-half)) / 2); width: var(--tl-dot); height: var(--tl-dot);
+  border-radius: var(--r-full); background: var(--canvas); box-shadow: inset 0 0 0 var(--s-half) var(--line); }
+.rc-steps li.done::before { background: var(--ink-1); box-shadow: none; }
+.rc-steps li.now::before { box-shadow: inset 0 0 0 var(--s-half) var(--ink-1); }
+.rc-steps li.returned::before { background: var(--returned); }
+.rc-steps .lb { color: var(--ink-2); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.rc-steps .fv { min-height: var(--lh-heading); font-size: var(--fs-heading); line-height: var(--lh-heading); letter-spacing: var(--tr-heading); margin-top: var(--s-1); }
+.rc-steps .fv.ev { color: var(--ink-2); }
+.rc-steps .returned .fv { color: var(--returned); }
+.rc-steps .dt { color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); margin-top: var(--s-half); }
+.rc-steps li.next .lb { color: var(--ink-3); }
+
+.rc-sec { margin-top: var(--s-12); }
+.rc-sec .slabel .meta { font-weight: var(--fw-regular); margin-left: var(--s-tight); }
+.rc-by { color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); margin-bottom: var(--s-2); }
+.rc-quiet { color: var(--ink-2); margin-top: var(--s-3); max-width: var(--w-prose); }
+.rc-start { margin-top: var(--s-4); }
+.rc-acts { display: flex; gap: var(--s-2); }
+.rc-rail-label { margin-top: var(--s-12); }
+
+/* thread: rows of clickable records, rules between; the open message reads as the email */
+.thread { margin-top: var(--s-3); border-top: var(--hair) solid var(--line-subtle); }
+.thread li { border-bottom: var(--hair) solid var(--line-subtle); }
+.msg-row { width: 100%; height: var(--row); display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 8fr) calc(var(--s-16) + var(--s-12)); align-items: center;
+  column-gap: var(--s-3); transition: background var(--dur-instant) var(--ease-out); }
+.msg-row:hover { background: var(--surface-hover); }
+.msg-row .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msg-row .peek { color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msg-row time { text-align: right; color: var(--ink-3); font-size: var(--fs-meta); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.msg { padding-bottom: var(--s-6); max-width: var(--w-prose); white-space: pre-line; }
+.msg p + p { margin-top: var(--s-2); }
+.msg .msg-subj { color: var(--ink-2); }
+.msg .msg-att, .msg .msg-note { margin-top: var(--s-3); }
+.msg .msg-note { color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+
+/* ---------- the email object: dashed until a person edits or sends it, no rules inside (amendment 9) */
+.email { border: var(--hair) solid var(--line); border-radius: var(--r-surface); padding: var(--s-4) var(--s-6); max-width: var(--w-main); background: var(--canvas); }
+.email.dashed { border-style: dashed; border-color: var(--dash-unconfirmed); }
+.email-head > div, .email-att { display: grid; grid-template-columns: var(--s-16) minmax(0, 1fr); min-height: var(--fact-pitch); align-items: center; }
+.email-head dt, .email-att dt { color: var(--ink-3); font-size: var(--fs-meta); }
+.email-head dd .ink3 { margin-left: var(--s-1); }
+.email-body { margin-top: var(--s-4); max-width: var(--w-prose); font-size: var(--fs-reading); line-height: var(--lh-prose); letter-spacing: var(--tr-reading); white-space: pre-line; }
+.email-body p + p { margin-top: var(--s-4); }
+.email-body.edit { display: block; width: 100%; min-height: calc(8 * var(--lh-prose)); padding: var(--s-2) var(--s-3); margin-left: calc(-1 * var(--s-3));
+  font-family: inherit; color: var(--ink-1); background: var(--surface-sunken); border: 0; border-radius: var(--r-control); resize: vertical; outline: none; }
+.email-body.edit:focus-visible { box-shadow: var(--focus-ring); }
+.email-att { margin-top: var(--s-3); }
+.email-att dd { color: var(--ink-2); }
+/* the action row stays in view while any of the draft is on screen, so Send never scrolls away */
+.email-acts { position: sticky; bottom: 0; display: flex; align-items: center; gap: var(--s-2); margin: var(--s-3) 0 calc(-1 * var(--s-4));
+  padding: var(--s-3) 0 var(--s-4); background: var(--canvas); }
+.email-acts .btn.text { display: inline-flex; }
+.email.compact { padding: var(--s-3) var(--s-4); }
+.email.compact .email-head dd .ink3 { display: block; margin-left: 0; }
+.email.compact .email-body { font-size: var(--fs-body); line-height: var(--lh-body); letter-spacing: var(--tr-body); margin-top: var(--s-3); }
+.email.compact .email-body p + p { margin-top: var(--s-3); }
+
+/* ---------- approval summary (phone page and Dana's Approvals) */
+.apsum .amount { margin-top: var(--s-2); }
+.apsum-what { font-size: var(--fs-reading); line-height: var(--lh-reading); letter-spacing: var(--tr-reading); }
+.apsum-verdict { margin-top: var(--s-6); }
+.apsum-qc { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-4); color: var(--ink-2); }
+.apsum-label { margin: var(--s-8) 0 var(--s-2); }
+
+/* ---------- Approvals: two-line list beside the selected request */
+.ap-split { flex: 1; display: grid; grid-template-columns: var(--drawer-w) minmax(0, 1fr); }
+.ap-list { border-right: var(--hair) solid var(--line-subtle); }
+.ap-list li { position: relative; border-bottom: var(--hair) solid var(--line-subtle); }
+.ap-list li.cur { background: var(--surface-selected); }
+.ap-list li.cur::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--s-half); background: var(--ink-1); }
+.ap-list a { height: var(--row-two); display: grid; grid-template-columns: var(--mono-sm) minmax(0, 1fr) auto; align-content: center;
+  column-gap: var(--s-3); padding: 0 var(--gutter); transition: background var(--dur-instant) var(--ease-out); }
+.ap-list li:not(.cur) a:hover { background: var(--surface-hover); }
+.ap-list .ap-nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-list .ap-line { grid-column: 2 / -1; color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-empty { padding: var(--s-4) var(--gutter); color: var(--ink-2); }
+.ap-detail { padding: var(--s-6) var(--gutter) var(--s-16) var(--s-12); max-width: calc(var(--w-main) + var(--s-12) + var(--gutter)); }
+.ap-acts { display: flex; align-items: center; gap: var(--s-2); margin-bottom: var(--s-8); }
+.ap-acts > .ink2 { max-width: var(--w-rail); font-size: var(--fs-meta); line-height: var(--lh-meta); color: var(--ink-3); }
+.ap-decided .ap-rec { margin-top: var(--s-4); display: flex; align-items: center; gap: var(--s-2); }
+
+/* ---------- Marco's phone page: no shell, the decision pinned at the bottom */
+.mp { height: 100vh; height: 100dvh; max-width: var(--w-phone); margin: 0 auto; display: flex; flex-direction: column; background: var(--canvas); }
+.mp-body { flex: 1; overflow: auto; padding: var(--s-6); }
+.mp-brand { display: flex; align-items: center; gap: var(--s-2); margin-bottom: var(--s-8); color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.mp-brand .mark { width: var(--mono-sm); height: var(--mono-sm); }
+.mp-said { font-size: var(--fs-reading); line-height: var(--lh-reading); }
+.mp-asked { margin-top: var(--s-4); color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.mp-foot { position: relative; flex: none; display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3) var(--s-6);
+  border-top: var(--hair) solid var(--line-subtle); background: var(--canvas); }
+.mp-foot .btn.lg, .mp-foot .menu-anchor { width: 100%; }
+.mp-foot .btn.lg .i { margin-left: var(--s-1); }
+.menu.mp-menu { left: 0; right: 0; width: auto; }
+.mp-note { color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); text-align: center; }
+.mp-result { font-size: var(--fs-reading); line-height: var(--lh-reading); padding: var(--s-1) 0; }
+.mp-prog { position: absolute; left: 0; right: 0; bottom: 0; height: var(--s-half); background: var(--line-subtle); }
+.mp-prog b { display: block; height: 100%; background: var(--ink-3); transform-origin: left; transition: transform 1s linear; }
+/* Marco's comment and the "Other…" reject reason: one sunken field, the same as the email edit field */
+.mp-cmt { margin: var(--s-3) 0 0; }
+.mp-comment { margin-top: var(--s-3); display: flex; flex-direction: column; gap: var(--s-2); }
+.mp-cmt-acts { display: flex; gap: var(--s-2); }
+.mp-field { display: block; width: 100%; padding: var(--s-2) var(--s-3); font: inherit; color: var(--ink-1); background: var(--surface-sunken);
+  border: 0; border-radius: var(--r-control); resize: vertical; outline: none; }
+.mp-field:focus-visible { box-shadow: var(--focus-ring); }
+.mp-other { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-2); }
+.mp-other .menu-label { padding: 0; }
+/* the reason's submit is a real button, not a menu row: undo the menu-row shape */
+.menu .mp-other .btn { width: auto; align-self: flex-start; height: var(--control-sm); padding: 0 var(--s-3); border-radius: var(--r-full); }
+.menu .mp-other .btn:hover { background: var(--surface-hover); }

@@ -1,0 +1,2 @@
+15-ai-panel-docked-page-context-chips.jpg          best k 1.000 ncc 0.489 shift (0, 0)  | k=1: 0.489  k=1.05: 0.195  k=0.952: 0.069
+16-ai-panel-critique-suggested-revision.jpg        best k 1.000 ncc 0.418 shift (0, 2)  | k=1: 0.418  k=1.05: 0.215  k=0.952: 0.109

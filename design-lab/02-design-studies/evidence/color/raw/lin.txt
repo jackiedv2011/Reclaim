@@ -1,0 +1,70 @@
+== 01-reference-library/linear/01-issue-list-backlog-light.jpg
+  mode  sidebar                #f3f3f3 (L=95.3%, hue 0, sat 0%, R-B +0.0 neutral)  share 96%
+  mode  canvas                 #fdfdfd (L=99.2%, hue 0, sat 0%, R-B +0.0 neutral)  share 100%
+  mode  group header           #f3f3f3 (L=95.3%, hue 0, sat 0%, R-B +0.0 neutral)  share 66%
+  mode  nav active             #e5e5e5 (L=89.8%, hue 0, sat 0%, R-B +0.0 neutral)  share 100%
+  mode  tab active Backlog     #efefef (L=93.7%, hue 0, sat 0%, R-B +0.0 neutral)  share 35%
+  mode  chip AI UX             #fdfdfd (L=99.2%, hue 0, sat 0%, R-B +0.0 neutral)  share 32%
+  prof  canvas edge y800 x300-320 f3f3f3 f3f3f3 f3f3f3 f3f3f3 f3f3f3 f3f3f3 f3f3f3 f4f4f4 f2f2f2 f3f3f3 f2f2f2 ececec f0f0f0 fefefe fbfbfb fbfbfb fbfbfb fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc
+  edge  canvas edge            #f3f3f3 -> #fefefe -> #fcfcfc  line contrast 1.100
+  prof  canvas top x900 y0-24  f3f3f3 f3f3f3 f3f3f3 f3f3f3 f3f3f3 f3f3f3 f3f3f3 f3f3f3 f2f2f2 f4f4f4 eaeaea fdfdfd fbfbfb fdfdfd fbfbfb fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc
+  prof  canvas bottom x900 y1140-1170 fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fefefe f3f3f3 e4e4e4 eaeaea f1f1f1 efefef f4f4f4 f1f1f1 f3f3f3 f3f3f3 f3f3f3 f3f3f3 f3f3f3 f3f3f3 f3f3f3 f3f3f3 f3f3f3 f3f3f3 f3f3f3
+  prof  header divider x900 y55-75 fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fbfbfb ededed fdfdfd fafafa fdfdfd fbfbfb fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc
+  edge  header divider         #fcfcfc -> #ededed -> #fcfcfc  line contrast 1.141
+  prof  whats new card right y1150 fdfdfd fcfcfc fcfcfc fdfdfd fcfcfc f8f8f8 d8d8d8 dddddd e1e1e1 e3e3e3 e5e5e5 e8e8e8 eaeaea eaeaea ececec ededed eeeeee efefef f0f0f0 f1f1f1 f1f1f1 f1f1f1 f2f2f2 ebebeb e8e8e8 ededed f7f7f7 fcfcfc fcfcfc fafafa fcfcfc
+  prof  whats new top x150     f3f3f3 f3f3f3 f3f3f3 f3f3f3 f4f4f4 f4f4f4 f3f3f3 f3f3f3 f2f2f2 f2f2f2 f1f1f1 f1f1f1 f0f0f0 f0f0f0 ebebeb d7d7d7 f5f5f5 ffffff fcfcfc fdfdfd fcfcfc fcfcfc fcfcfc
+  radius canvas TL             17.25 img px = 12.9 CSS px
+  radius group hdr TL          8.75 img px = 6.6 CSS px
+  radius tab Backlog TL        15.25 img px = 11.4 CSS px
+  radius All issues TL         8.0 img px = 6.0 CSS px
+  radius chip TL               13.5 img px = 10.1 CSS px
+  radius whats new TL          16.0 img px = 12.0 CSS px
+  radius nav active TL         7.5 img px = 5.6 CSS px
+  ink   issue title            #070707 (L=2.7%, hue 0, sat 0%, R-B +0.0 neutral)  on #fdfdfd contrast 19.81
+  ink   issue id               #505050 (L=31.2%, hue 0, sat 0%, R-B +0.0 neutral)  on #fdfdfd contrast 7.99
+  ink   date                   #575757 (L=34.1%, hue 0, sat 0%, R-B +0.0 neutral)  on #fdfdfd contrast 7.12
+  ink   nav text               #4a4a4a (L=29.2%, hue 0, sat 0%, R-B +0.0 neutral)  on #f3f3f3 contrast 7.93
+  ink   section label          #4d4d4d (L=30.3%, hue 0, sat 0%, R-B +0.0 neutral)  on #f3f3f3 contrast 7.59
+  ink   ask linear             #545454 (L=32.9%, hue 0, sat 0%, R-B +0.0 neutral)  on #f3f3f3 contrast 6.82
+  ink   group label            #202020 (L=12.4%, hue 0, sat 0%, R-B +0.0 neutral)  on #f3f3f3 contrast 14.77
+== 01-reference-library/linear/03-issue-list-dark.jpg
+  mode  dk sidebar             #070707 (L=2.7%, hue 0, sat 0%, R-B +0.0 neutral)  share 100%
+  mode  dk canvas              #0f0f0f (L=5.9%, hue 0, sat 0%, R-B +0.0 neutral)  share 84%
+  mode  dk group hdr           #1b1917 (L=9.8%, hue 30, sat 8%, R-B +4.0 warm)  share 46%
+  mode  dk nav active          #191919 (L=9.8%, hue 0, sat 0%, R-B +0.0 neutral)  share 100%
+  mode  dk Done hdr            #19191f (L=11.0%, hue 240, sat 11%, R-B -6.0 cool)  share 48%
+  mode  dk row hover AS-28     #151515 (L=8.2%, hue 0, sat 0%, R-B +0.0 neutral)  share 100%
+  mode  dk tab active          #212121 (L=12.9%, hue 0, sat 0%, R-B +0.0 neutral)  share 42%
+  prof  dk canvas edge y900    070707 070707 070707 070707 070707 070707 060606 090909 060606 080808 070707 0b0b0b 161616 0e0e0e 0f0f0f 0f0f0f 0f0f0f 0f0f0f 0f0f0f 0f0f0f 0f0f0f 0f0f0f 0f0f0f 0f0f0f 0f0f0f
+  edge  dk canvas edge         #070707 -> #161616 -> #0f0f0f  line contrast 1.113
+  prof  dk header divider x900 0f0f0f 0f0f0f 0f0f0f 0f0f0f 0f0f0f 0f0f0f 0f0f0f 0f0f0f 0f0f0f 101010 0e0e0e 1a1a1a 0c0c0c 111111 0e0e0e 0f0f0f 0f0f0f 0f0f0f 0f0f0f 0f0f0f 0f0f0f
+  edge  dk hdr divider         #0f0f0f -> #1a1a1a -> #0f0f0f  line contrast 1.101
+  ink   dk issue title         #ffffff (L=99.8%, hue 0, sat 0%, R-B +0.0 neutral)  on #0f0f0f contrast 19.10
+  ink   dk issue id            #9e9e9e (L=61.9%, hue 0, sat 0%, R-B +0.0 neutral)  on #0f0f0f contrast 7.14
+  ink   dk date                #999999 (L=60.0%, hue 0, sat 0%, R-B +0.0 neutral)  on #0f0f0f contrast 6.72
+  ink   dk nav                 #a0a0a0 (L=62.7%, hue 0, sat 0%, R-B +0.0 neutral)  on #070707 contrast 7.69
+  ink   dk section             #9c9c9c (L=61.2%, hue 0, sat 0%, R-B +0.0 neutral)  on #070707 contrast 7.34
+  radius dk canvas TL          15.25 img px = 11.4 CSS px
+== 01-reference-library/linear/06-custom-view-filter-menu.jpg
+  mode  menu bg                #ffffff (L=100.0%, hue 0, sat 0%, R-B +0.0 neutral)  share 74%
+  prof  menu left shadow y900  fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fbfbfb fbfbfb fbfbfb fbfbfb fbfbfb fbfbfb fafafa f9f9f9 f8f8f8 f7f7f7 f7f7f7 f6f6f6 f5f5f5 f4f4f4 eeeeee ffffff fefefe ffffff ffffff ffffff ffffff ffffff
+  edge  menu edge              #fcfcfc -> #eeeeee -> #ffffff  line contrast 1.131
+  prof  menu bottom x1750      ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff f8f8f8 fbfbfb f3f3f3 eaeaea eeeeee f2f2f2 f4f4f4 f7f7f7 bababa 707070 e0e0e0 ededed 8a8a8a adadad ffffff
+  radius menu TL               15.0 img px = 11.3 CSS px
+  radius menu BL               13.0 img px = 9.8 CSS px
+  patch dot Research green     #48b884 (L=50.3%, hue 151, sat 44%, R-B -59.5 cool)  noise 5.9
+  patch dot UX cyan            #1fb8d3 (L=47.4%, hue 189, sat 75%, R-B -180.3 cool)  noise 8.7
+  patch dot Feature purple     #bc86fd (L=75.9%, hue 267, sat 97%, R-B -65.1 cool)  noise 4.6
+  patch dot Docs orange        #ef903f (L=59.2%, hue 27, sat 84%, R-B +175.4 warm)  noise 5.6
+  patch dot Analytics blue     #5f6ad6 (L=60.6%, hue 234, sat 59%, R-B -119.2 cool)  noise 5.7
+  patch in-progress yellow     #f0d964 (L=66.5%, hue 50, sat 82%, R-B +140.1 warm)  noise 45.8
+== 01-reference-library/linear/22-projects-table-health-panel.jpg
+  mode  panel bg               #ffffff (L=100.0%, hue 0, sat 0%, R-B +0.0 neutral)  share 100%
+  prof  panel edge y900        fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fbfbfb fefefe fafafa fdfdfd f0f0f0 fdfdfd ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+  edge  panel edge             #fcfcfc -> #f0f0f0 -> #ffffff  line contrast 1.111
+  radius panel TL              29.75 img px = 22.3 CSS px
+  mode  segment track          #f3f3f3 (L=95.3%, hue 0, sat 0%, R-B +0.0 neutral)  share 62%
+  mode  segment selected       #f3f3f3 (L=95.3%, hue 0, sat 0%, R-B +0.0 neutral)  share 97%
+  patch health green           #fcfcfc (L=98.8%, hue 0, sat 0%, R-B +0.0 neutral)  noise 0.0
+  patch urgent orange          #f4966c (L=69.0%, hue 18, sat 86%, R-B +135.9 warm)  noise 36.0
+  patch lead purple            #a786c3 (L=64.4%, hue 273, sat 34%, R-B -27.4 cool)  noise 52.7

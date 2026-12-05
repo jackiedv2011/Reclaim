@@ -1,0 +1,144 @@
+/* Other window sizes (founder, 2026-12-04: "its not acquainted to different sizes"). Loaded last (main.tsx).
+   Three steps down from the 1512 desktop the references were copied at:
+   - 1100 and under: the sidebar becomes a drawer opened from the menu button (App.tsx); the sheet takes the full width;
+     the docked Ask panel floats over the page instead of taking a column.
+   - 768 and under (tablet portrait): the band keeps only icons; pages drop to one column; gutters tighten.
+   - 480 and under (phone): panels and popovers take the full width.
+   Wide tables never push the page: each scrolls sideways inside itself, its rows held at the width they need. */
+
+.nav-btn, .nav-scrim { display: none; }
+
+/* Tables scroll inside themselves at every size (the Vendors table needs about 1200 px). */
+.main .table { --tbl-min: 0px; overflow-x: auto; scrollbar-width: thin; }
+.main .table :is([role="row"], .mf-tr, .rec-vr, .rec-lr) { min-width: var(--tbl-min); }
+.main .mf-tbl { --tbl-min: 940px; }
+.main .rec-vtbl { --tbl-min: 1200px; }
+.main .v4-ven.split .rec-vtbl { --tbl-min: 640px; }
+.main .rec-ledger.wide { --tbl-min: 960px; }
+
+/* Ask's grid sizes its column from the 704 answer column unless told the window is the limit. */
+.v4-ask, .v4-ask.is-new { grid-template-columns: minmax(0, 1fr); }
+
+@media (max-width: 1100px) {
+  .app, .app.dock { grid-template-columns: 0px minmax(0, 1fr) 0px; }
+  .app.chromeless, .app.chromeless.dock { grid-template-columns: minmax(0, 1fr) 0px; } /* Settings and the finding page have no sidebar column */
+  .app::before { inset: 0; border-radius: 0; box-shadow: none; }
+  .app .band { grid-column: 2 / -1; }
+
+  /* the drawer */
+  .side { position: fixed; z-index: 46; inset: 0 auto 0 0; width: min(280px, 86vw); background: var(--side-bg);
+    transform: translateX(-102%); transition: transform 420ms var(--ease-out), box-shadow 420ms var(--ease-out); }
+  .app.nav-open .side { transform: none; }
+  /* opening the drawer pushes the sheet aside, so it meets the sidebar with the desktop's rounded edge (founder, 2026-12-04) */
+  .app { --drawer-w: min(280px, 86vw); overflow: clip; }
+  .app::before, .app .band, .app .main { transition: transform 420ms var(--ease-out), border-radius 420ms var(--ease-out); }
+  .app.nav-open :is(.band, .main) { transform: translateX(var(--drawer-w)); }
+  .app.nav-open::before { transform: translateX(var(--drawer-w)); border-radius: var(--r-sheet) 0 0 var(--r-sheet); box-shadow: var(--sheet-edge); }
+  .app.nav-open .main { border-bottom-left-radius: var(--r-sheet); } /* page content stays inside the curve */
+  .app.chromeless.nav-open { background: var(--side-bg); }
+  .app.chromeless.nav-open::before { display: block; }
+  .side .switch { margin-left: 56px; } /* the menu button sits over the switcher's corner */
+  .nav-scrim { display: block; position: fixed; z-index: 45; inset: 0 0 0 var(--drawer-w); border-radius: var(--r-sheet) 0 0 var(--r-sheet);
+    background: rgb(8 16 12 / .2); animation: m-fade 260ms var(--ease-out); } /* dims the pushed sheet only, so its curve shows against the sidebar */
+  .nav-btn { display: grid; place-items: center; position: fixed; z-index: 47; left: var(--s-2); top: calc((var(--m-band-h) - var(--control-lg)) / 2);
+    width: var(--control-lg); height: var(--control-lg); border-radius: var(--r-circle); color: var(--ink-2); background: var(--canvas); }
+  .app.nav-open .nav-btn { background: transparent; color: var(--side-ink-hi); }
+  .nav-btn:hover { background: var(--fill); }
+
+  /* the band and the page make room for the menu button */
+  .band-in, .app.centred .band-in { width: auto; max-width: none; margin: 0; padding: 0 var(--m-gutter) 0 calc(var(--s-2) + var(--control-lg) + var(--s-3)); }
+  .app.noband .main > .v4-ask { padding-top: var(--s-12); }
+
+  /* Ask floats over the page; the drawer and side panels stay where they were */
+  .app.dock .panel:not(.panel-dock) { right: var(--s-2); }
+  .v4-askp { box-shadow: var(--modal); }
+
+  /* two-pane pages give the second pane less room */
+  .rc-body { grid-template-columns: minmax(0, 1fr) 320px; }
+  .v4-ins .insight { grid-template-columns: 340px minmax(0, 1fr); }
+}
+
+@media (max-width: 768px) {
+  :root { --m-gutter: 16px; }
+
+  /* band: icons only; Ask lives on the floating button */
+  .band-in { gap: var(--s-2); }
+  .search { flex: none; width: var(--control-lg); padding: 0; justify-content: center; margin-right: auto; }
+  .search :is(.search-ph, .keys) { display: none; }
+  .mm { display: none; }
+  .app.centred .search { flex: none; }
+
+  /* Home: every card row becomes one column */
+  .h-big, .h-low, .h-move { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .h-big > .h-card { min-height: 400px; }
+  .h-acts { flex-wrap: wrap; }
+  .h-table { overflow-x: auto; }
+  .h-table .h-tr { min-width: 620px; }
+
+  /* page heads wrap their actions under the title */
+  .trow { flex-wrap: wrap; row-gap: var(--s-2); }
+  .trow h1 { white-space: normal; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+
+  /* two-pane pages stack */
+  .page.v4-fpage { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .rc-body { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
+  .rec-body { grid-template-columns: minmax(0, 1fr); }
+  .rec .sc { grid-template-columns: minmax(0, 1fr); }
+  .rec-hl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v4-ins .insight { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-6); }
+  .v4-ins .lower, .v4-ins .cols3 { grid-template-columns: minmax(0, 1fr); }
+
+  /* Settings: the nav becomes a row of tabs over the page */
+  .v4-set { flex-direction: column; }
+  .v4-set .snav { width: auto; flex-direction: row; align-items: center; gap: var(--s-1); padding: var(--s-2); overflow-x: auto; scrollbar-width: none; }
+  .v4-set .snav .sgrp { display: contents; }
+  .v4-set .snav .head, .v4-set .sstrip { display: none; }
+  .v4-set .snav .sback { margin: 0 var(--s-2) 0 0; }
+  .v4-set .canvas { border-radius: var(--r-sheet) var(--r-sheet) 0 0; }
+  .v4-set .srow { flex-wrap: wrap; }
+  .v4-set .srow .txt { flex-basis: calc(100% - var(--control) - var(--s-3)); }
+  .v4-set .srow > :is(.val, .chip, .tgl, .sinput, .btn) { margin-left: calc(var(--control) + var(--s-3)); }
+  .v4-set .bill-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v4-set .plans-cols, .v4-set .plans tr:not(.plans-grp) { grid-template-columns: 34% 33% 33%; }
+
+  /* toolbars wrap instead of pushing the page */
+  :is(.rec-title, .rec-titlerow, .rec-toolbar, .rec-bar, .mf-toolbar, .rc-tabrow, .ap-seg, .mf-tools, .rec-tools) { flex-wrap: wrap; row-gap: var(--s-2); }
+  .mf-toolbar .tabs { flex: 1 1 100%; }
+  .rec-tools, .mf-tools { margin-left: 0; }
+
+  /* lists that are tables in all but name scroll inside themselves */
+  .rc-list { overflow-x: auto; }
+  .rc-list > [role="row"] { min-width: 600px; }
+  .main table.ap-table { display: block; overflow-x: auto; }
+  .rp-desk .ap-body { width: auto; max-width: 100%; padding-left: var(--m-gutter); padding-right: var(--m-gutter); }
+  .v4-ins .brush { overflow-x: auto; scrollbar-width: none; }
+  .v4-ins .brush .mo { min-width: 44px; }
+
+  /* rows of figures and buttons wrap */
+  .mf-strip { flex-wrap: wrap; row-gap: var(--s-4); column-gap: var(--s-8); }
+  .mf-more { display: none; }
+  .mf-btns { flex-wrap: wrap; }
+  .v4-ins .figures { flex-wrap: wrap; gap: var(--s-4) var(--s-8); padding-left: 0; }
+  .v4-ins .fig-ctl { margin-left: 0; flex-basis: 100%; }
+  .v4-ins .item h3 { flex-wrap: wrap; row-gap: var(--s-1); }
+  .v4-ins .links { flex-basis: 100%; margin: 0 0 0 calc(-1 * var(--s-2)); opacity: 1; } /* no hover on a phone, so the next steps stay shown */
+  .ap-band { height: auto; flex-wrap: wrap; padding: var(--s-3) var(--m-gutter); }
+  .rp-desk .rp-foot { padding: 0 var(--m-gutter); }
+
+  /* Plans: a label that wraps makes its row taller instead of running into the next */
+  .v4-set .plans tbody tr:not(.plans-grp) { height: auto; min-height: 44px; padding-block: var(--s-2); }
+}
+
+@media (max-width: 480px) {
+  .panel, .app.chromeless .panel { left: var(--s-2); right: var(--s-2); width: auto; }
+  .pop.notif, .pop.acct { position: fixed; top: calc(var(--m-band-h) + var(--s-1)); left: var(--s-2); right: var(--s-2); width: auto; }
+  .h-stats.three { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-3); }
+  .rec-hl { grid-template-columns: minmax(0, 1fr); }
+  .v4-set .bill-checks { grid-template-columns: minmax(0, 1fr); }
+  .v4-set .bill-feat-head { flex-wrap: wrap; }
+  .fab { right: var(--s-4); bottom: var(--s-4); }
+  .rec-task .meta > :not(:last-child):not(.amt) { display: none; } /* a phone row keeps amount and date */
+  .rec-task .txt { flex: 1 1 0; }
+  .rp-desk .rp-foot .btn .i { display: none; }
+}

@@ -1,0 +1,74 @@
+{
+ "title": "Approval: V2 phone page vs Ramp approver view",
+ "height": 680,
+ "panels": [
+  {
+   "img": "02-design-studies/evidence/review/raw-Approval-100vh.png",
+   "box": [
+    0,
+    0,
+    390,
+    844
+   ],
+   "title": "V2 Approval (390x844, 100vh)",
+   "marks": [
+    {
+     "box": [
+      18,
+      175,
+      372,
+      214
+     ],
+     "text": "1 one-sentence verdict"
+    },
+    {
+     "box": [
+      20,
+      690,
+      370,
+      742
+     ],
+     "text": "4 decision not pinned"
+    }
+   ],
+   "notes": [
+    "Approve follows the content (margin-top:auto); visible at 691 only while content is short",
+    "One reason sentence, no record chips, no key hint"
+   ]
+  },
+  {
+   "img": "01-reference-library/ramp/39-ai-request-approver-recommendation.png",
+   "box": [
+    0,
+    0,
+    1478,
+    1650
+   ],
+   "title": "Ramp 39 approver",
+   "marks": [
+    {
+     "box": [
+      160,
+      548,
+      1314,
+      1242
+     ],
+     "text": "recommendation + findings"
+    },
+    {
+     "box": [
+      840,
+      1566,
+      1264,
+      1636
+     ],
+     "text": "decision footer"
+    }
+   ],
+   "notes": [
+    "Verdict sentence first, then findings with dots",
+    "Reject / Approve with a key hint in a footer (E: sticky, inferred from a still)"
+   ]
+  }
+ ]
+}

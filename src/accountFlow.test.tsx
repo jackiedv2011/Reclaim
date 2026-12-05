@@ -105,7 +105,8 @@ describe('accounts, data isolation and persistence', () => {
     mountWorkspace('/audit?sample=recovery')
     await screen.findByText('ready:nobody')
     await logIn(alice)
-    fireEvent.click(await screen.findByRole('button', { name: /Example Supply Co\./i }))
+    // The Overview lists the case in Up next and in the flag tape; both open it.
+    fireEvent.click((await screen.findAllByRole('button', { name: /Example Supply Co\./i }))[0])
     expect(await screen.findByText(/Possible issue\. Supplier outreach/)).toBeInTheDocument()
     expect(screen.queryByTestId('recovery-request')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Save evidence' }))

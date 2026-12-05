@@ -1,0 +1,33 @@
+/* The drawer's width and entrance (placement and look are the system .panel), plus the menu and timeline other screens share. */
+.drawer { width: var(--drawer-w); overflow: hidden; animation: drawer-in var(--dur-base) var(--ease-out); }
+@keyframes drawer-in { from { opacity: 0; transform: translateX(var(--s-2)); } }
+@keyframes swap-in { from { opacity: 0; } }
+
+/* legacy: Insights and Vendors still use .more */
+.more { display: inline-flex; align-items: center; gap: var(--s-1); margin-top: var(--s-3); color: var(--ink-3); }
+.more:hover { color: var(--ink-1); }
+
+/* menus (filter chips, Dismiss reasons, Approvals, Recoveries): the .panel look, items at --control */
+.menu-anchor { position: relative; }
+.menu { position: absolute; z-index: 20; width: var(--menu-w); padding: var(--s-1); background: var(--canvas); border-radius: var(--r-card);
+  box-shadow: var(--float); font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); animation: swap-in var(--dur-quick) var(--ease-out); }
+.menu.up { bottom: calc(100% + var(--s-2)); left: 0; }
+.menu.down { top: calc(100% + var(--s-1)); left: 0; }
+.menu-label { padding: var(--s-2) var(--s-2) var(--s-1); font: var(--t-label); letter-spacing: var(--tr-label); color: var(--ink-3); }
+.menu button { width: 100%; height: var(--control); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-2); border-radius: var(--r-control); }
+.menu button:hover, .menu button:focus-visible { background: var(--fill); box-shadow: none; }
+.menu .kn { margin-left: auto; font: var(--t-label); letter-spacing: var(--tr-label); color: var(--ink-3); }
+.menu .i.kn { color: var(--ink-1); }
+
+/* timeline (Timeline's default variant; RecoveryPage): dots on a rule, the latest filled */
+.tl { position: relative; margin-top: var(--s-4); }
+.tl::before { content: ""; position: absolute; left: var(--s-1); top: var(--s-2); bottom: var(--s-2); border-left: 1px solid var(--line-1); }
+.tl li { display: grid; grid-template-columns: var(--s-6) 1fr auto; column-gap: var(--s-2); padding-bottom: var(--s-4); position: relative; }
+.tl li:last-child { padding-bottom: 0; }
+.tl li::before { content: ""; width: var(--s-2); height: var(--s-2); border-radius: var(--r-circle); border: 1px solid var(--ink-4);
+  background: var(--canvas); margin-top: calc(var(--s-3) / 2); }
+.tl li.now::before { background: var(--ink-1); border-color: var(--ink-1); }
+.tl .who { color: var(--ink-1); }
+.tl .vb { color: var(--ink-2); }
+.tl time { font: var(--t-label); letter-spacing: var(--tr-label); color: var(--ink-3); padding-top: var(--s-1); white-space: nowrap; }
+.tl .q { grid-column: 2 / 4; color: var(--ink-2); margin-top: var(--s-1); }

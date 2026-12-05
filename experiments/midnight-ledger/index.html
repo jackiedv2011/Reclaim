@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reclaim · Find money your business should still have</title>
+<meta name="description" content="Reclaim reads your accounts-payable history and finds duplicate payments, overpayments and vendor credits nobody applied, with the paper trail to get them back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Serif&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+<style>
+/* Midnight ledger. Design experiment, standalone. Inspired by Raycast, Linear, Cursor and Slash style references; unslop pass by @heydamir (CC BY 4.0) */
+:root {
+  --deep: #090807;
+  --bg: #0d0c0b;
+  --card: #13120f;
+  --raised: #1c1a17;
+  --raised-2: #25221e;
+  --line: rgba(239, 233, 222, 0.08);
+  --line-2: rgba(239, 233, 222, 0.14);
+  --text: #efe9de;
+  --text-2: #aaa398;
+  --text-3: #8a847a;
+  --copper: #cc9166;
+  --pos: #4cc38a;
+  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad: 32px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); color-scheme: dark; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px/1.5 var(--sans);
+  font-feature-settings: "cv11", "ss03";
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+::selection { background: rgba(204, 145, 102, 0.32); }
+:focus-visible { outline: 2px solid var(--copper); outline-offset: 3px; border-radius: 4px; }
+.num { font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 var(--pad); }
+.mono { font-family: var(--mono); font-size: 12px; line-height: 16px; letter-spacing: 0.01em; }
+[data-lucide], .lucide { width: 16px; height: 16px; stroke-width: 1.5; flex: none; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 48px; padding: 0 20px; border-radius: 24px;
+  font: 500 15px/1 var(--sans); white-space: nowrap; cursor: pointer; border: 0;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease), box-shadow 160ms var(--ease), transform 120ms var(--ease);
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--text); color: var(--bg); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.btn-primary:hover { background: #fff8ec; }
+.btn-ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
+.btn-ghost:hover { background: var(--raised); }
+.btn-sm { height: 36px; padding: 0 16px; border-radius: 18px; font-size: 14px; }
+
+/* Nav */
+.nav {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(13, 12, 11, 0.82);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+.nav .wrap { height: 64px; display: flex; align-items: center; gap: 40px; }
+.logo { font: 500 17px/1 var(--sans); letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 10px; }
+.logo-mark { width: 8px; height: 18px; border: 1.5px solid var(--copper); border-left: 0; border-radius: 0 3px 3px 0; }
+.nav-links { display: flex; gap: 28px; font-size: 14px; color: var(--text-2); }
+.nav-links a { transition: color 160ms var(--ease); }
+.nav-links a:hover { color: var(--text); }
+.nav-end { margin-left: auto; display: flex; align-items: center; gap: 20px; font-size: 14px; }
+.nav-end .login { color: var(--text-2); transition: color 160ms var(--ease); }
+.nav-end .login:hover { color: var(--text); }
+.menu { display: none; position: relative; }
+.menu summary {
+  list-style: none; cursor: pointer; height: 36px; padding: 0 14px; border-radius: 18px;
+  display: inline-flex; align-items: center; font-size: 14px; color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.menu summary::-webkit-details-marker { display: none; }
+.menu-panel {
+  position: absolute; right: 0; top: 44px; width: 220px; padding: 8px;
+  background: var(--card); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line-2), 0 16px 40px rgba(0, 0, 0, 0.5);
+  display: grid; gap: 2px;
+}
+.menu-panel a { padding: 8px 12px; border-radius: 6px; font-size: 14px; color: var(--text-2); }
+.menu-panel a:hover { background: var(--raised); color: var(--text); }
+
+/* Hero */
+.hero { padding-top: 112px; }
+.hero h1 {
+  margin: 0; max-width: 980px;
+  font: 400 clamp(44px, 7.2vw, 96px)/1.02 var(--serif);
+  letter-spacing: -0.01em; text-wrap: balance;
+}
+.hero-row { margin-top: 40px; display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; }
+.hero-sub { margin: 0; max-width: 34rem; font-size: 19px; line-height: 30px; color: var(--text-2); }
+.hero-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 16px; }
+.hero-buttons { display: flex; gap: 12px; }
+.works-with { color: var(--text-3); }
+.works-with span + span::before { content: "|"; margin: 0 8px; color: rgba(239, 233, 222, 0.2); }
+
+/* Product window */
+.stage { margin-top: 72px; position: relative; }
+.window {
+  border-radius: 16px; background: var(--card); overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px var(--line-2), 0 40px 80px rgba(0, 0, 0, 0.55);
+}
+.titlebar { height: 44px; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--deep); }
+.dots { display: flex; gap: 8px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--raised-2); }
+.titlebar .mono { flex: 1; text-align: center; color: var(--text-3); margin-right: 46px; }
+.app { display: grid; grid-template-columns: 208px minmax(0, 1fr) 312px; min-height: 540px; }
+
+.side { background: var(--deep); border-right: 1px solid var(--line); padding: 16px 12px; }
+.org { display: flex; align-items: center; gap: 10px; padding: 0 8px; height: 32px; font-size: 14px; font-weight: 500; }
+.org-tile { width: 20px; height: 20px; border-radius: 5px; background: var(--raised-2); font: 500 11px/20px var(--sans); text-align: center; color: var(--text-2); }
+.side-label { margin: 24px 8px 8px; font-size: 12px; color: var(--text-3); }
+.side nav { display: grid; gap: 2px; margin-top: 16px; }
+.side-label + nav { margin-top: 0; }
+.side a { height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 8px; border-radius: 6px; font-size: 13px; color: var(--text-2); }
+.side a.on { background: var(--raised); color: var(--text); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.side a .count { margin-left: auto; color: var(--text-3); }
+
+.main { padding: 24px 24px 0; min-width: 0; }
+.main-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.main-head h2 { margin: 0; font: 500 15px/20px var(--sans); }
+.main-head p { margin: 4px 0 0; font-size: 13px; color: var(--text-3); }
+.total { text-align: right; }
+.total b { display: block; font: 400 36px/1 var(--serif); letter-spacing: 0; }
+.total span { font-size: 12px; color: var(--text-3); }
+
+.ledger { position: relative; padding-left: 32px; }
+.ledger table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+.ledger th { height: 36px; text-align: left; font-weight: 400; color: var(--text-3); font-size: 12px; padding: 0 12px; }
+.ledger td { height: 40px; padding: 0 12px; border-top: 1px solid var(--line); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ledger td.v { color: var(--text); }
+.ledger .r { text-align: right; }
+.ledger .mono { font-size: 12px; }
+.ledger tr.sel td { background: var(--raised); }
+.c-date { width: 72px; } .c-inv { width: 112px; } .c-pay { width: 112px; } .c-amt { width: 112px; }
+.bracket {
+  position: absolute; left: 12px; width: 12px;
+  border: 1.5px solid currentColor; border-right: 0; border-radius: 4px 0 0 4px;
+  transform-origin: top; transition: transform 600ms var(--ease);
+}
+.bracket.b1 { top: 96px; height: 160px; color: var(--copper); }
+.bracket.b2 { top: 296px; height: 40px; color: var(--text-3); }
+.js .bracket { transform: scaleY(0); }
+.js .stage.in .bracket { transform: scaleY(1); transition-delay: 500ms; }
+.js .stage.in .bracket.b2 { transition-delay: 700ms; }
+
+.detail { border-left: 1px solid var(--line); padding: 24px; display: flex; flex-direction: column; }
+.kind { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); }
+.kind i { width: 6px; height: 6px; border-radius: 50%; background: var(--copper); }
+.detail h3 { margin: 16px 0 0; font: 500 15px/20px var(--sans); }
+.detail .amt { margin-top: 8px; font: 400 44px/1 var(--serif); }
+.detail dl { margin: 24px 0 0; display: grid; grid-template-columns: 88px 1fr; font-size: 13px; }
+.detail dt, .detail dd { margin: 0; padding: 10px 0; border-top: 1px solid var(--line); }
+.detail dt { color: var(--text-3); }
+.detail dd { color: var(--text); }
+.detail dd small { display: block; color: var(--text-2); font-size: 13px; }
+.detail .btn { margin-top: 24px; width: 100%; }
+.detail .note { margin-top: 12px; text-align: center; color: var(--text-3); }
+
+/* Sections */
+section.block { padding-top: 160px; }
+.kicker { color: var(--text-3); margin: 0 0 20px; }
+.h2 { margin: 0; font: 400 clamp(36px, 4.6vw, 60px)/1.05 var(--serif); letter-spacing: -0.005em; text-wrap: balance; }
+.lede { margin: 20px 0 0; max-width: 36rem; font-size: 18px; line-height: 28px; color: var(--text-2); }
+
+.checks { margin-top: 64px; border-bottom: 1px solid var(--line); }
+.check { display: grid; grid-template-columns: 48px minmax(0, 4fr) minmax(0, 5fr) minmax(0, 4fr); gap: 24px; align-items: baseline; padding: 32px 0; border-top: 1px solid var(--line); }
+.check .n { color: var(--text-3); }
+.check h3 { margin: 0; font: 500 20px/28px var(--sans); letter-spacing: -0.01em; }
+.check p { margin: 0; font-size: 15px; line-height: 24px; color: var(--text-2); }
+.check .ex { justify-self: end; text-align: right; color: var(--text-2); display: flex; align-items: center; gap: 10px; }
+.mini { display: inline-block; width: 6px; height: 16px; border: 1.5px solid var(--copper); border-right: 0; border-radius: 3px 0 0 3px; }
+
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 80px; align-items: center; }
+.steps { margin: 48px 0 0; padding: 0; list-style: none; display: grid; gap: 32px; }
+.steps li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; }
+.steps .mono { color: var(--copper); padding-top: 4px; }
+.steps h3 { margin: 0; font: 500 17px/24px var(--sans); }
+.steps p { margin: 6px 0 0; font-size: 15px; line-height: 24px; color: var(--text-2); }
+
+.card {
+  background: var(--card); border-radius: 16px; padding: 28px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px var(--line-2);
+}
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.card-head .label { font-size: 13px; color: var(--text-2); }
+.card-head b { display: block; margin-top: 8px; font: 400 52px/1 var(--serif); font-weight: 400; }
+.delta { font-size: 13px; color: var(--pos); margin-top: 12px; }
+.delta span { color: var(--text-3); }
+.seg { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--deep); box-shadow: inset 0 0 0 1px var(--line); }
+.seg span { padding: 4px 10px; border-radius: 6px; font-size: 12px; color: var(--text-3); }
+.seg span.on { background: var(--raised); color: var(--text); }
+.chart { margin-top: 28px; display: block; width: 100%; height: auto; overflow: visible; }
+.chart .grid line { stroke: var(--line); }
+.months { margin-top: 8px; display: flex; justify-content: space-between; color: var(--text-3); }
+.chart .line { fill: none; stroke: url(#gild); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.js .chart .line { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1400ms var(--ease); }
+.js .chart.in .line { stroke-dashoffset: 0; }
+.chart .area { fill: url(#wash); }
+.chart .end { fill: var(--text); }
+
+.req { margin-top: 24px; display: grid; }
+.req div { display: grid; grid-template-columns: minmax(0, 1fr) 104px 168px; gap: 16px; align-items: center; height: 44px; border-top: 1px solid var(--line); font-size: 13px; }
+.req .who { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.req .r { text-align: right; color: var(--text); }
+.st { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); justify-self: end; }
+.st i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); }
+.st.ok i { background: var(--pos); }
+.st.wait i { background: var(--copper); }
+
+.close { padding: 192px 0 160px; text-align: center; }
+.close .h2 { font-size: clamp(40px, 6vw, 80px); }
+.close .lede { margin-left: auto; margin-right: auto; }
+.close .hero-buttons { justify-content: center; margin-top: 40px; }
+.close .works-with { margin-top: 24px; }
+
+footer { border-top: 1px solid var(--line); }
+footer .wrap { height: 88px; display: flex; align-items: center; gap: 40px; font-size: 13px; color: var(--text-3); }
+footer nav { display: flex; gap: 24px; }
+footer nav a:hover { color: var(--text); }
+footer .mono { margin-left: auto; }
+
+/* Entrance */
+.js .rise { opacity: 0; transform: translateY(10px); }
+.js .ready .rise { opacity: 1; transform: none; transition: opacity 600ms var(--ease), transform 600ms var(--ease); }
+.js .ready .rise:nth-child(2) { transition-delay: 60ms; }
+.js .ready .rise:nth-child(3) { transition-delay: 120ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .rise, .js .bracket, .js .chart .line { opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; transition: none !important; }
+}
+
+/* Tablet */
+@media (max-width: 1100px) {
+  .app { grid-template-columns: minmax(0, 1fr) 288px; }
+  .side { display: none; }
+  .split { grid-template-columns: 1fr; gap: 56px; }
+  .check { grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr); }
+  .check .ex { grid-column: 2 / -1; justify-self: start; text-align: left; }
+}
+@media (max-width: 860px) {
+  .nav-links, .nav-end .login, .nav-end .btn { display: none; }
+  .menu { display: block; }
+  .hero-row { flex-direction: column; align-items: flex-start; }
+  .hero-actions { align-items: flex-start; }
+  .app { grid-template-columns: 1fr; }
+  .detail { border-left: 0; border-top: 1px solid var(--line); }
+  .c-date, .ledger .d, .c-pay, .ledger .p { display: none; }
+}
+/* Phone */
+@media (max-width: 560px) {
+  :root { --pad: 20px; }
+  .hero { padding-top: 56px; }
+  .hero h1 { font-size: 44px; line-height: 1.04; }
+  .hero-sub { font-size: 17px; line-height: 26px; }
+  .hero-buttons { flex-direction: column; align-self: stretch; }
+  .hero-buttons .btn { width: 100%; }
+  .stage { margin-top: 48px; }
+  .titlebar .mono { display: none; }
+  .main { padding: 20px 16px 0; }
+  .main-head { flex-direction: column; align-items: flex-start; }
+  .total { text-align: left; }
+  .c-inv, .ledger .i { display: none; }
+  .ledger { padding-left: 28px; }
+  .bracket { left: 10px; }
+  .detail { padding: 20px 16px; }
+  section.block { padding-top: 112px; }
+  .check { grid-template-columns: 1fr; gap: 8px; padding: 24px 0; }
+  .check .ex { grid-column: auto; margin-top: 8px; }
+  .card { padding: 20px; }
+  .card-head { flex-direction: column; }
+  .card-head b { font-size: 44px; }
+  .req div { grid-template-columns: minmax(0, 1fr) 96px; height: auto; padding: 10px 0; row-gap: 4px; }
+  .req .st { grid-column: 1 / -1; justify-self: start; }
+  .close { padding: 128px 0 112px; }
+  footer .wrap { height: auto; padding-top: 32px; padding-bottom: 32px; flex-wrap: wrap; gap: 20px; }
+  footer .mono { margin-left: 0; width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="Reclaim home"><span class="logo-mark" aria-hidden="true"></span>Reclaim</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#checks">What it checks</a>
+      <a href="#recovery">How recovery works</a>
+      <a href="#">Security</a>
+      <a href="#">Pricing</a>
+    </nav>
+    <div class="nav-end">
+      <a class="login" href="#">Log in</a>
+      <a class="btn btn-primary btn-sm" href="#start">Connect your ledger</a>
+      <details class="menu">
+        <summary>Menu</summary>
+        <div class="menu-panel">
+          <a href="#checks">What it checks</a>
+          <a href="#recovery">How recovery works</a>
+          <a href="#">Security</a>
+          <a href="#">Pricing</a>
+          <a href="#">Log in</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap" id="top">
+    <h1 class="rise">Find money your business should still have</h1>
+    <div class="hero-row rise">
+      <p class="hero-sub">Reclaim reads your accounts-payable history and flags the invoices you paid twice, the bills you overpaid and the vendor credits nobody applied. Each finding comes with the paper trail to get it back.</p>
+      <div class="hero-actions">
+        <div class="hero-buttons">
+          <a class="btn btn-primary" href="#start">Connect your ledger</a>
+          <a class="btn btn-ghost" href="#">See a sample audit</a>
+        </div>
+        <div class="works-with mono"><span>QuickBooks Online</span><span>Xero</span><span>NetSuite</span><span>Bill</span></div>
+      </div>
+    </div>
+
+    <div class="stage rise" id="stage">
+      <div class="window" role="img" aria-label="Reclaim findings view: two payments of $14,280.00 to Halvorsen Freight for invoice INV-20418, paid nine days apart, flagged as a duplicate">
+        <div class="titlebar">
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="mono">Northfield Supply · AP audit, Jan to Sep 2026</div>
+        </div>
+        <div class="app">
+          <aside class="side">
+            <div class="org"><span class="org-tile">N</span>Northfield Supply</div>
+            <nav>
+              <a href="#" tabindex="-1"><i data-lucide="layout-grid"></i>Overview</a>
+              <a href="#" tabindex="-1" class="on"><i data-lucide="file-search"></i>Findings<span class="count mono">5</span></a>
+              <a href="#" tabindex="-1"><i data-lucide="building-2"></i>Vendors</a>
+              <a href="#" tabindex="-1"><i data-lucide="undo-2"></i>Recovery<span class="count mono">3</span></a>
+            </nav>
+            <div class="side-label">Ledger</div>
+            <nav>
+              <a href="#" tabindex="-1"><i data-lucide="receipt-text"></i>Bills</a>
+              <a href="#" tabindex="-1"><i data-lucide="landmark"></i>Payments</a>
+              <a href="#" tabindex="-1"><i data-lucide="file-minus"></i>Credit memos</a>
+              <a href="#" tabindex="-1"><i data-lucide="file-text"></i>Reports</a>
+            </nav>
+          </aside>
+
+          <div class="main">
+            <div class="main-head">
+              <div>
+                <h2>Payments, March 2026</h2>
+                <p>2 matches in 8 payments</p>
+              </div>
+              <div class="total">
+                <b class="num">$28,613.00</b>
+                <span>recoverable across 5 findings</span>
+              </div>
+            </div>
+            <div class="ledger">
+              <span class="bracket b1" aria-hidden="true"></span>
+              <span class="bracket b2" aria-hidden="true"></span>
+              <table>
+                <colgroup><col class="c-date"><col><col class="c-inv"><col class="c-pay"><col class="c-amt"></colgroup>
+                <thead><tr><th class="d">Paid</th><th>Vendor</th><th class="i">Invoice</th><th class="p">Payment</th><th class="r">Amount</th></tr></thead>
+                <tbody class="num">
+                  <tr><td class="d">Mar 02</td><td class="v">Pinecrest Utilities</td><td class="i mono">PU-118204</td><td class="p mono">ACH 88190</td><td class="r v">$2,914.33</td></tr>
+                  <tr class="sel"><td class="d">Mar 04</td><td class="v">Halvorsen Freight</td><td class="i mono">INV-20418</td><td class="p mono">ACH 88213</td><td class="r v">$14,280.00</td></tr>
+                  <tr><td class="d">Mar 06</td><td class="v">Brightline Packaging</td><td class="i mono">INV-7731</td><td class="p mono">CHK 10461</td><td class="r v">$6,875.00</td></tr>
+                  <tr><td class="d">Mar 09</td><td class="v">Cobalt Electrical</td><td class="i mono">INV-5530</td><td class="p mono">ACH 88241</td><td class="r v">$9,120.00</td></tr>
+                  <tr><td class="d">Mar 11</td><td class="v">Verity Staffing</td><td class="i mono">VS-30017</td><td class="p mono">ACH 88266</td><td class="r v">$22,450.00</td></tr>
+                  <tr class="sel"><td class="d">Mar 13</td><td class="v">Halvorsen Freight</td><td class="i mono">INV-20418</td><td class="p mono">CHK 10472</td><td class="r v">$14,280.00</td></tr>
+                  <tr><td class="d">Mar 16</td><td class="v">Arden Office Supply</td><td class="i mono">AOS-5521</td><td class="p mono">CHK 10476</td><td class="r v">$1,186.40</td></tr>
+                  <tr><td class="d">Mar 18</td><td class="v">Arden Office Supply</td><td class="i mono">AOS5521</td><td class="p mono">ACH 88271</td><td class="r v">$1,186.40</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="detail">
+            <span class="kind"><i></i>Duplicate payment</span>
+            <h3>Halvorsen Freight</h3>
+            <div class="amt num">$14,280.00</div>
+            <dl class="num">
+              <dt>Invoice</dt><dd class="mono">INV-20418 on both</dd>
+              <dt>First paid</dt><dd>Mar 4<small>ACH 88213</small></dd>
+              <dt>Paid again</dt><dd>Mar 13<small>Check 10472</small></dd>
+              <dt>Gap</dt><dd>9 days</dd>
+              <dt>Statement</dt><dd>Vendor shows one invoice, settled</dd>
+            </dl>
+            <span class="btn btn-primary btn-sm" aria-hidden="true">Draft recovery request</span>
+            <span class="note mono">2 payments, 1 invoice attached</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="checks">
+    <p class="kicker mono">What it checks</p>
+    <h2 class="h2">Four places paid money hides</h2>
+    <p class="lede">Every payment is read against the invoices, credit memos and vendor records you already keep. Nothing is flagged without the documents that prove it.</p>
+    <div class="checks">
+      <div class="check">
+        <span class="n mono">01</span>
+        <h3>Same invoice, paid twice</h3>
+        <p>Matching vendor, invoice number and amount across separate payments, including numbers keyed with a stray dash or space.</p>
+        <span class="ex mono"><i class="mini" aria-hidden="true"></i>INV-20418 × 2 · $14,280.00</span>
+      </div>
+      <div class="check">
+        <span class="n mono">02</span>
+        <h3>Paid more than billed</h3>
+        <p>Payments that exceed the bill they settle, from a mistyped amount to a total applied against the wrong invoice.</p>
+        <span class="ex mono">INV-7731 · billed $6,412.50 · paid $6,875.00</span>
+      </div>
+      <div class="check">
+        <span class="n mono">03</span>
+        <h3>Credits nobody applied</h3>
+        <p>Credit memos and refunds a vendor issued that never came off a later bill and are still sitting on their books.</p>
+        <span class="ex mono">CM-0093 · $3,940.00 · open since Feb 12</span>
+      </div>
+      <div class="check">
+        <span class="n mono">04</span>
+        <h3>One vendor, two records</h3>
+        <p>The same supplier set up twice under slightly different names, which is how most duplicate payments get past approval.</p>
+        <span class="ex mono">Arden Office Supply / Arden Office Supply Inc</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="recovery">
+    <div class="split">
+      <div>
+        <p class="kicker mono">How recovery works</p>
+        <h2 class="h2">From finding to money back</h2>
+        <ol class="steps">
+          <li><span class="mono">1</span><div><h3>Connect</h3><p>Link QuickBooks Online, Xero, NetSuite or Bill, or upload an export. Reclaim reads bills, payments and credits for the period you choose.</p></div></li>
+          <li><span class="mono">2</span><div><h3>Review</h3><p>Each finding opens on its evidence: both payments, the invoice and the gap between them. You decide which ones are worth chasing.</p></div></li>
+          <li><span class="mono">3</span><div><h3>Recover</h3><p>Reclaim drafts the request to the vendor with the paper trail attached, then tracks the reply until the credit or refund lands.</p></div></li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="label">Recovered in 2026</div>
+            <b class="num">$41,920.35</b>
+            <div class="delta num">+$8,744.10 <span>vs October</span></div>
+          </div>
+          <div class="seg" aria-hidden="true"><span>Quarter</span><span class="on">Year</span></div>
+        </div>
+
+        <svg class="chart" id="chart" viewBox="0 0 560 184" role="img" aria-label="Cumulative recovered amount by month, January to November 2026, rising from $0 to $41,920.35">
+          <defs>
+            <linearGradient id="gild" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stop-color="#8f7449"/>
+              <stop offset="0.55" stop-color="#e9cf9c"/>
+              <stop offset="1" stop-color="#fff0cc"/>
+            </linearGradient>
+            <linearGradient id="wash" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#cc9166" stop-opacity="0.14"/>
+              <stop offset="1" stop-color="#cc9166" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <g class="grid">
+            <line x1="0" x2="560" y1="12" y2="12"/>
+            <line x1="0" x2="560" y1="68" y2="68"/>
+            <line x1="0" x2="560" y1="124" y2="124"/>
+            <line x1="0" x2="560" y1="180" y2="180"/>
+          </g>
+          <path class="area" id="area"/>
+          <path class="line" id="line" pathLength="1"/>
+          <circle class="end" id="end" r="3.5"/>
+        </svg>
+        <div class="months mono" aria-hidden="true"><span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span></div>
+
+        <div class="req num">
+          <div><span class="who">Ostrander Logistics</span><span class="r">$8,744.10</span><span class="st ok"><i></i>Refund received</span></div>
+          <div><span class="who">Halvorsen Freight</span><span class="r">$14,280.00</span><span class="st ok"><i></i>Credit received</span></div>
+          <div><span class="who">Brightline Packaging</span><span class="r">$462.50</span><span class="st wait"><i></i>Vendor confirmed</span></div>
+          <div><span class="who">Cobalt Electrical</span><span class="r">$3,940.00</span><span class="st"><i></i>Request sent 2 days ago</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="close wrap" id="start">
+    <h2 class="h2">The money is already on paper</h2>
+    <p class="lede">Connect your AP system and the first audit lists every finding with the documents behind it.</p>
+    <div class="hero-buttons">
+      <a class="btn btn-primary" href="#">Connect your ledger</a>
+      <a class="btn btn-ghost" href="#">Talk to us</a>
+    </div>
+    <div class="works-with mono"><span>QuickBooks Online</span><span>Xero</span><span>NetSuite</span><span>Bill</span></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#top"><span class="logo-mark" aria-hidden="true"></span>Reclaim</a>
+    <nav aria-label="Footer">
+      <a href="#checks">What it checks</a>
+      <a href="#">Security</a>
+      <a href="#">Pricing</a>
+      <a href="#">Research</a>
+    </nav>
+    <span class="mono">© 2026 Reclaim</span>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script>
+document.documentElement.classList.add('js');
+// reveal first, so a failure further down never leaves the hero hidden
+requestAnimationFrame(() => document.body.classList.add('ready'));
+if (window.lucide) lucide.createIcons({ attrs: { width: 16, height: 16, 'stroke-width': 1.5 } });
+
+// Cumulative recovered by month, Jan to Nov 2026; must end at the card's $41,920.35
+const data = [0, 1186.40, 1186.40, 15466.40, 15928.90, 19868.90, 22150.00, 26400.00, 30710.00, 33176.25, 41920.35];
+console.assert(data[data.length - 1] === 41920.35, 'chart total drifted from the headline figure');
+const W = 560, ceil = 12, base = 180, max = 44000;
+const pts = data.map((v, i) => [i * (W / (data.length - 1)), base - (v / max) * (base - ceil)]);
+// monotone-ish smoothing: horizontal tangents keep the cumulative line from dipping
+const d = pts.map((p, i) => {
+  if (!i) return `M${p[0]},${p[1]}`;
+  const q = pts[i - 1], mx = (q[0] + p[0]) / 2;
+  return `C${mx},${q[1]} ${mx},${p[1]} ${p[0]},${p[1]}`;
+}).join(' ');
+document.getElementById('line').setAttribute('d', d);
+document.getElementById('area').setAttribute('d', `${d} L${W},${base} L0,${base} Z`);
+const last = pts[pts.length - 1];
+document.getElementById('end').setAttribute('cx', last[0]);
+document.getElementById('end').setAttribute('cy', last[1]);
+
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}), { threshold: 0.3 });
+['stage', 'chart'].forEach(id => io.observe(document.getElementById(id)));
+</script>
+</body>
+</html>

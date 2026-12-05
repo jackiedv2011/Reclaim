@@ -1,0 +1,342 @@
+/* Reclaim V4 system (SYSTEM.md, binding). Every token and every shared component lives here; screen sheets only lay
+   components out. Imported first in main.tsx, so any screen rule of equal specificity still wins until it is migrated.
+   Old names (--m-*, V3) are aliases in tokens.css; don't use them in new code. */
+
+/* Reclaim brand type, from the landing page (landing-site/styles.css): Geist for text, Geist Mono for IDs,
+   Schibsted Grotesk for titles, headings and money figures (loaded in index.html, as the landing page does). */
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/geist-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  /* ---------- Type: Geist for text, Schibsted Grotesk for titles and figures, Geist Mono for IDs (landing page) ---------- */
+  --font: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Schibsted Grotesk", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --w-regular: 400;
+  --w-medium: 500;
+
+  --t-label:   400 12px/16px var(--font); --tr-label: 0;          /* column headers, meta, axis, timestamps */
+  --t-small:   400 13px/20px var(--font); --tr-small: 0;          /* secondary lines, help, chips, tags (500) */
+  --t-ui:      400 14px/20px var(--font); --tr-ui: -0.006em;      /* tables, fields, lists, rails, buttons */
+  --t-body:    400 15px/24px var(--font); --tr-body: -0.011em;    /* nav, reading text, email bodies, answers */
+  --t-heading: 500 20px/28px var(--font-display); --tr-heading: -0.02em; /* section and card headings, drawer title */
+  --t-title:   500 28px/36px var(--font-display); --tr-title: -0.03em;    /* page titles (landing heading-sm: 28, -.03em) */
+  --t-figure:  500 32px/40px var(--font-display); --tr-figure: -0.03em;   /* the main amount on a page, card or drawer */
+  --cents: .62em; --cents-raise: .38em;
+
+  /* ---------- Ink: the landing page's green-black ink ---------- */
+  --ink-1: #08100c; /* titles, figures (landing --cl-black) */
+  --ink-2: #212a25; /* body and table text (landing grey-800, a dark green-grey) */
+  --ink-3: #5c5850; /* secondary text, column headers, idle icons (between landing grey-600 and 500; 6.5:1 on paper) */
+  --ink-4: #827d73; /* placeholder, disabled, empty values (landing grey-500) */
+  --on-accent: #08100c; /* ink on the bright green, as on the landing page's green buttons */
+
+  /* ---------- Surfaces: off-white paper, warmer and darker steps from it ---------- */
+  --canvas: #fcfbf7;   /* the page (landing paper) */
+  --sidebar: #f4f1ea;  /* the sidebar (landing grey-100) */
+  --sunken: #f4f1ea;   /* page bands, the frame grey, the proof pane */
+  --fill: #ebe7de;     /* secondary buttons, chips (on), selected nav, tags (neutral) (landing grey-200) */
+  --hover: #f7f5ef;    /* row hover */
+  --selected: #f1eee6; /* current row */
+
+  /* ---------- Lines ---------- */
+  --line-1: #ebe7de; /* rules, row dividers, section rules (grey-200) */
+  --line-2: #dedad0; /* inputs, chips, outline controls (grey-300) */
+  --ring: 0 0 0 1px #e6e2d8, 0 1px 2px rgb(8 16 12 / .05); /* cards */
+
+  /* ---------- Accent: Reclaim green. Bright as a fill only; dark green for text, links and focus ---------- */
+  --accent: #00fd74;       /* primary fill (landing --cl-reclaim), always ink text on it */
+  --accent-hover: #00e468; /* primary hover */
+  --accent-ink: #0a7a3f;   /* links, accent text, focus (landing --cl-reclaim-ink, 5:1 on paper) */
+  --accent-tint: #d1ffca;  /* selected chip, Ask surfaces (landing --cl-green-2) */
+  --brand-dark: #121a16;
+  /* Ledger inks (founder, 2026-12-04): coloured pencil on paper, matched in depth so no hue shouts. Each means one
+     thing: clay to review, ochre prevention, plum patterns, slate vendors and payments. Green stays money back,
+     vermillion risk. A hue marks a line, a dot, an icon or an avatar's letters; never a block of colour. */
+  --hue-clay: #c2593a;  --hue-clay-tint: #f3e3dc;  --hue-clay-ink: #8a3a22;
+  --hue-ochre: #b8862b; --hue-ochre-tint: #f3ead2; --hue-ochre-ink: #7a5a17;
+  --hue-slate: #4a6b8a; --hue-slate-tint: #e1e8ef; --hue-slate-ink: #33506b;
+  --hue-plum: #7a4f7a;  --hue-plum-tint: #ece2ec;  --hue-plum-ink: #5c3a5c;
+  --hue-green-tint: #dcefe2; /* money back, at the same depth as the inks (the bright #d1ffca stays the brand tint) */
+  /* Sidebar: black in both themes (founder, 2026-12-04) */
+  /* light (founder, 2026-12-04, second pass): a darker off-white, the paper one step down; dark mode keeps #000 */
+  --side-bg: #efebe3; --side-ink: #5c5850; --side-ink-hi: #08100c; --side-ink-dim: #827d73;
+  --side-hover: #e6e1d7; --side-on: #e1dbd0; --side-mark: var(--accent-ink);
+  --sheet-edge: 0 0 0 1px #e3ded4; /* the sheet's hairline against the sidebar */
+  --r-sheet: 16px; /* the work area's corners where it meets the sidebar */
+  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--accent-ink);
+
+  /* ---------- Status: tint fill, dark ink. Green is never a status (founder, 2026-12-04) ---------- */
+  --risk-fill: #fbe3db;     --risk-ink: #b3301a;     /* risk, failed, rejected (landing leak vermillion) */
+  --caution-fill: #f7ecd2;  --caution-ink: #7a5410;  /* waiting too long, can't tell */
+  --positive-fill: var(--fill); --positive-ink: var(--ink-2); /* approved, holds up: neutral, green is for money back */
+  --neutral-fill: var(--fill); --neutral-ink: var(--ink-2); /* every other status */
+  --returned: #0a7a3f; /* money proven back, money in */
+
+  /* ---------- Charts ---------- */
+  --chart-1: #212a25; /* the series: dark green-grey ink */
+  --chart-2: #dedad0; /* history and every other series */
+  --chart-flag: var(--risk-ink);
+
+  /* ---------- Shape ---------- */
+  --r-tag: 4px;     /* tags, keycaps, checkboxes */
+  --r-control: 8px; /* inputs, chips, menu items, nav items, search */
+  --r-card: 12px;   /* cards, drawer, panels, menus, toasts, canvases */
+  --r-pill: 999px;  /* every button and every tab */
+  --r-circle: 50%;  /* avatars only */
+
+  /* ---------- Space ---------- */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px; --s-8: 32px; --s-12: 48px; --s-16: 64px;
+
+  /* ---------- Elevation ---------- */
+  --float: 0 8px 24px -8px rgb(8 16 12 / .16), 0 0 0 1px #e1ddd3; /* drawer, menus, toasts, popovers, docked panel edge */
+  --modal: 0 24px 48px -16px rgb(8 16 12 / .22), 0 0 0 1px #e1ddd3; /* palette */
+
+  /* ---------- Rows and controls ---------- */
+  --row-dense: 36px; /* ledger, answer tables */
+  --row: 44px;       /* lists, field rows, Linear lists, Home tables */
+  --row-table: 50px; /* Mercury main tables: Findings, Vendors, Approvals list */
+  --control-xs: 24px;    /* icon-only in rows, keycaps */
+  --control: 32px;       /* every button, chip, input and tab */
+  --control-lg: 40px;    /* the band's search and its icon circles */
+  --control-phone: 44px; /* phone full-width buttons */
+  --icon: 16px; --icon-stroke: 1.5px;
+  --field-label: 120px;  /* .fields label column */
+  --panel-head: 56px;    /* .panel header row */
+
+  /* ---------- Motion ---------- */
+  /* Apple's language (apple-style-motion skill): an ease per role, springs for things that pop, and arrivals that
+     come out of blur while they travel. Durations: micro feedback 80-150, UI arriving 500-900, siblings 30-100 apart. */
+  --dur-instant: 80ms; --dur-quick: 140ms; --dur-base: 200ms; --dur-exit: 140ms;
+  --dur-enter: 620ms;   /* a page, card, row or panel arriving */
+  --dur-spring: 900ms;  /* the length the spring curves below were sampled over; they settle well before it */
+  --stagger: 45ms;      /* between siblings */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);    /* expo-out: everything arriving */
+  --ease-soft: cubic-bezier(0.25, 1, 0.5, 1);   /* quart-out: big surfaces */
+  --ease-snap: cubic-bezier(0, 0.88, 0.04, 1);  /* text sliding up */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1); /* A to B: chart reveal */
+  /* SwiftUI springs (duration .5) sampled into linear(): snappy = bounce .15, bouncy = bounce .3. Geometry only. */
+  --spring-snappy: linear(0, 0.034, 0.116, 0.222, 0.337, 0.45, 0.554, 0.647, 0.727, 0.793, 0.847, 0.89, 0.924, 0.949, 0.968, 0.982, 0.992, 0.998, 1.002, 1.005, 1.006, 1.006, 1.006, 1.006, 1.005, 1.004, 1.004, 1.003, 1.002, 1.002, 1.001, 1.001, 1.001, 1, 1, 1, 1, 1, 1, 1, 1);
+  --spring-bouncy: linear(0, 0.043, 0.146, 0.28, 0.423, 0.561, 0.685, 0.79, 0.874, 0.938, 0.984, 1.015, 1.034, 1.043, 1.046, 1.044, 1.039, 1.033, 1.027, 1.02, 1.014, 1.01, 1.006, 1.003, 1.001, 0.999, 0.998, 0.998, 0.998, 0.998, 0.998, 0.998, 0.999, 0.999, 0.999, 1, 1, 1, 1, 1, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-instant: 0ms; --dur-quick: 0ms; --dur-base: 0ms; --dur-exit: 0ms; --dur-enter: 0ms; --dur-spring: 0ms; --stagger: 0ms; }
+}
+
+/* Dark (founder, 2026-12-04): black, not the landing page's green-black. The sidebar stays #000; the work area is
+   Linear's near-black #0f1011 with a few lighter neutral steps. The bright green fill keeps ink text on it. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink-1: #f7f8f8; --ink-2: #d0d6e0; --ink-3: #8a8f98; --ink-4: #62666d;
+    --canvas: #0f1011; --sidebar: #000000; --sunken: #0a0b0c; --fill: #1c1d20; --hover: #151618; --selected: #191a1c;
+    --line-1: #1f2023; --line-2: #2a2c30;
+    --ring: 0 0 0 1px #23252a, 0 1px 2px rgb(0 0 0 / .5);
+    --accent: #00fd74; --accent-hover: #00e468; --accent-ink: #3ccf7a; --accent-tint: #10291a; --on-accent: #08100c;
+    --risk-fill: #2e1510; --risk-ink: #ff8f78;
+    --caution-fill: #29210c; --caution-ink: #e9c77f;
+    --returned: #3ccf7a;
+    --chart-1: #e6e8eb; --chart-2: #2a2c30;
+    --float: 0 8px 24px -8px rgb(0 0 0 / .7), 0 0 0 1px #2a2c30;
+    --modal: 0 24px 48px -16px rgb(0 0 0 / .8), 0 0 0 1px #2a2c30;
+    --hue-clay: #e08a6c; --hue-clay-tint: #2e1c16; --hue-clay-ink: #f0b8a4; --hue-ochre: #d6a956; --hue-ochre-tint: #2c2412; --hue-ochre-ink: #ead08f;
+    --hue-slate: #8aa6c4; --hue-slate-tint: #18212b; --hue-slate-ink: #bfd0e2; --hue-plum: #b48ab4; --hue-plum-tint: #261b26; --hue-plum-ink: #dbbedb; --hue-green-tint: #12261b;
+    --side-bg: #000000; --hl-blend: lighten; --side-ink: #b9b9b9; --side-ink-hi: #ffffff; --side-ink-dim: #7c7c7c; --side-hover: #161616; --side-on: #222222; --side-mark: var(--accent); --sheet-edge: 0 0 0 1px #1a1b1e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ink-1: #f7f8f8; --ink-2: #d0d6e0; --ink-3: #8a8f98; --ink-4: #62666d;
+  --canvas: #0f1011; --sidebar: #000000; --sunken: #0a0b0c; --fill: #1c1d20; --hover: #151618; --selected: #191a1c;
+  --line-1: #1f2023; --line-2: #2a2c30;
+  --ring: 0 0 0 1px #23252a, 0 1px 2px rgb(0 0 0 / .5);
+  --accent: #00fd74; --accent-hover: #00e468; --accent-ink: #3ccf7a; --accent-tint: #10291a; --on-accent: #08100c;
+  --risk-fill: #2e1510; --risk-ink: #ff8f78;
+  --caution-fill: #29210c; --caution-ink: #e9c77f;
+  --returned: #3ccf7a;
+  --chart-1: #e6e8eb; --chart-2: #2a2c30;
+  --float: 0 8px 24px -8px rgb(0 0 0 / .7), 0 0 0 1px #2a2c30;
+  --modal: 0 24px 48px -16px rgb(0 0 0 / .8), 0 0 0 1px #2a2c30;
+  --hue-clay: #e08a6c; --hue-clay-tint: #2e1c16; --hue-clay-ink: #f0b8a4; --hue-ochre: #d6a956; --hue-ochre-tint: #2c2412; --hue-ochre-ink: #ead08f;
+    --hue-slate: #8aa6c4; --hue-slate-tint: #18212b; --hue-slate-ink: #bfd0e2; --hue-plum: #b48ab4; --hue-plum-tint: #261b26; --hue-plum-ink: #dbbedb; --hue-green-tint: #12261b;
+    --side-bg: #000000; --hl-blend: lighten; --side-ink: #b9b9b9; --side-ink-hi: #ffffff; --side-ink-dim: #7c7c7c; --side-hover: #161616; --side-on: #222222; --side-mark: var(--accent); --sheet-edge: 0 0 0 1px #1a1b1e;
+  color-scheme: dark;
+}
+
+/* ---------- Type utilities: font + tracking, always as a pair ---------- */
+.t-label   { font: var(--t-label);   letter-spacing: var(--tr-label); }
+.t-small   { font: var(--t-small);   letter-spacing: var(--tr-small); }
+.t-ui      { font: var(--t-ui);      letter-spacing: var(--tr-ui); }
+.t-body    { font: var(--t-body);    letter-spacing: var(--tr-body); }
+.t-heading { font: var(--t-heading); letter-spacing: var(--tr-heading); }
+.t-title   { font: var(--t-title);   letter-spacing: var(--tr-title); }
+.t-figure  { font: var(--t-figure);  letter-spacing: var(--tr-figure); font-variant-numeric: proportional-nums; }
+.t-figure .cents { font-size: var(--cents); vertical-align: var(--cents-raise); line-height: 0; }
+.t-mono    { font-family: var(--font-mono); font-weight: var(--w-regular); }
+.w-medium  { font-weight: var(--w-medium); }
+.num       { font-variant-numeric: tabular-nums; }
+.ink-1 { color: var(--ink-1); } .ink-2 { color: var(--ink-2); } .ink-3 { color: var(--ink-3); } .ink-4 { color: var(--ink-4); }
+
+/* ---------- Icon (components/Icon.tsx): 16, 1.5 stroke, currentColor, round caps ---------- */
+.i { width: var(--icon); height: var(--icon); flex: none; fill: none; stroke: currentColor; stroke-width: var(--icon-stroke);
+  stroke-linecap: round; stroke-linejoin: round; }
+.i * { vector-effect: non-scaling-stroke; }
+
+/* ---------- 1. Button: pill, 32, --t-ui 500, 0 14. Default (no kind) = secondary ---------- */
+.btn { height: var(--control); display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); flex: none;
+  padding: 0 14px; border: 0; border-radius: var(--r-pill); font: var(--t-ui); font-weight: var(--w-medium);
+  letter-spacing: var(--tr-ui); white-space: nowrap; cursor: pointer; text-decoration: none;
+  background: var(--fill); color: var(--ink-2);
+  transition: background var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out); }
+.btn:not(:disabled):is(:hover, .is-hover) { background: color-mix(in srgb, var(--fill), var(--ink-1) 5%); }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.primary:not(:disabled):is(:hover, .is-hover) { background: var(--accent-hover); }
+.btn:is(.ghost, .text, .icon) { background: transparent; color: var(--ink-3); }
+.btn:is(.ghost, .text, .icon):not(:disabled):is(:hover, .is-hover) { background: var(--fill); }
+.btn.danger { background: transparent; color: var(--risk-ink); border: 1px solid var(--risk-ink); }
+.btn.danger:not(:disabled):is(:hover, .is-hover) { background: var(--risk-fill); }
+.btn.icon { width: var(--control); padding: 0; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .4; cursor: default; }
+.btn.lg { height: var(--control-phone); padding: 0 var(--s-6); } /* phone full-width only */
+.btn .i { width: var(--icon); height: var(--icon); }
+
+/* ---------- 2. Chip: filters and pickers (evidence chips are span/a.chip, see base.css) ---------- */
+:is(button, label).chip { height: var(--control); display: inline-flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-3);
+  border: 1px solid var(--line-2); border-radius: var(--r-control); background: var(--canvas); color: var(--ink-2);
+  font: var(--t-ui); letter-spacing: var(--tr-ui); white-space: nowrap; cursor: pointer; }
+:is(button, label).chip:is(:hover, .is-hover) { background: var(--hover); }
+:is(button, label).chip .i { color: var(--ink-3); }
+:is(button, label).chip:is(.on, [aria-pressed="true"]) {
+  background: var(--accent-tint); border-color: var(--accent-tint); color: var(--accent-ink); }
+:is(button, label).chip:is(.on, [aria-pressed="true"]) .i { color: var(--accent-ink); }
+.chip .chip-caret { margin-right: calc(-1 * var(--s-1)); }
+
+/* ---------- 3. Tag: status, 20 tall, --t-small 500, plain text ---------- */
+.tag { height: 20px; display: inline-flex; align-items: center; padding: 0 6px; border-radius: var(--r-tag);
+  font: var(--t-small); font-weight: var(--w-medium); letter-spacing: var(--tr-small); white-space: nowrap;
+  background: var(--neutral-fill); color: var(--neutral-ink); }
+.tag.risk { background: var(--risk-fill); color: var(--risk-ink); }
+.tag.caution { background: var(--caution-fill); color: var(--caution-ink); }
+.tag.positive { background: var(--positive-fill); color: var(--positive-ink); }
+.status-line { display: inline-flex; align-items: center; gap: var(--s-2); font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
+
+/* ---------- 4. Tabs: pills, 32, --t-ui 500; selected = --fill + --ink-1 ---------- */
+.tabs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); }
+.tabs > :is(a, button) { height: var(--control); display: inline-flex; align-items: center; gap: 6px; padding: 0 14px;
+  border-radius: var(--r-pill); font: var(--t-ui); font-weight: var(--w-medium); letter-spacing: var(--tr-ui);
+  color: var(--ink-3); white-space: nowrap; transition: background var(--dur-instant) var(--ease-out); }
+.tabs > :is(a, button):is(:hover, .is-hover) { color: var(--ink-2); }
+.tabs > :is(.on, [aria-selected="true"], [aria-current="page"]) { background: var(--fill); color: var(--ink-1); }
+.tabs .ct { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* ---------- 5. Table: 36 header in --t-label, rows at --row-table (or .list 44 / .dense 36) ---------- */
+.table { width: 100%; border-collapse: collapse; font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); }
+.table :is(th, [role="columnheader"]) { height: 36px; padding: 0 var(--s-3); text-align: left; vertical-align: middle;
+  font: var(--t-label); letter-spacing: var(--tr-label); color: var(--ink-3); border-bottom: 1px solid var(--line-1); white-space: nowrap; }
+.table :is(td, [role="cell"]) { height: var(--row-table); padding: 0 var(--s-3); vertical-align: middle; border-bottom: 1px solid var(--line-1); }
+.table.list :is(td, [role="cell"]) { height: var(--row); }
+.table.dense :is(td, [role="cell"]) { height: var(--row-dense); }
+.table tbody tr:is(:hover, .is-hover), .table [role="row"]:is(:hover, .is-hover) { background: var(--hover); }
+.table :is(tr, [role="row"]):is([aria-selected="true"], .on) { background: var(--selected); }
+.table .r, .table .amt { text-align: right; font-variant-numeric: tabular-nums; }
+.table .muted { color: var(--ink-3); }
+
+/* ---------- 6. Card ---------- */
+.card { background: var(--canvas); border-radius: var(--r-card); box-shadow: var(--ring); padding: var(--s-6); }
+.card-title { font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1); }
+.card-label { font: var(--t-ui); font-weight: var(--w-medium); letter-spacing: var(--tr-ui); color: var(--ink-2); }
+
+/* ---------- 7. Field rows: <dl class="fields"><div><dt/><dd/></div>…</dl>, label 120, pitch --row ---------- */
+.fields > div { display: grid; grid-template-columns: var(--field-label) minmax(0, 1fr); align-items: center; column-gap: var(--s-3); min-height: var(--row); }
+.fields dt { font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-3); }
+.fields dd { font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); min-width: 0; }
+
+/* ---------- 8. Avatar: circle, 24 (rows) or 32 (.lg, headers), --fill, --ink-2 initials ---------- */
+.avatar { width: var(--control-xs); height: var(--control-xs); flex: none; display: inline-grid; place-items: center;
+  border-radius: var(--r-circle); background: var(--fill); color: var(--ink-2);
+  font: var(--t-label); font-weight: var(--w-medium); letter-spacing: 0; }
+.avatar.lg { width: var(--control); height: var(--control); }
+.avatar.tinted { background: var(--hue-tint); color: var(--hue-ink); }
+
+/* Hue: a class sets --hue / --hue-tint; .dot, .ink-hue, tinted avatars and the Home charts read them */
+.hue-clay  { --hue: var(--hue-clay);  --hue-tint: var(--hue-clay-tint);  --hue-ink: var(--hue-clay-ink); }
+.hue-ochre { --hue: var(--hue-ochre); --hue-tint: var(--hue-ochre-tint); --hue-ink: var(--hue-ochre-ink); }
+.hue-slate { --hue: var(--hue-slate); --hue-tint: var(--hue-slate-tint); --hue-ink: var(--hue-slate-ink); }
+.hue-plum  { --hue: var(--hue-plum);  --hue-tint: var(--hue-plum-tint);  --hue-ink: var(--hue-plum-ink); }
+.hue-green { --hue: var(--returned); --hue-tint: var(--hue-green-tint); --hue-ink: var(--returned); }
+.hue-risk  { --hue: var(--risk-ink); --hue-tint: var(--risk-fill);   --hue-ink: var(--risk-ink); }
+.dot { width: 8px; height: 8px; flex: none; display: inline-block; border-radius: var(--r-circle); background: var(--hue, var(--ink-4)); }
+.ink-hue { color: var(--hue); }
+.nm > .dot, .nm + .dot { margin-right: 8px; vertical-align: 1px; } /* a kind's dot before its name in a row */
+
+/* ---------- 11. Panel: drawer, payment side panel, docked Ask, menus ---------- */
+.panel { background: var(--canvas); border-radius: var(--r-card); box-shadow: var(--float); display: flex; flex-direction: column; min-height: 0; }
+/* Placement, one rule for every panel (drawer, payment panel, docked Ask): floats inset --s-2 from the right and bottom,
+   starting --s-2 below the band. Settings and the finding page have no band, so there it starts --s-2 from the window
+   top. Docked Ask keeps a grid column of its own (shell.css), so the page reflows beside it; other panels sit to its left. */
+.panel { position: fixed; z-index: 21; top: calc(var(--band) + var(--s-2)); right: var(--s-2); bottom: var(--s-2); }
+.app.chromeless .panel { top: var(--s-2); }
+.app.dock .panel:not(.panel-dock) { right: calc(var(--panel-w) + 2 * var(--s-2)); }
+.panel-head { height: var(--panel-head); flex: none; display: flex; align-items: center; gap: var(--s-1); padding: 0 var(--s-3) 0 var(--s-6);
+  border-bottom: 1px solid var(--line-1); }
+.panel-head .panel-title { flex: 1; min-width: 0; font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panel-body { padding: var(--s-6); overflow: auto; min-height: 0; }
+
+/* ---------- 12. Email: one draft object. Header is .fields, body --t-body, actions .btn ---------- */
+.email { background: var(--canvas); border-radius: var(--r-card); box-shadow: var(--ring); padding: var(--s-6); }
+.email .email-body { margin-top: var(--s-4); font: var(--t-body); letter-spacing: var(--tr-body); color: var(--ink-2); }
+.email .email-body p + p { margin-top: var(--s-3); }
+.email .email-acts { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-6); }
+
+/* ---------- Added by the orchestrator for the migrators (SYSTEM.md 2, status text, checkbox) ---------- */
+/* Source chip: the small record pill that ends an AI sentence. Not a filter chip. */
+.src { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: var(--r-tag); background: var(--fill);
+  color: var(--ink-2); font: 400 13px/20px var(--font); vertical-align: 1px; white-space: nowrap; text-decoration: none; }
+.src.mono, .src .mono { font: 400 12px/16px var(--font-mono); }
+/* Pressed state for an icon toggle (e.g. Group by track). */
+.btn.icon[aria-pressed="true"] { color: var(--ink-1); background: var(--fill); }
+a.src:hover { background: color-mix(in srgb, var(--fill), var(--ink-1) 5%); }
+/* Link: a text link that goes somewhere is --accent-ink everywhere (an action that stays is a ghost .btn). */
+.link { display: inline-flex; align-items: center; gap: var(--s-1); color: var(--accent-ink); white-space: nowrap; }
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Text in a status or money colour, for words that are not a tag. */
+.ink-risk { color: var(--risk-ink); }
+.ink-caution { color: var(--caution-ink); }
+.ink-returned { color: var(--returned); }
+/* Checkbox: 16 square, --r-tag, --line-2; checked is the accent. */
+.check { appearance: none; width: 16px; height: 16px; margin: 0; border: 1px solid var(--line-2); border-radius: var(--r-tag); background: var(--canvas); display: inline-grid; place-content: center; cursor: pointer; }
+.check:checked { background: var(--accent); border-color: var(--accent); }
+.check:checked::after { content: ""; width: 8px; height: 5px; border: 1.5px solid var(--on-accent); border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg); }
+.check:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Text input and textarea: 32 tall (textarea grows), --r-control, --line-2, --t-ui. */
+.input { height: var(--control); padding: 0 10px; border: 1px solid var(--line-2); border-radius: var(--r-control); background: var(--canvas);
+  color: var(--ink-2); font: 400 14px/20px var(--font); }
+textarea.input { height: auto; min-height: 80px; padding: 6px 10px; resize: vertical; }
+.input::placeholder { color: var(--ink-4); }
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+
+/* ---------- Legacy guards ----------
+   Screens not yet migrated already use some of these class names for their own things. Each guard below resets only
+   what the system rule would add (same specificity, so the screen's own rules still win). Delete a guard when its
+   screen moves onto the system. */
+
+/* State hooks for the style guide (#/system): show hover and focus without a pointer */
+.is-focus { box-shadow: var(--focus-ring); }
+
+/* ---------- Brand: the Reclaim mark and wordmark (landing page .hx-logo: display face, 650, -.045em) ---------- */
+.brand { display: inline-flex; align-items: center; gap: 7px; color: inherit; }
+.brand-mark { flex: none; overflow: visible; }
+.brand-word { font: 650 18px/1 var(--font-display); letter-spacing: -.045em; }

@@ -17,6 +17,8 @@ import { CountUp } from './CountUp'
 import { findingReference } from './findingText'
 import { formatCauseValue } from './amounts'
 import { CoverageNote } from './CoverageNote'
+import { DecidedRing, FlaggedShare, PaymentsChart } from './PaymentsChart'
+import { FlagTape, KindDonut, PaymentHeatmap } from './OverviewBento'
 
 interface DashboardProps {
   env: LedgerEnvironment
@@ -121,6 +123,11 @@ export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindin
     .sort((a, b) => b.event.at - a.event.at)
     .slice(0, 6)
 
+  const openFindings = all.filter(inPlay).map((o) => o.finding)
+  const paidTotal = env.records.reduce((sum, r) => sum + r.amountPaid, 0)
+  const byClass = (kind: 'recoverable' | 'review' | 'opportunity') => openFindings.filter((f) => f.class === kind).reduce((sum, f) => sum + f.dollarImpact, 0)
+  const decided = all.filter((o) => o.state.decision !== null && o.state.decision !== 'needs_info').length
+
   const shown = prefs.sections.filter((s) => s.visible).map((s) => s.id)
   const wide: OverviewSectionId[] = ['tasks', 'next', 'types', 'activity']
   const side: OverviewSectionId[] = ['pipeline', 'vendors']
@@ -196,7 +203,10 @@ export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindin
               <h2 id="ov-next">Up next</h2>
               <p>{all.length === 0 ? 'Nothing to review.' : undecided.length === 0 ? 'Every finding has a decision.' : `${undecided.length} ${plural(undecided.length, 'finding')} waiting on your decision, most worth your time first`}</p>
             </div>
-            <button type="button" className="wk-more" onClick={onSeeAllFindings}>All findings <ArrowRight aria-hidden="true" /></button>
+            <div className="wk-panelcard-tools">
+              {all.length ? <DecidedRing done={decided} total={all.length} /> : null}
+              <button type="button" className="wk-more" onClick={onSeeAllFindings}>All findings <ArrowRight aria-hidden="true" /></button>
+            </div>
           </div>
           {next.length ? (
             <div className="wk-queue">
@@ -310,7 +320,7 @@ export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindin
             </div>
             <button type="button" className="wk-more" onClick={() => onNavigate('reports')}>Report <ArrowRight aria-hidden="true" /></button>
           </div>
-          <div className="wk-panelcard-body wk-bars" data-columns="2">
+          <div className="wk-panelcard-body wk-bars" data-chart="main">
             {causes.slice(0, 6).map((cause) => (
               <button type="button" className="wk-bars-row" key={`${cause.type}-${cause.currency}`} data-amount={cause.value} onClick={() => onSearchFindings(cause.label)}>
                 <span><em>{cause.currency === 'USD' || cause.currency === 'Unknown' ? cause.label : `${cause.label} · ${cause.currency}`}</em></span>
@@ -438,6 +448,24 @@ export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindin
       </header>
 
       {totalsFirst ? sections.totals() : null}
+      <div className="wk-bento">
+      <section className="wk-panelcard wk-hero" aria-label="Payments out">
+        <PaymentsChart records={env.records} findings={openFindings} money={(value) => money(value)} onOpenCase={onOpenCase} />
+        <FlaggedShare
+          total={paidTotal}
+          money={(value) => money(value)}
+          parts={[
+            { kind: 'recoverable', label: 'Possible recovery', value: byClass('recoverable') },
+            { kind: 'review', label: 'Needs review', value: byClass('review') },
+            { kind: 'opportunity', label: 'Future savings', value: byClass('opportunity') },
+          ]}
+        />
+      </section>
+      <FlagTape findings={openFindings} visible={visible} money={(f) => moneyOf({ finding: f }, f.dollarImpact)} onOpenCase={onOpenCase} />
+      <KindDonut findings={openFindings} money={(value) => money(value)} />
+      <PaymentHeatmap records={env.records} findings={openFindings} money={(value) => money(value)} />
+      </div>
+
       {mainIds.length || sideIds.length ? (
         <div className="wk-ov-grid" data-single={!mainIds.length || !sideIds.length || undefined}>
           {mainIds.length ? <div className="wk-ov-col">{mainIds.map((id) => sections[id]())}</div> : null}

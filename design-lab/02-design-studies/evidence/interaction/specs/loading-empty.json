@@ -1,0 +1,58 @@
+{
+ "title": "Loading, generating and empty states",
+ "height": 360,
+ "panels": [
+  {
+   "img": "01-reference-library/mercury/15-transactions-loading-skeleton.jpg",
+   "box": [
+    280,
+    170,
+    1920,
+    820
+   ],
+   "title": "Mercury skeleton",
+   "notes": [
+    "Toolbar and headers real; only data is grey bars; thin progress line under toolbar"
+   ]
+  },
+  {
+   "img": "01-reference-library/rillet/16-flux-explanation-generating-loading.png",
+   "box": [
+    380,
+    690,
+    900,
+    840
+   ],
+   "title": "Rillet generating",
+   "notes": [
+    "Lavender row in the slot the text will fill"
+   ]
+  },
+  {
+   "img": "01-reference-library/mercury/31-payments-inbox-empty-state.jpg",
+   "box": [
+    480,
+    230,
+    1720,
+    900
+   ],
+   "title": "Mercury empty",
+   "notes": [
+    "Message over blurred ghost rows; says how to fill it"
+   ]
+  },
+  {
+   "img": "01-reference-library/linear/08-filter-applied-hidden-count.jpg",
+   "box": [
+    320,
+    180,
+    1400,
+    430
+   ],
+   "title": "Linear filtered",
+   "notes": [
+    "\"14 issues hidden by filters · Clear Filters\""
+   ]
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+/* Audits page: coverage matrix + fact tape bento, quiet audit rows. Color only in data. */
+html[data-surface='workspace'] .wk .au-bento { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr); gap: var(--gap); align-items: stretch; }
+@media (max-width: 1180px) { html[data-surface='workspace'] .wk .au-bento { grid-template-columns: minmax(0, 1fr); } }
+
+html[data-surface='workspace'] .wk :is(.au-matrix, .au-span) [data-kind='recoverable'] { --k: var(--accent-ink); }
+html[data-surface='workspace'] .wk :is(.au-matrix, .au-span) [data-kind='review'] { --k: var(--kind-review-dot); }
+html[data-surface='workspace'] .wk :is(.au-matrix, .au-span) [data-kind='security'] { --k: var(--kind-security); }
+html[data-surface='workspace'] .wk :is(.au-matrix, .au-span) [data-kind='opportunity'] { --k: var(--kind-prevent-dot); }
+
+/* Code badges: tinted by the kind of what the check found, outlined when clear, dashed when it could not run. */
+html[data-surface='workspace'] .wk .au-matrix b { justify-self: start; padding: 2px 6px; border-radius: 4px; font: 500 10px/1.4 var(--f-mono); color: var(--text-dim); box-shadow: inset 0 0 0 1px var(--line); }
+html[data-surface='workspace'] .wk .au-matrix b[data-kind] { background: color-mix(in srgb, var(--k) 22%, transparent); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 60%, transparent); }
+html[data-surface='workspace'] .wk .au-matrix b[data-off] { color: var(--text-muted); box-shadow: none; outline: 1px dashed var(--line); outline-offset: -1px; }
+
+html[data-surface='workspace'] .wk .au-readout { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--text-dim); font: 400 12px var(--f-mono); white-space: nowrap; }
+
+html[data-surface='workspace'] .wk .au-matrix-rows { margin: 0; padding: 0; list-style: none; }
+html[data-surface='workspace'] .wk .au-matrix-rows li { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(80px, 1.1fr) 96px; align-items: center; gap: 12px; min-height: 36px; margin: 0 -8px; padding: 0 8px; border-radius: var(--r-sm); transition: background-color var(--t-fast) ease; }
+html[data-surface='workspace'] .wk .au-matrix-rows li + li { box-shadow: inset 0 1px 0 var(--line-soft); }
+html[data-surface='workspace'] .wk .au-matrix-rows li[data-active] { background: var(--surface-hi); }
+html[data-surface='workspace'] .wk .au-matrix-label { overflow: hidden; color: var(--text-dim); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+html[data-surface='workspace'] .wk .au-matrix-cell { display: block; height: 8px; overflow: hidden; border-radius: 4px; background: var(--surface-hi); }
+html[data-surface='workspace'] .wk .au-matrix-cell[data-state='clear'] { height: 2px; background: var(--line); }
+html[data-surface='workspace'] .wk .au-matrix-cell[data-state='off'] { background: repeating-linear-gradient(135deg, var(--line-soft) 0 3px, transparent 3px 7px); box-shadow: inset 0 0 0 1px var(--line-soft); }
+html[data-surface='workspace'] .wk .au-matrix-cell i { display: block; height: 100%; border-radius: inherit; background: var(--k); transform-origin: left; animation: au-grow var(--t-slow) var(--ease-out) 120ms both; }
+html[data-surface='workspace'] .wk .au-matrix-status { color: var(--text-muted); font: 400 12px var(--f-mono); text-align: right; white-space: nowrap; }
+html[data-surface='workspace'] .wk .au-matrix-rows li:has([data-state='found']) .au-matrix-status { color: var(--text); }
+
+/* Ledger span: one calendar axis, month ticks, a dot per finding on its payment date. */
+html[data-surface='workspace'] .wk .au-span { margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--line); }
+html[data-surface='workspace'] .wk .au-span-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; color: var(--text-muted); font: 400 12px var(--f-mono); }
+html[data-surface='workspace'] .wk .au-span-head time { color: var(--text); }
+html[data-surface='workspace'] .wk .au-span-count { margin-left: auto; }
+html[data-surface='workspace'] .wk .au-span-axis { position: relative; height: 40px; margin: 12px 4px 0; }
+html[data-surface='workspace'] .wk .au-span-axis::before { content: ''; position: absolute; inset: 11px 0 auto; height: 2px; border-radius: 1px; background: var(--line); }
+html[data-surface='workspace'] .wk .au-span-tick { position: absolute; top: 4px; bottom: 0; padding: 20px 0 0 4px; border-left: 1px solid var(--line-soft); color: var(--text-muted); font: 400 10px var(--f-mono); white-space: nowrap; }
+html[data-surface='workspace'] .wk .au-span-axis i { position: absolute; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 1px var(--surface); transform: translateX(-50%); }
+
+/* Fact tape: the open audit printed as label / value lines. */
+html[data-surface='workspace'] .wk .au-tape dl { flex: 1; margin: 0; padding: 4px 0; }
+html[data-surface='workspace'] .wk .au-tape dl > div { display: grid; grid-template-columns: 80px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 40px; padding: 0 var(--pad); }
+html[data-surface='workspace'] .wk .au-tape dl > div + div { border-top: 1px dashed var(--line-soft); }
+html[data-surface='workspace'] .wk .au-tape dt { color: var(--text-muted); font: 400 11px var(--f-mono); }
+html[data-surface='workspace'] .wk .au-tape dd { margin: 0; overflow: hidden; color: var(--text); font: 400 12px var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Audit rows: mono figures, a tiny flagged-money bar, a quiet hover. */
+html[data-surface='workspace'] .wk .au-list :is(.wk-num, .au-mono, .wk-table-money) { font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+html[data-surface='workspace'] .wk .au-list tbody tr { transition: background-color var(--t-fast) ease; }
+html[data-surface='workspace'] .wk .au-list tbody tr:hover { background: color-mix(in srgb, var(--surface-hi) 70%, transparent); }
+html[data-surface='workspace'] .wk .au-flagbar { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--text-muted); font: 400 11px var(--f-mono); }
+html[data-surface='workspace'] .wk .au-flagbar > span:first-child { display: block; width: 64px; height: 4px; overflow: hidden; border-radius: 2px; background: var(--surface-hi); }
+html[data-surface='workspace'] .wk .au-flagbar i { display: block; height: 100%; border-radius: inherit; background: var(--kind-review-dot); transform-origin: left; animation: au-grow var(--t-slow) var(--ease-out) 120ms both; }
+
+@keyframes au-grow { from { transform: scaleX(0); } to { transform: none; } }
+@media (max-width: 640px) {
+  html[data-surface='workspace'] .wk .au-matrix-rows li { grid-template-columns: 44px minmax(0, 1fr) 88px; }
+  html[data-surface='workspace'] .wk .au-matrix-cell { display: none; }
+  html[data-surface='workspace'] .wk .au-matrix .wk-panelcard-head { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-surface='workspace'] .wk :is(.au-matrix-cell i, .au-flagbar i) { animation: none; }
+  html[data-surface='workspace'] .wk :is(.au-matrix-rows li, .au-list tbody tr) { transition: none; }
+}

@@ -1,0 +1,116 @@
+### measure_ramp30.py
+ramp30 card left edge y500 ['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#fbfbfb', '#ebebeb', '#f1f1f1', '#fdfdfd', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff']
+ramp30 top edge ['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#f5f5f5', '#e7e7e7', '#f5f5f5', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff']
+ramp30 card inside                       #ffffff noise 0.0
+ramp30 page                              #ffffff noise 0.0
+ramp30 chip Line1 bg                     #e3dedb noise 0.0
+ramp30 approve btn                       #1f7935 noise 0.0
+ramp30 reject border                     #fcebdf noise 18.2
+-- ramp30 title
+y 392-416 base 416 | tall 12.50css x 9.00css -> 17.2px @cap0.727 | dark 0.393 | ink #0f0f0f on #ffffff | x 536-899 (182.0css)
+-- ramp30 summary
+y 454-477 base 473 | tall 8.50css x 6.50css -> 11.7px @cap0.727 | dark 0.319 | ink #100f0e on #ffffff | x 534-1594 (530.5css)
+-- ramp30 chip text
+y 511-525 base 525 | tall 7.50css x 5.50css -> 10.3px @cap0.727 | dark 0.368 | ink #1e1a18 on #e7e2e1 | x 1377-1426 (25.0css)
+-- ramp30 checks link
+y 567-588 base 587 | tall 10.50css x 0.00css -> 14.4px @cap0.727 | dark 0.345 | ink #181818 on #ffffff | x 533-716 (92.0css)
+-- ramp30 H1 Staples
+y 55-117 base 104 | tall 23.50css x 18.50css -> 32.3px @cap0.727 | dark 0.366 | ink #121212 on #ffffff | x 507-791 (142.5css)
+### measure_verdicts.py
+ramp30 card left edge y500 ['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#fbfbfb', '#ebebeb', '#f1f1f1', '#fdfdfd', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff']
+ramp30 top edge ['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#f5f5f5', '#e7e7e7', '#f5f5f5', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff']
+ramp34 green fill                        #f7fff6 noise 0.0
+ramp34 yellow fill                       #fbffe0 noise 0.0
+ramp34 red fill                          #fbf6f4 noise 1.5
+ramp34 green edge ['#ffffff', '#fdfffc', '#f8fff7', '#f5fdf4', '#d2dbd1', '#9da99b', '#f3fff1', '#f6fff7', '#f7fff6', '#f7fff6', '#f7fff6', '#f7fff6']
+ramp34 yellow edge ['#ffffff', '#ffffff', '#fffffe', '#fffdf9', '#f7f3e9', '#9e9a88', '#f7f3db', '#fffcdf', '#fefedf', '#fbfadf', '#fefae1', '#fbfae5']
+ramp34 red edge ['#fefaff', '#fdfbff', '#f9ffff', '#fafefb', '#eee8da', '#a98b73', '#f4e6da', '#faf5f8', '#faf8f4', '#fafaee', '#fafaee', '#fbf8f2']
+-- ramp34 green title
+y 245-259 base 256 | tall 6.00css x 4.50css -> 8.3px @cap0.727 | dark 0.512 | ink #516e4e on #f7fff6 | x 65-247 (91.5css)
+-- ramp34 yellow title
+y 237-251 base 248 | tall 6.00css x 4.50css -> 8.3px @cap0.727 | dark 0.511 | ink #7c704a on #fbffe0 | x 686-800 (57.5css)
+-- ramp34 red title
+y 246-260 base 257 | tall 6.00css x 4.50css -> 8.3px @cap0.727 | dark 0.527 | ink #945735 on #f9f5f5 | x 1276-1466 (95.5css)
+-- ramp34 bullet green
+y 273-284 base 282 | tall 5.00css x 3.50css -> 6.9px @cap0.727 | dark 0.414 | ink #7d917b on #f6fdf7 | x 81-556 (238.0css)
+lin28 page                               #101011 noise 0.0
+lin28 card                               #17181a noise 0.0
+lin28 card left edge ['#101011', '#101011', '#101011', '#101011', '#101011', '#2b2d34', '#2b2d34', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a']
+-- lin28 label Suggestions
+y 300-325 base 319 | tall 9.00css x 7.50css -> 12.4px @cap0.727 | dark 0.390 | ink #9a9b9e on #17181a | x 71-223 (76.5css)
+-- lin28 value Slack
+y 301-319 base 319 | tall 9.50css x 7.50css -> 13.1px @cap0.727 | dark 0.382 | ink #9d9fa3 on #17181a | x 433-498 (33.0css)
+-- lin28 heading
+y 230-255 base 249 | tall 9.50css x 7.00css -> 13.1px @cap0.727 | dark 0.351 | ink #dddee2 on #17181a | x 119-348 (115.0css)
+lin28 dashed chip top y287 ['#404553', '#22262d', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a', '#17181a']
+-- lin28 value FEA
+y 362-387 base 381 | tall 9.50css x 7.50css -> 13.1px @cap0.727 | dark 0.315 | ink #ffffff on #17181a | x 311-1224 (457.0css)
+lin29 popover bg                         #1e1e22 noise 0.4
+-- lin29 why title
+y 501-526 base 520 | tall 9.50css x 7.50css -> 13.1px @cap0.727 | dark 0.393 | ink #e5e6ea on #1d1e21 | x 360-784 (212.5css)
+-- lin29 reason bullet
+y 560-586 base 580 | tall 10.50css x 8.00css -> 14.4px @cap0.727 | dark 0.353 | ink #9d9fa3 on #1d1e21 | x 391-911 (260.5css)
+lin29 accept btn                         #2b2f38 noise 0.0
+-- lin29 accept label
+y 951-976 base 970 | tall 9.00css x 7.50css -> 12.4px @cap0.727 | dark 0.402 | ink #e5e6ea on #2b2f38 | x 551-784 (117.0css)
+cur14 card bg                            #f3f3f3 noise 0.0
+cur14 diff bg                            #e3eee9 noise 0.0
+cur14 btn bg                             #f2f2f2 noise 0.5
+cur14 card left edge ['#f8f8f8', '#f8f8f8', '#f5f5f5', '#f5f5f5', '#f4f4f4', '#f4f4f4', '#ececec', '#e3e3e3', '#e7e7e7', '#f1f1f1', '#f4f4f4', '#f5f5f5', '#f4f4f4', '#f4f4f4', '#f4f4f4', '#f4f4f4', '#f3f3f3', '#f3f3f3', '#f3f3f3', '#f3f3f3', '#f3f3f3', '#f3f3f3']
+-- cur14 title
+y 917-943 base 938 | tall 11.00css x 8.00css -> 15.1px @cap0.727 | dark 0.377 | ink #222222 on #f3f3f3 | x 339-1361 (511.5css)
+-- cur14 body
+y 973-1002 base 996 | tall 11.00css x 8.00css -> 15.1px @cap0.727 | dark 0.322 | ink #222222 on #f3f3f3 | x 339-2832 (1247.0css)
+-- cur14 btn label
+y 1173-1193 base 1192 | tall 9.50css x 7.00css -> 13.1px @cap0.727 | dark 0.316 | ink #242525 on #f3f3f3 | x 360-488 (64.5css)
+### measure_marks.py
+ramp30 card left edge y500 ['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#fbfbfb', '#ebebeb', '#f1f1f1', '#fdfdfd', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff']
+ramp30 top edge ['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#f5f5f5', '#e7e7e7', '#f5f5f5', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff']
+ril15 AIDraft chip bg                    #e4d6f5 noise 3.7
+-- ril15 AIDraft label
+y 539-545 base 545 | tall 7.00css x 5.00css -> 9.6px @cap0.727 | dark 0.364 | ink #4e3d60 on #e7d7f6 | x 420-453 (34.0css)
+-- ril15 High confidence
+y 538-548 base 545 | tall 8.00css x 6.00css -> 11.0px @cap0.727 | dark 0.370 | ink #959595 on #ffffff | x 794-881 (88.0css)
+-- ril15 explanation
+y 606-616 base 613 | tall 8.00css x 6.00css -> 11.0px @cap0.727 | dark 0.238 | ink #514f53 on #fffeff | x 416-835 (420.0css)
+ril15 approve                            #200156 noise 0.2
+ril15 regen bg                           #e5e4ed noise 0.0
+ril15 textbox edge ['#fffdff', '#f8f8f8', '#e0e0e0', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff']
+ril16 generating fill                    #e6d8f5 noise 0.5
+ril16 generating edge ['#ffffff', '#ffffff', '#fffeff', '#fffeff', '#f5edff', '#aea6c4', '#e2d8f8', '#e5dbfb', '#e4daf4', '#e3d9f3', '#e4d8f0', '#e4d8f0']
+-- ril16 generating text
+y 800-810 base 807 | tall 8.00css x 6.00css -> 11.0px @cap0.727 | dark 0.328 | ink #6b5980 on #e8d7f5 | x 434-574 (141.0css)
+ril14 AI Draft status bg                 #e2d9f3 noise 0.5
+ril14 Draft status bg                    #f4f3fb noise 0.3
+ril14 Needs attention bg                 #fadfe5 noise 1.3
+ril14 Generate-all btn bg                #e1d3f7 noise 10.6
+ppx05 pill bg                            #ece9e4 noise 3.1
+-- ppx05 pill text
+y 562-570 base 570 | tall 7.09css x 5.51css -> 9.7px @cap0.727 | dark 0.286 | ink #403d38 on #ebe8e3 | x 703-807 (82.7css)
+-- ppx05 body line
+y 525-542 base 539 | tall 11.02css x 8.66css -> 15.2px @cap0.727 | dark 0.300 | ink #0f0e0b on #f9f8f6 | x 456-1249 (625.2css)
+ppx05 canvas                             #f9f8f6 noise 0.0
+merc01 AI chip edge ['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#eeeff1', '#ebecee', '#feffff', '#fafbfd', '#fcfdff', '#fafbfd', '#fcfdff', '#fbfcfe']
+merc01 AI chip inside                    #fbfcfe noise 0.0
+merc01 empty select inside               #fbfcfe noise 0.0
+-- merc01 Content
+y 468-480 base 480 | tall 9.00css x 7.50css -> 12.4px @cap0.727 | dark 0.343 | ink #37383c on #fbfcfe | x 1553-1621 (51.8css)
+-- merc01 sparkle
+y 467-482 base 482 | tall 12.00css x 0.00css -> 16.5px @cap0.727 | dark 0.290 | ink #2f3034 on #fbfcfe | x 1524-1540 (12.8css)
+-- merc25 trend title
+y 483-500 base 496 | tall 10.50css x 7.50css -> 14.4px @cap0.727 | dark 0.374 | ink #030307 on #ffffff | x 339-543 (153.8css)
+-- merc25 trend body
+y 544-561 base 557 | tall 9.75css x 7.50css -> 13.4px @cap0.727 | dark 0.280 | ink #434448 on #ffffff | x 338-771 (325.6css)
+merc25 entity chip bg                    #dadbdf noise 45.9
+-- merc25 disclaimer
+y 1038-1051 base 1048 | tall 8.25css x 6.00css -> 11.4px @cap0.727 | dark 0.306 | ink #6f6e72 on #ffffff | x 311-681 (278.3css)
+glean10 page                             #191919 noise 0.0
+glean10 card                             #191919 noise 0.0
+glean10 send btn                         #ffffff noise 0.0
+glean10 always allow                     #292929 noise 0.0
+-- glean10 action title
+y 663-678 base 675 | tall 6.00css x 5.00css -> 8.3px @cap0.727 | dark 0.366 | ink #f2f2f2 on #191919 | x 456-904 (224.5css)
+-- glean10 caption
+y 364-376 base 373 | tall 5.00css x 3.50css -> 6.9px @cap0.727 | dark 0.399 | ink #838383 on #191919 | x 380-670 (145.5css)
+### v2_approval_fold.cjs (390x844 viewport)
+[["Approve and send",847,50],["Reject",907,46],["Comment",907,46]] docH 1000

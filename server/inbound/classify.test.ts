@@ -100,6 +100,12 @@ describe('classification rules', () => {
     const input = vendorUpdateFor(r, { messageId: 'm', receivedAt: ctx.receivedAt, origin: 'inbound' })!
     expect(input).toMatchObject({ status: 'promised', amount: 6800 })
   })
+  it('drops a promised date before the reply so the update stays approvable', () => {
+    const r = { ...one('We will refund $6,800.00 next week.'), expectedDate: '2020-01-15' }
+    const input = vendorUpdateFor(r, { messageId: 'm', receivedAt: ctx.receivedAt, origin: 'ai' })!
+    expect(input.status).toBe('promised')
+    expect(input.expectedAt).toBeUndefined()
+  })
   it('does not read a negated or conditional promise as a promise', () => {
     expect(one("We won't refund this.").status).not.toBe('promised')
     expect(one('If the audit confirms it, we will issue a credit.').flags).toContain('conditional_commitment')

@@ -1,0 +1,65 @@
+1 approvals status cell: Ready to request
+waiting 2 days
+1 detail Status row: Status
+Ready to request
+waiting 2 days
+1 recoveries harbor row: HD-20931
+Harbor Dairy Co.
+Waiting on Marco · 2 days
+Ready to request
+$3,600.00
+MR
+Nov 25
+1 recovery page latest-update tag: Ready to request
+3 finding page: window bottom minus pane bottoms: [0,0]
+4 Progress "Returned" colour: rgb(29, 112, 72)
+5 payments split: clipped text: []
+5 payments split p2: clipped text: []
+6 vendors: clipped text: []
+7 drawer placement: {"top":72,"right":8,"bottom":8,"w":400}
+7 payment panel placement: {"top":72,"right":8,"bottom":8,"w":560}
+7 Ask panel placement: {"top":72,"right":8,"bottom":8,"w":360}
+7 Ask panel: page reflows (main right edge vs panel left): [1136,1144]
+7 Ask panel on Settings (no band): {"top":8,"right":8,"bottom":8,"w":360}
+8 flat money text nodes on #/home: []
+8 flat money text nodes on #/findings: []
+8 flat money text nodes on #/findings?open=f-pp-dup: []
+8 flat money text nodes on #/findings/f-sc-unusual: []
+8 flat money text nodes on #/payments: []
+8 flat money text nodes on #/payments?open=18-4410-2291: []
+8 flat money text nodes on #/vendors: []
+8 flat money text nodes on #/vendors/sierra: []
+8 flat money text nodes on #/vendors/sierra?tab=spend: []
+8 flat money text nodes on #/insights: []
+8 flat money text nodes on #/ask?t=q-duplicates: []
+8 flat money text nodes on #/ask?t=q-sierra-november: []
+8 flat money text nodes on #/recoveries: []
+8 flat money text nodes on #/recoveries/r-harbor: []
+8 flat money text nodes on #/approvals: []
+8 flat money text nodes on #/approvals?id=a-harbor: []
+8 flat money text nodes on #/settings: []
+8 palette amounts drawn with .amt: 7
+9 Import payments drawings identical on Home/Findings/Payments: true
+10 vendor page "View all"/"Spend chart" colour: rgb(79, 91, 179)
+10 "Open recovery" colour: rgb(79, 91, 179)
+11 finding page verdict is a tag: 1
+21 source chips on finding page (classes): ["src mono","src"]
+12 favicon slots: 0
+13 bayview axis labels: ["Nov 27"]
+14 tab vs band counts: ["With vendor\n2","With vendor\n2"]
+16 primaries on Ask page: 1
+17 chevron x vs content x: [413,317]
+18 decided column header: Decision
+19 title #/findings: [240,88]
+19 title #/vendors: [240,88]
+19 title #/insights: [240,88]
+19 title #/payments: [240,88]
+19 title #/approvals: [240,88]
+20 latest-update avatars: doc icon
+22 toolbar height with Ask docked: 32
+22 clipped cells with Ask docked: []
+23 spend reading border: 0px top / dashed left, bg rgba(0, 0, 0, 0)
+23 payment panel boxes inside: ["table dense rec-mini border 0px shadow false"]
+24 To review line: ["4 findings",true]
+26 record column rule bottom vs page bottom (scrolled to end): 0
+28 verdict tones: ["Can't tell:caution","Holds up:positive","Doubtful:risk"]

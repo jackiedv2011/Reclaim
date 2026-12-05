@@ -74,6 +74,8 @@ export function buildDraftRequest(
 }
 
 export class DraftUnavailableError extends Error {}
+/** AI is off for the account, or this request has no consent yet: show the "Before AI runs" panel. */
+export class DraftNeedsConsentError extends Error {}
 
 /** Ask the server to draft the letter. The server holds the API key; the browser never sees it. */
 export async function requestAiDraft(request: DraftRequest, fetchImpl: typeof fetch = fetch): Promise<DraftResponse> {
@@ -86,7 +88,9 @@ export async function requestAiDraft(request: DraftRequest, fetchImpl: typeof fe
   if (response.status === 503) throw new DraftUnavailableError('AI drafting is not configured on this server.')
   if (!response.ok) {
     // 402/429/502 carry a message written for the reviewer; anything else stays generic.
-    const detail = (await response.json().catch(() => null)) as { message?: unknown } | null
+    const detail = (await response.json().catch(() => null)) as { message?: unknown; code?: unknown } | null
+    if (detail?.code === 'ai_off' || detail?.code === 'ai_consent_required') throw new DraftNeedsConsentError(String(detail.message ?? ''))
+    if (response.status === 409 && typeof detail?.message === 'string') throw new DraftUnavailableError(detail.message)
     if ([402, 429, 502].includes(response.status) && typeof detail?.message === 'string') throw new DraftUnavailableError(detail.message)
     throw new Error(`Drafting failed (${response.status}).`)
   }

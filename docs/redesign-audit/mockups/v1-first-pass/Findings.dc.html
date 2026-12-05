@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reclaim Findings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#171717}a:hover{color:#00803a}
+.t{width:100%;min-width:760px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.t th{text-align:left;font-weight:500;color:#737373;font-size:12px;padding:0 12px;height:32px;border-bottom:1px solid rgba(23,23,23,.1);white-space:nowrap}
+.t td{padding:0 12px;height:40px;border-bottom:1px solid rgba(23,23,23,.06);white-space:nowrap}
+.t .r{text-align:right}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 1000px; background: #fafafa; color: #171717; font-family: Geist, Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.45">
+
+<nav aria-label="Main" style="flex: 1 1 232px; box-sizing: border-box; background: #ffffff; border-right: 1px solid rgba(23,23,23,.1); padding: 16px 12px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 4px 8px"><span style="width: 18px; height: 18px; border-radius: 5px; background: #00fd74; display: inline-block"></span><span style="font-weight: 600; font-size: 15px; letter-spacing: -0.01em">Reclaim</span></div>
+<button type="button" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px 10px; border: 1px solid rgba(23,23,23,.1); border-radius: 8px; background: #ffffff; font: inherit; font-size: 13px; color: #171717; cursor: pointer"><span style="display: flex; flex-direction: column; align-items: flex-start"><span style="font-weight: 500">Copper Kettle Café</span><span style="font-size: 12px; color: #737373">Growth plan</span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+<div style="display: flex; flex-direction: column; gap: 2px; font-size: 13px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; color: #525252; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Home</a>
+<a href="#" aria-current="page" style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; background: #f0f0f1; color: #171717; font-weight: 500; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span style="flex: 1">Findings</span><span style="font-size: 12px; color: #737373; font-weight: 400">9</span></a>
+<a href="Recovery.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; color: #525252; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Recoveries</a>
+<a href="Approval.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; color: #525252; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11 3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span style="flex: 1">Approvals</span><span style="font-size: 12px; color: #737373">1</span></a>
+<a href="Vendor.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; color: #525252; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1"/></svg>Vendors</a>
+<a href="#" style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; color: #525252; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Payments</a>
+<a href="#" style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; color: #525252; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</a>
+</div>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 8px 10px; font-size: 13px"><span style="width: 24px; height: 24px; border-radius: 50%; background: #f0f0f1; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500">D</span><span style="display: flex; flex-direction: column"><span style="font-weight: 500">Dana</span><span style="font-size: 12px; color: #737373">Bookkeeper</span></span></div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<section aria-label="Findings list" style="flex: 999 1 480px; min-width: 0; box-sizing: border-box; padding: 20px 24px 40px 32px; display: flex; flex-direction: column; gap: 16px; position: relative">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+<h1 style="margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.01em">Findings</h1>
+<span style="font-size: 12px; color: #737373">From November's QuickBooks import · Nov 1 – Nov 27</span>
+</div>
+
+<div role="tablist" aria-label="Status" style="display: flex; flex-wrap: wrap; gap: 20px; border-bottom: 1px solid rgba(23,23,23,.1); font-size: 13px">
+<button type="button" role="tab" aria-selected="true" style="padding: 8px 0; border: 0; border-bottom: 2px solid #171717; margin-bottom: -1px; background: none; font: inherit; font-weight: 500; color: #171717; cursor: pointer">Needs review <span style="color: #737373; font-weight: 400">9</span></button>
+<button type="button" role="tab" aria-selected="false" style="padding: 8px 0; border: 0; background: none; font: inherit; color: #525252; cursor: pointer">Needs info <span style="color: #737373">0</span></button>
+<button type="button" role="tab" aria-selected="false" style="padding: 8px 0; border: 0; background: none; font: inherit; color: #525252; cursor: pointer">Ready to request <span style="color: #737373">2</span></button>
+<button type="button" role="tab" aria-selected="false" style="padding: 8px 0; border: 0; background: none; font: inherit; color: #525252; cursor: pointer">Dismissed <span style="color: #737373">14</span></button>
+<button type="button" role="tab" aria-selected="false" style="padding: 8px 0; border: 0; background: none; font: inherit; color: #525252; cursor: pointer">All</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px">
+<button type="button" style="height: 30px; padding: 0 10px; border: 1px solid rgba(23,23,23,.1); border-radius: 8px; background: #ffffff; font: inherit; font-size: 13px; color: #171717; cursor: pointer">Check: All</button>
+<button type="button" style="height: 30px; padding: 0 10px; border: 1px solid rgba(23,23,23,.1); border-radius: 8px; background: #ffffff; font: inherit; font-size: 13px; color: #171717; cursor: pointer">Track: All</button>
+<button type="button" style="height: 30px; padding: 0 10px; border: 1px solid rgba(23,23,23,.1); border-radius: 8px; background: #ffffff; font: inherit; font-size: 13px; color: #171717; cursor: pointer">Vendor</button>
+<button type="button" style="height: 30px; padding: 0 10px; border: 1px solid rgba(23,23,23,.1); border-radius: 8px; background: #ffffff; font: inherit; font-size: 13px; color: #171717; cursor: pointer">Amount</button>
+<span style="flex: 1"></span>
+<span style="align-self: center; font-size: 12px; color: #737373">Triage mode · confirming moves to the next</span>
+</div>
+
+<div style="overflow-x: auto; background: #ffffff; border: 1px solid rgba(23,23,23,.1); border-radius: 10px">
+<table class="t">
+<thead><tr><th>Check</th><th>Vendor</th><th class="r">Amount</th><th>Paid</th><th>Proof</th><th>Track</th></tr></thead>
+<tbody>
+<tr style="background: #f4f4f5; box-shadow: inset 2px 0 0 #171717"><td style="font-weight: 500">Duplicate payment</td><td>Pacific Produce Co.</td><td class="r" style="font-weight: 500">$2,180.00</td><td style="color: #525252">Nov 6, Nov 13</td><td style="color: #525252">Quick check · 2 of 3</td><td>Recoverable</td></tr>
+<tr><td>Possible duplicate</td><td>Northwind Linen Service</td><td class="r">$1,240.00</td><td style="color: #525252">Nov 4, Nov 18</td><td style="color: #525252">Standard · 3 of 5</td><td>Recoverable</td></tr>
+<tr><td>Discount not taken</td><td>Pacific Produce Co.</td><td class="r">$43.60</td><td style="color: #525252">Nov 9</td><td style="color: #525252">Quick check · 3 of 3</td><td>Recoverable</td></tr>
+<tr><td>Discount not taken</td><td>Sierra Coffee Supply</td><td class="r">$38.40</td><td style="color: #525252">Nov 12</td><td style="color: #525252">Quick check · 3 of 3</td><td>Recoverable</td></tr>
+<tr><td style="display: flex; align-items: center; gap: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#b3261e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h0"/></svg>Bank details changed</td><td>Golden State Packaging</td><td class="r">$2,315.00</td><td style="color: #525252">Nov 20</td><td style="color: #525252">Full · 0 of 6</td><td style="color: #b3261e">Risk</td></tr>
+<tr><td>Unusual amount</td><td>Sierra Coffee Supply</td><td class="r">$9,950.00</td><td style="color: #525252">Nov 21</td><td style="color: #525252">Full · 1 of 6</td><td style="color: #b3261e">Risk</td></tr>
+<tr><td>Invoice number shared by two vendors</td><td>Valley Fresh Eggs</td><td class="r">$388.00</td><td style="color: #525252">Nov 15</td><td style="color: #525252">Standard · 2 of 5</td><td style="color: #b3261e">Risk</td></tr>
+<tr><td>Discount window missed</td><td>Harbor Dairy Co.</td><td class="r">$72.00</td><td style="color: #525252">Nov 19</td><td style="color: #737373">None needed</td><td>Prevention</td></tr>
+<tr><td>Discount window missed</td><td>Northwind Linen Service</td><td class="r">$24.80</td><td style="color: #525252">Nov 22</td><td style="color: #737373">None needed</td><td>Prevention</td></tr>
+</tbody>
+</table>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 10px 12px; font-size: 12px; color: #525252; font-variant-numeric: tabular-nums; border-top: 1px solid rgba(23,23,23,.1)">
+<span>Recoverable <span style="color: #171717; font-weight: 500">$3,502.00</span></span>
+<span>Payments to verify <span style="color: #171717; font-weight: 500">$12,653.00</span></span>
+<span>Prevention <span style="color: #171717; font-weight: 500">$96.80</span></span>
+</div>
+</div>
+
+<div role="status" style="align-self: center; display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 10px; background: #171717; color: #ffffff; font-size: 13px; box-shadow: 0 12px 32px -8px rgb(0 0 0 / .3)">
+<span>Bayview Equipment Rental confirmed. Moved to Ready to request.</span>
+<button type="button" style="border: 0; background: none; padding: 0; font: inherit; font-weight: 500; color: #00fd74; cursor: pointer">Undo</button>
+</div>
+</section>
+
+<aside aria-label="Finding details" style="flex: 1 1 420px; min-width: 0; box-sizing: border-box; background: #ffffff; border-left: 1px solid rgba(23,23,23,.1); box-shadow: -12px 0 32px -16px rgb(0 0 0 / .14); padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: #737373">
+<span>1 of 9</span>
+<span style="display: flex; gap: 4px">
+<button type="button" aria-label="Previous finding" style="width: 28px; height: 28px; border: 1px solid rgba(23,23,23,.1); border-radius: 6px; background: #ffffff; color: #171717; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+<button type="button" aria-label="Next finding" style="width: 28px; height: 28px; border: 1px solid rgba(23,23,23,.1); border-radius: 6px; background: #ffffff; color: #171717; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+<button type="button" aria-label="Expand to full page" style="width: 28px; height: 28px; border: 1px solid rgba(23,23,23,.1); border-radius: 6px; background: #ffffff; color: #171717; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+<button type="button" aria-label="Close" style="width: 28px; height: 28px; border: 1px solid rgba(23,23,23,.1); border-radius: 6px; background: #ffffff; color: #171717; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #9a5800; display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 50%; background: #f59e0b"></span>Needs review · Recoverable</span>
+<h2 style="margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.01em">Duplicate payment</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px"><a href="Vendor.dc.html" style="font-size: 14px">Pacific Produce Co.</a><span style="font-size: 28px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-left: auto">$2,180.00</span></div>
+<p style="margin: 0; font-size: 13px; color: #525252">Bill INV-88213 was paid twice, a week apart.</p>
+</div>
+
+<div style="border: 1px solid rgba(23,23,23,.1); border-radius: 8px; overflow: hidden; font-size: 13px; font-variant-numeric: tabular-nums">
+<div style="display: grid; grid-template-columns: 88px minmax(0, 1fr) minmax(0, 1fr); background: #f8f8f9; color: #737373; font-size: 12px"><span style="padding: 6px 10px"></span><span style="padding: 6px 10px">Payment 1</span><span style="padding: 6px 10px">Payment 2</span></div>
+<div style="display: grid; grid-template-columns: 88px minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid rgba(23,23,23,.06)"><span style="padding: 7px 10px; color: #737373">Paid</span><span style="padding: 7px 10px">Nov 6</span><span style="padding: 7px 10px">Nov 13</span></div>
+<div style="display: grid; grid-template-columns: 88px minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid rgba(23,23,23,.06)"><span style="padding: 7px 10px; color: #737373">Amount</span><span style="padding: 7px 10px; background: #e3ffde">$2,180.00</span><span style="padding: 7px 10px; background: #e3ffde">$2,180.00</span></div>
+<div style="display: grid; grid-template-columns: 88px minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid rgba(23,23,23,.06)"><span style="padding: 7px 10px; color: #737373">Bill</span><span style="padding: 7px 10px; background: #e3ffde">INV-88213</span><span style="padding: 7px 10px; background: #e3ffde">INV-88213</span></div>
+<div style="display: grid; grid-template-columns: 88px minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid rgba(23,23,23,.06)"><span style="padding: 7px 10px; color: #737373">Method</span><span style="padding: 7px 10px">ACH · ref 40021</span><span style="padding: 7px 10px">Check 1047</span></div>
+</div>
+
+<section aria-labelledby="proof-h" style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h3 id="proof-h" style="margin: 0; font-size: 14px; font-weight: 500">Quick check</h3><span style="font-size: 12px; color: #737373">2 of 3 confirmed</span></div>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; cursor: pointer"><input id="pf-cleared" type="checkbox" checked style="margin: 2px 0 0; width: 16px; height: 16px; accent-color: #171717"><span style="display: flex; flex-direction: column"><span>Both payments cleared the bank</span><span style="font-size: 12px; color: #737373">From your data: cleared Nov 7 and Nov 14</span></span></label>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; cursor: pointer"><input id="pf-refund" type="checkbox" checked style="margin: 2px 0 0; width: 16px; height: 16px; accent-color: #171717"><span style="display: flex; flex-direction: column"><span>No refund or credit from Pacific Produce since</span><span style="font-size: 12px; color: #737373">From your data: no credit memos after Nov 13</span></span></label>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; cursor: pointer"><input id="pf-parts" type="checkbox" style="margin: 2px 0 0; width: 16px; height: 16px; accent-color: #171717"><span style="display: flex; flex-direction: column"><span>This was not one bill paid in two parts</span><span style="font-size: 12px; color: #737373">The bill total is $2,180.00. Check the bill if unsure.</span></span></label>
+</section>
+
+<section aria-labelledby="sl-h" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid rgba(23,23,23,.1); border-radius: 8px; background: #f8f8f9">
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 11px; font-weight: 600; padding: 1px 5px; border-radius: 4px; background: #171717; color: #ffffff">AI</span><h3 id="sl-h" style="margin: 0; font-size: 13px; font-weight: 500">Second look: looks like a real duplicate</h3></div>
+<ul style="margin: 0; padding-left: 18px; font-size: 13px; color: #525252; display: flex; flex-direction: column; gap: 2px">
+<li>Same bill number and amount on both payments</li>
+<li>Pacific Produce has never billed you twice for one invoice before</li>
+<li>No partial-payment pattern for this vendor</li>
+</ul>
+<a href="#" style="font-size: 12px">Sources: 2 payments, 1 bill, 38 earlier bills</a>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto">
+<button type="button" style="flex: 1 1 140px; height: 38px; border: 0; border-radius: 8px; background: #00fd74; font: inherit; font-size: 13px; font-weight: 500; color: #000000; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px">Confirm <kbd style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; padding: 0 5px; border-radius: 4px; background: rgb(0 0 0 / .1)">C</kbd></button>
+<button type="button" style="flex: 1 1 100px; height: 38px; border: 1px solid rgba(23,23,23,.1); border-radius: 8px; background: #ffffff; font: inherit; font-size: 13px; font-weight: 500; color: #171717; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px">Needs info <kbd style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; padding: 0 5px; border-radius: 4px; background: #f0f0f1">I</kbd></button>
+<button type="button" style="flex: 1 1 100px; height: 38px; border: 1px solid rgba(23,23,23,.1); border-radius: 8px; background: #ffffff; font: inherit; font-size: 13px; font-weight: 500; color: #171717; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px">Dismiss <kbd style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; padding: 0 5px; border-radius: 4px; background: #f0f0f1">D</kbd></button>
+</div>
+<p style="margin: -8px 0 0; font-size: 12px; color: #737373">Confirm needs all three checks. Press ? for shortcuts, ↑ ↓ to move between findings.</p>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

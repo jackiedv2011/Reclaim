@@ -1,0 +1,291 @@
+// #/home, copied from Mercury 24 then 48. 24: welcome title and action pills; the two 424 cards (balance chart card →
+// Sierra's monthly payments from Insights; Accounts card → vendors with open findings, its gradient "Automate transfers"
+// footer carrying the one prepared finding); the Bill Pay / Invoicing cards → November's D2 figures and leaks.
+// 48: the "Money movement" pair (Returned in the green "Money in" slot, Outstanding in "Money out", never summed, each
+// with its three-month mini bars) and the chip-filtered Transactions table → what is waiting on whom.
+import { useState, type ReactNode } from 'react';
+import { Icon } from '../components/Icon';
+import { AreaChart, MiniBars } from '../v4/shell/HomeCharts';
+import { creep } from '../data/insights-extra';
+import { Amount, Button, CountAmount, Monogram, WithAmounts, vendorHue, type Hue, LEAK_HUE } from '../components/primitives';
+import { VerdictWord } from '../components/VerdictWord';
+import { RECOVERING, describeTypes, figureFindings, isOpen, queue, type FigureName } from '../data/derive';
+import { company, findings, insights, me, people, vendorById, type Vendor } from '../data/sample';
+import { MONTH_LABELS, day } from '../format';
+import { navigate, useStore } from '../store';
+import { turn } from '../data/recoveries-extra';
+import { approvalRows, isOpenRecovery, liveOf, openDraft, useRecoveryState } from './recoveryStore';
+
+type Who = 'you' | 'marco' | 'vendor';
+const WHO_LABEL: Record<Who, string> = { you: 'You', marco: people.marco.name, vendor: 'Vendor' };
+const CHIPS: Record<'all' | Who, string> = { all: 'All', you: 'On you', marco: `On ${people.marco.name}`, vendor: 'On vendors' };
+/** Each figure and leak kind keeps one hue (system.css): clay to review, risk to verify, ochre prevention, plum patterns. */
+const FIGURE_HUE: Partial<Record<FigureName, Hue>> = { 'Flagged for review': 'clay', 'Payments to verify': 'risk', Prevention: 'ochre' };
+const LAST3 = [8, 9, 10]; // Sep, Oct, Nov (month index); the preview's today is Nov 27
+const monthOf = (iso: string) => Number(iso.slice(5, 7)) - 1;
+/** Month of a written date such as "CM-1182 matched Nov 25". */
+const monthIn = (text: string) => MONTH_LABELS.indexOf(/\b([A-Z][a-z]{2}) \d/.exec(text)?.[1] ?? '');
+
+export function Home() {
+  const { statuses, figures, counts, showToast, recoveries } = useStore();
+  const [chip, setChip] = useState<'all' | Who>('all');
+  const toReview = queue(statuses, (s) => s === 'Needs review');
+  const lead = [...toReview].filter((f) => f.track === 'Recoverable').sort((a, b) => b.amount - a.amount)[0] ?? toReview[0];
+  const leadVendor = lead && vendorById(lead.vendorId);
+
+  // Live from the recovery store, so Home agrees with Approvals and Recoveries after each action (amendment 4).
+  const rs = useRecoveryState();
+  const waitingApprovals = approvalRows(rs, recoveries).filter((a) => a.state === 'waiting');
+  const yourTurn = recoveries.filter(isOpenRecovery).map((r) => ({ r, draft: !!openDraft(rs, r) }))
+    .map((x) => ({ ...x, t: turn(x.r, liveOf(rs, x.r.id), x.draft) })).filter((x) => x.t.who === 'you');
+  const needsInfo = findings.find((f) => statuses[f.id] === 'Needs info');
+  const bank = findings.find((f) => f.risk && isOpen(statuses[f.id]));
+
+  const waiting = [
+    ...waitingApprovals.map((a) => ({ v: vendorById(a.rec.vendorId), who: 'marco' as Who, amount: a.rec.requested,
+      text: `Request waiting on ${people.marco.name} · ${a.days ? `${a.days} days` : 'asked today'}`, since: a.askedOn, href: `#/approvals?tab=waiting&id=${a.id}` })),
+    ...yourTurn.map(({ r, t }) => ({ v: vendorById(r.vendorId), who: 'you' as Who, amount: r.requested, text: t.line,
+      since: r.activity[0]?.date ?? findings.find((f) => f.id === r.findingId)!.date, href: `#/recoveries/${r.id}` })),
+    needsInfo && { v: vendorById(needsInfo.vendorId), who: 'vendor' as Who, amount: needsInfo.amount, text: `${needsInfo.type} · waiting on an invoice copy`,
+      since: needsInfo.date, href: `#/findings?tab=info&open=${needsInfo.id}` },
+    bank && { v: vendorById(bank.vendorId), who: 'you' as Who, amount: bank.amount, text: <>Bank details changed, then <Amount cents={bank.amount} /> went to the new account</>,
+      since: bank.date, href: `#/findings?tab=risk&open=${bank.id}` },
+  ].filter(Boolean) as { v: Vendor; who: Who; amount: number; text: ReactNode; since: string; href: string }[];
+  waiting.sort((a, b) => b.since.localeCompare(a.since)); // Since ↓, as 48's Date ↓
+  const shown = waiting.filter((w) => chip === 'all' || w.who === chip);
+
+  const byFigure = figureFindings(statuses);
+  const found: { name: FigureName; href: string }[] = [
+    { name: 'Flagged for review', href: '#/findings' },
+    { name: 'Payments to verify', href: '#/findings?tab=risk' },
+    { name: 'Prevention', href: '#/findings?tab=prevention' },
+  ];
+  const leaks = insights.filter((i) => !i.reviewed);
+
+  // Vendors with open findings (24's Accounts rows): each shows its count, never a total across tracks.
+  const openBy = new Map<string, number>();
+  findings.filter((f) => isOpen(statuses[f.id])).forEach((f) => openBy.set(f.vendorId, (openBy.get(f.vendorId) ?? 0) + 1));
+  const openVendors = [...openBy].sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ v: vendorById(id), n }));
+  const [view, setView] = useState<'chart' | 'table'>('chart');
+  const months = creep.months;
+  const novVsOct = months[10] - months[9];
+
+  // 48's "Last 3 months" bars: Returned by the month its credit was matched; Ready to request by the month the finding was paid.
+  const returnedByMonth = LAST3.map((m) => recoveries.filter((r) => r.returned > 0)
+    .filter((r) => monthIn(r.steps.find((x) => x.label === 'Returned')?.note ?? '') === m).reduce((a, r) => a + r.returned, 0));
+  const readyByMonth = LAST3.map((m) => recoveries.filter((r) => r.status === 'Ready to request')
+    .filter((r) => monthOf(findings.find((f) => f.id === r.findingId)?.date ?? '') === m).reduce((a, r) => a + r.requested, 0));
+  const last3Labels = LAST3.map((m) => MONTH_LABELS[m]);
+
+  const returnedBy = recoveries.filter((r) => r.returned > 0);
+  const withVendors = recoveries.filter((r) => RECOVERING.includes(r.status));
+
+  return (
+    <div className="page home">
+      <div className="phead">
+        <div className="trow"><h1>Welcome, {me.name}</h1></div>
+      </div>
+      <div className="h-acts">
+        <Button kind="primary" onClick={() => navigate(lead ? `#/findings?open=${lead.id}` : '#/findings')}>
+          <Icon name="findings" />Review {counts.findings} findings
+        </Button>
+        <Button onClick={() => showToast({ message: `Import would open ${company.source.name} to pull new payments. Last synced ${company.source.synced}.` })}>
+          <Icon name="inbox" className="ink-hue hue-slate" />Import payments
+        </Button>
+        <Button onClick={() => navigate('#/recoveries')}><Icon name="recoveries" className="ink-hue hue-green" />Recoveries</Button>
+        <Button onClick={() => navigate('#/insights')}><Icon name="insights" className="ink-hue hue-plum" />Insights</Button>
+        <span className="h-date">{company.todayLabel}</span>
+      </div>
+
+      <section className="h-big">
+        <article className="h-card h-bal hue-plum">
+          <div className="h-bal-head">
+            <div>
+              <p className="h-bal-name">Paid to {creep.vendor.name}</p>
+              <p className="h-bal-fig"><CountAmount cents={creep.vendor.paidThisYear} /></p>
+            </div>
+            <div className="h-seg" role="group" aria-label="View">
+              <button type="button" className="btn icon" aria-pressed={view === 'chart'} onClick={() => setView('chart')} aria-label="Chart"><Icon name="insights" /></button>
+              <button type="button" className="btn icon" aria-pressed={view === 'table'} onClick={() => setView('table')} aria-label="Table"><Icon name="payments" /></button>
+            </div>
+          </div>
+          <div className="h-bal-period">
+            <span>Jan – Nov 2026</span>
+            <span className="h-delta" title="November against October"><Icon name="arrowUR" /><Amount cents={novVsOct} /></span>
+          </div>
+          {view === 'chart'
+            ? <AreaChart values={months} labels={MONTH_LABELS.slice(0, 11).map((m, i) => (i % 2 ? '' : m))} title={`Paid to ${creep.vendor.name} each month, Jan to Nov 2026`} />
+            : (
+              <ul className="h-months">
+                {months.map((c, i) => <li key={i}><span>{MONTH_LABELS[i]}</span><Amount cents={c} /></li>)}
+              </ul>
+            )}
+        </article>
+
+        <article className="h-card h-acc">
+          <div className="h-acc-in">
+            <div className="h-cardhead">Vendors with open findings
+              <a className="h-btn-circ" href="#/vendors" aria-label="Open vendors"><Icon name="arrowUR" /></a>
+            </div>
+            <ul className="h-acc-rows">
+              {openVendors.slice(0, 4).map(({ v, n }) => (
+                <li key={v.id}>
+                  <a className="h-acc-row" href={`#/vendors/${v.id}`}>
+                    <Monogram initials={v.initials} hue={vendorHue(v.id)} />
+                    <span className="nm">{v.name}</span>
+                    <span className="h-acc-n">{n} open</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a className="h-create" href="#/vendors"><span className="h-btn-circ"><Icon name="vendors" /></span>All {company.source.vendors} vendors</a>
+          </div>
+          {lead && (
+            <a className="h-auto" href={`#/findings?open=${lead.id}`}>
+              <div>
+                <p className="h-auto-t">{leadVendor.name} · {lead.type} · <Amount cents={lead.amount} /></p>
+                <p className="h-auto-p"><VerdictWord word={lead.verdict.word} unconfirmed={false} /> <WithAmounts text={lead.verdict.sentence} /></p>
+              </div>
+              <span className="h-btn-circ"><Icon name="chev" /></span>
+            </a>
+          )}
+        </article>
+      </section>
+
+      <section className="h-low">
+        <article className="h-card h-lowcard">
+          <div className="h-cardhead">Found in November
+            <a className="h-btn-circ" href="#/findings" aria-label="Open findings"><Icon name="arrowUR" /></a>
+          </div>
+          <div className="h-stats three">
+            {found.map((r) => (
+              <a key={r.name} href={r.href}>
+                <span className={`h-label hue-${FIGURE_HUE[r.name]}`}><span className="dot" />{r.name}</span>
+                <span className="h-value"><CountAmount cents={figures[r.name]} /></span>
+              </a>
+            ))}
+          </div>
+          <div className="h-foot">
+            <div>
+              <span className="h-label">To review</span>
+              <span className="h-value" title={describeTypes(byFigure['Flagged for review']) || undefined}>{byFigure['Flagged for review'].length ? `${byFigure['Flagged for review'].length} findings` : 'None open'}</span>
+            </div>
+            <a className="h-link" href="#/findings">View <Icon name="chev" /></a>
+          </div>
+        </article>
+        <article className="h-card h-lowcard">
+          <div className="h-cardhead">Leaks to watch
+            <a className="h-btn-circ" href="#/insights" aria-label="Open insights"><Icon name="arrowUR" /></a>
+          </div>
+          <div className="h-stats three">
+            {leaks.slice(0, 3).map((i) => (
+              <a key={i.id} href="#/insights" title={i.headline}>
+                <span className={`h-label hue-${LEAK_HUE[i.kind] ?? 'slate'}`}><span className="dot" />{i.kind}</span>
+                <span className="h-value">{i.vendorId ? vendorById(i.vendorId).short : 'Several vendors'}</span>
+              </a>
+            ))}
+          </div>
+          <div className="h-foot">
+            <div>
+              <span className="h-label">Not reviewed</span>
+              <span className="h-value">{leaks.length} patterns</span>
+            </div>
+            <a className="h-link" href="#/insights">View <Icon name="chev" /></a>
+          </div>
+        </article>
+      </section>
+
+      <h2 className="h-sec">Money coming back
+        {/* Mercury's month stepper; the preview holds one year, so both arrows are off */}
+        <span className="h-period">
+          <button type="button" className="ibtn" aria-label="Previous year" disabled><Icon name="back" /></button>
+          2026
+          <button type="button" className="ibtn" aria-label="Next year" disabled><Icon name="chev" /></button>
+        </span>
+      </h2>
+      <section className="h-move">
+        <article className="h-card hue-green">
+          <div className="h-top">
+            <span className="h-label2">Returned</span>
+            <span className="h-fig returned-ink"><CountAmount cents={figures.Returned} /></span>
+          </div>
+          <div className="h-list">
+            <p className="h-listhead">Returned by</p>
+            {returnedBy.map((r) => (
+              <a key={r.id} className="h-row" href={`#/recoveries/${r.id}`}>
+                <Monogram initials={vendorById(r.vendorId).initials} hue={vendorHue(r.vendorId)} />
+                <span className="nm">{vendorById(r.vendorId).name}</span>
+                <Amount cents={r.returned} />
+              </a>
+            ))}
+            <a className="h-row" href="#/recoveries"><span className="h-arrow"><Icon name="arrowUR" /></span><span className="nm">View all</span></a>
+          </div>
+          <div className="h-bottom">
+            <div>
+              <p className="h-label2">Last 3 months</p>
+              <p className="h-sm"><Amount cents={returnedByMonth.reduce((x, y) => x + y, 0)} /></p>
+            </div>
+            <MiniBars values={returnedByMonth} labels={last3Labels} title="Returned by month" />
+          </div>
+        </article>
+        <article className="h-card hue-clay">
+          <div className="h-top">
+            <span className="h-label2">Outstanding</span>
+            <span className="h-fig"><CountAmount cents={figures.Outstanding} /></span>
+          </div>
+          <div className="h-list">
+            <p className="h-listhead">With vendors</p>
+            {withVendors.map((r) => (
+              <a key={r.id} className="h-row" href={`#/recoveries/${r.id}`}>
+                <Monogram initials={vendorById(r.vendorId).initials} hue={vendorHue(r.vendorId)} />
+                <span className="nm">{vendorById(r.vendorId).name}</span>
+                <Amount cents={r.requested - r.returned} />
+              </a>
+            ))}
+            <a className="h-row" href="#/recoveries"><span className="h-arrow"><Icon name="arrowUR" /></span><span className="nm">View all</span></a>
+          </div>
+          <div className="h-bottom">
+            <div>
+              <p className="h-label2">Ready to request</p>
+              <p className="h-sm"><Amount cents={figures['Ready to request']} /></p>
+            </div>
+            <MiniBars values={readyByMonth} labels={last3Labels} title="Ready to request by month paid" />
+          </div>
+        </article>
+      </section>
+
+      <h2 className="h-sec h-sec-t">Waiting <a className="h-link" href="#/approvals">View all <Icon name="chev" /></a></h2>
+      <nav className="tabs h-chips">
+        {(['all', 'you', 'marco', 'vendor'] as const).map((c) => {
+          const n = c === 'all' ? waiting.length : waiting.filter((w) => w.who === c).length;
+          return (
+            <a key={c} href="#/home" className={chip === c ? 'on' : ''} aria-current={chip === c ? 'true' : undefined}
+              onClick={(e) => { e.preventDefault(); setChip(c); }}>
+              {CHIPS[c]}
+              <span className="ct">{n}</span>
+            </a>
+          );
+        })}
+      </nav>
+      <div className="h-table">
+        <div className="h-tr h-th">
+          <span>Since <span aria-hidden="true">↓</span></span><span>To/From</span>
+          <span className="r">Amount</span><span>What</span><span>Waiting on</span>
+        </div>
+        {shown.map((w) => (
+          <a key={w.href} className="h-tr" href={w.href}>
+            <span>{day(w.since)}</span>
+            <span className="h-who"><Monogram initials={w.v.initials} hue={vendorHue(w.v.id)} /><span className="nm">{w.v.name}</span></span>
+            <span className="r"><Amount cents={w.amount} /></span>
+            <span className="tx" title={typeof w.text === 'string' ? w.text : undefined}>{w.text}</span>
+            <span className="tx">{WHO_LABEL[w.who]}</span>
+          </a>
+        ))}
+      </div>
+
+      <p className="h-dataline">
+        {company.source.name} · synced {company.source.synced} · covers {company.source.covers} · {company.source.payments.toLocaleString('en-US')} payments · {company.source.vendors} vendors
+      </p>
+    </div>
+  );
+}

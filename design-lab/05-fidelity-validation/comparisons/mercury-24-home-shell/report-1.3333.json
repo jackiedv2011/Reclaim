@@ -1,0 +1,65 @@
+{
+  "reference": "mercury-24-home-shell/ref.png",
+  "recreation": "mercury-24-home-shell/render.png",
+  "size": [
+    1920,
+    1200
+  ],
+  "global": {
+    "ssim": 0.9548,
+    "mean_abs_diff": 2.42,
+    "pct_pixels_off": 2.03
+  },
+  "regions": {
+    "sidebar": {
+      "ssim": 0.959,
+      "mean_abs_diff": 2.78,
+      "pct_pixels_off": 2.82
+    },
+    "workspace-switcher": {
+      "ssim": 0.9715,
+      "mean_abs_diff": 2.63,
+      "pct_pixels_off": 3.15
+    },
+    "nav-items": {
+      "ssim": 0.9179,
+      "mean_abs_diff": 5.08,
+      "pct_pixels_off": 5.23
+    },
+    "top-band": {
+      "ssim": 0.9276,
+      "mean_abs_diff": 2.34,
+      "pct_pixels_off": 1.98
+    },
+    "search": {
+      "ssim": 0.9088,
+      "mean_abs_diff": 2.94,
+      "pct_pixels_off": 2.58
+    },
+    "page-title": {
+      "ssim": 0.9454,
+      "mean_abs_diff": 7.08,
+      "pct_pixels_off": 6.35
+    },
+    "action-pills": {
+      "ssim": 0.8555,
+      "mean_abs_diff": 10.25,
+      "pct_pixels_off": 9.02
+    },
+    "balance-card": {
+      "ssim": 0.9414,
+      "mean_abs_diff": 3.47,
+      "pct_pixels_off": 2.28
+    },
+    "accounts-card": {
+      "ssim": 0.915,
+      "mean_abs_diff": 4.89,
+      "pct_pixels_off": 4.56
+    },
+    "lower-cards": {
+      "ssim": 0.9491,
+      "mean_abs_diff": 1.88,
+      "pct_pixels_off": 1.64
+    }
+  }
+}

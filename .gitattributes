@@ -1,0 +1,3 @@
+# Frozen fixtures are compared byte-for-byte by tests; keep LF on Windows (core.autocrlf).
+docs/product-intelligence/fixtures/** text eol=lf
+src/lib/matcher/fixtures/*.json text eol=lf

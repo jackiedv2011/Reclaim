@@ -1,0 +1,2615 @@
+{
+ "#/home": {
+  "fam": [
+   [
+    "Geist",
+    155
+   ],
+   [
+    "Schibsted Grotesk",
+    9
+   ]
+  ],
+  "type": [
+   [
+    "15px/24px/400",
+    81
+   ],
+   [
+    "9.3px/0px/400",
+    16
+   ],
+   [
+    "12px/16px/400",
+    15
+   ],
+   [
+    "13px/20px/400",
+    14
+   ],
+   [
+    "14px/20px/500",
+    13
+   ],
+   [
+    "12px/16px/500",
+    13
+   ],
+   [
+    "32px/40px/500",
+    3
+   ],
+   [
+    "19.84px/0px/500",
+    3
+   ],
+   [
+    "15px/24px/500",
+    2
+   ],
+   [
+    "20px/28px/500",
+    2
+   ],
+   [
+    "28px/36px/500",
+    1
+   ],
+   [
+    "13px/20px/500",
+    1
+   ]
+  ],
+  "ink": [
+   [
+    "rgb(33, 42, 37)",
+    93
+   ],
+   [
+    "rgb(92, 88, 80)",
+    49
+   ],
+   [
+    "rgb(8, 16, 12)",
+    15
+   ],
+   [
+    "rgb(10, 122, 63)",
+    6
+   ],
+   [
+    "rgb(130, 125, 115)",
+    1
+   ]
+  ],
+  "bg": [
+   [
+    "rgb(235, 231, 222)",
+    31
+   ],
+   [
+    "rgb(252, 251, 247)",
+    9
+   ],
+   [
+    "rgb(244, 241, 234)",
+    2
+   ],
+   [
+    "rgb(179, 48, 26)",
+    1
+   ],
+   [
+    "rgb(0, 253, 116)",
+    1
+   ]
+  ],
+  "rad": [
+   [
+    "50%",
+    18
+   ],
+   [
+    "999px",
+    16
+   ],
+   [
+    "8px",
+    11
+   ],
+   [
+    "12px",
+    7
+   ],
+   [
+    "4px",
+    4
+   ]
+  ],
+  "border": [
+   [
+    "1px rgb(235, 231, 222)",
+    6
+   ],
+   [
+    "1px rgb(222, 218, 208)",
+    2
+   ],
+   [
+    "1px rgb(252, 251, 247)",
+    1
+   ]
+  ],
+  "btn": [
+   [
+    "32h r999px bgrgb(235, 231, 222) fgrgb(33, 42, 37) bdnone 14px/500",
+    3
+   ],
+   [
+    "32h r999px bgrgb(0, 253, 116) fgrgb(8, 16, 12) bdnone 14px/500",
+    1
+   ],
+   [
+    "32h r999px bgrgb(235, 231, 222) fgrgb(8, 16, 12) bdnone 14px/500",
+    1
+   ],
+   [
+    "32h r999px bgrgba(0, 0, 0, 0) fgrgb(92, 88, 80) bdnone 14px/500",
+    1
+   ]
+  ],
+  "rows": [
+   [
+    "44",
+    9
+   ]
+  ]
+ },
+ "#/findings": {
+  "fam": [
+   [
+    "Geist",
+    114
+   ],
+   [
+    "Schibsted Grotesk",
+    8
+   ]
+  ],
+  "type": [
+   [
+    "14px/20px/400",
+    50
+   ],
+   [
+    "14px/20px/500",
+    15
+   ],
+   [
+    "15px/24px/400",
+    9
+   ],
+   [
+    "12px/16px/400",
+    9
+   ],
+   [
+    "12px/16px/500",
+    9
+   ],
+   [
+    "13px/20px/500",
+    9
+   ],
+   [
+    "8.68px/0px/400",
+    8
+   ],
+   [
+    "13px/20px/400",
+    4
+   ],
+   [
+    "20px/28px/500",
+    4
+   ],
+   [
+    "12.4px/0px/500",
+    3
+   ],
+   [
+    "15px/24px/500",
+    1
+   ],
+   [
+    "28px/36px/500",
+    1
+   ]
+  ],
+  "ink": [
+   [
+    "rgb(33, 42, 37)",
+    55
+   ],
+   [
+    "rgb(8, 16, 12)",
+    35
+   ],
+   [
+    "rgb(92, 88, 80)",
+    28
+   ],
+   [
+    "rgb(179, 48, 26)",
+    3
+   ],
+   [
+    "rgb(130, 125, 115)",
+    1
+   ]
+  ],
+  "bg": [
+   [
+    "rgb(235, 231, 222)",
+    22
+   ],
+   [
+    "rgb(252, 251, 247)",
+    16
+   ],
+   [
+    "rgb(251, 227, 219)",
+    3
+   ],
+   [
+    "rgb(244, 241, 234)",
+    1
+   ],
+   [
+    "rgb(179, 48, 26)",
+    1
+   ],
+   [
+    "rgb(222, 218, 208)",
+    1
+   ]
+  ],
+  "rad": [
+   [
+    "999px",
+    23
+   ],
+   [
+    "4px",
+    20
+   ],
+   [
+    "8px",
+    18
+   ],
+   [
+    "50%",
+    12
+   ],
+   [
+    "12px",
+    2
+   ]
+  ],
+  "border": [
+   [
+    "1px rgb(222, 218, 208)",
+    14
+   ],
+   [
+    "1px rgb(252, 251, 247)",
+    1
+   ],
+   [
+    "1px rgb(0, 253, 116)",
+    1
+   ]
+  ],
+  "btn": [
+   [
+    "32h r999px bgrgba(0, 0, 0, 0) fgrgb(92, 88, 80) bdnone 14px/500",
+    16
+   ],
+   [
+    "32h r999px bgrgb(235, 231, 222) fgrgb(33, 42, 37) bdnone 14px/500",
+    1
+   ]
+  ],
+  "rows": [
+   [
+    "50",
+    8
+   ],
+   [
+    "36",
+    1
+   ]
+  ]
+ },
+ "#/findings?open=f-pp-dup": {
+  "fam": [
+   [
+    "Geist",
+    167
+   ],
+   [
+    "Schibsted Grotesk",
+    11
+   ]
+  ],
+  "type": [
+   [
+    "14px/20px/400",
+    74
+   ],
+   [
+    "12px/16px/400",
+    27
+   ],
+   [
+    "14px/20px/500",
+    20
+   ],
+   [
+    "13px/20px/500",
+    11
+   ],
+   [
+    "8.68px/0px/400",
+    10
+   ],
+   [
+    "15px/24px/400",
+    9
+   ],
+   [
+    "12px/16px/500",
+    9
+   ],
+   [
+    "13px/20px/400",
+    6
+   ],
+   [
+    "20px/28px/500",
+    5
+   ],
+   [
+    "12.4px/0px/500",
+    3
+   ],
+   [
+    "15px/24px/500",
+    1
+   ],
+   [
+    "28px/36px/500",
+    1
+   ],
+   [
+    "32px/40px/500",
+    1
+   ],
+   [
+    "19.84px/0px/500",
+    1
+   ]
+  ],
+  "ink": [
+   [
+    "rgb(33, 42, 37)",
+    79
+   ],
+   [
+    "rgb(92, 88, 80)",
+    52
+   ],
+   [
+    "rgb(8, 16, 12)",
+    41
+   ],
+   [
+    "rgb(179, 48, 26)",
+    3
+   ],
+   [
+    "rgb(10, 122, 63)",
+    2
+   ],
+   [
+    "rgb(130, 125, 115)",
+    1
+   ]
+  ],
+  "bg": [
+   [
+    "rgb(235, 231, 222)",
+    28
+   ],
+   [
+    "rgb(252, 251, 247)",
+    18
+   ],
+   [
+    "rgb(222, 218, 208)",
+    3
+   ],
+   [
+    "rgb(251, 227, 219)",
+    3
+   ],
+   [
+    "rgb(0, 253, 116)",
+    3
+   ],
+   [
+    "rgb(244, 241, 234)",
+    1
+   ],
+   [
+    "rgb(179, 48, 26)",
+    1
+   ],
+   [
+    "rgb(241, 238, 230)",
+    1
+   ],
+   [
+    "rgb(130, 125, 115)",
+    1
+   ]
+  ],
+  "rad": [
+   [
+    "999px",
+    30
+   ],
+   [
+    "4px",
+    27
+   ],
+   [
+    "8px",
+    18
+   ],
+   [
+    "50%",
+    13
+   ],
+   [
+    "12px",
+    3
+   ]
+  ],
+  "border": [
+   [
+    "1px rgb(222, 218, 208)",
+    15
+   ],
+   [
+    "1px rgb(235, 231, 222)",
+    5
+   ],
+   [
+    "1px rgb(0, 253, 116)",
+    3
+   ],
+   [
+    "1px rgb(252, 251, 247)",
+    1
+   ]
+  ],
+  "btn": [
+   [
+    "32h r999px bgrgba(0, 0, 0, 0) fgrgb(92, 88, 80) bdnone 14px/500",
+    20
+   ],
+   [
+    "32h r999px bgrgb(235, 231, 222) fgrgb(33, 42, 37) bdnone 14px/500",
+    3
+   ],
+   [
+    "32h r999px bgrgb(0, 253, 116) fgrgb(8, 16, 12) bdnone 14px/500",
+    1
+   ]
+  ],
+  "rows": [
+   [
+    "36",
+    8
+   ],
+   [
+    "50",
+    8
+   ]
+  ]
+ },
+ "#/findings/f-sc-unusual": {
+  "fam": [
+   [
+    "Geist",
+    90
+   ],
+   [
+    "Schibsted Grotesk",
+    5
+   ],
+   [
+    "Geist Mono",
+    1
+   ]
+  ],
+  "type": [
+   [
+    "14px/20px/400",
+    51
+   ],
+   [
+    "12px/16px/400",
+    18
+   ],
+   [
+    "14px/20px/500",
+    10
+   ],
+   [
+    "13px/20px/400",
+    5
+   ],
+   [
+    "8.68px/0px/400",
+    4
+   ],
+   [
+    "28px/36px/500",
+    2
+   ],
+   [
+    "13px/20px/500",
+    2
+   ],
+   [
+    "32px/40px/500",
+    1
+   ],
+   [
+    "19.84px/0px/500",
+    1
+   ],
+   [
+    "8.68px/0px/500",
+    1
+   ],
+   [
+    "20px/28px/500",
+    1
+   ]
+  ],
+  "ink": [
+   [
+    "rgb(33, 42, 37)",
+    47
+   ],
+   [
+    "rgb(92, 88, 80)",
+    31
+   ],
+   [
+    "rgb(8, 16, 12)",
+    14
+   ],
+   [
+    "rgb(122, 84, 16)",
+    2
+   ],
+   [
+    "rgb(10, 122, 63)",
+    2
+   ]
+  ],
+  "bg": [
+   [
+    "rgb(252, 251, 247)",
+    10
+   ],
+   [
+    "rgb(235, 231, 222)",
+    9
+   ],
+   [
+    "rgb(0, 253, 116)",
+    5
+   ],
+   [
+    "rgb(247, 236, 210)",
+    2
+   ],
+   [
+    "rgb(222, 218, 208)",
+    2
+   ],
+   [
+    "rgb(130, 125, 115)",
+    1
+   ],
+   [
+    "rgb(244, 241, 234)",
+    1
+   ]
+  ],
+  "rad": [
+   [
+    "999px",
+    15
+   ],
+   [
+    "4px",
+    13
+   ],
+   [
+    "8px",
+    6
+   ],
+   [
+    "12px",
+    4
+   ],
+   [
+    "50%",
+    1
+   ]
+  ],
+  "border": [
+   [
+    "1px rgb(235, 231, 222)",
+    13
+   ],
+   [
+    "1px rgb(0, 253, 116)",
+    5
+   ],
+   [
+    "1px rgb(222, 218, 208)",
+    4
+   ]
+  ],
+  "btn": [
+   [
+    "32h r999px bgrgba(0, 0, 0, 0) fgrgb(92, 88, 80) bdnone 14px/500",
+    10
+   ],
+   [
+    "32h r999px bgrgb(235, 231, 222) fgrgb(33, 42, 37) bdnone 14px/500",
+    3
+   ],
+   [
+    "32h r999px bgrgb(0, 253, 116) fgrgb(8, 16, 12) bdnone 14px/500",
+    1
+   ]
+  ],
+  "rows": [
+   [
+    "36",
+    5
+   ]
+  ]
+ },
+ "#/payments?pay=p-1": {
+  "fam": [
+   [
+    "Geist",
+    184
+   ],
+   [
+    "Geist Mono",
+    36
+   ],
+   [
+    "Schibsted Grotesk",
+    2
+   ]
+  ],
+  "type": [
+   [
+    "14px/20px/400",
+    122
+   ],
+   [
+    "12px/16px/400",
+    27
+   ],
+   [
+    "12px/16px/500",
+    19
+   ],
+   [
+    "8.68px/0px/400",
+    18
+   ],
+   [
+    "13px/20px/500",
+    11
+   ],
+   [
+    "14px/20px/500",
+    9
+   ],
+   [
+    "15px/24px/400",
+    9
+   ],
+   [
+    "13px/20px/400",
+    4
+   ],
+   [
+    "15px/24px/500",
+    1
+   ],
+   [
+    "28px/36px/500",
+    1
+   ],
+   [
+    "20px/28px/500",
+    1
+   ]
+  ],
+  "ink": [
+   [
+    "rgb(33, 42, 37)",
+    176
+   ],
+   [
+    "rgb(92, 88, 80)",
+    39
+   ],
+   [
+    "rgb(8, 16, 12)",
+    5
+   ],
+   [
+    "rgb(130, 125, 115)",
+    1
+   ],
+   [
+    "rgb(179, 48, 26)",
+    1
+   ]
+  ],
+  "bg": [
+   [
+    "rgb(235, 231, 222)",
+    36
+   ],
+   [
+    "rgb(252, 251, 247)",
+    11
+   ],
+   [
+    "rgb(244, 241, 234)",
+    1
+   ],
+   [
+    "rgb(179, 48, 26)",
+    1
+   ],
+   [
+    "rgb(222, 218, 208)",
+    1
+   ],
+   [
+    "rgb(251, 227, 219)",
+    1
+   ]
+  ],
+  "rad": [
+   [
+    "50%",
+    22
+   ],
+   [
+    "8px",
+    21
+   ],
+   [
+    "4px",
+    14
+   ],
+   [
+    "999px",
+    12
+   ],
+   [
+    "12px",
+    3
+   ]
+  ],
+  "border": [
+   [
+    "1px rgb(222, 218, 208)",
+    8
+   ],
+   [
+    "1px rgb(235, 231, 222)",
+    2
+   ],
+   [
+    "1px rgb(252, 251, 247)",
+    1
+   ],
+   [
+    "1px rgb(0, 253, 116)",
+    1
+   ]
+  ],
+  "btn": [
+   [
+    "32h r999px bgrgba(0, 0, 0, 0) fgrgb(92, 88, 80) bdnone 14px/500",
+    9
+   ],
+   [
+    "32h r999px bgrgb(235, 231, 222) fgrgb(33, 42, 37) bdnone 14px/500",
+    1
+   ]
+  ],
+  "rows": [
+   [
+    "36",
+    19
+   ]
+  ]
+ },
+ "#/vendors": {
+  "fam": [
+   [
+    "Geist",
+    123
+   ],
+   [
+    "Schibsted Grotesk",
+    5
+   ]
+  ],
+  "type": [
+   [
+    "14px/20px/400",
+    71
+   ],
+   [
+    "12px/16px/400",
+    12
+   ],
+   [
+    "12px/16px/500",
+    11
+   ],
+   [
+    "8.68px/0px/400",
+    10
+   ],
+   [
+    "15px/24px/400",
+    9
+   ],
+   [
+    "14px/20px/500",
+    4
+   ],
+   [
+    "13px/20px/400",
+    4
+   ],
+   [
+    "20px/28px/500",
+    4
+   ],
+   [
+    "15px/24px/500",
+    1
+   ],
+   [
+    "28px/36px/500",
+    1
+   ],
+   [
+    "13px/20px/500",
+    1
+   ]
+  ],
+  "ink": [
+   [
+    "rgb(33, 42, 37)",
+    88
+   ],
+   [
+    "rgb(92, 88, 80)",
+    21
+   ],
+   [
+    "rgb(8, 16, 12)",
+    16
+   ],
+   [
+    "rgb(179, 48, 26)",
+    2
+   ],
+   [
+    "rgb(130, 125, 115)",
+    1
+   ]
+  ],
+  "bg": [
+   [
+    "rgb(252, 251, 247)",
+    30
+   ],
+   [
+    "rgb(235, 231, 222)",
+    17
+   ],
+   [
+    "rgb(244, 241, 234)",
+    1
+   ],
+   [
+    "rgb(179, 48, 26)",
+    1
+   ],
+   [
+    "rgb(222, 218, 208)",
+    1
+   ],
+   [
+    "rgb(251, 227, 219)",
+    1
+   ]
+  ],
+  "rad": [
+   [
+    "8px",
+    30
+   ],
+   [
+    "999px",
+    21
+   ],
+   [
+    "4px",
+    14
+   ],
+   [
+    "50%",
+    14
+   ],
+   [
+    "12px",
+    2
+   ]
+  ],
+  "border": [
+   [
+    "1px rgb(222, 218, 208)",
+    28
+   ],
+   [
+    "1px rgb(252, 251, 247)",
+    1
+   ],
+   [
+    "1px rgb(0, 253, 116)",
+    1
+   ]
+  ],
+  "btn": [
+   [
+    "32h r999px bgrgba(0, 0, 0, 0) fgrgb(92, 88, 80) bdnone 14px/500",
+    20
+   ],
+   [
+    "32h r999px bgrgb(235, 231, 222) fgrgb(33, 42, 37) bdnone 14px/500",
+    1
+   ]
+  ],
+  "rows": [
+   [
+    "50",
+    10
+   ],
+   [
+    "36",
+    1
+   ]
+  ]
+ },
+ "#/vendors/sierra": {
+  "fam": [
+   [
+    "Geist",
+    142
+   ],
+   [
+    "Schibsted Grotesk",
+    2
+   ]
+  ],
+  "type": [
+   [
+    "14px/20px/400",
+    44
+   ],
+   [
+    "13px/20px/400",
+    33
+   ],
+   [
+    "14px/20px/500",
+    31
+   ],
+   [
+    "15px/24px/400",
+    9
+   ],
+   [
+    "12px/16px/500",
+    6
+   ],
+   [
+    "13px/20px/500",
+    5
+   ],
+   [
+    "8.06px/0px/400",
+    4
+   ],
+   [
+    "8.68px/0px/500",
+    4
+   ],
+   [
+    "8.68px/0px/400",
+    3
+   ],
+   [
+    "12px/16px/400",
+    2
+   ],
+   [
+    "20px/28px/500",
+    2
+   ],
+   [
+    "15px/24px/500",
+    1
+   ]
+  ],
+  "ink": [
+   [
+    "rgb(92, 88, 80)",
+    60
+   ],
+   [
+    "rgb(33, 42, 37)",
+    37
+   ],
+   [
+    "rgb(8, 16, 12)",
+    36
+   ],
+   [
+    "rgb(10, 122, 63)",
+    8
+   ],
+   [
+    "rgb(122, 84, 16)",
+    2
+   ],
+   [
+    "rgb(130, 125, 115)",
+    1
+   ]
+  ],
+  "bg": [
+   [
+    "rgb(252, 251, 247)",
+    15
+   ],
+   [
+    "rgb(235, 231, 222)",
+    15
+   ],
+   [
+    "rgb(247, 236, 210)",
+    2
+   ],
+   [
+    "rgb(244, 241, 234)",
+    1
+   ],
+   [
+    "rgb(179, 48, 26)",
+    1
+   ],
+   [
+    "rgb(0, 253, 116)",
+    1
+   ]
+  ],
+  "rad": [
+   [
+    "999px",
+    22
+   ],
+   [
+    "8px",
+    16
+   ],
+   [
+    "12px",
+    12
+   ],
+   [
+    "50%",
+    9
+   ],
+   [
+    "4px",
+    7
+   ]
+  ],
+  "border": [
+   [
+    "1px rgb(235, 231, 222)",
+    4
+   ],
+   [
+    "1px rgb(222, 218, 208)",
+    3
+   ],
+   [
+    "1px rgb(252, 251, 247)",
+    1
+   ],
+   [
+    "1px rgb(0, 253, 116)",
+    1
+   ]
+  ],
+  "btn": [
+   [
+    "32h r999px bgrgba(0, 0, 0, 0) fgrgb(92, 88, 80) bdnone 14px/500",
+    14
+   ],
+   [
+    "32h r999px bgrgb(0, 253, 116) fgrgb(8, 16, 12) bdnone 14px/500",
+    1
+   ]
+  ],
+  "rows": []
+ },
+ "#/recoveries": {
+  "fam": [
+   [
+    "Geist",
+    70
+   ],
+   [
+    "Geist Mono",
+    4
+   ],
+   [
+    "Schibsted Grotesk",
+    1
+   ]
+  ],
+  "type": [
+   [
+    "14px/20px/400",
+    27
+   ],
+   [
+    "14px/20px/500",
+    18
+   ],
+   [
+    "15px/24px/400",
+    9
+   ],
+   [
+    "12px/16px/500",
+    5
+   ],
+   [
+    "13px/20px/400",
+    4
+   ],
+   [
+    "13px/20px/500",
+    4
+   ],
+   [
+    "8.68px/0px/400",
+    4
+   ],
+   [
+    "12px/16px/400",
+    2
+   ],
+   [
+    "15px/24px/500",
+    1
+   ],
+   [
+    "20px/28px/500",
+    1
+   ]
+  ],
+  "ink": [
+   [
+    "rgb(92, 88, 80)",
+    33
+   ],
+   [
+    "rgb(33, 42, 37)",
+    29
+   ],
+   [
+    "rgb(8, 16, 12)",
+    11
+   ],
+   [
+    "rgb(130, 125, 115)",
+    1
+   ],
+   [
+    "rgb(10, 122, 63)",
+    1
+   ]
+  ],
+  "bg": [
+   [
+    "rgb(235, 231, 222)",
+    15
+   ],
+   [
+    "rgb(252, 251, 247)",
+    6
+   ],
+   [
+    "rgb(244, 241, 234)",
+    3
+   ],
+   [
+    "rgb(179, 48, 26)",
+    1
+   ],
+   [
+    "rgb(209, 255, 202)",
+    1
+   ]
+  ],
+  "rad": [
+   [
+    "8px",
+    24
+   ],
+   [
+    "999px",
+    10
+   ],
+   [
+    "50%",
+    8
+   ],
+   [
+    "4px",
+    6
+   ],
+   [
+    "12px",
+    2
+   ]
+  ],
+  "border": [
+   [
+    "1px rgb(222, 218, 208)",
+    4
+   ],
+   [
+    "1px rgb(252, 251, 247)",
+    1
+   ],
+   [
+    "1px rgb(209, 255, 202)",
+    1
+   ],
+   [
+    "1px rgb(0, 253, 116)",
+    1
+   ]
+  ],
+  "btn": [
+   [
+    "32h r999px bgrgba(0, 0, 0, 0) fgrgb(92, 88, 80) bdnone 14px/500",
+    4
+   ]
+  ],
+  "rows": [
+   [
+    "44",
+    4
+   ],
+   [
+    "36",
+    2
+   ]
+  ]
+ },
+ "#/recoveries/r-coastline": {
+  "fam": [
+   [
+    "Geist",
+    133
+   ],
+   [
+    "Schibsted Grotesk",
+    2
+   ]
+  ],
+  "type": [
+   [
+    "14px/20px/400",
+    60
+   ],
+   [
+    "14px/20px/500",
+    28
+   ],
+   [
+    "15px/24px/400",
+    17
+   ],
+   [
+    "12px/16px/500",
+    9
+   ],
+   [
+    "12px/16px/400",
+    5
+   ],
+   [
+    "13px/20px/500",
+    5
+   ],
+   [
+    "13px/20px/400",
+    4
+   ],
+   [
+    "9.3px/0px/400",
+    3
+   ],
+   [
+    "15px/24px/500",
+    1
+   ],
+   [
+    "28px/36px/500",
+    1
+   ],
+   [
+    "8.68px/0px/500",
+    1
+   ],
+   [
+    "20px/28px/500",
+    1
+   ]
+  ],
+  "ink": [
+   [
+    "rgb(33, 42, 37)",
+    62
+   ],
+   [
+    "rgb(92, 88, 80)",
+    50
+   ],
+   [
+    "rgb(8, 16, 12)",
+    17
+   ],
+   [
+    "rgb(10, 122, 63)",
+    4
+   ],
+   [
+    "rgb(130, 125, 115)",
+    1
+   ],
+   [
+    "rgb(122, 84, 16)",
+    1
+   ]
+  ],
+  "bg": [
+   [
+    "rgb(235, 231, 222)",
+    21
+   ],
+   [
+    "rgb(252, 251, 247)",
+    12
+   ],
+   [
+    "rgb(244, 241, 234)",
+    1
+   ],
+   [
+    "rgb(179, 48, 26)",
+    1
+   ],
+   [
+    "rgb(247, 236, 210)",
+    1
+   ],
+   [
+    "rgb(0, 253, 116)",
+    1
+   ]
+  ],
+  "rad": [
+   [
+    "8px",
+    23
+   ],
+   [
+    "999px",
+    13
+   ],
+   [
+    "50%",
+    12
+   ],
+   [
+    "12px",
+    9
+   ],
+   [
+    "4px",
+    7
+   ],
+   [
+    "12px 12px 0px 0px",
+    1
+   ]
+  ],
+  "border": [
+   [
+    "1px rgb(222, 218, 208)",
+    3
+   ],
+   [
+    "1px rgb(252, 251, 247)",
+    1
+   ],
+   [
+    "1px rgb(0, 253, 116)",
+    1
+   ]
+  ],
+  "btn": [
+   [
+    "32h r999px bgrgba(0, 0, 0, 0) fgrgb(92, 88, 80) bdnone 14px/500",
+    6
+   ],
+   [
+    "32h r999px bgrgb(0, 253, 116) fgrgb(8, 16, 12) bdnone 14px/500",
+    1
+   ],
+   [
+    "32h r999px bgrgb(235, 231, 222) fgrgb(33, 42, 37) bdnone 14px/500",
+    1
+   ]
+  ],
+  "rows": [
+   [
+    "44",
+    1
+   ]
+  ]
+ },
+ "#/approvals": {
+  "fam": [
+   [
+    "Geist",
+    50
+   ],
+   [
+    "Schibsted Grotesk",
+    2
+   ]
+  ],
+  "type": [
+   [
+    "14px/20px/400",
+    14
+   ],
+   [
+    "15px/24px/400",
+    9
+   ],
+   [
+    "14px/20px/500",
+    8
+   ],
+   [
+    "12px/16px/400",
+    8
+   ],
+   [
+    "13px/20px/400",
+    5
+   ],
+   [
+    "12px/16px/500",
+    2
+   ],
+   [
+    "13px/20px/500",
+    2
+   ],
+   [
+    "15px/24px/500",
+    1
+   ],
+   [
+    "28px/36px/500",
+    1
+   ],
+   [
+    "8.68px/0px/400",
+    1
+   ],
+   [
+    "20px/28px/500",
+    1
+   ]
+  ],
+  "ink": [
+   [
+    "rgb(92, 88, 80)",
+    23
+   ],
+   [
+    "rgb(33, 42, 37)",
+    22
+   ],
+   [
+    "rgb(8, 16, 12)",
+    6
+   ],
+   [
+    "rgb(130, 125, 115)",
+    1
+   ]
+  ],
+  "bg": [
+   [
+    "rgb(235, 231, 222)",
+    11
+   ],
+   [
+    "rgb(252, 251, 247)",
+    9
+   ],
+   [
+    "rgb(244, 241, 234)",
+    2
+   ],
+   [
+    "rgb(179, 48, 26)",
+    1
+   ]
+  ],
+  "rad": [
+   [
+    "8px",
+    20
+   ],
+   [
+    "999px",
+    8
+   ],
+   [
+    "50%",
+    5
+   ],
+   [
+    "4px",
+    4
+   ],
+   [
+    "12px",
+    2
+   ]
+  ],
+  "border": [
+   [
+    "1px rgb(222, 218, 208)",
+    7
+   ],
+   [
+    "1px rgb(252, 251, 247)",
+    1
+   ],
+   [
+    "1px rgb(0, 253, 116)",
+    1
+   ]
+  ],
+  "btn": [
+   [
+    "32h r999px bgrgba(0, 0, 0, 0) fgrgb(92, 88, 80) bdnone 14px/500",
+    5
+   ],
+   [
+    "32h r999px bgrgb(235, 231, 222) fgrgb(33, 42, 37) bdnone 14px/500",
+    1
+   ]
+  ],
+  "rows": [
+   [
+    "36",
+    1
+   ],
+   [
+    "50",
+    1
+   ]
+  ]
+ },
+ "#/approvals?id=a-harbor": {
+  "fam": [
+   [
+    "Geist",
+    51
+   ],
+   [
+    "Schibsted Grotesk",
+    8
+   ],
+   [
+    "Geist Mono",
+    1
+   ]
+  ],
+  "type": [
+   [
+    "14px/20px/400",
+    23
+   ],
+   [
+    "15px/24px/400",
+    9
+   ],
+   [
+    "14px/20px/500",
+    7
+   ],
+   [
+    "20px/28px/500",
+    6
+   ],
+   [
+    "13px/20px/400",
+    5
+   ],
+   [
+    "12px/16px/400",
+    3
+   ],
+   [
+    "12px/16px/500",
+    2
+   ],
+   [
+    "13px/20px/500",
+    2
+   ],
+   [
+    "15px/24px/500",
+    1
+   ],
+   [
+    "12.4px/0px/500",
+    1
+   ],
+   [
+    "28px/36px/500",
+    1
+   ]
+  ],
+  "ink": [
+   [
+    "rgb(33, 42, 37)",
+    29
+   ],
+   [
+    "rgb(92, 88, 80)",
+    19
+   ],
+   [
+    "rgb(8, 16, 12)",
+    9
+   ],
+   [
+    "rgb(10, 122, 63)",
+    2
+   ],
+   [
+    "rgb(130, 125, 115)",
+    1
+   ]
+  ],
+  "bg": [
+   [
+    "rgb(235, 231, 222)",
+    12
+   ],
+   [
+    "rgb(252, 251, 247)",
+    7
+   ],
+   [
+    "rgb(244, 241, 234)",
+    1
+   ],
+   [
+    "rgb(179, 48, 26)",
+    1
+   ],
+   [
+    "rgb(0, 253, 116)",
+    1
+   ]
+  ],
+  "rad": [
+   [
+    "8px",
+    16
+   ],
+   [
+    "999px",
+    8
+   ],
+   [
+    "4px",
+    5
+   ],
+   [
+    "50%",
+    5
+   ],
+   [
+    "12px",
+    3
+   ]
+  ],
+  "border": [
+   [
+    "1px rgb(222, 218, 208)",
+    3
+   ],
+   [
+    "1px rgb(252, 251, 247)",
+    1
+   ],
+   [
+    "1px rgb(235, 231, 222)",
+    1
+   ],
+   [
+    "1px rgb(0, 253, 116)",
+    1
+   ]
+  ],
+  "btn": [
+   [
+    "32h r999px bgrgba(0, 0, 0, 0) fgrgb(92, 88, 80) bdnone 14px/500",
+    4
+   ],
+   [
+    "32h r999px bgrgb(235, 231, 222) fgrgb(33, 42, 37) bdnone 14px/500",
+    1
+   ],
+   [
+    "32h r999px bgrgb(0, 253, 116) fgrgb(8, 16, 12) bdnone 14px/500",
+    1
+   ]
+  ],
+  "rows": []
+ },
+ "#/insights": {
+  "fam": [
+   [
+    "Geist",
+    155
+   ],
+   [
+    "Schibsted Grotesk",
+    15
+   ],
+   [
+    "Geist Mono",
+    4
+   ]
+  ],
+  "type": [
+   [
+    "13px/20px/400",
+    63
+   ],
+   [
+    "14px/20px/400",
+    43
+   ],
+   [
+    "15px/24px/400",
+    18
+   ],
+   [
+    "14px/20px/500",
+    13
+   ],
+   [
+    "8.68px/0px/400",
+    11
+   ],
+   [
+    "12px/16px/400",
+    6
+   ],
+   [
+    "20px/28px/500",
+    4
+   ],
+   [
+    "28px/36px/500",
+    3
+   ],
+   [
+    "32px/40px/500",
+    3
+   ],
+   [
+    "19.84px/0px/500",
+    3
+   ],
+   [
+    "9.3px/0px/400",
+    3
+   ],
+   [
+    "17.36px/0px/500",
+    2
+   ],
+   [
+    "15px/24px/500",
+    1
+   ],
+   [
+    "12px/16px/500",
+    1
+   ]
+  ],
+  "ink": [
+   [
+    "rgb(33, 42, 37)",
+    67
+   ],
+   [
+    "rgb(92, 88, 80)",
+    59
+   ],
+   [
+    "rgb(8, 16, 12)",
+    44
+   ],
+   [
+    "rgb(130, 125, 115)",
+    4
+   ]
+  ],
+  "bg": [
+   [
+    "rgb(235, 231, 222)",
+    22
+   ],
+   [
+    "rgb(252, 251, 247)",
+    12
+   ],
+   [
+    "rgb(209, 255, 202)",
+    11
+   ],
+   [
+    "rgb(33, 42, 37)",
+    9
+   ],
+   [
+    "rgb(244, 241, 234)",
+    1
+   ],
+   [
+    "rgb(179, 48, 26)",
+    1
+   ],
+   [
+    "rgb(0, 253, 116)",
+    1
+   ]
+  ],
+  "rad": [
+   [
+    "8px",
+    19
+   ],
+   [
+    "999px",
+    13
+   ],
+   [
+    "4px",
+    9
+   ],
+   [
+    "12px",
+    5
+   ],
+   [
+    "50%",
+    4
+   ],
+   [
+    "4px 0px 0px 4px",
+    1
+   ],
+   [
+    "0px 4px 4px 0px",
+    1
+   ]
+  ],
+  "border": [
+   [
+    "1px rgb(0, 253, 116)",
+    12
+   ],
+   [
+    "1px rgb(222, 218, 208)",
+    6
+   ],
+   [
+    "1px rgb(235, 231, 222)",
+    2
+   ],
+   [
+    "1px rgb(252, 251, 247)",
+    1
+   ]
+  ],
+  "btn": [
+   [
+    "32h r999px bgrgba(0, 0, 0, 0) fgrgb(92, 88, 80) bdnone 14px/500",
+    13
+   ]
+  ],
+  "rows": []
+ },
+ "#/ask": {
+  "fam": [
+   [
+    "Geist",
+    62
+   ],
+   [
+    "Geist Mono",
+    3
+   ],
+   [
+    "Schibsted Grotesk",
+    1
+   ]
+  ],
+  "type": [
+   [
+    "15px/24px/400",
+    24
+   ],
+   [
+    "14px/20px/400",
+    13
+   ],
+   [
+    "14px/20px/500",
+    9
+   ],
+   [
+    "12px/16px/400",
+    6
+   ],
+   [
+    "9.3px/0px/400",
+    5
+   ],
+   [
+    "13px/20px/400",
+    4
+   ],
+   [
+    "15px/24px/500",
+    2
+   ],
+   [
+    "12px/16px/500",
+    1
+   ],
+   [
+    "13px/20px/500",
+    1
+   ],
+   [
+    "28px/36px/500",
+    1
+   ]
+  ],
+  "ink": [
+   [
+    "rgb(33, 42, 37)",
+    41
+   ],
+   [
+    "rgb(92, 88, 80)",
+    13
+   ],
+   [
+    "rgb(8, 16, 12)",
+    10
+   ],
+   [
+    "rgb(130, 125, 115)",
+    1
+   ],
+   [
+    "rgb(10, 122, 63)",
+    1
+   ]
+  ],
+  "bg": [
+   [
+    "rgb(235, 231, 222)",
+    12
+   ],
+   [
+    "rgb(252, 251, 247)",
+    10
+   ],
+   [
+    "rgb(244, 241, 234)",
+    1
+   ],
+   [
+    "rgb(179, 48, 26)",
+    1
+   ],
+   [
+    "rgb(0, 253, 116)",
+    1
+   ]
+  ],
+  "rad": [
+   [
+    "8px",
+    15
+   ],
+   [
+    "999px",
+    9
+   ],
+   [
+    "4px",
+    7
+   ],
+   [
+    "12px",
+    6
+   ],
+   [
+    "50%",
+    4
+   ]
+  ],
+  "border": [
+   [
+    "1px rgb(222, 218, 208)",
+    7
+   ],
+   [
+    "1px rgb(252, 251, 247)",
+    1
+   ],
+   [
+    "1px rgb(235, 231, 222)",
+    1
+   ]
+  ],
+  "btn": [
+   [
+    "32h r999px bgrgba(0, 0, 0, 0) fgrgb(92, 88, 80) bdnone 14px/500",
+    6
+   ],
+   [
+    "32h r999px bgrgb(235, 231, 222) fgrgb(33, 42, 37) bdnone 14px/500",
+    1
+   ],
+   [
+    "32h r999px bgrgb(0, 253, 116) fgrgb(8, 16, 12) bdnone 14px/500",
+    1
+   ]
+  ],
+  "rows": []
+ },
+ "#/settings": {
+  "fam": [
+   [
+    "Geist",
+    36
+   ],
+   [
+    "Schibsted Grotesk",
+    1
+   ]
+  ],
+  "type": [
+   [
+    "14px/20px/400",
+    16
+   ],
+   [
+    "13px/20px/400",
+    10
+   ],
+   [
+    "14px/20px/500",
+    10
+   ],
+   [
+    "28px/36px/500",
+    1
+   ]
+  ],
+  "ink": [
+   [
+    "rgb(33, 42, 37)",
+    13
+   ],
+   [
+    "rgb(92, 88, 80)",
+    13
+   ],
+   [
+    "rgb(8, 16, 12)",
+    11
+   ]
+  ],
+  "bg": [
+   [
+    "rgb(252, 251, 247)",
+    9
+   ],
+   [
+    "rgb(235, 231, 222)",
+    8
+   ],
+   [
+    "rgb(244, 241, 234)",
+    1
+   ],
+   [
+    "rgb(0, 253, 116)",
+    1
+   ]
+  ],
+  "rad": [
+   [
+    "8px",
+    21
+   ],
+   [
+    "999px",
+    4
+   ],
+   [
+    "12px",
+    3
+   ]
+  ],
+  "border": [
+   [
+    "1px rgb(222, 218, 208)",
+    5
+   ]
+  ],
+  "btn": [
+   [
+    "32h r999px bgrgba(0, 0, 0, 0) fgrgb(92, 88, 80) bdnone 14px/500",
+    2
+   ]
+  ],
+  "rows": []
+ },
+ "#/system": {
+  "fam": [
+   [
+    "Geist",
+    415
+   ],
+   [
+    "Schibsted Grotesk",
+    22
+   ],
+   [
+    "Geist Mono",
+    2
+   ]
+  ],
+  "type": [
+   [
+    "12px/16px/400",
+    201
+   ],
+   [
+    "13px/20px/400",
+    69
+   ],
+   [
+    "14px/20px/400",
+    54
+   ],
+   [
+    "14px/20px/500",
+    42
+   ],
+   [
+    "20px/28px/500",
+    16
+   ],
+   [
+    "13px/20px/500",
+    15
+   ],
+   [
+    "15px/24px/400",
+    13
+   ],
+   [
+    "12px/16px/500",
+    12
+   ],
+   [
+    "8.68px/0px/400",
+    10
+   ],
+   [
+    "28px/36px/500",
+    2
+   ],
+   [
+    "32px/40px/500",
+    2
+   ],
+   [
+    "19.84px/0px/500",
+    2
+   ],
+   [
+    "15px/24px/500",
+    1
+   ]
+  ],
+  "ink": [
+   [
+    "rgb(92, 88, 80)",
+    256
+   ],
+   [
+    "rgb(33, 42, 37)",
+    127
+   ],
+   [
+    "rgb(8, 16, 12)",
+    35
+   ],
+   [
+    "rgb(179, 48, 26)",
+    10
+   ],
+   [
+    "rgb(122, 84, 16)",
+    5
+   ],
+   [
+    "rgb(130, 125, 115)",
+    3
+   ],
+   [
+    "rgb(10, 122, 63)",
+    3
+   ]
+  ],
+  "bg": [
+   [
+    "rgb(235, 231, 222)",
+    49
+   ],
+   [
+    "rgb(252, 251, 247)",
+    14
+   ],
+   [
+    "rgb(0, 253, 116)",
+    14
+   ],
+   [
+    "rgb(251, 227, 219)",
+    7
+   ],
+   [
+    "rgb(247, 236, 210)",
+    6
+   ],
+   [
+    "rgb(247, 245, 239)",
+    5
+   ],
+   [
+    "rgb(33, 42, 37)",
+    4
+   ],
+   [
+    "rgb(241, 238, 230)",
+    4
+   ],
+   [
+    "rgb(244, 241, 234)",
+    3
+   ],
+   [
+    "rgb(179, 48, 26)",
+    3
+   ]
+  ],
+  "rad": [
+   [
+    "8px",
+    46
+   ],
+   [
+    "999px",
+    39
+   ],
+   [
+    "4px",
+    35
+   ],
+   [
+    "50%",
+    16
+   ],
+   [
+    "12px",
+    9
+   ]
+  ],
+  "border": [
+   [
+    "1px rgb(235, 231, 222)",
+    13
+   ],
+   [
+    "1px rgb(222, 218, 208)",
+    7
+   ],
+   [
+    "1px rgb(179, 48, 26)",
+    5
+   ],
+   [
+    "1px rgb(252, 251, 247)",
+    1
+   ],
+   [
+    "1px rgb(209, 255, 202)",
+    1
+   ]
+  ],
+  "btn": [
+   [
+    "32h r999px bgrgba(0, 0, 0, 0) fgrgb(92, 88, 80) bdnone 14px/500",
+    10
+   ],
+   [
+    "32h r999px bgrgb(235, 231, 222) fgrgb(33, 42, 37) bdnone 14px/500",
+    6
+   ],
+   [
+    "32h r999px bgrgb(0, 253, 116) fgrgb(8, 16, 12) bdnone 14px/500",
+    5
+   ],
+   [
+    "32h r999px bgrgba(0, 0, 0, 0) fgrgb(179, 48, 26) bdrgb(179, 48, 26) 14px/500",
+    4
+   ]
+  ],
+  "rows": [
+   [
+    "36",
+    6
+   ],
+   [
+    "44",
+    3
+   ],
+   [
+    "50",
+    3
+   ]
+  ]
+ }
+}
+
+=== Gate (SYSTEM.md) per route ===
+
+PASS  #/home
+  ok   fonts  2 (Geist, Schibsted Grotesk)
+  ok   type   9 combos
+  ok   ink    5 text colours
+  ok   accent indigo + status + returned only
+  ok   radii  ok
+  ok   rows   heights 44
+
+PASS  #/findings
+  ok   fonts  2 (Geist, Schibsted Grotesk)
+  ok   type   7 combos
+  ok   ink    5 text colours
+  ok   accent indigo + status + returned only
+  ok   radii  ok
+  ok   rows   heights 36, 50
+
+PASS  #/findings?open=f-pp-dup
+  ok   fonts  2 (Geist, Schibsted Grotesk)
+  ok   type   9 combos
+  ok   ink    6 text colours
+  ok   accent indigo + status + returned only
+  ok   radii  ok
+  ok   rows   heights 36, 50
+
+PASS  #/findings/f-sc-unusual
+  ok   fonts  3 (Geist, Schibsted Grotesk, Geist Mono)
+  ok   type   8 combos
+  ok   ink    5 text colours
+  ok   accent indigo + status + returned only
+  ok   radii  ok
+  ok   rows   heights 36
+
+PASS  #/payments?pay=p-1
+  ok   fonts  3 (Geist, Schibsted Grotesk, Geist Mono)
+  ok   type   7 combos
+  ok   ink    5 text colours
+  ok   accent indigo + status + returned only
+  ok   radii  ok
+  ok   rows   heights 36
+
+PASS  #/vendors
+  ok   fonts  2 (Geist, Schibsted Grotesk)
+  ok   type   7 combos
+  ok   ink    5 text colours
+  ok   accent indigo + status + returned only
+  ok   radii  ok
+  ok   rows   heights 36, 50
+
+PASS  #/vendors/sierra
+  ok   fonts  2 (Geist, Schibsted Grotesk)
+  ok   type   6 combos
+  ok   ink    6 text colours
+  ok   accent indigo + status + returned only
+  ok   radii  ok
+  ok   rows   no rows
+
+PASS  #/recoveries
+  ok   fonts  3 (Geist, Geist Mono, Schibsted Grotesk)
+  ok   type   5 combos
+  ok   ink    5 text colours
+  ok   accent indigo + status + returned only
+  ok   radii  ok
+  ok   rows   heights 36, 44
+
+PASS  #/recoveries/r-coastline
+  ok   fonts  2 (Geist, Schibsted Grotesk)
+  ok   type   8 combos
+  ok   ink    6 text colours
+  ok   accent indigo + status + returned only
+  ok   radii  ok
+  ok   rows   heights 44
+
+PASS  #/approvals
+  ok   fonts  2 (Geist, Schibsted Grotesk)
+  ok   type   8 combos
+  ok   ink    4 text colours
+  ok   accent indigo + status + returned only
+  ok   radii  ok
+  ok   rows   heights 36, 50
+
+PASS  #/approvals?id=a-harbor
+  ok   fonts  3 (Geist, Schibsted Grotesk, Geist Mono)
+  ok   type   8 combos
+  ok   ink    5 text colours
+  ok   accent indigo + status + returned only
+  ok   radii  ok
+  ok   rows   no rows
+
+PASS  #/insights
+  ok   fonts  3 (Geist, Schibsted Grotesk, Geist Mono)
+  ok   type   8 combos
+  ok   ink    4 text colours
+  ok   accent indigo + status + returned only
+  ok   radii  ok
+  ok   rows   no rows
+
+PASS  #/ask
+  ok   fonts  3 (Geist, Schibsted Grotesk, Geist Mono)
+  ok   type   6 combos
+  ok   ink    5 text colours
+  ok   accent indigo + status + returned only
+  ok   radii  ok
+  ok   rows   no rows
+
+PASS  #/settings
+  ok   fonts  2 (Geist, Schibsted Grotesk)
+  ok   type   4 combos
+  ok   ink    3 text colours
+  ok   accent indigo + status + returned only
+  ok   radii  ok
+  ok   rows   no rows
+
+FAIL  #/system
+  ok   fonts  3 (Geist, Schibsted Grotesk, Geist Mono)
+  FAIL type   10 combos
+  ok   ink    7 text colours
+  ok   accent indigo + status + returned only
+  ok   radii  ok
+  ok   rows   heights 36, 44, 50
+
+=== Buttons, app-wide: 5 visual variants (gate: at most 5) PASS ===
+  15 route(s)  32h r999px bgrgba(0, 0, 0, 0) fgrgb(92, 88, 80) bdnone 14px/500
+  11 route(s)  32h r999px bgrgb(235, 231, 222) fgrgb(33, 42, 37) bdnone 14px/500
+   8 route(s)  32h r999px bgrgb(0, 253, 116) fgrgb(8, 16, 12) bdnone 14px/500
+   1 route(s)  32h r999px bgrgb(235, 231, 222) fgrgb(8, 16, 12) bdnone 14px/500
+   1 route(s)  32h r999px bgrgba(0, 0, 0, 0) fgrgb(179, 48, 26) bdrgb(179, 48, 26) 14px/500
+
+Shell frame controls (not counted above): 4
+  13 route(s)  40h r8px bgrgba(0, 0, 0, 0) fgrgb(130, 125, 115) bdrgb(222, 218, 208) 15px/400
+  13 route(s)  40h r50% bgrgb(235, 231, 222) fgrgb(92, 88, 80) bdnone 15px/400
+   3 route(s)  40h r999px bgrgba(0, 0, 0, 0) fgrgb(10, 122, 63) bdrgb(222, 218, 208) 15px/500
+   2 route(s)  57h r12px bgrgb(252, 251, 247) fgrgb(8, 16, 12) bdnone 15px/400
+
+Note: #/system shows every token on one page, so its type and ink counts exceed the per-route limits by design.
+Note: routes load in one page session, so the Ask panel opened with "/" on #/findings stays docked on later routes (as in census-before).
+
+14 of 15 routes pass the gate.

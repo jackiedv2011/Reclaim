@@ -1,0 +1,8 @@
+== 01-reference-library/linear/06-custom-view-filter-menu.jpg
+  mode  In Progress band       #f3f3f3 (L=95.3%, hue 0, sat 0%, R-B +0.0 neutral)  share 89%
+  mode  Todo band              #f3f3f3 (L=95.3%, hue 0, sat 0%, R-B +0.0 neutral)  share 72%
+  mode  Backlog band           #f3f3f3 (L=95.3%, hue 0, sat 0%, R-B +0.0 neutral)  share 80%
+  mode  canvas                 #fdfdfd (L=99.2%, hue 0, sat 0%, R-B +0.0 neutral)  share 100%
+== 01-reference-library/linear/03-issue-list-dark.jpg
+  mode  dk Todo band           #191919 (L=9.8%, hue 0, sat 0%, R-B +0.0 neutral)  share 72%
+  mode  dk Backlog band        #191919 (L=9.8%, hue 0, sat 0%, R-B +0.0 neutral)  share 65%

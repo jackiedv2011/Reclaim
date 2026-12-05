@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { evaluateEligibility, type ClaimFinding, type RecoveryEvidence } from '@/recovery/eligibility'
 import type { CarriedState } from '@/recovery/claimLinks'
 import { EvidencePanel } from './EvidencePanel'
+import { VendorReplies } from '@/components/ai/VendorReplies'
+import { CaseDocuments } from '@/components/ai/CaseDocuments'
 import { CalendarClock, CircleCheck, CircleHelp, CircleX, ListChecks, TriangleAlert } from 'lucide-react'
 import { formatCurrency, formatDate } from '@/lib/format'
 import { DECISION_LABEL, type DecisionValue, type DismissalTag, type RecoveryMethod, type RecoveryVerification, type VendorUpdate } from '@/ledger/caseState'
@@ -29,6 +31,8 @@ import { KIND_LABEL, KindChip } from './KindChip'
 import { Strength } from './Strength'
 import { CaseAssistant } from './CaseAssistant'
 import { findingReference, nextActionLabel } from './findingText'
+import { CaseHero } from './CaseVisuals'
+import './caseDetail.css'
 
 interface CaseDetailProps {
   finding: ClaimFinding
@@ -400,6 +404,8 @@ export function CaseDetail(props: CaseDetailProps) {
         </div>
       </header>
 
+      <CaseHero finding={finding} records={records} />
+
       <div className="wk-case">
         <div className="wk-case-main">
           <section className="wk-panelcard" data-m="what" aria-labelledby="case-what">
@@ -441,6 +447,12 @@ export function CaseDetail(props: CaseDetailProps) {
           ) : null}
 
           {workPanel ? <div className="wk-case-work" data-m="work">{workPanel}</div> : null}
+          {projectId && !props.sample && !internal && (state.recoveryStage === 'confirmed' || state.recoveryStage === 'requested' || state.recoveryStage === 'recovered') ? (
+            <>
+              <VendorReplies key={`replies-${finding.id}`} projectId={projectId} findingId={finding.id} />
+              <CaseDocuments key={`docs-${finding.id}`} projectId={projectId} findingId={finding.id} />
+            </>
+          ) : null}
 
           {state.requiresRevalidation && ['requested', 'recovered', 'not_recovered'].includes(state.recoveryStage ?? '') ? (
             <section className="wk-panelcard" aria-labelledby="historical-review-title">

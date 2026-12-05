@@ -1,0 +1,89 @@
+{
+ "title": "AI prepares, people send: V2 recovery vs Glean action card vs Attio draft",
+ "height": 420,
+ "panels": [
+  {
+   "img": "02-design-studies/v2-renders/v2-Recovery.png",
+   "box": [
+    521,
+    576,
+    2153,
+    1174
+   ],
+   "title": "V2 recovery activity",
+   "marks": [
+    {
+     "box": [
+      1996,
+      609,
+      2131,
+      665
+     ],
+     "text": "Draft button"
+    },
+    {
+     "box": [
+      939,
+      1005,
+      1212,
+      1043
+     ],
+     "text": "10px glyph"
+    }
+   ],
+   "notes": [
+    "\"Draft\" is a grey 12px button inside a reply field; the drafted follow-up itself is not on screen",
+    "AI shows up as \"drafted by Reclaim\" credits after the fact"
+   ]
+  },
+  {
+   "img": "01-reference-library/ai-products/glean/10-agent-actions-allow-send-dark.png",
+   "box": [
+    370,
+    90,
+    1265,
+    930
+   ],
+   "title": "Glean: action card with Send",
+   "marks": [
+    {
+     "box": [
+      380,
+      642,
+      1260,
+      880
+     ],
+     "text": "full draft + Send"
+    }
+   ],
+   "notes": [
+    "The outgoing message is shown in full under the action, with the recipient and channel",
+    "Send is the only filled control; \"Always allow\" is a setting, stated in place"
+   ]
+  },
+  {
+   "img": "01-reference-library/attio/19-ask-attio-drafted-email.jpg",
+   "box": [
+    700,
+    160,
+    1560,
+    420
+   ],
+   "title": "Attio: draft as an object",
+   "marks": [
+    {
+     "box": [
+      718,
+      255,
+      1550,
+      328
+     ],
+     "text": "draft card"
+    }
+   ],
+   "notes": [
+    "Draft is a record card; \"You can review and edit it before sending\""
+   ]
+  }
+ ]
+}

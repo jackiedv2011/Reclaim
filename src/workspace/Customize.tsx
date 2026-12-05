@@ -19,9 +19,9 @@ const SWATCH: Record<Accent, string> = {
   mono: 'linear-gradient(135deg, #0a0a0a 50%, #fff 50%)',
 }
 
-function Switch({ checked, onChange, title, detail }: { checked: boolean; onChange: (next: boolean) => void; title: string; detail: string }) {
+export function Switch({ checked, onChange, title, detail, disabled }: { checked: boolean; onChange: (next: boolean) => void; title: string; detail: string; disabled?: boolean }) {
   return (
-    <button type="button" role="switch" aria-checked={checked} className="wk-switch" onClick={() => onChange(!checked)}>
+    <button type="button" role="switch" aria-checked={checked} aria-label={title} className="wk-switch" disabled={disabled} onClick={() => onChange(!checked)}>
       <span>
         <strong>{title}</strong>
         <small>{detail}</small>

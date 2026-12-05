@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reclaim V3 token sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* ---------- base ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: var(--fw-regular) var(--fs-body)/var(--lh-body) var(--font); color: var(--ink-1); background: var(--canvas);
+  font-feature-settings: "tnum" 0; -webkit-font-smoothing: antialiased; }
+.num, .amt, .fig { font-variant-numeric: tabular-nums; }
+.c { font-size: var(--cents); vertical-align: var(--cents-raise); }
+.ink2 { color: var(--ink-2); } .ink3 { color: var(--ink-3); } .ink4 { color: var(--ink-4); }
+.meta { font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.med { font-weight: var(--fw-medium); }
+svg.i { width: var(--icon); height: var(--icon); flex: none; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+svg.g { width: 12px; height: 12px; flex: none; }
+
+/* ---------- sheet layout ---------- */
+.sheet { max-width: 1440px; margin: 0 auto; padding: var(--s-16) var(--s-6) var(--s-16); }
+.sheet-head { display: flex; align-items: baseline; gap: var(--s-4); padding-bottom: var(--s-12); }
+.sheet-head h1 { font-size: var(--fs-title); line-height: var(--lh-title); font-weight: 400; letter-spacing: var(--tr-title); }
+.sec { padding-top: var(--s-12); }
+.sec > h2 { font-size: var(--fs-heading); line-height: var(--lh-heading); letter-spacing: var(--tr-heading); font-weight: 400; }
+.sec > p.lede { color: var(--ink-3); margin-top: var(--s-1); max-width: var(--w-prose); }
+.sec-body { margin-top: var(--s-6); }
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-12); }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-12); }
+.group-label { font-weight: var(--fw-medium); padding-bottom: var(--s-2); }
+
+/* token ledger rows */
+.ledger { list-style: none; }
+.ledger li { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: var(--s-3); height: 36px; border-top: 1px solid var(--line-subtle); }
+.ledger li:last-child { border-bottom: 1px solid var(--line-subtle); }
+.ledger .sw { width: 28px; height: 20px; border-radius: var(--r-tag); box-shadow: inset 0 0 0 1px rgb(18 22 19 / .08); }
+.ledger .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ledger .v { color: var(--ink-3); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* type specimen */
+.type-row { display: grid; grid-template-columns: 200px 1fr; align-items: baseline; padding: var(--s-3) 0; border-top: 1px solid var(--line-subtle); }
+.type-row:last-child { border-bottom: 1px solid var(--line-subtle); }
+.type-row .spec { color: var(--ink-3); font-size: var(--fs-meta); }
+
+/* spacing bars */
+.space-row { display: grid; grid-template-columns: 40px 1fr; align-items: center; height: 28px; }
+.space-row b { display: block; height: 8px; background: var(--ink-1); border-radius: 1px; }
+
+/* app frame (a picture of a window, so it gets one hairline) */
+.frame { position: relative; border: 1px solid var(--line); border-radius: var(--r-surface); overflow: hidden; background: var(--canvas); }
+.cap { margin-top: var(--s-3); color: var(--ink-3); font-size: var(--fs-meta); max-width: 880px; }
+
+/* ---------- shell ---------- */
+.app { display: grid; grid-template-columns: var(--sidebar-w) 1fr; grid-template-rows: var(--band) 1fr; height: 820px; }
+.app.dock { grid-template-columns: var(--sidebar-w) 1fr var(--panel-w); }
+.side { grid-row: 1 / 3; background: var(--surface-sidebar); border-right: 1px solid var(--line-subtle); display: flex; flex-direction: column; padding: 0 var(--s-2) var(--s-3); }
+.switch { height: var(--band); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-2); border-bottom: 1px solid var(--line-subtle); margin: 0 calc(-1 * var(--s-2)); padding-left: var(--s-4); padding-right: var(--s-4); }
+.mark { width: 24px; height: 24px; border-radius: 6px; background: var(--accent); display: grid; place-items: center; }
+.mark i { width: 10px; height: 10px; border: 2px solid var(--on-accent); border-radius: 50%; border-right-color: transparent; transform: rotate(-45deg); }
+.switch .nm { font-weight: var(--fw-medium); flex: 1; }
+.nav { list-style: none; margin-top: var(--s-3); display: flex; flex-direction: column; gap: var(--nav-gap); }
+.nav li { height: var(--nav-item); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-2); border-radius: var(--r-control); color: var(--ink-2); }
+.nav li svg { color: var(--ink-3); }
+.nav li .ct { margin-left: auto; color: var(--ink-3); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; }
+.nav li.on { background: var(--surface-nav-active); color: var(--ink-1); font-weight: var(--fw-medium); }
+.nav li.on svg { color: var(--ink-1); }
+.side .foot { margin-top: auto; }
+.dataline { padding: var(--s-3) var(--s-2) 0; color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.band { display: flex; align-items: center; gap: var(--s-3); padding: 0 var(--gutter); border-bottom: 1px solid var(--line-subtle); }
+.search { width: 400px; height: var(--control); border-radius: var(--r-control); background: var(--surface-sunken); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-2) 0 var(--s-3); color: var(--ink-4); }
+.search svg { color: var(--ink-3); }
+.kbd { height: 18px; min-width: 18px; padding: 0 4px; border: 1px solid var(--line); border-radius: var(--r-tag); font-size: var(--fs-meta); line-height: 16px; color: var(--ink-3); text-align: center; background: var(--canvas); }
+.search .kbds { margin-left: auto; display: flex; gap: 2px; }
+.band .sp { flex: 1; }
+.tbtn { height: var(--control-sm); display: inline-flex; align-items: center; gap: var(--s-tight); padding: 0 var(--s-2); border-radius: var(--r-full); color: var(--ink-2); font-weight: var(--fw-medium); }
+.ibtn { width: var(--control-sm); height: var(--control-sm); display: grid; place-items: center; border-radius: var(--r-full); color: var(--ink-3); }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--surface-nav-active); display: grid; place-items: center; font-size: var(--fs-mark); font-weight: var(--fw-medium); color: var(--ink-2); }
+.main { overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+
+/* buttons */
+.btn { height: var(--control); display: inline-flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-4); border-radius: var(--r-full); font-weight: var(--fw-medium); white-space: nowrap; border: 1px solid var(--line); color: var(--ink-1); background: var(--canvas); }
+.btn.sm { height: var(--control-sm); padding: 0 var(--s-3); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary .kbd { border-color: rgb(8 19 12 / .18); background: transparent; color: var(--on-accent); }
+.btn.black { background: var(--ink-1); border-color: var(--ink-1); color: #fff; }
+.btn.text { border-color: transparent; color: var(--ink-2); padding: 0 var(--s-2); }
+.btn .kbd { margin-left: 2px; }
+.btn.risk { color: var(--risk-ink); }
+
+/* page head */
+.phead { padding: var(--s-6) var(--gutter) 0; }
+.trow { height: var(--title-row); display: flex; align-items: center; gap: var(--s-3); }
+.trow h1 { font-size: var(--fs-title); line-height: var(--lh-title); letter-spacing: var(--tr-title); font-weight: 400; }
+.trow .sub { color: var(--ink-3); }
+.trow .acts { margin-left: auto; display: flex; gap: var(--s-2); }
+.tabs { height: var(--tab-row); display: flex; gap: var(--s-6); border-bottom: 1px solid var(--line-subtle); margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
+.tabs a { display: flex; align-items: center; gap: var(--s-tight); color: var(--ink-2); text-decoration: none; position: relative; }
+.tabs a .ct { color: var(--ink-3); font-size: var(--fs-meta); }
+.tabs a.on { color: var(--ink-1); font-weight: var(--fw-medium); }
+.tabs a.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink-1); }
+.toolbar { height: 52px; display: flex; align-items: center; gap: var(--s-2); }
+.fchip { height: var(--control-sm); display: inline-flex; align-items: center; gap: var(--s-tight); padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-full); color: var(--ink-2); }
+.fchip.dash { border-style: dashed; border-color: var(--ink-4); }
+
+/* table */
+.tbl { display: grid; grid-template-columns: 32px 184px 264px 104px 124px 160px 104px 1fr; }
+.th > div, .tr > div { padding-right: var(--s-3); }
+.th > div:last-child, .tr > div:last-child { padding-right: 0; }
+.th, .tr { display: contents; }
+.th > div { height: var(--head-row); display: flex; align-items: center; font-size: var(--fs-meta); color: var(--ink-2); border-bottom: 1px solid var(--line-subtle); }
+.tr > div { height: var(--row); display: flex; align-items: center; gap: var(--s-2); border-bottom: 1px solid var(--line-subtle); white-space: nowrap; min-width: 0; }
+.tbl .r { justify-content: flex-end; text-align: right; }
+.tbl-wrap { padding: 0 var(--gutter); position: relative; }
+.bleed { margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
+.grp { grid-column: 1 / -1; height: var(--head-row); display: flex; align-items: center; gap: var(--s-2); background: var(--surface-sunken); margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); font-weight: var(--fw-medium); }
+.grp .ct { color: var(--ink-3); font-weight: 400; font-size: var(--fs-meta); }
+.tr.cur > div { background: var(--surface-selected); }
+.cur-bar { position: absolute; left: 0; width: 2px; background: var(--ink-1); }
+.mono { width: var(--mono-sm); height: var(--mono-sm); border-radius: var(--r-mono); background: var(--surface-nav-active); display: grid; place-items: center; font-size: var(--fs-mark); font-weight: var(--fw-medium); color: var(--ink-2); flex: none; letter-spacing: 0; }
+.mono.lg { width: var(--mono-lg); height: var(--mono-lg); border-radius: 8px; font-size: 12px; }
+.verdict { text-decoration: underline dashed var(--ink-4) 1px; text-underline-offset: 4px; }
+.v-doubt { color: var(--ink-2); } .v-cant { color: var(--caution-ink); }
+.status { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--ink-2); }
+.tag { height: var(--tag-h); display: inline-flex; align-items: center; padding: 0 var(--s-tight); border-radius: var(--r-tag); font-size: var(--fs-meta); font-weight: var(--fw-medium); }
+.tag.risk { background: var(--risk-fill); color: var(--risk-ink); }
+.tag.caution { background: var(--caution-fill); color: var(--caution-ink); }
+.tag.info { background: var(--info-fill); color: var(--info-ink); }
+.tag.neutral { background: var(--neutral-fill); color: var(--neutral-ink); }
+.lfoot { height: var(--foot-row); display: flex; align-items: center; color: var(--ink-2); }
+
+/* drawer */
+.drawer { position: absolute; top: calc(var(--band) + var(--drawer-inset)); right: var(--drawer-inset); bottom: var(--drawer-inset); width: var(--drawer-w);
+  background: var(--canvas); border: 1px solid var(--line-float); border-radius: var(--r-surface); box-shadow: var(--shadow-1); display: flex; flex-direction: column; overflow: hidden; }
+.dh { height: var(--drawer-head); flex: none; display: flex; align-items: center; gap: var(--s-1); padding: 0 var(--s-3) 0 var(--s-4); }
+.dh .pos { color: var(--ink-3); font-size: var(--fs-meta); margin-left: var(--s-2); }
+.dh .sp { flex: 1; }
+.db { flex: 1; overflow: hidden; padding: var(--s-1) var(--drawer-pad) var(--drawer-pad); }
+.eyebrow { display: flex; align-items: center; gap: var(--s-2); color: var(--ink-2); }
+.amount { font-size: var(--fs-title); line-height: var(--lh-title); letter-spacing: var(--tr-title); margin-top: var(--s-2); }
+.dsec { border-top: 1px solid var(--line-subtle); margin-top: var(--s-6); padding-top: var(--s-6); }
+.vline { font-size: var(--fs-reading); line-height: var(--lh-reading); letter-spacing: var(--tr-reading); }
+.reasons { list-style: none; margin-top: var(--s-3); display: flex; flex-direction: column; gap: var(--s-2); color: var(--ink-2); }
+.reasons li { display: grid; grid-template-columns: 12px 1fr; }
+.reasons li::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--ink-3); margin-top: 8px; }
+.chip { display: inline-flex; align-items: center; height: var(--chip-h); padding: 0 var(--s-tight); border-radius: var(--r-tag); background: var(--neutral-fill); color: var(--neutral-ink); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; vertical-align: 1px; margin-left: 2px; white-space: nowrap; }
+.chip.missing { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-4); }
+.chip.hover { background: var(--line); }
+.more { color: var(--ink-3); margin-top: var(--s-3); }
+.slabel { font-weight: var(--fw-medium); }
+.proof { display: grid; grid-template-columns: var(--fact-label) 128px 128px; margin-top: var(--s-3); }
+.proof > div { height: var(--fact-pitch); display: flex; align-items: center; white-space: nowrap; }
+.proof .h { color: var(--ink-3); font-size: var(--fs-meta); height: 20px; }
+.proof .l { color: var(--ink-2); }
+.proof .eq { display: grid; grid-template-columns: 16px 1fr; }
+.proof .eq::before { content: ""; }
+.proof .eq.m::before { content: "="; color: var(--ink-3); font-size: var(--fs-meta); }
+.proof .a { font-variant-numeric: tabular-nums; }
+.psent { color: var(--ink-2); margin-top: var(--s-2); }
+.df { height: var(--drawer-foot); flex: none; border-top: 1px solid var(--line-subtle); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--drawer-pad); background: var(--canvas); }
+
+/* toast */
+.toast { position: absolute; left: calc(var(--sidebar-w) + var(--gutter)); bottom: var(--s-6); height: var(--toast-h); display: flex; align-items: center; gap: var(--s-3);
+  padding: 0 var(--s-2) 0 var(--s-4); background: var(--canvas); border: 1px solid var(--line-float); border-radius: var(--r-surface); box-shadow: var(--shadow-2); }
+.toast .btn { height: 24px; padding: 0 var(--s-2); font-size: var(--fs-meta); }
+.toast.static { position: relative; left: auto; bottom: auto; display: inline-flex; }
+.toast .prog { position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; background: var(--line-subtle); }
+.toast .prog b { display: block; height: 2px; width: 38%; background: var(--ink-3); }
+
+/* vendor page + chart */
+.vhead { padding: var(--s-6) var(--gutter) 0; max-width: calc(var(--w-main) + 2 * var(--gutter)); }
+.vtitle { display: flex; align-items: center; gap: var(--s-4); }
+.vtitle h1 { font-size: var(--fs-entity); line-height: var(--lh-entity); letter-spacing: var(--tr-entity); font-weight: 400; }
+.vtitle .acts { margin-left: auto; }
+.vsub { color: var(--ink-3); margin-top: var(--s-1); padding-left: calc(var(--mono-lg) + var(--s-4)); }
+.facts { display: flex; gap: var(--s-12); margin-top: var(--s-8); }
+.fact .lb { color: var(--ink-2); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.fact .fv { font-size: var(--fs-heading); line-height: var(--lh-heading); letter-spacing: var(--tr-heading); margin-top: var(--s-1); font-variant-numeric: tabular-nums; }
+.vbody { padding: 0 var(--gutter); }
+.leak { display: grid; grid-template-columns: 1fr 240px; gap: var(--s-8); margin-top: var(--s-6); max-width: var(--w-main); }
+.leak .q { font-size: var(--fs-reading); line-height: var(--lh-reading); }
+.bars { height: 200px; display: grid; grid-template-columns: repeat(11, 1fr); align-items: end; gap: 10px; margin-top: var(--s-4); position: relative;
+  background: linear-gradient(var(--chart-grid), var(--chart-grid)) 0 0 / 100% 1px no-repeat, linear-gradient(var(--chart-grid), var(--chart-grid)) 0 66px / 100% 1px no-repeat, linear-gradient(var(--chart-grid), var(--chart-grid)) 0 132px / 100% 1px no-repeat; }
+.bars i { display: block; background: var(--chart-bar); border-radius: 2px 2px 0 0; }
+.bars i.rec { background: var(--chart-bar-recent); }
+.bars i.split { background: none; display: flex; flex-direction: column; }
+.bars i.split b { display: block; background: var(--risk-fill); box-shadow: inset 0 0 0 1px var(--chart-flag); border-radius: 2px 2px 0 0; }
+.bars i.split s { display: block; background: var(--chart-bar-recent); }
+.months { display: grid; grid-template-columns: repeat(11, 1fr); gap: 10px; margin-top: var(--s-2); color: var(--ink-3); font-size: var(--fs-meta); text-align: center; border-top: 1px solid var(--line); padding-top: var(--s-2); }
+.flaglabel { color: var(--risk-ink); font-size: var(--fs-meta); margin-top: var(--s-2); text-align: right; }
+.reading { border-left: 1px dashed var(--ink-4); padding-left: var(--s-4); display: flex; flex-direction: column; gap: var(--s-4); line-height: 22px; }
+.reading .rv { color: var(--ink-1); }
+.reading a { color: var(--ink-2); font-weight: var(--fw-medium); text-decoration: none; }
+.reading .by { color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+
+/* docked panel */
+.panel { grid-row: 1 / 3; grid-column: 3; border-left: 1px solid var(--line-float); box-shadow: var(--shadow-1); display: flex; flex-direction: column; background: var(--canvas); }
+.ph { height: var(--band); flex: none; display: flex; align-items: center; gap: var(--s-1); padding: 0 var(--s-2) 0 var(--s-4); border-bottom: 1px solid var(--line-subtle); }
+.ph .t { font-weight: var(--fw-medium); flex: 1; }
+.pt { flex: 1; overflow: hidden; padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-4); line-height: 22px; }
+.ask { align-self: flex-end; max-width: 280px; color: var(--ink-2); text-align: right; }
+.worked { color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); display: flex; gap: var(--s-1); align-items: center; }
+.ans .lead { font-size: var(--fs-reading); line-height: var(--lh-reading); }
+.ans p + p { margin-top: var(--s-2); }
+.proposal { display: flex; flex-direction: column; gap: var(--s-2); }
+.proposal .chips { display: flex; gap: var(--s-tight); flex-wrap: wrap; }
+.srcs { color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.ups { display: flex; flex-direction: column; }
+.ups div { height: 32px; display: flex; align-items: center; gap: var(--s-2); color: var(--ink-2); }
+.ups svg { color: var(--ink-3); }
+.pc { flex: none; padding: var(--s-3) var(--s-4) var(--s-3); border-top: 1px solid var(--line-subtle); display: flex; flex-direction: column; gap: var(--s-2); }
+.scope { align-self: flex-start; }
+.pin { height: var(--control); border-radius: var(--r-control); background: var(--surface-sunken); display: flex; align-items: center; padding: 0 var(--s-1) 0 var(--s-3); color: var(--ink-4); }
+.pin .ibtn { margin-left: auto; color: var(--ink-1); }
+.fixed { color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+
+/* draft card */
+.draft { border: 1px solid var(--line); border-radius: var(--r-surface); padding: var(--s-4) var(--s-6) var(--s-4); position: relative; max-width: var(--w-main); background: var(--canvas); }
+.draft::before { content: ""; position: absolute; left: 10px; top: 16px; bottom: 16px; border-left: 1px dashed var(--ink-4); }
+.drow { display: grid; grid-template-columns: 64px 1fr; height: var(--fact-pitch); align-items: center; }
+.drow .k { color: var(--ink-3); font-size: var(--fs-meta); }
+.dbody { font-size: var(--fs-reading); line-height: var(--lh-prose); max-width: var(--w-prose); margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--line-subtle); }
+.dbody p + p { margin-top: var(--s-3); }
+.dacts { display: flex; gap: var(--s-2); margin-top: var(--s-4); align-items: center; }
+.dacts .note { margin-left: auto; color: var(--ink-3); font-size: var(--fs-meta); }
+.by-line { color: var(--ink-3); font-size: var(--fs-meta); margin-bottom: var(--s-2); }
+
+/* sequence */
+.seqhead { font-size: var(--fs-heading); line-height: var(--lh-heading); letter-spacing: var(--tr-heading); font-variant-numeric: tabular-nums; }
+.seqhead .ink3 { font-size: var(--fs-body); letter-spacing: 0; }
+.seq { display: grid; grid-template-columns: repeat(4, 1fr); max-width: var(--w-main); margin-top: var(--s-4); }
+.seq .st { padding-top: var(--s-3); border-top: 2px solid var(--line); position: relative; }
+.seq .st::before { content: ""; position: absolute; left: 0; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--canvas); box-shadow: inset 0 0 0 2px var(--line); }
+.seq .st.done { border-top-color: var(--ink-1); }
+.seq .st.done::before { background: var(--ink-1); box-shadow: none; }
+.seq .st .lb { color: var(--ink-2); }
+.seq .st .fv { font-variant-numeric: tabular-nums; }
+.seq .st .dt { color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); margin-top: 2px; }
+
+/* timeline */
+.tl { list-style: none; position: relative; max-width: 480px; }
+.tl::before { content: ""; position: absolute; left: 4px; top: 8px; bottom: 8px; border-left: 1px solid var(--line-subtle); }
+.tl li { display: grid; grid-template-columns: 20px 1fr auto; column-gap: var(--s-4); padding-bottom: var(--s-4); position: relative; }
+.tl li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--ink-4); background: var(--canvas); margin-top: 6px; box-sizing: border-box; }
+.tl li.now::before { background: var(--ink-1); border-color: var(--ink-1); }
+.tl .who { color: var(--ink-1); } .tl .vb { color: var(--ink-2); }
+.tl .q { grid-column: 2 / 4; color: var(--ink-2); margin-top: var(--s-1); }
+.tl time { color: var(--ink-3); font-size: var(--fs-meta); }
+
+/* phone */
+.phone { width: var(--w-phone); height: 844px; border: 1px solid var(--line); border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; background: var(--canvas); }
+.pbody { flex: 1; overflow: hidden; padding: var(--s-6) var(--s-6) 0; }
+.pfoot { flex: none; border-top: 1px solid var(--line-subtle); padding: var(--s-3) var(--s-6) var(--s-6); display: flex; flex-direction: column; gap: var(--s-2); }
+.pfoot .btn { height: var(--control-lg); justify-content: center; width: 100%; }
+.pfoot .n { color: var(--ink-3); font-size: var(--fs-meta); text-align: center; margin-top: var(--s-1); }
+.pdraft { border: 1px solid var(--line); border-radius: var(--r-surface); padding: var(--s-3) var(--s-4); margin-top: var(--s-4); }
+.pdraft .dbody { font-size: var(--fs-body); line-height: 22px; }
+
+/* settings */
+.sgroup { border: 1px solid var(--line); border-radius: var(--r-surface); }
+.srow { display: flex; align-items: center; gap: var(--s-4); padding: 14px var(--s-4); min-height: 64px; position: relative; }
+.srow + .srow::before { content: ""; position: absolute; top: 0; left: var(--s-4); right: var(--s-4); border-top: 1px solid var(--line-subtle); }
+.srow .tx { flex: 1; } .srow .ds { color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); margin-top: 2px; }
+.seg { display: inline-flex; height: var(--control); padding: 2px; border-radius: var(--r-full); background: var(--surface-sunken); }
+.seg span { padding: 0 var(--s-3); display: flex; align-items: center; border-radius: var(--r-full); color: var(--ink-2); }
+.seg span.on { background: var(--canvas); color: var(--ink-1); font-weight: var(--fw-medium); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(18 22 19 / .06); }
+.seg span.off { color: var(--ink-4); }
+.toggle { width: 32px; height: 18px; border-radius: 9px; background: var(--ink-1); position: relative; flex: none; }
+.toggle::after { content: ""; position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.toggle.offt { background: var(--line); } .toggle.offt::after { right: auto; left: 2px; }
+.always { color: var(--ink-2); }
+.shead { font-size: var(--fs-reading); line-height: var(--lh-reading); font-weight: var(--fw-medium); }
+.sexp { color: var(--ink-3); margin-bottom: var(--s-4); }
+
+/* states */
+.state { padding: var(--s-4) 0; border-top: 1px solid var(--line-subtle); }
+.state:last-child { border-bottom: 1px solid var(--line-subtle); }
+.state .k { color: var(--ink-3); font-size: var(--fs-meta); margin-bottom: var(--s-2); }
+.skel { display: inline-block; height: 8px; border-radius: 4px; background: var(--surface-sunken); }
+.skrow { display: grid; grid-template-columns: 20px 160px 200px 90px 80px; gap: var(--s-3); align-items: center; height: var(--row); border-bottom: 1px solid var(--line-subtle); }
+.skrow .m { width: 20px; height: 20px; border-radius: var(--r-mono); background: var(--surface-sunken); }
+
+/* misc rows */
+.mini { display: flex; flex-wrap: wrap; gap: var(--s-6) var(--s-8); align-items: center; }
+.mini .k { color: var(--ink-3); font-size: var(--fs-meta); display: block; margin-bottom: var(--s-2); }
+.elev { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-6); }
+.elev div { height: 72px; border-radius: var(--r-surface); display: flex; align-items: flex-end; padding: var(--s-3); color: var(--ink-3); font-size: var(--fs-meta); background: var(--canvas); }
+.radii { display: flex; gap: var(--s-6); align-items: flex-end; }
+.radii div { width: 64px; height: 40px; border: 1px solid var(--ink-3); display: flex; align-items: flex-end; justify-content: center; }
+.radii span { display: block; color: var(--ink-3); font-size: var(--fs-meta); text-align: center; margin-top: var(--s-1); }
+.rows-demo div { display: flex; align-items: center; border-bottom: 1px solid var(--line-subtle); gap: var(--s-3); }
+.rows-demo b { font-weight: 400; color: var(--ink-3); font-size: var(--fs-meta); width: 40px; }
+.fq { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-12); }
+.fq .opt { display: flex; gap: var(--s-2); align-items: center; padding: var(--s-4) 0; border-top: 1px solid var(--line-subtle); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 16 16"><path d="M2.5 7 8 2.5 13.5 7v6.5h-4v-4h-3v4h-4z"/></symbol>
+    <symbol id="i-find" viewBox="0 0 16 16"><path d="M3 3.5h10M3 8h10M3 12.5h6"/></symbol>
+    <symbol id="i-rec" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M13 2.5v2.5h-2.5"/></symbol>
+    <symbol id="i-appr" viewBox="0 0 16 16"><path d="M3 8.5 6.5 12 13 4.5"/></symbol>
+    <symbol id="i-vend" viewBox="0 0 16 16"><path d="M2.5 6h11l-1-3h-9zM3.5 6v7.5h9V6M6.5 13.5V10h3v3.5"/></symbol>
+    <symbol id="i-pay" viewBox="0 0 16 16"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2 6.5h12"/></symbol>
+    <symbol id="i-ins" viewBox="0 0 16 16"><path d="M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.5"/></symbol>
+    <symbol id="i-set" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2M3.8 3.8l1.4 1.4M10.8 10.8l1.4 1.4M3.8 12.2l1.4-1.4M10.8 5.2l1.4-1.4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 16 16"><path d="M4 11.5V7a4 4 0 0 1 8 0v4.5l1 1H3zM6.5 14h3"/></symbol>
+    <symbol id="i-up" viewBox="0 0 16 16"><path d="m4.5 9.5 3.5-3.5 3.5 3.5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 16 16"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></symbol>
+    <symbol id="i-exp" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></symbol>
+    <symbol id="i-x" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 16 16"><path d="m6 4 4 4-4 4"/></symbol>
+    <symbol id="i-updown" viewBox="0 0 16 16"><path d="m5 6 3-3 3 3M5 10l3 3 3-3"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 16 16"><path d="M2.5 4h11M4.5 8h7M6.5 12h3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+    <symbol id="i-send" viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></symbol>
+    <symbol id="i-ret" viewBox="0 0 16 16"><path d="M4 3v5.5a2 2 0 0 0 2 2h7M10 8l3 2.5-3 2.5"/></symbol>
+    <!-- status glyphs (12 px) -->
+    <symbol id="g-review" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.75" fill="none" stroke="#646b66" stroke-width="1.25"/></symbol>
+    <symbol id="g-info" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.75" fill="none" stroke="#714f0e" stroke-width="1.25"/></symbol>
+    <symbol id="g-ready" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.75" fill="none" stroke="#646b66" stroke-width="1.25"/><path d="M6 6V2.75A3.25 3.25 0 0 1 9.25 6z" fill="#646b66"/></symbol>
+    <symbol id="g-vendor" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.75" fill="none" stroke="#646b66" stroke-width="1.25"/><path d="M6 2.75a3.25 3.25 0 0 1 0 6.5z" fill="#646b66"/></symbol>
+    <symbol id="g-partly" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.75" fill="none" stroke="#646b66" stroke-width="1.25"/><path d="M6 6V2.75A3.25 3.25 0 1 1 2.75 6z" fill="#646b66"/></symbol>
+    <symbol id="g-returned" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.4" fill="#121613"/><path d="m3.8 6.1 1.5 1.5 2.9-3" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="g-dismissed" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.75" fill="none" stroke="#979d98" stroke-width="1.25"/><path d="M3 9 9 3" stroke="#979d98" stroke-width="1.25"/></symbol>
+  </defs>
+</svg>
+
+<div class="sheet">
+
+  <header class="sheet-head">
+    <h1>Reclaim V3 tokens</h1>
+    <span class="ink3">Phase 6a · Dec 3, 2026 · Geist · sample company Copper Kettle Café · placeholder mark, no final logo yet</span>
+  </header>
+
+  <!-- ===== 1. Findings + drawer ===== -->
+  <section>
+    <div class="frame">
+      <div class="app" style="height:868px">
+        <aside class="side">
+          <div class="switch"><span class="mark"><i></i></span><span class="nm">Copper Kettle Café</span><svg class="i ink3"><use href="#i-updown"/></svg></div>
+          <ul class="nav">
+            <li><svg class="i"><use href="#i-home"/></svg>Home</li>
+            <li class="on"><svg class="i"><use href="#i-find"/></svg>Findings<span class="ct">9</span></li>
+            <li><svg class="i"><use href="#i-rec"/></svg>Recoveries<span class="ct">3</span></li>
+            <li><svg class="i"><use href="#i-appr"/></svg>Approvals<span class="ct">1</span></li>
+            <li><svg class="i"><use href="#i-vend"/></svg>Vendors</li>
+            <li><svg class="i"><use href="#i-pay"/></svg>Payments</li>
+            <li><svg class="i"><use href="#i-ins"/></svg>Insights</li>
+          </ul>
+          <div class="foot">
+            <ul class="nav"><li><svg class="i"><use href="#i-set"/></svg>Settings</li></ul>
+            <div class="dataline">QuickBooks · synced 6:00 AM<br>1,284 payments · 61 vendors</div>
+          </div>
+        </aside>
+        <div class="band">
+          <div class="search"><svg class="i"><use href="#i-search"/></svg>Search<span class="kbds"><span class="kbd">⌘</span><span class="kbd">K</span></span></div>
+          <span class="sp"></span>
+          <span class="tbtn">Ask Reclaim <span class="kbd">/</span></span>
+          <span class="ibtn"><svg class="i"><use href="#i-bell"/></svg></span>
+          <span class="avatar">DM</span>
+        </div>
+        <main class="main">
+          <div class="phead">
+            <div class="trow"><h1>Findings</h1><span class="sub">November import</span>
+              <div class="acts"><span class="btn">Run checks</span><span class="btn">Import payments</span></div></div>
+            <nav class="tabs"><a class="on">Needs review <span class="ct">9</span></a><a>Needs info <span class="ct">1</span></a><a>Ready to request <span class="ct">1</span></a><a>Confirmed</a><a>Dismissed</a></nav>
+            <div class="toolbar"><span class="fchip"><svg class="i"><use href="#i-filter"/></svg>Filters</span><span class="fchip">Track</span><span class="fchip">Vendor</span><span class="fchip">Group: Track</span></div>
+          </div>
+          <div class="tbl-wrap">
+            <div class="tbl">
+              <div class="th"><div></div><div>Vendor</div><div>Finding</div><div class="r">Amount</div><div>Check result</div><div>Status</div><div>Track</div><div class="r">Date</div></div>
+              <div class="grp">Recoverable <span class="ct">2</span></div>
+              <div class="tr cur"><div><span class="mono">PP</span></div><div>Pacific Produce Co.</div><div class="ink2">Duplicate payment</div><div class="r amt">$2,180.00</div><div><span class="verdict">Holds up</span></div><div><span class="status"><svg class="g"><use href="#g-review"/></svg>Needs review</span></div><div class="ink3">Recoverable</div><div class="r ink3 meta">Nov 13</div></div>
+              <div class="tr"><div><span class="mono">NL</span></div><div>Northwind Linen Service</div><div class="ink2">Possible duplicate</div><div class="r amt">$1,240.00</div><div><span class="verdict v-doubt">Doubtful</span></div><div><span class="status"><svg class="g"><use href="#g-review"/></svg>Needs review</span></div><div class="ink3">Recoverable</div><div class="r ink3 meta">Nov 12</div></div>
+              <div class="grp">Risk <span class="ct">3</span></div>
+              <div class="tr"><div><span class="mono">GS</span></div><div>Golden State Packaging</div><div class="ink2">Bank details changed <span class="tag risk">Risk</span></div><div class="r amt">$2,315.00</div><div><span class="verdict">Holds up</span></div><div><span class="status"><svg class="g"><use href="#g-review"/></svg>Needs review</span></div><div class="ink3">Risk</div><div class="r ink3 meta">Nov 20</div></div>
+              <div class="tr"><div><span class="mono">SC</span></div><div>Sierra Coffee Supply</div><div class="ink2">Unusual amount</div><div class="r amt">$9,950.00</div><div><span class="verdict v-cant">Can't tell</span></div><div><span class="status"><svg class="g"><use href="#g-info"/></svg>Needs info</span></div><div class="ink3">Risk</div><div class="r ink3 meta">Nov 21</div></div>
+              <div class="tr"><div><span class="mono">VF</span></div><div>Valley Fresh Eggs</div><div class="ink2">Invoice number shared</div><div class="r amt">$388.00</div><div><span class="verdict v-doubt">Doubtful</span></div><div><span class="status"><svg class="g"><use href="#g-review"/></svg>Needs review</span></div><div class="ink3">Risk</div><div class="r ink3 meta">Nov 9</div></div>
+              <div class="grp">Prevention <span class="ct">4</span></div>
+              <div class="tr"><div><span class="mono">PP</span></div><div>Pacific Produce Co.</div><div class="ink2">Discount not taken</div><div class="r amt">$43.60</div><div><span class="verdict">Holds up</span></div><div><span class="status"><svg class="g"><use href="#g-review"/></svg>Needs review</span></div><div class="ink3">Prevention</div><div class="r ink3 meta">Nov 6</div></div>
+              <div class="tr"><div><span class="mono">SC</span></div><div>Sierra Coffee Supply</div><div class="ink2">Discount not taken</div><div class="r amt">$38.40</div><div><span class="verdict">Holds up</span></div><div><span class="status"><svg class="g"><use href="#g-review"/></svg>Needs review</span></div><div class="ink3">Prevention</div><div class="r ink3 meta">Nov 3</div></div>
+              <div class="tr"><div><span class="mono">HD</span></div><div>Harbor Dairy Co.</div><div class="ink2">Discount window missed</div><div class="r amt">$72.00</div><div><span class="verdict">Holds up</span></div><div><span class="status"><svg class="g"><use href="#g-review"/></svg>Needs review</span></div><div class="ink3">Prevention</div><div class="r ink3 meta">Nov 10</div></div>
+              <div class="tr"><div><span class="mono">NL</span></div><div>Northwind Linen Service</div><div class="ink2">Discount window missed</div><div class="r amt">$24.80</div><div><span class="verdict">Holds up</span></div><div><span class="status"><svg class="g"><use href="#g-review"/></svg>Needs review</span></div><div class="ink3">Prevention</div><div class="r ink3 meta">Nov 4</div></div>
+            </div>
+            <div class="lfoot">9 findings</div>
+            <span class="cur-bar" style="top:72px;height:44px"></span>
+          </div>
+        </main>
+      </div>
+
+      <div class="drawer">
+        <div class="dh">
+          <span class="ibtn"><svg class="i"><use href="#i-up"/></svg></span><span class="ibtn"><svg class="i"><use href="#i-down"/></svg></span><span class="pos">1 of 9</span>
+          <span class="sp"></span>
+          <span class="ibtn"><svg class="i"><use href="#i-exp"/></svg></span><span class="ibtn"><svg class="i"><use href="#i-x"/></svg></span>
+        </div>
+        <div class="db">
+          <div class="eyebrow"><span class="mono">PP</span>Pacific Produce Co. · Duplicate payment</div>
+          <div class="amount fig">$2,180<span class="c">.00</span></div>
+          <div class="dsec" style="border-top:0;margin-top:var(--s-4);padding-top:0">
+            <p class="vline"><span class="verdict">Holds up.</span> INV-88213 was paid twice, on Nov 6 and again on Nov 13.</p>
+            <ul class="reasons">
+              <li><span>Same bill number and amount on both payments <span class="chip">INV-88213</span></span></li>
+              <li><span>Paid by ACH, then by check a week later <span class="chip">ACH Nov 6</span> <span class="chip">Check 1047</span></span></li>
+              <li><span>No credit or refund from Pacific Produce since</span></li>
+            </ul>
+            <p class="more">3 checks passed ›</p>
+          </div>
+          <div class="dsec">
+            <p class="slabel">Proof</p>
+            <div class="proof">
+              <div class="h"></div><div class="h">First payment</div><div class="h eq">Second payment</div>
+              <div class="l">Paid</div><div>Nov 6</div><div class="eq">Nov 13</div>
+              <div class="l">Method</div><div>ACH</div><div class="eq">Check 1047</div>
+              <div class="l">Bill</div><div>INV-88213</div><div class="eq m">INV-88213</div>
+              <div class="l">Amount</div><div class="a">$2,180.00</div><div class="eq m a">$2,180.00</div>
+              <div class="l">Account</div><div>Operating ••4410</div><div class="eq m">Operating ••4410</div>
+            </div>
+            <p class="psent">Same bill and amount, paid 7 days apart.</p>
+          </div>
+        </div>
+        <div class="df"><span class="btn primary">Confirm <span class="kbd">C</span></span><span class="btn">Needs info <span class="kbd">I</span></span><span class="btn text">Dismiss ▾</span></div>
+      </div>
+
+      <div class="toast">Bayview Equipment Rental confirmed<span class="btn">Undo</span><span class="ibtn"><svg class="i"><use href="#i-x"/></svg></span></div>
+    </div>
+    <p class="cap">Findings at 1440. Title, tabs, toolbar and monogram column share x 248. Rows 44, group bands 36, footer counts only. The drawer (400, inset 8, level 1) overlays the list; vendor, finding, amount and check result stay visible. Dashed underline = verdict not yet confirmed by a person. Green appears once: Confirm.</p>
+  </section>
+
+  <!-- ===== 2. Vendor + docked Ask ===== -->
+  <section class="sec">
+    <div class="frame">
+      <div class="app dock">
+        <aside class="side">
+          <div class="switch"><span class="mark"><i></i></span><span class="nm">Copper Kettle Café</span><svg class="i ink3"><use href="#i-updown"/></svg></div>
+          <ul class="nav">
+            <li><svg class="i"><use href="#i-home"/></svg>Home</li>
+            <li><svg class="i"><use href="#i-find"/></svg>Findings<span class="ct">9</span></li>
+            <li><svg class="i"><use href="#i-rec"/></svg>Recoveries<span class="ct">3</span></li>
+            <li><svg class="i"><use href="#i-appr"/></svg>Approvals<span class="ct">1</span></li>
+            <li class="on"><svg class="i"><use href="#i-vend"/></svg>Vendors</li>
+            <li><svg class="i"><use href="#i-pay"/></svg>Payments</li>
+            <li><svg class="i"><use href="#i-ins"/></svg>Insights</li>
+          </ul>
+          <div class="foot">
+            <ul class="nav"><li><svg class="i"><use href="#i-set"/></svg>Settings</li></ul>
+            <div class="dataline">QuickBooks · synced 6:00 AM<br>1,284 payments · 61 vendors</div>
+          </div>
+        </aside>
+        <div class="band">
+          <div class="search" style="width:360px"><svg class="i"><use href="#i-search"/></svg>Search<span class="kbds"><span class="kbd">⌘</span><span class="kbd">K</span></span></div>
+          <span class="sp"></span><span class="ibtn"><svg class="i"><use href="#i-bell"/></svg></span><span class="avatar">DM</span>
+        </div>
+        <main class="main">
+          <div class="vhead">
+            <div class="vtitle"><span class="mono lg">SC</span><h1>Sierra Coffee Supply</h1><span class="acts btn">Open in QuickBooks</span></div>
+            <p class="vsub">Supplier since 2023 · 44 bills · 45 payments · 1 recovery open</p>
+            <div class="facts">
+              <div class="fact"><div class="lb">Paid this year</div><div class="fv">$95,342<span class="c">.50</span></div></div>
+              <div class="fact"><div class="lb">Average bill</div><div class="fv">$2,012<span class="c">.33</span></div></div>
+              <div class="fact"><div class="lb">Discount taken</div><div class="fv">4 of 10 bills</div></div>
+            </div>
+            <nav class="tabs" style="margin-top:var(--s-8)"><a class="on">Overview</a><a>Payments <span class="ct">45</span></a><a>Bills <span class="ct">44</span></a><a>Findings <span class="ct">2</span></a><a>Recoveries <span class="ct">1</span></a><a>Contacts</a></nav>
+          </div>
+          <div class="vbody">
+            <div class="leak">
+              <div>
+                <p class="q">Average bill $2,012.33, up 18% since June</p>
+                <div class="bars">
+                  <i style="height:28%"></i><i style="height:27%"></i><i style="height:30%"></i><i style="height:29%"></i><i style="height:31%"></i><i style="height:30%"></i><i style="height:33%"></i><i style="height:35%"></i><i class="rec" style="height:36%"></i><i class="rec" style="height:37%"></i><i class="split" style="height:100%"><b style="height:44%"></b><s style="height:56%"></s></i>
+                </div>
+                <div class="months"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span></div>
+                <p class="flaglabel">Nov $22,790.00 · includes a $9,950.00 bill flagged Nov 21</p>
+              </div>
+              <div class="reading">
+                <p class="rv">Bills have grown each month since June; the average is now $2,012.33 <span class="chip">44 bills</span></p>
+                <p class="rv">Discount taken on 4 of the last 10 bills <span class="chip">Net 10 terms</span> <a>Review</a></p>
+                <p class="rv">One November bill is 4.9× the average <span class="chip">Bill 7731</span> <a>Open finding</a></p>
+                <p class="by">Written by Reclaim from your QuickBooks bills · not yet reviewed</p>
+              </div>
+            </div>
+          </div>
+        </main>
+        <aside class="panel">
+          <div class="ph"><span class="t">Ask Reclaim</span><span class="ibtn"><svg class="i"><use href="#i-plus"/></svg></span><span class="ibtn"><svg class="i"><use href="#i-x"/></svg></span></div>
+          <div class="pt">
+            <p class="ask">Why is Sierra's November so high?</p>
+            <p class="worked">Checked 45 payments and 44 bills <svg class="i" style="width:12px;height:12px"><use href="#i-chev"/></svg></p>
+            <div class="ans">
+              <p class="lead">One bill explains most of it.</p>
+              <p>November's $22,790.00 includes a single $9,950.00 bill <span class="chip">Bill 7731</span>, 4.9× Sierra's average. Without it, November would be $12,840.00, still the highest month this year <span class="chip">Nov payments</span>.</p>
+              <p>The bill is already a finding, waiting on an invoice copy <span class="chip">Unusual amount</span>.</p>
+            </div>
+            <div class="proposal">
+              <p class="ink2">Show Sierra's payments over $5,000?</p>
+              <div class="chips"><span class="fchip dash">Vendor: Sierra Coffee Supply</span><span class="fchip dash">Amount over $5,000</span></div>
+              <div><span class="btn primary sm">Apply filter</span></div>
+            </div>
+            <p class="srcs">Sources: 45 payments, 44 bills, 1 finding ›</p>
+            <div class="ups"><div><svg class="i"><use href="#i-ret"/></svg>Draft a note asking Sierra for the invoice</div><div><svg class="i"><use href="#i-ret"/></svg>Compare with last November</div></div>
+          </div>
+          <div class="pc">
+            <span class="chip scope">About: Sierra Coffee Supply ×</span>
+            <div class="pin">Ask about this vendor<span class="ibtn"><svg class="i"><use href="#i-send"/></svg></span></div>
+            <p class="fixed">Reclaim prepares; you send. It never dismisses findings, marks money returned or changes bank details.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <p class="cap">Vendor page with Ask Reclaim docked (360, header on the band line, page reflows). The leak reading sits beside the chart with a dashed rule until reviewed. Only the flagged $9,950.00 bill is marked, as a risk-outlined segment of November; the rest of the month stays grey. The proposed filter is dashed chips until applied; Apply filter is the one green in view. No sparkle anywhere.</p>
+  </section>
+
+  <!-- ===== 3. Recovery draft + phone ===== -->
+  <section class="sec">
+    <div class="cols2" style="grid-template-columns: 1fr var(--w-phone);">
+      <div>
+        <h2 style="font-size:var(--fs-title);line-height:var(--lh-title);letter-spacing:var(--tr-title);font-weight:400">Sierra Coffee Supply</h2>
+        <p class="ink3" style="margin-top:var(--s-1)">INV-3305 paid twice, Oct 27 and Nov 3 · Vendor agreed to two credits</p>
+        <p class="seqhead" style="margin-top:var(--s-8)">$3,400<span class="c">.00</span> returned <span class="ink3">of $6,800.00 requested · $3,400.00 outstanding</span></p>
+        <div class="seq">
+          <div class="st done"><div class="lb">Requested</div><div class="fv">$6,800.00</div><div class="dt">Nov 4 · approved by Marco</div></div>
+          <div class="st done"><div class="lb">Vendor agreed</div><div class="fv">$6,800.00</div><div class="dt">Nov 18 · Priya, Sierra AR</div></div>
+          <div class="st done"><div class="lb">Returned</div><div class="fv">$3,400.00</div><div class="dt">CM-1182 matched Nov 25</div></div>
+          <div class="st"><div class="lb">Outstanding</div><div class="fv">$3,400.00</div><div class="dt">Expected on the December invoice</div></div>
+        </div>
+
+        <div style="margin-top:var(--s-12)">
+          <p class="by-line">Coastline Paper Goods · Drafted by Reclaim · not sent</p>
+          <div class="draft">
+            <div class="drow"><span class="k">From</span><span>dana@copperkettle.cafe</span></div>
+            <div class="drow"><span class="k">To</span><span>Accounts, Coastline Paper Goods</span></div>
+            <div class="drow"><span class="k">Subject</span><span>Following up: $715.00 overpayment on invoice CP-5521</span></div>
+            <div class="dbody">
+              <p>Hi, following up on our note from Nov 17. We paid invoice CP-5521 at $3,215.00, but the invoice total is $2,500.00, so we overpaid by $715.00.</p>
+              <p>Could you send a refund or apply a credit to our next invoice? The payment record and invoice are attached.</p>
+            </div>
+            <div class="dacts"><span class="btn primary">Send</span><span class="btn">Edit</span><span class="btn text">Discard</span><span class="note">Sends Mon–Fri, 9 AM–5 PM · 30 s to undo</span></div>
+          </div>
+        </div>
+
+        <div style="margin-top:var(--s-12)">
+          <p class="slabel" style="margin-bottom:var(--s-4)">Activity</p>
+          <ul class="tl">
+            <li class="now"><span><span class="who">CM-1182</span> <span class="vb">matched to the request</span></span><time>Nov 25</time></li>
+            <li><span><span class="who">Priya, Sierra AR</span> <span class="vb">replied</span></span><time>Nov 18</time><span class="q">"We'll issue two credits of $3,400.00, the second on your December invoice."</span></li>
+            <li><span><span class="who">Follow-up</span> <span class="vb">suggested by Reclaim · sent by Dana</span></span><time>Nov 14</time></li>
+            <li><span><span class="who">Request</span> <span class="vb">approved by Marco · sent 9:00 AM</span></span><time>Nov 4</time></li>
+          </ul>
+        </div>
+      </div>
+
+      <div>
+        <div class="phone">
+          <div class="pbody">
+            <div style="display:flex;align-items:center;gap:var(--s-2)"><span class="mark" style="width:20px;height:20px;border-radius:5px"><i style="width:8px;height:8px"></i></span><span class="ink3 meta">Copper Kettle Café · Approval</span></div>
+            <p class="ink2" style="margin-top:var(--s-6)">Ready to request</p>
+            <p class="amount fig" style="margin-top:0">$3,600<span class="c">.00</span></p>
+            <p style="font-size:var(--fs-reading);line-height:var(--lh-reading)">Harbor Dairy Co. · HD-20931</p>
+            <p class="vline" style="margin-top:var(--s-4)">Holds up. HD-20931 was paid on Nov 3 and again on Nov 10.</p>
+            <ul class="reasons"><li><span>Same invoice and amount <span class="chip">ACH Nov 3</span> <span class="chip">Check 1044</span></span></li><li><span>Quick check by Dana, 3 of 3 confirmed</span></li></ul>
+            <div class="pdraft">
+              <div class="drow"><span class="k">From</span><span>dana@copperkettle.cafe</span></div>
+              <div class="drow"><span class="k">To</span><span>Accounts, Harbor Dairy Co.</span></div>
+              <div class="drow"><span class="k">Subject</span><span>Duplicate payment, HD-20931</span></div>
+              <div class="dbody"><p>Hi, we paid invoice HD-20931 ($3,600.00) twice, by ACH on Nov 3 and by check 1044 on Nov 10. Could you refund one payment or credit our account?</p></div>
+            </div>
+          </div>
+          <div class="pfoot">
+            <span class="btn primary">Approve and send</span>
+            <span class="btn">Reject ▾</span>
+            <p class="n">Sends from dana@copperkettle.cafe · 30 seconds to undo</p>
+          </div>
+        </div>
+        <p class="cap">Marco's phone page, 390 × 844. Footer pinned; one size jump (28 amount), no weight jump.</p>
+      </div>
+    </div>
+    <p class="cap">Recovery: one headline figure, then the D2 path as a step line (each amount at body size under its D2 name, nothing summed; ink marks steps done, no green). The draft is the email itself, bordered because it is an object, with a dashed rule until Dana edits or sends it. Activity records Reclaim in words.</p>
+  </section>
+
+  <!-- ===== 4. Settings, states ===== -->
+  <section class="sec">
+    <div class="cols2">
+      <div>
+        <h2 style="font-size:var(--fs-heading);line-height:var(--lh-heading);font-weight:400">Settings</h2>
+        <p class="shead" style="margin-top:var(--s-6)">Proof before contacting a vendor</p>
+        <p class="sexp">Companies can only make checks stricter than the default.</p>
+        <div class="sgroup">
+          <div class="srow"><div class="tx">Duplicate payments<div class="ds">Default Standard. Lower tiers are not available.</div></div><span class="seg"><span class="off">Quick check</span><span class="on">Standard</span><span>Full</span></span></div>
+          <div class="srow"><div class="tx">Bank details changed<div class="ds">Always Full. This cannot be lowered.</div></div><span class="seg"><span class="off">Quick check</span><span class="off">Standard</span><span class="on">Full</span></span></div>
+          <div class="srow"><div class="tx">Discount not taken<div class="ds">Default Quick check</div></div><span class="seg"><span class="on">Quick check</span><span>Standard</span><span>Full</span></span></div>
+        </div>
+        <p class="shead" style="margin-top:var(--s-12)">AI &amp; automation</p>
+        <p class="sexp">What Reclaim may do on its own. Anything that contacts a vendor or changes money is always a person.</p>
+        <div class="sgroup">
+          <div class="srow"><div class="tx">Draft follow-ups after 7 days without a reply<div class="ds">Drafts wait for you to send</div></div><span class="toggle"></span></div>
+          <div class="srow"><div class="tx">Contact vendors</div><span class="always">Always a person</span></div>
+          <div class="srow"><div class="tx">Dismiss findings or mark money returned</div><span class="always">Always a person</span></div>
+          <div class="srow"><div class="tx">Change bank details or email new contacts</div><span class="always">Always a person</span></div>
+        </div>
+      </div>
+
+      <div>
+        <h2 style="font-size:var(--fs-heading);line-height:var(--lh-heading);font-weight:400">States</h2>
+        <div style="margin-top:var(--s-6)">
+          <div class="state"><p class="k">Toast, reversible (7 s)</p><span class="toast static">Pacific Produce Co. confirmed<span class="btn">Undo</span><span class="ibtn"><svg class="i"><use href="#i-x"/></svg></span></span></div>
+          <div class="state"><p class="k">Toast, send delay (D11)</p><span class="toast static">Sending to Harbor Dairy Co. in 18 s<span class="btn">Undo</span><span class="prog"><b></b></span></span></div>
+          <div class="state"><p class="k">Loading: frame real, skeleton only in cells; verdict still computing</p>
+            <div class="skrow"><span class="m"></span><span class="skel" style="width:120px"></span><span class="skel" style="width:150px"></span><span class="skel" style="width:64px;justify-self:end"></span><span class="skel" style="width:56px"></span></div>
+            <div class="skrow"><span class="mono">HD</span><span>Harbor Dairy Co.</span><span class="ink2">Discount window missed</span><span class="amt" style="justify-self:end">$72.00</span><span class="skel" style="width:56px"></span></div>
+          </div>
+          <div class="state"><p class="k">Empty</p><p class="ink2">No findings to review. The next check runs after QuickBooks syncs at 6:00 AM tomorrow.</p></div>
+          <div class="state"><p class="k">AI could not check (inside the verdict)</p><p class="vline"><span class="verdict v-cant">Can't tell.</span> Check 1047's image is not in QuickBooks.</p><p class="ink2" style="margin-top:var(--s-2)">The duplicate cannot be shown without it. <span class="chip missing">Check 1047</span> <span class="btn sm" style="margin-left:var(--s-2)">Add the check image</span></p></div>
+          <div class="state"><p class="k">AI unavailable</p><p class="ink2"><span class="tag info">Paused</span>&nbsp; Check results are paused. Findings still work; results return when the checks run again. <span class="med ink1">Try again</span></p></div>
+          <div class="state"><p class="k">Plan (D6), no fake preview</p><p class="ink2">Ask Reclaim is on paid plans. Your findings and checks still run. <span class="med ink1">See plans</span></p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 5. Tokens ===== -->
+  <section class="sec">
+    <h2>Type</h2>
+    <p class="lede">Geist, two weights (400, 500), six sizes, nothing else. Tabular figures on every amount; raised cents only at 20 and above.</p>
+    <div class="sec-body">
+      <div class="type-row"><span class="spec">entity 40 / 48 · −0.025em</span><span style="font-size:40px;line-height:48px;letter-spacing:-.025em">Sierra Coffee Supply</span></div>
+      <div class="type-row"><span class="spec">title 28 / 36 · −0.02em</span><span style="font-size:28px;line-height:36px;letter-spacing:-.02em">Findings &nbsp;<span class="fig">$2,180<span class="c">.00</span></span></span></div>
+      <div class="type-row"><span class="spec">heading 20 / 28 · −0.01em</span><span style="font-size:20px;line-height:28px;letter-spacing:-.01em">Outstanding <span class="fig">$4,115<span class="c">.00</span></span></span></div>
+      <div class="type-row"><span class="spec">reading 16 / 24 (prose 26)</span><span style="font-size:16px;line-height:24px">Holds up. INV-88213 was paid twice, on Nov 6 and again on Nov 13.</span></div>
+      <div class="type-row"><span class="spec">body 14 / 20 · 400 and 500</span><span>Pacific Produce Co. · Duplicate payment · <span class="amt">$2,180.00</span> &nbsp; <span class="med">Confirm</span></span></div>
+      <div class="type-row"><span class="spec">meta 12 / 16</span><span class="meta ink2">Check result · Nov 13 · synced 6:00 AM</span></div>
+      <div class="type-row"><span class="spec">mono 12 (machine IDs only)</span><span class="meta" style="font-family:var(--font-mono)">QBO txn 18-4410-2207</span></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="cols">
+      <div>
+        <p class="group-label">Surfaces and lines</p>
+        <ul class="ledger">
+          <li><span class="sw" style="background:var(--canvas)"></span><span class="nm">canvas</span><span class="v">#ffffff</span></li>
+          <li><span class="sw" style="background:var(--surface-sidebar)"></span><span class="nm">surface-sidebar · hover</span><span class="v">#f9f9f9 · 1.05</span></li>
+          <li><span class="sw" style="background:var(--surface-sunken)"></span><span class="nm">surface-sunken</span><span class="v">#f4f4f4 · 1.10</span></li>
+          <li><span class="sw" style="background:var(--surface-selected)"></span><span class="nm">surface-selected</span><span class="v">#f3f3f3 · 1.11</span></li>
+          <li><span class="sw" style="background:var(--surface-nav-active)"></span><span class="nm">surface-nav-active</span><span class="v">#efefef</span></li>
+          <li><span class="sw" style="background:var(--line-subtle)"></span><span class="nm">line-subtle (rules)</span><span class="v">#eeeeee · 1.16</span></li>
+          <li><span class="sw" style="background:var(--line)"></span><span class="nm">line (controls, objects)</span><span class="v">#e4e4e4 · 1.27</span></li>
+          <li><span class="sw" style="background:var(--line-float)"></span><span class="nm">line-float (layers)</span><span class="v">#dcdcdc · 1.37</span></li>
+        </ul>
+      </div>
+      <div>
+        <p class="group-label">Ink and accent</p>
+        <ul class="ledger">
+          <li><span class="sw" style="background:var(--ink-1)"></span><span class="nm">ink-1 · text, money</span><span class="v">#121613 · 18.3</span></li>
+          <li><span class="sw" style="background:var(--ink-2)"></span><span class="nm">ink-2 · labels, headers</span><span class="v">#454c47 · 8.8</span></li>
+          <li><span class="sw" style="background:var(--ink-3)"></span><span class="nm">ink-3 · meta, icons</span><span class="v">#646b66 · 5.5</span></li>
+          <li><span class="sw" style="background:var(--ink-4)"></span><span class="nm">ink-4 · placeholder only</span><span class="v">#979d98 · 2.8</span></li>
+          <li><span class="sw" style="background:var(--accent)"></span><span class="nm">accent · primary button fill only</span><span class="v">#00fd74</span></li>
+          <li><span class="sw" style="background:var(--on-accent)"></span><span class="nm">on-accent</span><span class="v">#08130c · 13.8</span></li>
+          <li><span class="sw" style="background:#7a827c"></span><span class="nm">focus ring</span><span class="v">#7a827c · 3.95</span></li>
+          <li><span class="sw" style="background:var(--chart-flag)"></span><span class="nm">chart-flag (= risk ink)</span><span class="v">#9a2b1d</span></li>
+        </ul>
+      </div>
+      <div>
+        <p class="group-label">Status: tint + dark text, never green</p>
+        <ul class="ledger">
+          <li><span class="sw" style="background:var(--risk-fill)"></span><span class="nm"><span class="tag risk">Risk</span></span><span class="v">#fdf1ee / #9a2b1d · 6.9</span></li>
+          <li><span class="sw" style="background:var(--caution-fill)"></span><span class="nm"><span class="tag caution">Needs info</span></span><span class="v">#fbf3e1 / #714f0e · 6.7</span></li>
+          <li><span class="sw" style="background:var(--info-fill)"></span><span class="nm"><span class="tag info">Sends 9:00 AM Mon</span></span><span class="v">#eef2f7 / #2c4a6e · 8.1</span></li>
+          <li><span class="sw" style="background:var(--neutral-fill)"></span><span class="nm"><span class="chip" style="margin:0">INV-88213</span></span><span class="v">#f2f2f2 / #454c47 · 7.9</span></li>
+        </ul>
+        <p class="group-label" style="margin-top:var(--s-6)">Workflow status: glyph + word</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;row-gap:var(--s-2);column-gap:var(--s-4)">
+          <span class="status"><svg class="g"><use href="#g-review"/></svg>Needs review</span>
+          <span class="status"><svg class="g"><use href="#g-info"/></svg>Needs info</span>
+          <span class="status"><svg class="g"><use href="#g-ready"/></svg>Ready to request</span>
+          <span class="status"><svg class="g"><use href="#g-vendor"/></svg>With vendor</span>
+          <span class="status"><svg class="g"><use href="#g-partly"/></svg>Partly returned</span>
+          <span class="status"><svg class="g"><use href="#g-returned"/></svg>Returned</span>
+          <span class="status"><svg class="g"><use href="#g-dismissed"/></svg>Dismissed</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="cols">
+      <div>
+        <p class="group-label">Spacing</p>
+        <div class="space-row"><span class="ink3 meta">4</span><b style="width:4px"></b></div>
+        <div class="space-row"><span class="ink3 meta">8</span><b style="width:8px"></b></div>
+        <div class="space-row"><span class="ink3 meta">12</span><b style="width:12px"></b></div>
+        <div class="space-row"><span class="ink3 meta">16</span><b style="width:16px"></b></div>
+        <div class="space-row"><span class="ink3 meta">24</span><b style="width:24px"></b></div>
+        <div class="space-row"><span class="ink3 meta">32</span><b style="width:32px"></b></div>
+        <div class="space-row"><span class="ink3 meta">48</span><b style="width:48px"></b></div>
+        <div class="space-row"><span class="ink3 meta">64</span><b style="width:64px"></b></div>
+        <p class="ink3 meta" style="margin-top:var(--s-2)">24 is the repeated unit: gutter, drawer padding, group gap.</p>
+      </div>
+      <div>
+        <p class="group-label">Row heights</p>
+        <div class="rows-demo">
+          <div style="height:36px"><b>36</b>Payments ledger, answer tables</div>
+          <div style="height:44px"><b>44</b>One line + 20 monogram</div>
+          <div style="height:48px"><b>48</b>Row with a 32 button <span class="btn sm" style="margin-left:auto">Review</span></div>
+          <div style="height:56px"><b>56</b><span>Two lines<br><span class="ink3 meta">Harbor Dairy · waiting on Marco 2 days</span></span></div>
+        </div>
+        <p class="ink3 meta" style="margin-top:var(--s-3)">Shell: sidebar 224 · nav 36 + 4 · band 48 · drawer 400 · panel 360 · main 720 + 48 + 280 · Home 960 · settings 640 · AI 720 · prose 640</p>
+      </div>
+      <div>
+        <p class="group-label">Radii</p>
+        <div class="radii">
+          <div style="border-radius:4px"></div><div style="border-radius:8px"></div><div style="border-radius:12px"></div><div style="border-radius:16px"></div><div style="border-radius:999px"></div>
+        </div>
+        <div class="radii" style="align-items:flex-start"><span style="width:64px">4 tags</span><span style="width:64px">8 inputs</span><span style="width:64px">12 layers</span><span style="width:64px">16 modal</span><span style="width:64px">full buttons</span></div>
+        <p class="group-label" style="margin-top:var(--s-6)">Elevation</p>
+        <div class="elev">
+          <div style="box-shadow:inset 0 0 0 1px var(--line-subtle)">0 page</div>
+          <div style="border:1px solid var(--line-float);box-shadow:var(--shadow-1)">1 drawer</div>
+          <div style="border:1px solid var(--line-float);box-shadow:var(--shadow-2)">2 menu</div>
+          <div style="border:1px solid var(--line-float);box-shadow:var(--shadow-3)">3 modal</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Founder questions</h2>
+    <p class="lede">Each default below is what this sheet uses; each reverses with one or two tokens.</p>
+    <div class="fq sec-body">
+      <div>
+        <div class="opt"><span class="btn primary">Approve and send</span><span class="btn">Reject ▾</span><span class="ink3 meta" style="margin-left:auto">Default: bright green primary (D9)</span></div>
+        <div class="opt"><span class="btn black">Approve and send</span><span class="btn">Reject ▾</span><span class="ink3 meta" style="margin-left:auto">Alternative: ink primary</span></div>
+      </div>
+      <div>
+        <div class="opt"><span>Display face for titles?</span><span class="ink3 meta" style="margin-left:auto">Default: Geist everywhere</span></div>
+        <div class="opt"><span>Returned money in ink green #00803a?</span><span class="ink3 meta" style="margin-left:auto">Default: no green outside buttons</span></div>
+        <div class="opt"><span>Verdict words</span><span class="ink3 meta" style="margin-left:auto">Default: Holds up · Doubtful · Can't tell</span></div>
+        <div class="opt"><span>List footer</span><span class="ink3 meta" style="margin-left:auto">Default: count only, "9 findings"</span></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

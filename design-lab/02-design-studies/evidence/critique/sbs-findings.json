@@ -1,0 +1,110 @@
+{
+ "title": "Findings + drawer: V2 vs Mercury transactions + drawer",
+ "height": 640,
+ "panels": [
+  {
+   "img": "02-design-studies/evidence/review/raw-Findings-100vh.png",
+   "box": [
+    220,
+    0,
+    1440,
+    900
+   ],
+   "title": "V2 Findings (100vh)",
+   "marks": [
+    {
+     "box": [
+      697,
+      128,
+      874,
+      556
+     ],
+     "text": "1 speaker column"
+    },
+    {
+     "box": [
+      1062,
+      165,
+      1418,
+      206
+     ],
+     "text": "2 verdict = one 13 px line"
+    },
+    {
+     "box": [
+      1062,
+      834,
+      1420,
+      880
+     ],
+     "text": "6 decision not pinned"
+    }
+   ],
+   "notes": [
+    "No title; head at 40, body at 51",
+    "No anchor column; no footer; full-height drawer, ruled facts"
+   ]
+  },
+  {
+   "img": "01-reference-library/mercury/02-transactions-detail-drawer.jpg",
+   "box": [
+    273,
+    0,
+    1920,
+    1200
+   ],
+   "title": "Mercury 02",
+   "marks": [
+    {
+     "box": [
+      300,
+      112,
+      500,
+      162
+     ],
+     "text": "title"
+    },
+    {
+     "box": [
+      465,
+      392,
+      512,
+      1012
+     ],
+     "text": "anchor"
+    },
+    {
+     "box": [
+      930,
+      395,
+      1012,
+      1012
+     ],
+     "text": "raised cents, one edge"
+    },
+    {
+     "box": [
+      1412,
+      92,
+      1912,
+      1192
+     ],
+     "text": "floating card, 8 inset"
+    },
+    {
+     "box": [
+      300,
+      1095,
+      500,
+      1128
+     ],
+     "text": "list ends"
+    }
+   ],
+   "notes": [
+    "Title, chips, strip and checkbox share x 23",
+    "Drawer floats, ~4.5 px shadow, rules only between sections"
+   ]
+  }
+ ]
+}

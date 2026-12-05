@@ -1,0 +1,24 @@
+// Phase 7 review: Bayview first request through Marco's approval; counts after each step.
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('C:/Users/g0dpl/Documents/Projects/Dryrun/node_modules/playwright');
+const [, , B = 'http://localhost:5546/', out = '.'] = process.argv;
+const b = await chromium.launch({ args: ['--disable-lcd-text'] });
+const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+const go = async (h) => { await p.evaluate((x) => { location.hash = x; }, h); await p.waitForTimeout(350); };
+const nav = () => p.evaluate(() => [...document.querySelectorAll('.side .nav-item')].map((a) => a.textContent).join(' '));
+const tabs = () => p.evaluate(() => document.querySelector('.tabs')?.innerText.replace(/\s+/g, ' '));
+await p.goto(B + '#/recoveries/r-bayview', { waitUntil: 'networkidle' }); await p.waitForTimeout(400);
+await p.click('button:has-text("Draft the request")'); await p.waitForTimeout(300);
+console.log('draft attachments', await p.evaluate(() => document.querySelector('.email')?.innerText.replace(/\s+/g, ' ').slice(-200)));
+await p.click('button:has-text("Ask Marco to approve")'); await p.waitForTimeout(400);
+console.log('B1 after ask', await nav(), '| toast', await p.evaluate(() => document.querySelector('.toast')?.innerText.replace(/\s+/g, ' ')));
+await go('#/approvals'); console.log('B2 approvals', await nav(), '|', await tabs());
+await go('#/approve/a-bayview'); await p.click('button:has-text("Approve and send")'); await p.waitForTimeout(400);
+console.log('B3 phone after approve', await p.evaluate(() => document.querySelector('.mp-foot')?.innerText.replace(/\s+/g, ' ')));
+await go('#/approvals'); console.log('B4 approvals after Marco approved Bayview', await nav(), '|', await tabs(), '| list', await p.evaluate(() => document.querySelector('.ap-list')?.innerText.replace(/\s+/g, ' ')));
+await p.screenshot({ path: out + '/flow-approvals-after-bayview-approval.png' });
+await go("#/approve/a-bayview"); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(200); console.log("B5 phone revisit foot", await p.evaluate(() => document.querySelector(".mp-foot")?.innerText.replace(/s+/g, " "))); await p.screenshot({ path: out + "/flow-phone-bayview-revisit.png" }); await p.setViewportSize({ width: 1440, height: 900 });
+await go('#/recoveries/r-bayview'); console.log('B6 bayview page', await p.evaluate(() => document.querySelector('.main').innerText.replace(/\s+/g, ' ').slice(0, 260)));
+await go('#/recoveries'); console.log('B7 recoveries', await p.evaluate(() => document.querySelector('.main').innerText.replace(/\s+/g, ' ').slice(0, 400)));
+await b.close();

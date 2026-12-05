@@ -1,0 +1,16 @@
+import { chromium, open, go, txt, tabs, toast, nav, done, EV } from './lib.mjs';
+const b = await chromium.launch({ args: ['--disable-lcd-text'] });
+const p = await open(b, '#/recoveries/r-bayview');
+await p.click('button:has-text("Draft the request")'); await p.waitForTimeout(200);
+await p.click('button:has-text("Ask Marco to approve")'); await p.waitForTimeout(200);
+await p.click('a:has-text("Preview Marco")'); await p.waitForTimeout(300);
+await p.click('button:has-text("Approve and send")'); await p.waitForTimeout(300);
+await p.goBack(); await p.waitForTimeout(400);
+await p.click('.toast button:has-text("Undo")'); await p.waitForTimeout(300);
+await p.screenshot({ path: EV + 'edge-undo-ask-window.png' });
+console.log('in window page:', (await txt(p, '.rc-main')).slice(0, 260));
+await go(p, '#/approvals'); console.log('approvals waiting tab:', await tabs(p), '|', await txt(p, '.ap-list'), '| detail', (await txt(p, '.ap-detail')).slice(0, 200));
+await p.screenshot({ path: EV + 'edge-undo-ask-approvals.png' });
+await go(p, '#/approve/a-bayview'); console.log('phone:', await txt(p, '.mp'));
+console.log('nav', JSON.stringify(await nav(p)));
+await p.close(); await b.close(); done();

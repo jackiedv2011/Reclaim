@@ -1,0 +1,65 @@
+== 01-reference-library/ramp/01-bills-drafts-shell-saved-views.png
+  mode  sidebar                #f5f3f1 (L=95.3%, hue 29, sat 17%, R-B +4.0 warm)  share 96%
+  mode  canvas                 #ffffff (L=100.0%, hue 0, sat 0%, R-B +0.0 neutral)  share 100%
+  mode  toolbar band           #fdfbfb (L=98.8%, hue 0, sat 33%, R-B +2.0 warm)  share 100%
+  mode  Bill Pay group bg      #ede9e5 (L=91.4%, hue 29, sat 18%, R-B +8.0 warm)  share 100%
+  mode  Bills selected         #f5f3f1 (L=95.3%, hue 29, sat 17%, R-B +4.0 warm)  share 100%
+  mode  count badge            #e5f325 (L=54.9%, hue 64, sat 90%, R-B +192.0 warm)  share 69%
+  ink   count badge ink        #2e2e27 (L=16.7%, hue 60, sat 8%, R-B +7.0 warm)  on #e5f325 contrast 11.18
+  mode  New bill btn           #e5f325 (L=54.9%, hue 64, sat 90%, R-B +192.0 warm)  share 92%
+  ink   New bill ink           #2e2e27 (L=16.7%, hue 60, sat 8%, R-B +7.0 warm)  on #e5f325 contrast 11.18
+  mode  pill Ready for review  #e9dda1 (L=77.3%, hue 50, sat 62%, R-B +72.0 warm)  share 79%
+  ink   Ready ink              #000000 (L=0.0%, hue 0, sat 0%, R-B +0.0 neutral)  on #e9dda1 contrast 15.32
+  mode  pill 0 of 1 approval   #f5f3f1 (L=95.3%, hue 29, sat 17%, R-B +4.0 warm)  share 82%
+  ink   approval ink           #2e2e27 (L=16.7%, hue 60, sat 8%, R-B +7.0 warm)  on #f5f3f1 contrast 12.35
+  ink   Today red              #b74018 (L=40.6%, hue 15, sat 77%, R-B +159.0 warm)  on #ffffff contrast 5.59
+  mode  filter dark pill       #717163 (L=41.6%, hue 60, sat 7%, R-B +14.0 warm)  share 78%
+  prof  sidebar edge y1300     f4f3f0 f4f3f0 f4f3f0 f4f3f0 f4f3f0 f4f3f0 f4f3f0 f4f3f0 f4f3f0 f4f3f0 f4f3f0 ffffff 7a7978 7a7978 7a7978 7a7978 7a7978 7a7978 7a7978 ffffff dcdaca ffffff ffffff ffffff ffffff ffffff
+  prof  col line x1070-1090 y800 ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff f4f3f0 f4f3f0 f4f3f0 f4f3f0 ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+  edge  col line               #ffffff -> #f4f3f0 -> #ffffff  line contrast 1.110
+  prof  row div x1500 y760-900 ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+  edge  row divider            #ffffff -> #f4f3f0 -> #ffffff  line contrast 1.110
+  prof  toolbar/table boundary x1500 y590-640 fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa fcfbfa f4f3f0 ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+  ink   title Bills            #2e2e27 (L=16.7%, hue 60, sat 8%, R-B +7.0 warm)  on #ffffff contrast 13.67
+  ink   vendor name            #2e2e27 (L=16.7%, hue 60, sat 8%, R-B +7.0 warm)  on #ffffff contrast 13.67
+  ink   vendor sub             #707062 (L=41.2%, hue 60, sat 7%, R-B +14.0 warm)  on #ffffff contrast 5.02
+  ink   col header             #707062 (L=41.2%, hue 60, sat 7%, R-B +14.0 warm)  on #ffffff contrast 5.02
+  ink   tab active             #2e2e27 (L=16.7%, hue 60, sat 8%, R-B +7.0 warm)  on #ffffff contrast 13.67
+  ink   tab inactive           #707062 (L=41.2%, hue 60, sat 7%, R-B +14.0 warm)  on #ffffff contrast 5.02
+  ink   nav text               #707062 (L=41.2%, hue 60, sat 7%, R-B +14.0 warm)  on #f5f3f1 contrast 4.54
+  ink   amount                 #2e2e27 (L=16.7%, hue 60, sat 8%, R-B +7.0 warm)  on #ffffff contrast 13.67
+  radius New bill TL           0.5 img px = 0.4 CSS px
+  radius Ready pill TL         18.75 img px = 14.1 CSS px
+  radius Recurring TL          0.5 img px = 0.4 CSS px
+== 01-reference-library/ramp/28-ai-bill-higher-risk-fraud.png
+  mode  fraud box fill         #fdf7f1 (L=96.9%, hue 30, sat 75%, R-B +12.0 warm)  share 38%
+  prof  fraud box top x1200 y315-345 ffffff ffffff ffffff ffffff ffffff fdfffc fdfffc fffffa fffffa fffffc fffffc f9ffff f9ffff fff5ed b09a92 a8462b ffbea3 fffbf0 fff4e9 fcf7f4 fcf7f4 fdf6f1 fdf6f1 fdf6f1 fdf6f1 fdf6f1 fdf6f1 fdf6f1 fdf6f1 fdf6f1 fdf6f1
+  edge  fraud box border       #fefffe -> #a8462b -> #fdf6f1  line contrast 5.862
+  ink   fraud title            #993317 (L=34.5%, hue 12, sat 73%, R-B +129.3 warm)  on #fdf7f1 contrast 6.96
+  ink   fraud bullets          #913b24 (L=35.4%, hue 12, sat 60%, R-B +109.3 warm)  on #fdf7f1 contrast 6.92
+  ink   fraud recommend        #9e3215 (L=34.9%, hue 12, sat 77%, R-B +137.1 warm)  on #fdf7f1 contrast 6.77
+  prof  error field x1000 y850-880 a24b36 ffe0cb f7ffff f9ffff fffffd fdfdfa fdfdfa fffffc ffffff ffffff ffffff ffffff ffffff ffffff f2f2f2 c3c3c3 e5e5e5 ffffff fdfdfd ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+  ink   error field text       #8f351e (L=33.9%, hue 12, sat 66%, R-B +113.3 warm)  on #ffffff contrast 7.78
+  mode  Incomplete badge       #f7f3e3 (L=92.9%, hue 47, sat 56%, R-B +20.0 warm)  share 13%
+  ink   Incomplete ink         #755f3d (L=34.9%, hue 36, sat 31%, R-B +55.3 warm)  on #f7f3e3 contrast 5.44
+  mode  Create bill btn        #e1ef1d (L=52.5%, hue 64, sat 87%, R-B +196.0 warm)  share 30%
+  mode  queue selected         #e3dfdb (L=87.5%, hue 30, sat 12%, R-B +8.0 warm)  share 100%
+  mode  queue bg               #ffffff (L=100.0%, hue 0, sat 0%, R-B +0.0 neutral)  share 86%
+  mode  doc pane bg            #fbf9f7 (L=97.6%, hue 30, sat 33%, R-B +4.0 warm)  share 91%
+  prof  pdf page left y600     fbf9f7 fbf9f7 fbf9f7 fbf9f7 fbf9f7 fbf9f7 fbf9f7 fbf9f7 faf8f6 faf8f6 faf8f6 faf8f6 faf8f6 faf8f6 faf8f6 faf8f6 faf8f6 f9f7f5 f9f7f5 f9f7f5 f7f5f3 f7f5f3 f7f5f3 f6f4f2 f6f4f2 f6f4f2 f5f3f1 f5f3f1 f5f3f1 f5f3f1 f4f2f0 f3f1ef f2f0ee efedeb efedeb eeecea edebe9 eceae8 e8e6e4 e5e3e1 e0dedc c4c2c0 d8d6d4 fffffd fffefc fffefc ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+  radius fraud box TL          6.0 img px = 4.5 CSS px
+  radius Create bill TL        0.5 img px = 0.4 CSS px
+== 01-reference-library/ramp/06-vendor-profile-bills-pos.png
+  prof  table outer x95-120 y700 ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff f4f2f0 f4f2f0 ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+  edge  table outer border     #ffffff -> #f4f2f0 -> #ffffff  line contrast 1.117
+  mode  table header bg        #ffffff (L=100.0%, hue 0, sat 0%, R-B +0.0 neutral)  share 95%
+  mode  table footer bg        #fdfbfb (L=98.8%, hue 0, sat 33%, R-B +2.0 warm)  share 100%
+  ink   overdue red            #a74925 (L=40.0%, hue 16, sat 64%, R-B +130.0 warm)  on #ffffff contrast 5.80
+  mode  New btn                #e7f153 (L=63.5%, hue 63, sat 85%, R-B +148.0 warm)  share 95%
+  mode  Primary tag            #e9e5e3 (L=90.2%, hue 20, sat 12%, R-B +6.0 warm)  share 83%
+  ink   Primary tag ink        #1a1919 (L=10.0%, hue 0, sat 2%, R-B +1.0 neutral)  on #e9e5e3 contrast 14.02
+  ink   H1 Salesforce          #1a1919 (L=10.0%, hue 0, sat 2%, R-B +1.0 neutral)  on #ffffff contrast 17.54
+  ink   detail label           #6d6a68 (L=41.8%, hue 24, sat 2%, R-B +5.0 warm)  on #ffffff contrast 5.37
+  ink   col header             #6d6a68 (L=41.8%, hue 24, sat 2%, R-B +5.0 warm)  on #ffffff contrast 5.37
+  ink   cell value             #1a1919 (L=10.0%, hue 0, sat 2%, R-B +1.0 neutral)  on #ffffff contrast 17.54
+  prof  tab underline x150 y355-385 ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff 1a1919 1a1919 1a1919 1a1919 e8e5e3 e8e5e3 ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff

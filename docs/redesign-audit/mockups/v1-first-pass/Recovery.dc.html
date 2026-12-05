@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reclaim Recovery</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#171717}a:hover{color:#00803a}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 1180px; background: #fafafa; color: #171717; font-family: Geist, Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.45">
+
+<nav aria-label="Main" style="flex: 1 1 232px; box-sizing: border-box; background: #ffffff; border-right: 1px solid rgba(23,23,23,.1); padding: 16px 12px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 4px 8px"><span style="width: 18px; height: 18px; border-radius: 5px; background: #00fd74; display: inline-block"></span><span style="font-weight: 600; font-size: 15px; letter-spacing: -0.01em">Reclaim</span></div>
+<button type="button" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px 10px; border: 1px solid rgba(23,23,23,.1); border-radius: 8px; background: #ffffff; font: inherit; font-size: 13px; color: #171717; cursor: pointer"><span style="display: flex; flex-direction: column; align-items: flex-start"><span style="font-weight: 500">Copper Kettle Café</span><span style="font-size: 12px; color: #737373">Growth plan</span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+<div style="display: flex; flex-direction: column; gap: 2px; font-size: 13px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; color: #525252; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Home</a>
+<a href="Findings.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; color: #525252; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span style="flex: 1">Findings</span><span style="font-size: 12px; color: #737373">9</span></a>
+<a href="#" aria-current="page" style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; background: #f0f0f1; color: #171717; font-weight: 500; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Recoveries</a>
+<a href="Approval.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; color: #525252; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11 3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span style="flex: 1">Approvals</span><span style="font-size: 12px; color: #737373">1</span></a>
+<a href="Vendor.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; color: #525252; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1"/></svg>Vendors</a>
+<a href="#" style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; color: #525252; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Payments</a>
+<a href="#" style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; color: #525252; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</a>
+</div>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 8px 10px; font-size: 13px"><span style="width: 24px; height: 24px; border-radius: 50%; background: #f0f0f1; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500">D</span><span style="display: flex; flex-direction: column"><span style="font-weight: 500">Dana</span><span style="font-size: 12px; color: #737373">Bookkeeper</span></span></div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 20px 32px 40px; display: flex; flex-direction: column; gap: 20px">
+<nav aria-label="Breadcrumb" style="font-size: 13px; color: #737373"><a href="#" style="color: #525252; text-decoration: none">Recoveries</a> / <span>Sierra Coffee Supply</span></nav>
+
+<header style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.01em"><a href="Vendor.dc.html" style="text-decoration: none">Sierra Coffee Supply</a> · Duplicate payment</h1><span style="font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #f0f0f1; color: #171717">Partly returned</span></div>
+<p style="margin: 0; font-size: 13px; color: #525252">Bill INV-3305 paid twice, Oct 27 and Nov 3. <span style="color: #171717; font-weight: 500">Waiting on Sierra</span> · second credit expected on the December invoice.</p>
+</div>
+<div style="display: flex; gap: 8px">
+<button type="button" style="height: 34px; padding: 0 12px; border: 1px solid rgba(23,23,23,.1); border-radius: 8px; background: #ffffff; font: inherit; font-size: 13px; font-weight: 500; color: #171717; cursor: pointer">Record a return</button>
+<button type="button" aria-label="More actions" style="width: 34px; height: 34px; border: 1px solid rgba(23,23,23,.1); border-radius: 8px; background: #ffffff; color: #171717; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+</div>
+</header>
+
+<section aria-label="Recovery figures" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); background: #ffffff; border: 1px solid rgba(23,23,23,.1); border-radius: 10px">
+<div style="padding: 14px 18px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid rgba(23,23,23,.06)"><span style="font-size: 12px; color: #737373">Requested</span><span style="font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums">$6,800.00</span></div>
+<div style="padding: 14px 18px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid rgba(23,23,23,.06)"><span style="font-size: 12px; color: #737373">Vendor agreed</span><span style="font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums">$6,800.00</span></div>
+<div style="padding: 14px 18px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid rgba(23,23,23,.06)"><span style="font-size: 12px; color: #737373">Returned</span><span style="font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 6px">$3,400.00<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#00803a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Matched"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span></div>
+<div style="padding: 14px 18px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #737373">Outstanding</span><span style="font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums">$3,400.00</span></div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<section aria-labelledby="conv-h" style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 id="conv-h" style="margin: 0; font-size: 14px; font-weight: 500">Conversation with Sierra</h2>
+
+<article style="background: #ffffff; border: 1px solid rgba(23,23,23,.1); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px"><span><span style="font-weight: 500">You</span> <span style="color: #737373">to Accounts Receivable, Sierra Coffee Supply</span></span><span style="color: #737373">Nov 4, 9:00 AM</span></div>
+<div style="font-size: 13px; font-weight: 500">Duplicate payment on invoice INV-3305</div>
+<p style="margin: 0; font-size: 13px; color: #525252">Hi, we paid invoice INV-3305 ($6,800.00) twice: by ACH on Oct 27 and by check 1031 on Nov 3. Could you refund the second payment or credit it against upcoming invoices? Both payment records are attached.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #737373"><span>Approved by Marco · Nov 4, 8:51 AM</span><span>Sent from dana@copperkettle.cafe</span><span>2 attachments</span></div>
+</article>
+
+<article style="background: #ffffff; border: 1px solid rgba(23,23,23,.1); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px"><span><span style="font-weight: 500">You</span> <span style="color: #737373">follow-up</span></span><span style="color: #737373">Nov 14, 9:00 AM</span></div>
+<p style="margin: 0; font-size: 13px; color: #525252">Hi again, following up on the duplicate payment for INV-3305 below. Could you let me know how you'd like to return it?</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 12px; color: #737373"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="font-size: 10px; font-weight: 600; padding: 0 4px; border-radius: 3px; background: #171717; color: #ffffff">AI</span>Drafted by Reclaim, sent by Dana</span></div>
+</article>
+
+<article style="background: #ffffff; border: 1px solid rgba(23,23,23,.1); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px"><span><span style="font-weight: 500">Priya, Accounts Receivable</span> <span style="color: #737373">Sierra Coffee Supply</span></span><span style="color: #737373">Nov 18, 2:12 PM</span></div>
+<p style="margin: 0; font-size: 13px; color: #525252">Hi Dana, thanks for flagging this. We see INV-3305 was paid twice. We'll credit $3,400 on your next invoice and the remaining $3,400 on the December invoice.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-radius: 8px; background: #f8f8f9; border: 1px solid rgba(23,23,23,.06); font-size: 13px">
+<span style="font-size: 11px; font-weight: 600; padding: 1px 5px; border-radius: 4px; background: #171717; color: #ffffff">AI</span>
+<span style="flex: 1 1 240px">Read as <span style="font-weight: 500">Vendor agreed</span> · credit in two parts, $3,400.00 each</span>
+<span style="font-size: 12px; color: #737373">Confirmed by Dana · Nov 18</span>
+</div>
+</article>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 10px; border: 1px dashed rgba(23,23,23,.18); font-size: 13px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00803a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+<span style="flex: 1 1 260px">Credit memo CM-1182 · <span style="font-weight: 500; font-variant-numeric: tabular-nums">$3,400.00</span> matched to QuickBooks</span>
+<span style="font-size: 12px; color: #737373">Nov 25</span>
+</div>
+
+<form style="background: #ffffff; border: 1px solid rgba(23,23,23,.1); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+<label for="reply-box" style="font-size: 13px; font-weight: 500">Reply to Sierra</label>
+<textarea id="reply-box" rows="3" placeholder="Write a reply, or let Reclaim draft one" style="resize: vertical; border: 1px solid rgba(23,23,23,.1); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; color: #171717; background: #ffffff"></textarea>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<button type="button" style="height: 32px; padding: 0 12px; border: 1px solid rgba(23,23,23,.1); border-radius: 8px; background: #ffffff; font: inherit; font-size: 13px; font-weight: 500; color: #171717; cursor: pointer; display: inline-flex; align-items: center; gap: 8px"><span style="font-size: 10px; font-weight: 600; padding: 0 4px; border-radius: 3px; background: #171717; color: #ffffff">AI</span>Draft with AI</button>
+<span style="flex: 1; font-size: 12px; color: #737373">Sends from dana@copperkettle.cafe</span>
+<button type="button" style="height: 32px; padding: 0 14px; border: 0; border-radius: 8px; background: #00fd74; font: inherit; font-size: 13px; font-weight: 500; color: #000000; cursor: pointer">Send</button>
+</div>
+</form>
+</section>
+
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section aria-labelledby="ret-h" style="background: #ffffff; border: 1px solid rgba(23,23,23,.1); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 id="ret-h" style="margin: 0; font-size: 14px; font-weight: 500">Returns</h2>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-variant-numeric: tabular-nums"><span style="display: flex; flex-direction: column"><span>Credit memo CM-1182</span><span style="font-size: 12px; color: #00803a">Matched · Nov 25</span></span><span style="font-weight: 500">$3,400.00</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-variant-numeric: tabular-nums; padding-top: 10px; border-top: 1px solid rgba(23,23,23,.06)"><span style="display: flex; flex-direction: column"><span>December invoice credit</span><span style="font-size: 12px; color: #737373">Promised · not yet seen</span></span><span style="color: #525252">$3,400.00</span></div>
+</section>
+
+<section aria-labelledby="find-h" style="background: #ffffff; border: 1px solid rgba(23,23,23,.1); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+<h2 id="find-h" style="margin: 0; font-size: 14px; font-weight: 500">Finding</h2>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #737373">Check</span><span>Duplicate payment</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #737373">Payments</span><span style="font-variant-numeric: tabular-nums">Oct 27 ACH · Nov 3 check 1031</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #737373">Proof</span><span>Quick check · 3 of 3 by Dana</span></div>
+<a href="Findings.dc.html" style="font-size: 12px">Open finding</a>
+</section>
+
+<section aria-labelledby="hist-h" style="display: flex; flex-direction: column; gap: 8px">
+<h2 id="hist-h" style="margin: 0; font-size: 14px; font-weight: 500">Status history</h2>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+<li style="display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 500">Partly returned</span><span style="color: #737373">Nov 25</span></li>
+<li style="display: flex; justify-content: space-between; gap: 12px"><span>Vendor agreed</span><span style="color: #737373">Nov 18</span></li>
+<li style="display: flex; justify-content: space-between; gap: 12px"><span>With vendor</span><span style="color: #737373">Nov 4</span></li>
+<li style="display: flex; justify-content: space-between; gap: 12px"><span>Approved by Marco</span><span style="color: #737373">Nov 4</span></li>
+<li style="display: flex; justify-content: space-between; gap: 12px"><span>Ready to request</span><span style="color: #737373">Nov 3</span></li>
+</ol>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -2,6 +2,15 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "reclaim-ai-dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "const {spawn}=require('child_process');const o={stdio:'inherit',shell:true};spawn('npm run dev:server',{...o,env:{...process.env,PORT:'8791'}});spawn('npx vite --port 5175 --strictPort',{...o,env:{...process.env,RECLAIM_API_ORIGIN:'http://127.0.0.1:8791'}})"
+      ],
+      "port": 5175
+    },
+    {
       "name": "reclaim-app",
       "runtimeExecutable": "npm",
       "runtimeArgs": [
@@ -16,6 +25,16 @@
       "runtimeArgs": [
         "run",
         "dev:server"
+      ],
+      "port": 8790
+    },
+    {
+      "name": "reclaim-api-fake-billing",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file-if-exists=.env",
+        "--env-file-if-exists=.env.local",
+        "server/devFakeBilling.ts"
       ],
       "port": 8790
     },
@@ -52,6 +71,44 @@
         "--strictPort"
       ],
       "port": 5182
+    },
+    {
+      "name": "midnight-ledger",
+      "runtimeExecutable": "py",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5531",
+        "--directory",
+        "experiments/midnight-ledger"
+      ],
+      "port": 5531
+    },
+    {
+      "name": "reclaim-v3",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--config",
+        "design-lab/07-reclaim-v3/vite.config.ts",
+        "--port",
+        "5540",
+        "--strictPort"
+      ],
+      "port": 5540
+    },
+    {
+      "name": "reclaim-v4",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--config",
+        "design-lab/10-reclaim-v4/vite.config.ts",
+        "--port",
+        "5541",
+        "--strictPort"
+      ],
+      "port": 5541
     }
   ]
 }

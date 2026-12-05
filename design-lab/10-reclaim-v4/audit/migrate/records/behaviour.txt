@@ -1,0 +1,25 @@
+ok   row click opens panel (#/payments?open=18-4410-2291)
+ok   J steps to the next payment
+ok   K steps back
+ok   panel Findings tab selects
+ok   Esc closes the panel
+ok   In a finding tab filters
+ok   Method chip filters
+ok   Clear filters resets
+ok   Next page pages the ledger
+ok   Previous page goes back
+ok   Open items chip filters
+ok   Open items chip clears
+ok   Sort chip sorts by name
+ok   vendor row opens preview
+ok   J steps vendors
+ok   preview Latest payments tab shows rows
+ok   Esc closes the preview
+ok   profile button opens the vendor page
+ok   Spend tab shows the chart
+ok   activity item opens ?pay= panel
+ok   Esc closes the ?pay= panel
+ok   Next vendor steps
+ok   ?ask= docks Ask Reclaim
+ok   no page errors
+all passed

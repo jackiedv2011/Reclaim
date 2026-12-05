@@ -1,0 +1,116 @@
+/* Finding drawer (400, under the band, inset 8, level 1, overlays the list) and the full finding page. */
+.drawer { position: fixed; z-index: 10; top: calc(var(--band) + var(--drawer-inset)); right: var(--drawer-inset); bottom: var(--drawer-inset);
+  width: var(--drawer-w); display: flex; flex-direction: column; overflow: hidden; background: var(--canvas);
+  border: var(--hair) solid var(--line-float); border-radius: var(--r-surface); box-shadow: var(--shadow-1);
+  animation: drawer-in var(--dur-base) var(--ease-out); }
+.app.dock .drawer { right: calc(var(--panel-w) + var(--drawer-inset)); }
+@keyframes drawer-in { from { opacity: 0; transform: translateX(var(--s-2)); } }
+@keyframes swap-in { from { opacity: 0; } }
+
+.dh { height: var(--drawer-head); flex: none; display: flex; align-items: center; gap: var(--s-1); padding: 0 var(--s-3) 0 var(--s-4); }
+.dh .pos, .fp-head .pos { color: var(--ink-3); font-size: var(--fs-meta); margin-left: var(--s-2); font-variant-numeric: tabular-nums; }
+.db { flex: 1; overflow: auto; padding: var(--s-1) var(--drawer-pad) var(--drawer-pad); animation: swap-in var(--dur-quick) var(--ease-out); }
+.df { flex: none; height: var(--drawer-foot); display: flex; align-items: center; padding: 0 var(--drawer-pad);
+  border-top: var(--hair) solid var(--line-subtle); background: var(--canvas); }
+
+/* detail body (shared by drawer and page) */
+h1.eyebrow { font-size: var(--fs-body); line-height: var(--lh-body); }
+.eyebrow { display: flex; align-items: center; gap: var(--s-2); color: var(--ink-2); }
+.amount { font-size: var(--fs-title); line-height: var(--lh-title); letter-spacing: var(--tr-title); margin-top: var(--s-2); }
+.verdict-sec { margin-top: var(--s-4); }
+.vline { font-size: var(--fs-reading); line-height: var(--lh-reading); letter-spacing: var(--tr-reading); }
+.reasons { margin-top: var(--s-3); display: flex; flex-direction: column; gap: var(--s-2); color: var(--ink-2); }
+.reasons li { display: grid; grid-template-columns: var(--s-3) 1fr; }
+.reasons li::before { content: ""; width: var(--s-1); height: var(--s-1); border-radius: var(--r-full); background: var(--ink-3); margin-top: var(--s-2); }
+.more { display: inline-flex; align-items: center; gap: var(--s-1); margin-top: var(--s-3); color: var(--ink-3); }
+.more:hover { color: var(--ink-1); }
+.checks { margin-top: var(--s-2); display: flex; flex-direction: column; gap: var(--s-1); color: var(--ink-2); }
+.checks li { display: flex; align-items: center; gap: var(--s-2); }
+.checks .dash { width: var(--icon); border-top: var(--hair) dashed var(--ink-3); }
+
+/* the one bordered box: bank details changed */
+.riskbox { background: var(--risk-fill); border: var(--hair) solid var(--risk-line); border-radius: var(--r-control); padding: var(--s-4); }
+.riskbox .risk-head { margin-top: var(--s-3); color: var(--risk-ink); font-weight: var(--fw-medium); }
+.riskbox .reasons { color: var(--ink-1); }
+
+.dsec { border-top: var(--hair) solid var(--line-subtle); margin-top: var(--s-6); padding-top: var(--s-6); }
+.dsec .slabel .meta { font-weight: var(--fw-regular); margin-left: var(--s-2); }
+
+/* two-payment proof: label 96 + two equal value columns, pitch 28, no rules */
+.proof { display: grid; grid-template-columns: var(--fact-label) minmax(0, 1fr) minmax(0, 1fr); margin-top: var(--s-3); }
+.proof .h { color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); padding-bottom: var(--s-1); }
+.proof .pr { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; min-height: var(--fact-pitch); align-items: center; }
+.proof .l, .facts-grid .l { color: var(--ink-2); }
+.proof .v { border-radius: var(--r-tag); } /* wraps rather than clips (re-review n6) */
+.proof .eq { display: grid; grid-template-columns: var(--s-4) minmax(0, 1fr); align-items: center; }
+.proof .eq::before { content: ""; }
+.proof .eq.m::before { content: "="; color: var(--ink-3); font-size: var(--fs-meta); }
+.proof .v.hot { background: var(--surface-sunken); }
+.psent { color: var(--ink-2); margin-top: var(--s-2); }
+
+.facts-grid { margin-top: var(--s-3); }
+.facts-grid .fr { display: grid; grid-template-columns: var(--fact-label) minmax(0, 1fr); min-height: var(--fact-pitch); align-items: center; }
+.facts-grid a:hover { text-decoration: underline; text-underline-offset: var(--s-1); }
+
+/* proof tier (D5) */
+.qcheck { margin-top: var(--s-3); display: flex; flex-direction: column; gap: var(--s-1); }
+.qcheck li { display: flex; align-items: center; gap: var(--s-2); min-height: var(--fact-pitch); }
+.qcheck label { display: flex; align-items: center; gap: var(--s-2); flex: 1; cursor: pointer; }
+.qcheck input[type="checkbox"] { position: absolute; opacity: 0; width: 0; height: 0; }
+.qcheck .box { width: var(--check); height: var(--check); flex: none; display: grid; place-items: center; border-radius: var(--r-tag);
+  border: var(--hair) solid var(--ink-4); background: var(--canvas); color: var(--canvas); }
+.qcheck input:checked + .box { background: var(--ink-1); border-color: var(--ink-1); }
+.qcheck .box .i { width: var(--s-3); height: var(--s-3); }
+.qcheck input:focus-visible + .box { box-shadow: var(--focus-ring); }
+.qcheck .src { color: var(--ink-3); font-size: var(--fs-meta); white-space: nowrap; }
+.qcheck .qnote label { flex-direction: column; align-items: stretch; gap: var(--s-1); cursor: auto; }
+.qcheck .qnote { padding-bottom: var(--s-1); }
+
+/* timeline */
+.tl { position: relative; margin-top: var(--s-4); }
+.tl::before { content: ""; position: absolute; left: var(--s-1); top: var(--s-2); bottom: var(--s-2); border-left: var(--hair) solid var(--line-subtle); }
+.tl li { display: grid; grid-template-columns: var(--s-6) 1fr auto; column-gap: var(--s-2); padding-bottom: var(--s-4); position: relative; }
+.tl li:last-child { padding-bottom: 0; }
+.tl li::before { content: ""; width: var(--tl-dot); height: var(--tl-dot); border-radius: var(--r-full); border: var(--hair) solid var(--ink-4);
+  background: var(--canvas); margin-top: var(--s-tight); }
+.tl li.now::before { background: var(--ink-1); border-color: var(--ink-1); }
+.tl .who { color: var(--ink-1); }
+.tl .vb { color: var(--ink-2); }
+.tl time { color: var(--ink-3); font-size: var(--fs-meta); padding-top: var(--s-half); white-space: nowrap; }
+.tl .q { grid-column: 2 / 4; color: var(--ink-2); margin-top: var(--s-1); }
+
+/* decision bar + dismiss reasons menu */
+.decide { display: flex; align-items: center; gap: var(--s-2); }
+/* B1: what the proof tier still needs, beside the disabled Confirm */
+.df > .decide, .fp-foot > .decide { flex: 1; }
+.decide:has(.decide-left) { flex-wrap: wrap; row-gap: var(--s-2); }
+.decide-left { order: -1; flex-basis: 100%; color: var(--ink-2); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.df:has(.decide-left), .fp-foot:has(.decide-left) { height: auto; padding-top: var(--s-3); padding-bottom: var(--s-3); }
+.menu-anchor { position: relative; }
+.menu { position: absolute; z-index: 20; width: var(--menu-w); padding: var(--s-1); background: var(--canvas);
+  border: var(--hair) solid var(--line-float); border-radius: var(--r-surface); box-shadow: var(--shadow-2);
+  animation: swap-in var(--dur-quick) var(--ease-out); }
+.menu.up { bottom: calc(100% + var(--s-2)); left: 0; }
+.menu.down { top: calc(100% + var(--s-1)); left: 0; }
+.menu .i.kn { color: var(--ink-1); }
+.menu-label { padding: var(--s-2) var(--s-2) var(--s-1); color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.menu button { width: 100%; height: var(--control); display: flex; align-items: center; padding: 0 var(--s-2); border-radius: var(--r-control); }
+.menu button:hover, .menu button:focus-visible { background: var(--surface-hover-side); box-shadow: none; }
+.menu .kn { margin-left: auto; color: var(--ink-3); font-size: var(--fs-meta); }
+
+/* full page: 720 + 48 + 280, head carries the queue, decision bar pinned to the viewport bottom */
+.fpage { padding: 0 var(--gutter); }
+.fp-head { height: var(--drawer-head); display: flex; align-items: center; gap: var(--s-1); max-width: calc(var(--w-main) + var(--w-rail-gap) + var(--w-rail)); }
+.back { display: inline-flex; align-items: center; gap: var(--s-1); color: var(--ink-2); height: var(--control-sm); padding: 0 var(--s-2) 0 var(--s-1);
+  margin-left: calc(-1 * var(--s-1)); border-radius: var(--r-full); }
+.back:hover { background: var(--surface-hover-side); color: var(--ink-1); }
+.fp-sep { width: var(--hair); height: var(--s-4); background: var(--line); margin: 0 var(--s-2); }
+.fp-cols { display: grid; grid-template-columns: minmax(0, var(--w-main)) var(--w-rail); gap: var(--w-rail-gap); padding: var(--s-6) 0 var(--s-12); flex: 1; }
+.fp-main .detail { max-width: var(--w-main); }
+/* the proof keeps its drawer width so the "=" ladder stays next to its column */
+.fp-main .proof, .fp-main .qcheck { max-width: calc(var(--drawer-w) - 2 * var(--drawer-pad)); }
+.fp-rail { padding-top: 0; }
+.fp-rail .facts-grid { margin-top: 0; }
+.rail-ask { margin-top: var(--s-4); margin-left: calc(-1 * var(--s-2)); }
+.fp-foot { position: sticky; bottom: 0; height: var(--drawer-foot); display: flex; align-items: center; background: var(--canvas);
+  margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); border-top: var(--hair) solid var(--line-subtle); }

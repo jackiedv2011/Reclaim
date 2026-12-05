@@ -1,0 +1,47 @@
+/* Home: one 960 column on the gutter. Groups by space (48 between sections), rules only between clickable rows. */
+.home-col { max-width: calc(var(--w-home) + 2 * var(--gutter)); padding: var(--s-6) var(--gutter) var(--s-16); }
+
+.lead .lead-amt { font-size: var(--fs-heading); line-height: var(--lh-heading); letter-spacing: var(--tr-heading); margin-top: var(--s-3); }
+.lead .vline { margin-top: var(--s-1); max-width: var(--w-prose); }
+.lead-acts { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-4); }
+
+.hsec { margin-top: var(--s-12); }
+.hsec .slabel { padding-bottom: var(--s-2); border-bottom: var(--hair) solid var(--line-subtle); }
+
+/* waiting: rows carry a button, so 48 */
+.work { display: grid; grid-template-columns: var(--mono-sm) minmax(0, 13fr) minmax(0, 27fr) auto; }
+.work li { height: var(--row-control); display: grid; grid-column: 1 / -1; grid-template-columns: subgrid;
+  align-items: center; column-gap: var(--s-3); border-bottom: var(--hair) solid var(--line-subtle); cursor: default;
+  transition: background var(--dur-instant) var(--ease-out); }
+.work li:hover { background: var(--surface-hover); }
+.work .nm, .work .tx { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.work .tx { color: var(--ink-2); display: flex; align-items: center; }
+.work .btn { justify-self: end; }
+
+/* money coming back: three stages on one line; each figure alone under its D2 name, never summed */
+.path-head { font-size: var(--fs-heading); line-height: var(--lh-heading); letter-spacing: var(--tr-heading); margin-top: var(--s-4); }
+.path-head .ink3 { font-size: var(--fs-body); letter-spacing: 0; }
+.returned-ink { color: var(--returned); }
+.path { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: var(--w-main); margin-top: var(--s-4); }
+.path li { position: relative; display: flex; flex-direction: column; padding-top: var(--s-4); border-top: var(--s-half) solid var(--line); }
+.path li::before { content: ""; position: absolute; left: 0; top: calc(-1 * (var(--tl-dot) + var(--s-half)) / 2); width: var(--tl-dot); height: var(--tl-dot);
+  border-radius: var(--r-full); background: var(--canvas); box-shadow: inset 0 0 0 var(--s-half) var(--line); }
+.path .lb { color: var(--ink-2); }
+.path .fv { font-variant-numeric: tabular-nums; }
+.path .dt { color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); margin-top: var(--s-half); padding-right: var(--s-4); }
+/* money proven back: ink green as text and mark, never a fill (D9, amendment 1) */
+.path li.returned::before { background: var(--returned); box-shadow: none; }
+.path li.returned { border-top-color: var(--returned); }
+.path li.returned .lb { color: var(--returned); }
+
+/* figures and leaks: one-line clickable rows */
+.figs a { height: var(--row); display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 13fr) minmax(0, 20fr) var(--icon);
+  align-items: center; column-gap: var(--s-3); border-bottom: var(--hair) solid var(--line-subtle); transition: background var(--dur-instant) var(--ease-out); }
+.figs a:hover { background: var(--surface-hover); }
+.figs .lb { color: var(--ink-2); }
+.figs .tx, .figs .dt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.figs .dt { color: var(--ink-3); }
+.figs .i { color: var(--ink-3); }
+.hsec:last-of-type .figs a { grid-template-columns: minmax(0, 9fr) minmax(0, 33fr) var(--icon); }
+
+.home-foot { padding: var(--s-6) 0 0; }

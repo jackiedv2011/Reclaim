@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ramp 39 recreation</title>
+<!-- Internal design exercise only. Archivo substitutes Ramp's Lausanne (see notes.md). -->
+<style>
+  @font-face { font-family: 'Archivo'; src: url(fonts/archivo-latin-wght.woff2) format('woff2'); font-weight: 400 700; font-display: block; }
+  :root {
+    /* type: size / line-height / weight / tracking (Archivo fitted to Lausanne widths) */
+    --font: 'Archivo', sans-serif;
+    --t-body: 400 14px/20px var(--font);      --tr-body: 0.004em;
+    --t-small: 400 12px/16px var(--font);
+    --t-key: 400 11px/1 var(--font);
+    --t-h3: 500 16px/24px var(--font);        --tr-h3: -0.03em;
+    --t-h2: 500 20px/28px var(--font);        --tr-h2: -0.015em;
+    --t-eyebrow: 400 20px/28px var(--font);   --tr-eyebrow: -0.007em;
+    --t-title: 400 40px/50px var(--font);     --tr-title: -0.012em;
+    --w-strong: 650;
+    /* colour */
+    --ink: #1a1919; --ink-2: #6d6a68; --on-fill: #ffffff;
+    --page: #ffffff; --well: #fcfbfa; --key: #f4f2f0; --mark: #2b2b2b;
+    --line: #d2cecb; --line-soft: #e9e5e2; --key-edge: #c9c5c1;
+    --approve: #24863e; --reject-line: #cf491e; --reject-ink: #b74018;
+    --dot-y-hi: #ffe74a; --dot-y: #ffd901; --dot-y-lo: #ffd401;
+    --dot-g-hi: #32e132; --dot-g: #05b304; --dot-g-lo: #019a02;
+    /* space and size (whole CSS px) */
+    --col: 720px;
+    --s2: 2px; --s6: 6px; --s8: 8px; --s10: 10px; --s12: 12px; --s13: 13px; --s14: 14px; --s16: 16px; --s20: 20px; --s24: 24px; --s26: 26px; --s48: 48px;
+    --logo: 64px; --btn-h: 40px; --row-h: 48px; --footer-h: 62px; --page-end: 100px;
+    --label-col: 210px; --icon: 14px; --dot-gap: 3px; --dot-drop: -2px; --outdent: -30px; --chev-in: 1px;
+    --col-x: 101px; --ctl-h: 32px; --key-h: 18px; --kebab-w: 24px; --approve-pl: 18px;
+    /* hairlines: drawn as inset shadows (no layout effect), one device px at 1.6 */
+    --hair: 0.625px;
+    --ul-w: 1px;                     /* link underline */
+    --tab-ul: 1.875px;               /* M: underline 467-469 = 3 img, ending on the rule */
+    /* device-pixel snap: Chromium paints boxes at whole CSS px, and whole CSS px fall between device px at 1.6
+       (only multiples of 5 land on one). These sub-pixel translations put each hairline box on the device px
+       the reference uses; they move nothing by more than 1 CSS px and are a rendering correction, not Ramp's system. */
+    --snap-rec: -0.375px, -0.5px;         /* box at img 161, 548 */
+    --snap-select: 0.875px, 0.875px;  /* select at img 188, 575 */
+    --snap-tabs: -0.375px, -0.625px;  /* tab rule at img 470 */
+    --snap-tab-on: 0px, 0.375px;      /* underline at img 467-469 */
+    --snap-foot: 0px, -0.25px;        /* rule at img 1550 */
+    --snap-row: 0px, 0.875px;         /* buttons at img 1569 */
+    --snap-reject: -0.375px, 0px;     /* reject at img 841 */
+    --snap-key-c: -0.5px, -1px;       /* Comment chip at img 260, 1585 */
+    --snap-approve: -0.25px, 0px;     /* approve at img 1010 */
+    --snap-keys: 0px, 0.25px;         /* Approve chips at img 1587 */
+    --reject-w: 97.5px; --approve-w: 157.5px;   /* M: 156 and 252 img */
+    --pad-box-t: 16px; --pad-box-b: 16px;   /* M: box 548-1240 img */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--page); }
+  body { font: var(--t-body); letter-spacing: var(--tr-body); color: var(--ink); }
+  svg { display: block; flex: none; }
+  .ul { text-decoration: underline; text-decoration-thickness: var(--ul-w); text-underline-offset: var(--s2); }
+
+  .page { width: var(--col); margin-left: var(--col-x); padding-top: var(--s12); padding-bottom: var(--page-end); }
+  .logo { width: var(--logo); height: var(--logo); border-radius: 50%; background: var(--mark); }
+  .eyebrow { font: var(--t-eyebrow); letter-spacing: var(--tr-eyebrow); margin-top: var(--s24); }
+  h1 { font: var(--t-title); letter-spacing: var(--tr-title); }
+  .meta { display: flex; justify-content: space-between; align-items: flex-start; margin-top: var(--s14); }
+  .meta .req { color: var(--ink-2); padding-top: var(--s10); }
+  .dotted { text-decoration: underline dotted; text-decoration-thickness: var(--ul-w); text-underline-offset: var(--s2); }
+  .options { display: flex; align-items: center; gap: var(--s12); margin-right: var(--s10); }
+
+  .tabs { display: flex; gap: var(--s12); margin-top: var(--s26); padding-bottom: var(--hair); box-shadow: inset 0 calc(-1 * var(--hair)) 0 var(--line-soft); transform: translate(var(--snap-tabs)); }
+  .tab { padding: var(--s12) var(--s16) calc(var(--s12) + var(--tab-ul)); color: var(--ink-2); }
+  .tab.on { color: var(--ink); box-shadow: inset 0 calc(-1 * var(--tab-ul)) 0 var(--ink); transform: translate(var(--snap-tab-on)); }
+
+  .rec { margin-top: var(--s48); background: var(--well); box-shadow: inset 0 0 0 var(--hair) var(--line); padding: var(--pad-box-t) var(--s16) var(--pad-box-b); transform: translate(var(--snap-rec)); }
+  .select { display: inline-flex; align-items: center; gap: var(--s12); height: var(--ctl-h); padding: 0 var(--s14) 0 var(--s12); background: var(--page); box-shadow: inset 0 0 0 var(--hair) var(--line); font: var(--t-small); transform: translate(var(--snap-select)); }
+  .rec h2 { font: var(--t-h2); letter-spacing: var(--tr-h2); margin-top: var(--s16); }
+  .rec p { margin-top: var(--s13); }
+  .rec b { font-weight: var(--w-strong); }
+  .rec h3 { font: var(--t-h3); letter-spacing: var(--tr-h3); margin-top: var(--s8); }
+  .rec ul { padding-left: var(--s20); }
+  .dot { display: inline-block; width: var(--icon); height: var(--icon); border-radius: 50%; vertical-align: var(--dot-drop); margin-right: var(--dot-gap); }
+  .dot.y { background: radial-gradient(circle at 50% 30%, var(--dot-y-hi), var(--dot-y) 55%, var(--dot-y-lo)); }
+  .dot.g { background: radial-gradient(circle at 50% 30%, var(--dot-g-hi), var(--dot-g) 55%, var(--dot-g-lo)); }
+
+  .details { margin-top: var(--s48); }
+  .details h2 { display: flex; align-items: center; font: var(--t-h2); letter-spacing: var(--tr-h2); margin-left: var(--outdent); }
+  .details h2 svg { margin: 0 var(--s20) 0 var(--chev-in); }
+  .row { display: grid; grid-template-columns: var(--label-col) 1fr; align-items: center; height: var(--row-h); }
+  .rows { margin-top: var(--s12); }
+  .lbl, .val { display: flex; align-items: center; }
+  .lbl { gap: var(--s8); }
+  .val { gap: var(--s6); }
+  .val .globe { margin-left: var(--s14); }
+
+  /* sticky decision bar: genuinely floats over the scrolling page */
+  .footer { position: fixed; left: 0; right: 0; bottom: 0; height: var(--footer-h); background: var(--page); box-shadow: inset 0 var(--hair) 0 var(--line-soft); transform: translate(var(--snap-foot)); }
+  .footer .in { display: flex; align-items: center; height: 100%; transform: translate(var(--snap-row)); width: calc(var(--col) + 2 * var(--s8)); margin-left: calc(var(--col-x) - var(--s8)); }
+  .key { display: flex; align-items: center; justify-content: center; width: var(--key-h); height: var(--key-h); border-radius: var(--s2); font: var(--t-key); }
+  .comment { display: flex; align-items: center; gap: var(--s8); }
+  .comment .key { background: var(--key); box-shadow: inset 0 0 0 var(--hair) var(--line-soft), inset 0 calc(-2 * var(--hair)) 0 var(--line-soft); transform: translate(var(--snap-key-c)); }
+  .ask { display: flex; align-items: center; gap: var(--s6); margin-left: auto; margin-right: var(--s16); }
+  .btn { display: flex; align-items: center; height: var(--btn-h); padding: 0 var(--s16); font: inherit; letter-spacing: inherit; }
+  .reject { width: var(--reject-w); gap: var(--s10); box-shadow: inset 0 0 0 var(--hair) var(--reject-line); color: var(--reject-ink); background: var(--page); border: 0; transform: translate(var(--snap-reject)); }
+  .approve { width: var(--approve-w); gap: var(--s10); margin-left: var(--s8); padding-left: var(--approve-pl); background: var(--approve); color: var(--on-fill); border: 0; transform: translate(var(--snap-approve)); }
+  .approve .keys { display: flex; gap: var(--s2); margin-left: auto; transform: translate(var(--snap-keys)); }
+  .approve .key { background: var(--page); box-shadow: inset 0 0 0 var(--hair) var(--line), inset 0 calc(-3 * var(--hair)) 0 var(--key-edge); color: var(--ink); }
+  .kebab { display: flex; justify-content: center; width: var(--kebab-w); margin-left: var(--s16); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="logo" aria-hidden="true"></div><!-- neutral grey mark in place of the vendor logo -->
+  <div class="eyebrow">$25,000.00 for Amazon Web Services</div>
+  <h1>AWS Bedrock Services</h1>
+  <div class="meta">
+    <div class="req">Requested <span class="dotted">31 minutes ago</span> by <span class="ul">Ollie Marquand</span></div>
+    <div class="options"><span class="ul">Options</span>
+      <svg width="10" height="6" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div>
+  </div>
+
+  <nav class="tabs"><div class="tab on">Overview</div><div class="tab">Accounting</div></nav>
+
+  <section class="rec">
+    <div class="select">For Manager Approval
+      <svg width="7" height="5" viewBox="0 0 7 5"><path d="M.6.6l2.9 2.9L6.4.6" fill="none" stroke="currentColor" stroke-width="1"/></svg></div>
+    <h2>Recommendation</h2>
+    <p><b>Approve pending normal IT/Security and Legal review.</b> The manager-level business justification is reasonable: this is a new AWS purchase for Bedrock and related ML services, the requester marked it as budgeted, and existing Ramp data shows AWS is already an established cloud vendor in the business.</p>
+    <h3>Findings</h3>
+    <ul>
+      <li><span class="dot y"></span>The request is for AI/ML infrastructure that will handle sensitive information, so downstream IT/Security and Legal review is materially important before commitment.</li>
+      <li><span class="dot y"></span>The attached quote/contract could not be loaded from the request attachments, so manager review should rely on the submitted business case rather than document verification.</li>
+      <li><span class="dot g"></span>The stated use case is concrete and work-related: access to AWS Bedrock, EC2, S3, SageMaker, and Rekognition for model training and AI workloads.</li>
+      <li><span class="dot g"></span>The requester indicated the purchase fits the department's approved budget.</li>
+      <li><span class="dot g"></span>AWS is already present as an approved vendor in Ramp, with prior recorded spend and a vendor owner assigned, which reduces vendor novelty risk for manager review.</li>
+      <li><span class="dot g"></span>No existing AWS contracts or near-term renewals were found in Ramp, so this does not appear to conflict with a current agreement on file.</li>
+    </ul>
+  </section>
+
+  <section class="details">
+    <h2><svg width="9" height="6" viewBox="0 0 9 6"><path d="M.7.7l3.8 3.8L8.3.7" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>Details</h2>
+    <div class="rows">
+      <div class="row">
+        <div class="lbl"><svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="0.9"><circle cx="6" cy="2.4" r="1.8"/><circle cx="3" cy="9.4" r="1.6"/><circle cx="9" cy="9.4" r="1.6"/><path d="M6 4.2v2.4M4 8l2-1.4L8 8"/></svg>Entity</div>
+        <div class="val"><span class="ul">Save Time Inc</span><svg width="7" height="5" viewBox="0 0 7 5"><path d="M.6.6l2.9 2.9L6.4.6" fill="none" stroke="currentColor" stroke-width="1"/></svg></div>
+      </div>
+      <div class="row">
+        <div class="lbl"><svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="0.9"><path d="M.2 1.2h9.6v2.6H.2zM.8 3.8v7h8.4v-7M3.4 10.8V7.4h3.2v3.4"/></svg>Vendor</div>
+        <div class="val"><span class="ul">Amazon Web Services</span><svg width="9" height="8" viewBox="0 0 9 8"><path d="M.5 4h7M4.5 1l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+          <svg class="globe" width="14" height="14" viewBox="0 0 14.4 14.4" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="7.2" cy="7.2" r="6.4"/><ellipse cx="7.2" cy="7.2" rx="2.8" ry="6.4"/><path d="M.8 7.2h12.8"/></svg></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer class="footer"><div class="in">
+  <div class="comment"><span class="ul">Comment</span><span class="key">C</span></div>
+  <div class="ask"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M7 1.2a5.8 5.4 0 1 1-2.9 10.1L1.2 12.6l.9-2.8A5.4 5.4 0 0 1 7 1.2z"/></svg><span class="ul">Ask Ramp</span></div>
+  <button class="btn reject"><svg width="14" height="14" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="7.5" cy="7.5" r="6.6"/><path d="M2.9 2.9l9.2 9.2"/></svg>Reject</button>
+  <button class="btn approve"><svg width="12" height="10" viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M.8 5.2l3.6 3.6L11.2 1"/></svg>Approve<span class="keys"><span class="key">&#8984;</span><span class="key">&#8617;</span></span></button>
+  <div class="kebab"><svg width="4" height="16" viewBox="0 0 4 16" fill="currentColor"><circle cx="2" cy="3" r="1.25"/><circle cx="2" cy="8" r="1.25"/><circle cx="2" cy="13" r="1.25"/></svg></div>
+</div></footer>
+</body>
+</html>

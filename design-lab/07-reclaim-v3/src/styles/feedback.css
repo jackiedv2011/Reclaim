@@ -1,0 +1,25 @@
+/* Toast (level 2, bottom-left of the main area, clear of the list footer and the drawer footer) and the ⌘K palette. */
+.toast { position: fixed; z-index: 30; left: calc(var(--sidebar-w) + var(--gutter)); bottom: calc(var(--foot-row) + var(--s-3)); height: var(--toast-h);
+  display: flex; align-items: center; gap: var(--s-3); padding: 0 var(--s-2) 0 var(--s-4); background: var(--canvas);
+  border: var(--hair) solid var(--line-float); border-radius: var(--r-surface); box-shadow: var(--shadow-2); overflow: hidden;
+  animation: toast-in var(--dur-base) var(--ease-out); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(var(--s-2)); } }
+.toast .prog { position: absolute; left: var(--s-3); right: var(--s-3); bottom: 0; height: var(--s-half); background: var(--line-subtle); }
+.toast .prog b { display: block; height: 100%; background: var(--ink-3); transform-origin: left; transition: transform 1s linear; }
+
+.palette-layer { position: fixed; inset: 0; z-index: 40; }
+.palette { position: absolute; left: 50%; top: calc(var(--band) + var(--s-12)); width: var(--palette-w); max-width: calc(100% - 2 * var(--gutter));
+  transform: translateX(-50%); background: var(--canvas); border: var(--hair) solid var(--line-float); border-radius: var(--r-surface);
+  box-shadow: var(--shadow-2); overflow: hidden; animation: swap-in var(--dur-quick) var(--ease-out); }
+.palette-in { height: var(--control-lg); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-4);
+  border-bottom: var(--hair) solid var(--line-subtle); }
+.palette-in .i { color: var(--ink-3); }
+.palette-in input { flex: 1; height: 100%; outline: none; font-size: var(--fs-reading); }
+.palette-in input::placeholder { color: var(--ink-4); }
+.palette-list { max-height: calc(10 * var(--control)); overflow: auto; padding: var(--s-1); }
+.palette-group { padding: var(--s-2) var(--s-2) var(--s-1); color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.palette-row { width: 100%; height: var(--control); display: flex; align-items: center; gap: var(--s-3); padding: 0 var(--s-2); border-radius: var(--r-control); }
+.palette-row.on { background: var(--surface-hover-side); }
+.palette-row .lb { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.palette-row .mt { color: var(--ink-3); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.palette-foot { padding: var(--s-2) var(--s-4); border-top: var(--hair) solid var(--line-subtle); color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }

@@ -1,0 +1,92 @@
+{
+ "title": "Home: V2 vs Mercury home (same 1440 viewport)",
+ "height": 560,
+ "panels": [
+  {
+   "img": "02-design-studies/v2-renders/v2-Main.png",
+   "box": [
+    440,
+    0,
+    2880,
+    1100
+   ],
+   "title": "V2 Main",
+   "marks": [
+    {
+     "box": [
+      516,
+      160,
+      1816,
+      280
+     ],
+     "text": "1 four equal 26/500 stat cards"
+    },
+    {
+     "box": [
+      854,
+      628,
+      1334,
+      676
+     ],
+     "text": "2 248 px gap"
+    },
+    {
+     "box": [
+      516,
+      24,
+      1610,
+      100
+     ],
+     "text": "3 no band, no title"
+    }
+   ],
+   "notes": [
+    "Rows stretch 1139 px; KPI row and list end on different right edges",
+    "Figures 26 px / 500, full cents, labels 12 px #737373"
+   ]
+  },
+  {
+   "img": "01-reference-library/mercury/24-home-new-shell.jpg",
+   "box": [
+    273,
+    0,
+    1920,
+    1200
+   ],
+   "title": "Mercury 24 home",
+   "marks": [
+    {
+     "box": [
+      478,
+      108,
+      720,
+      165
+     ],
+     "text": "title ~26 / 400"
+    },
+    {
+     "box": [
+      505,
+      318,
+      668,
+      366
+     ],
+     "text": "400, cents 73% raised"
+    },
+    {
+     "box": [
+      482,
+      1140,
+      1712,
+      1146
+     ],
+     "text": "922 px centred column"
+    }
+   ],
+   "notes": [
+    "One weight; size and position do the ranking",
+    "Content capped at 922 and centred; one hairline band across the top"
+   ]
+  }
+ ]
+}

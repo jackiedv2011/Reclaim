@@ -1,0 +1,101 @@
+{
+ "title": "Vendor: V2 Ask overlay vs Mercury generated reading beside the chart",
+ "height": 600,
+ "panels": [
+  {
+   "img": "02-design-studies/v2-renders/v2-Vendor.png",
+   "box": [
+    440,
+    0,
+    2880,
+    1300
+   ],
+   "title": "V2 Vendor",
+   "marks": [
+    {
+     "box": [
+      520,
+      20,
+      1728,
+      590
+     ],
+     "text": "1 answer covers the chart"
+    },
+    {
+     "box": [
+      1974,
+      608,
+      2104,
+      918
+     ],
+     "text": "2 black bar"
+    },
+    {
+     "box": [
+      2196,
+      530,
+      2804,
+      840
+     ],
+     "text": "3 same insight twice"
+    }
+   ],
+   "notes": [
+    "Overlay shadow >=70 px, pure black; gone on esc",
+    "Three greys + black, no legend"
+   ]
+  },
+  {
+   "img": "01-reference-library/mercury/25-insights-cashflow-ai-trends.jpg",
+   "box": [
+    279,
+    0,
+    1920,
+    1080
+   ],
+   "title": "Mercury 25 Insights",
+   "marks": [
+    {
+     "box": [
+      305,
+      475,
+      795,
+      900
+     ],
+     "text": "reading beside the chart"
+    },
+    {
+     "box": [
+      338,
+      506,
+      410,
+      536
+     ],
+     "text": "entity chip"
+    },
+    {
+     "box": [
+      305,
+      1028,
+      690,
+      1058
+     ],
+     "text": "one disclaimer"
+    },
+    {
+     "box": [
+      920,
+      495,
+      1890,
+      820
+     ],
+     "text": "one hue"
+    }
+   ],
+   "notes": [
+    "Generated sentences sit where an analyst would write them, permanently",
+    "No per-item AI label; one footer line"
+   ]
+  }
+ ]
+}

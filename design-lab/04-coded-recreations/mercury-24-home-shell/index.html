@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mercury 24 home shell (recreation)</title>
+<style>
+@font-face { font-family: "InterLocal"; src: url("inter.woff2") format("woff2"); font-weight: 100 900; }
+
+/* ===== Measured system (CSS px at 1.3333; evidence in notes.md) ===== */
+:root {
+  /* type: Inter stand-in; size = nearest whole px, tracking corrects to Mercury's ink widths */
+  --fs-title: 25px;  --lh-title: 34px;  --tr-title: .012em;
+  --fs-figure: 28px; --lh-figure: 34px; --fw-figure: 370;
+  --fs-body: 15px;   --lh-body: 25px;   --tr-body: -.021em;
+  --fs-name: 14px;   --tr-name: -.003em;
+  --fs-sub: 14px;    --lh-sub: 21px;
+  --fs-small: 13px;  --lh-small: 21px;  --lh-para: 20px; --tr-label: .002em; --tr-para: -.011em;
+  --fs-group: 13px;  --tr-group: -.027em;
+  --fs-axis: 12px;   --tr-axis: -.010em;
+  --fs-kbd: 9px;     --fs-help: 23px;
+  --cents: .66em;    --cents-raise: .37em;
+
+  /* inks and surfaces */
+  --ink-1: #0d0d14; --ink-2: #2b2b31; --ink-3: #3a393e; --ink-grey: #6f6e73; --ink-axis: #767577;
+  --ink-group: #707175; --ink-ph: #9c9b9e; --ink-icon: #6c6c72; --ink-chev: #55555b; --ink-kebab: #8b8a8f;
+  --indigo: #5266e6; --indigo-ink: #4f5bb3; --indigo-link: #5f62b8; --indigo-icon: #6067b1; --pink: #bd396e;
+  --canvas: #fff; --sidebar: #fafbfd; --seg-off: #f5f6f8; --nav-active: #f2f3f7; --fill: #eff0f4; --mask: #f1f2f4;
+  --line-side: #f0eff1; --line-rule: #edeef0; --line-input: #eeeeee; --line-card: #ebebef; --line-div: #f0f0f2;
+  --ws-mark: #cbe3f4; --avatar: #cce6ea; --dot: #d93b74;
+
+  /* shell */
+  --sidebar-w: 216px; --band-h: 63px; --side-pad: 12px; --nav-top: 24px; --nav-h: 36px; --nav-gap: 4px; --nav-pad: 10px;
+  --icon: 17px; --icon-gap: 17px; --mark: 33px; --mark-pad: 15px;
+  --column: 969px; --control-h: 40px; --band-gap: 16px; --mm-w: 178px;
+
+  /* page */
+  --title-top: 29px; --actions-top: 22px; --cards-top: 23px;
+  --pill-h: 32px; --pill-gap: 12px; --card-gap-x: 23px; --card-gap-y: 38px; --card-pad: 25px;
+  --card-h: 424px; --lower-h: 233px; --btn: 32px; --row-acc: 44px; --help: 50px; --help-right: 27px; --help-bottom: 19px;
+
+  /* radii */
+  --r-kbd: 3px; --r-nav: 8px; --r-input: 9px; --r-mark: 8px; --r-card: 13px; --r-seg: 10px; --r-seg-in: 9px; --r-pill: 999px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1512px; height: 945px; overflow: hidden; background: var(--canvas); }
+body { font-family: "InterLocal", sans-serif; font-size: var(--fs-body); letter-spacing: var(--tr-body); line-height: var(--lh-body); color: var(--ink-2); -webkit-font-smoothing: antialiased; display: flex; }
+svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.c { font-size: var(--cents); vertical-align: var(--cents-raise); margin-left: .03em; line-height: 0; }
+.num { font-variant-numeric: tabular-nums; }
+.num .c { letter-spacing: .05em; }
+.row { display: flex; align-items: center; }
+.push { margin-left: auto; }
+
+/* ===== Sidebar ===== */
+.sidebar { width: var(--sidebar-w); flex: none; height: 100%; background: var(--sidebar); border-right: 1px solid var(--line-side); }
+.switcher { height: calc(var(--band-h) + 1px); border-bottom: 1px solid var(--line-rule); padding: 0 25px 0 var(--mark-pad); gap: 7px; }
+.mark { width: var(--mark); height: var(--mark); border-radius: var(--r-mark); background: var(--ws-mark); color: #1f2d3a; font-size: var(--fs-small); font-weight: 500; display: grid; place-items: center; letter-spacing: 0; }
+.ws-name { font-size: var(--fs-name); letter-spacing: var(--tr-name); font-weight: 450; color: #16161c; }
+.switcher svg { color: #7a7a80; stroke-width: 1.1; }
+.nav { padding: var(--nav-top) 12px 0 var(--side-pad); display: flex; flex-direction: column; gap: var(--nav-gap); }
+.nav a { height: var(--nav-h); display: flex; align-items: center; gap: var(--icon-gap); padding: 0 13px 0 var(--nav-pad); border-radius: var(--r-nav); color: var(--ink-2); text-decoration: none; }
+.nav a svg { color: var(--ink-icon); stroke-width: 1.4; }
+.nav a .chev { margin-left: auto; color: var(--ink-chev); stroke-width: 1.25; }
+.nav a.on { background: var(--nav-active); color: var(--ink-1); font-weight: 450; }
+.nav a.on svg { color: var(--indigo-icon); }
+.group { margin: 16px 0 4px; height: 29px; display: flex; align-items: center; padding-left: 7px; font-size: var(--fs-group); letter-spacing: var(--tr-group); color: var(--ink-group); }
+
+/* ===== Main ===== */
+.main { flex: 1; display: flex; justify-content: center; }
+.column { width: var(--column); }
+.band { height: var(--band-h); gap: var(--band-gap); }
+.search { flex: 1; height: var(--control-h); border: 1px solid var(--line-input); border-radius: var(--r-input); padding: 0 18px 0 15px; gap: 13px; color: var(--ink-ph); }
+.search svg { color: var(--ink-chev); }
+.kbds { margin-left: auto; display: flex; gap: 4px; }
+.kbd { width: 13px; height: 15px; border-radius: var(--r-kbd); background: #eaebef; color: #66666d; font-size: var(--fs-kbd); line-height: 15px; text-align: center; letter-spacing: 0; }
+.mm { width: var(--mm-w); height: var(--control-h); border: 1px solid var(--line-input); border-radius: var(--r-pill); justify-content: center; gap: 9px; color: var(--indigo-ink); font-weight: 500; padding-left: 4px; }
+.circ { width: var(--control-h); height: var(--control-h); border-radius: 50%; background: var(--fill); display: grid; place-items: center; color: var(--ink-chev); position: relative; }
+.circ .dot { position: absolute; top: 0; right: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--dot); border: 1px solid #fff; }
+.avatar { background: var(--avatar); color: #1d3a40; font-size: 12px; font-weight: 500; letter-spacing: 0; }
+
+.title { margin-top: var(--title-top); height: var(--lh-title); gap: 4px; font-size: var(--fs-title); line-height: var(--lh-title); letter-spacing: var(--tr-title); font-weight: 400; color: var(--ink-1); }
+.title .masked { align-self: flex-start; margin: -4px 0 0 -2px; width: 60px; height: 39px; background: var(--mask); border-radius: 2px; }
+.actions { margin-top: var(--actions-top); height: var(--pill-h); gap: var(--pill-gap); }
+.pill { height: var(--pill-h); border-radius: var(--r-pill); background: var(--fill); padding: 0 16px 0 12px; gap: 8px; }
+.pill svg { width: 12px; }
+.pill svg.sm { width: 9px; margin-right: 1px; }
+.pill svg.xs { width: 8px; margin-right: 1px; }
+.pill.primary { background: var(--indigo); color: #fff; margin-right: -1px; }
+.customize { gap: 9px; padding-right: 17px; }
+
+.cards { margin-top: var(--cards-top); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: var(--card-h) var(--lower-h); column-gap: var(--card-gap-x); row-gap: var(--card-gap-y); }
+.card { background: #fff; border-radius: var(--r-card); box-shadow: 0 0 0 1px var(--line-card), 0 1px 2px rgba(20, 20, 40, .06); overflow: hidden; display: flex; flex-direction: column; }
+.btn-circ { width: var(--btn); height: var(--btn); border-radius: 50%; background: var(--fill); display: grid; place-items: center; color: var(--ink-2); }
+.kebab { width: var(--btn); height: var(--btn); display: grid; place-items: center; color: var(--ink-kebab); }
+.kebab svg { fill: currentColor; stroke: none; }
+.sub { font-size: var(--fs-sub); line-height: var(--lh-sub); letter-spacing: 0; }
+.para { font-size: var(--fs-small); line-height: var(--lh-para); letter-spacing: var(--tr-para); color: var(--ink-grey); }
+.label { font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--tr-label); color: var(--ink-3); }
+
+/* balance */
+.bal-head { padding: 21px var(--card-pad) 0; display: flex; justify-content: space-between; align-items: flex-start; }
+.bal-name { gap: 8px; line-height: var(--lh-body); }
+.shield { width: 25px; height: 25px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; }
+.figure { margin-top: 4px; font-size: var(--fs-figure); line-height: var(--lh-figure); font-weight: var(--fw-figure); letter-spacing: 0; color: var(--ink-1); }
+.figure .c { font-size: .7em; vertical-align: .31em; margin-left: .02em; }
+.seg { display: flex; width: 84px; height: var(--control-h); padding: 1px; border: 1px solid #eae9eb; border-radius: var(--r-seg); background: var(--seg-off); }
+.seg span { flex: 1; display: grid; place-items: center; border-radius: var(--r-seg-in); color: #3a3a40; }
+.seg span:first-child { background: #fff; border: 1px solid #e3e3e5; color: #5663cb; }
+.bal-period { margin-top: 12px; padding: 0 var(--card-pad); justify-content: space-between; }
+.period { gap: 9px; }
+.period svg { color: var(--ink-kebab); }
+.delta { gap: 6px; }
+.delta svg { color: var(--pink); }
+.chart { margin-top: 39px; flex: 1; display: flex; flex-direction: column; }
+.axis { margin-top: auto; height: 29px; display: grid; grid-template-columns: 1fr repeat(5, 2fr) 1fr; font-size: var(--fs-axis); letter-spacing: var(--tr-axis); color: var(--ink-axis); line-height: 15px; border-top: 1px solid #f5f5f5; }
+.axis span { text-align: center; }
+.axis span:first-child { grid-column: 2; }
+
+/* accounts */
+.acc { padding: 21px var(--card-pad) 0; }
+.acc-head, .low-head { height: var(--btn); gap: 13px; margin-right: -1px; }
+.low-head { gap: 8px; }
+.acc-rows { margin-top: 11px; }
+.acc-row { height: var(--row-acc); gap: 13px; }
+.logo { width: 27px; height: 27px; border-radius: 50%; border: 1px solid #3a3a40; background: radial-gradient(circle, #c9c9ce 0 7px, #fff 8px); }
+.amount { margin-left: auto; color: #121217; }
+.needs { margin-top: 34px; }
+.needs .para { margin-top: 2px; }
+.create { margin-top: 17px; gap: 13px; }
+.auto { margin-top: auto; height: 94px; border-top: 1px solid #efeff1; padding: 0 15px 0 var(--card-pad); background: linear-gradient(100deg, #eeedef 0%, #eeedef 45%, #f1e3e2 85%, #f3dcdb 100%); display: flex; align-items: center; }
+.auto .t1 { line-height: 23px; }
+.auto .para { color: #59585e; }
+.auto .btn-circ { width: 34px; height: 34px; margin-left: auto; background: #e3d6d9; }
+
+/* lower cards */
+.low { padding: var(--card-pad) var(--card-pad) 24px; }
+.stats { margin-top: 24px; display: grid; padding-bottom: 15px; border-bottom: 1px solid var(--line-div); }
+.stats.three { grid-template-columns: repeat(3, 1fr); }
+.stats.two { grid-template-columns: repeat(2, 1fr); }
+.value { line-height: 23px; }
+.foot { padding-top: 24px; }
+.view { gap: 9px; margin-right: -1px; color: var(--indigo-link); }
+.cents-wide { letter-spacing: .12em; margin-left: .12em; }
+
+/* floating help button (genuinely floats over the page) */
+.help { position: fixed; right: var(--help-right); bottom: var(--help-bottom); width: var(--help); height: var(--help); border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--line-div), 0 2px 6px rgba(20, 20, 40, .06); display: grid; place-items: center; color: #5560c8; font-size: var(--fs-help); }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="switcher row">
+    <div class="mark">M</div>
+    <span class="ws-name">Mobbin</span>
+    <svg class="push" width="8" height="12" viewBox="0 0 8 11"><path d="M1 4 4 1l3 3M1 7l3 3 3-3"/></svg>
+  </div>
+  <nav class="nav">
+    <a class="on"><svg width="17" height="17" viewBox="0 0 16 16"><path d="M2.5 7 8 2.5 13.5 7v6.5h-3.5v-4h-4v4H2.5z"/></svg>Home</a>
+    <a><svg width="17" height="17" viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="8" rx="1.5"/><path d="M8 4v8M4.5 7.5h2M9.5 7.5l1 1 1.5-1.5"/></svg>Tasks</a>
+    <a><svg width="17" height="17" viewBox="0 0 16 16"><path d="M2.5 4h.5M2.5 8h.5M2.5 12h.5M5.5 4h8M5.5 8h8M5.5 12h8"/></svg>Transactions</a>
+    <a><svg width="17" height="17" viewBox="0 0 16 16"><path d="M3 5.5h10l-2.5-2.5M13 10.5H3l2.5 2.5"/></svg>Payments<svg class="chev" width="12" height="6" viewBox="0 0 11 6"><path d="M1 .5l4.5 4.5L10 .5"/></svg></a>
+    <a><svg width="17" height="17" viewBox="0 0 16 16"><rect x="2" y="3.5" width="12" height="9" rx="1.2"/><path d="M2 6.5h12M4 10h3"/></svg>Cards</a>
+    <a><svg width="17" height="17" viewBox="0 0 16 16"><path d="M2.5 2.5v11h11M4.5 10.5l3-3.5 2 2 3.5-4"/></svg>Capital</a>
+    <a><svg width="17" height="17" viewBox="0 0 16 16"><path d="M2 6 8 2.5 14 6zM3.5 6.5v5M6.5 6.5v5M9.5 6.5v5M12.5 6.5v5M2 13.5h12"/></svg>Accounts<svg class="chev" width="12" height="6" viewBox="0 0 11 6"><path d="M1 .5l4.5 4.5L10 .5"/></svg></a>
+    <div class="group">Workflows</div>
+    <a><svg width="17" height="17" viewBox="0 0 16 16"><path d="M4 7V2.5h8V7M2.5 7h11v6.5h-11zM2.5 7 8 10.5 13.5 7M6 4.5h4"/></svg>Bill Pay</a>
+    <a><svg width="17" height="17" viewBox="0 0 16 16"><path d="M4 2h5.5L12 4.5V14H4zM9.5 2v2.5H12M8 6v6M9.5 7.3c-.4-.5-.9-.6-1.5-.6-.8 0-1.4.4-1.4 1s.5.9 1.4 1.1 1.5.5 1.5 1.2-.7 1-1.5 1c-.6 0-1.2-.2-1.6-.7"/></svg>Invoicing<svg class="chev" width="12" height="6" viewBox="0 0 11 6"><path d="M1 .5l4.5 4.5L10 .5"/></svg></a>
+    <a><svg width="17" height="17" viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="8" rx="1"/><circle cx="8" cy="8" r="1.8"/><path d="M1 6.5l1.5-1.2M15 9.5l-1.5 1.2"/></svg>Reimbursements</a>
+    <a><svg width="17" height="17" viewBox="0 0 16 16"><path d="M2 3.5h4.5c.8 0 1.5.7 1.5 1.5v8.5c0-.8-.7-1.5-1.5-1.5H2zM14 3.5H9.5C8.7 3.5 8 4.2 8 5v8.5c0-.8.7-1.5 1.5-1.5H14z"/></svg>Accounting</a>
+  </nav>
+</aside>
+
+<main class="main">
+  <div class="column">
+    <header class="band row">
+      <label class="search row">
+        <svg width="15" height="15" viewBox="0 0 14 14"><circle cx="6" cy="6" r="4.6"/><path d="M9.5 9.5 13 13"/></svg>
+        Search for anything
+        <span class="kbds"><span class="kbd">&#8984;</span><span class="kbd">K</span></span>
+      </label>
+      <div class="mm row">Move Money <svg style="color:var(--ink-chev)" width="10" height="6" viewBox="0 0 10 6"><path d="M1 .8 5 5l4-4.2"/></svg></div>
+      <div class="circ"><svg width="17" height="15" viewBox="0 0 16 14"><path d="M1.5 7S4 2.5 8 2.5 14.5 7 14.5 7 12 11.5 8 11.5 1.5 7 1.5 7z"/><circle cx="8" cy="7" r="2.2"/><path d="M2.5 1 13.5 13"/></svg></div>
+      <div class="circ"><svg width="13" height="14" viewBox="0 0 12 13"><path d="M2 9.5V6a4 4 0 0 1 8 0v3.5l1 1H1zM4.8 12h2.4"/></svg><i class="dot"></i></div>
+      <div class="circ avatar">JL</div>
+    </header>
+
+    <h1 class="title row">Welcome, <span class="masked"></span></h1>
+
+    <div class="actions row">
+      <span class="pill primary row"><svg height="12" viewBox="0 0 11 11"><path d="M10 1 1 4.6l3.7 1.6L6.4 10z"/><path d="M10 1 4.7 6.2"/></svg>Send</span>
+      <span class="pill row"><svg height="6" viewBox="0 0 11 6"><path d="M2.5 .5.5 3l2 2.5M8.5.5l2 2.5-2 2.5M.5 3h10"/></svg>Transfer</span>
+      <span class="pill row"><svg class="sm" height="9" viewBox="0 0 9 9"><path d="M4.5 0v9M0 4.5h9"/></svg>Deposit</span>
+      <span class="pill row"><svg class="sm" height="9" viewBox="0 0 9 9"><path d="M.5 0v9M8.5 4.5H3M5.5 2 3 4.5 5.5 7"/></svg>Request</span>
+      <span class="pill row"><svg class="xs" height="10" viewBox="0 0 9 10"><path d="M4.5 7.5V.8M1.8 3.3 4.5.6l2.7 2.7M.5 9.5h8"/></svg>Upload Bill</span>
+      <span class="pill row"><svg class="sm" height="12" viewBox="0 0 9 11"><path d="M.6.6h5L8.4 3.4v7H.6zM2.5 5.5h4M2.5 7.8h4"/></svg>Create Invoice</span>
+      <span class="customize push row"><svg width="2" height="10" viewBox="0 0 2 10" style="fill:#6c6c72;stroke:none"><circle cx="1" cy="1" r=".9"/><circle cx="1" cy="5" r=".9"/><circle cx="1" cy="9" r=".9"/></svg>Customize</span>
+    </div>
+
+    <section class="cards">
+      <article class="card">
+        <div class="bal-head">
+          <div>
+            <div class="bal-name row">Mercury balance
+              <span class="shield"><svg width="13" height="14" viewBox="0 0 12 13"><path style="stroke:none" fill="#5663cb" d="M6 .3 11.4 2.2v4c0 3.2-2.3 5.6-5.4 6.5C2.9 11.8.6 9.4.6 6.2v-4z"/><path d="M3.6 6.4 5.3 8 8.5 4.8" style="stroke:#fff;stroke-width:1.3"/></svg></span>
+            </div>
+            <div class="figure">$1,987<span class="c">.85</span></div>
+          </div>
+          <div class="seg">
+            <span><svg width="15" height="14" viewBox="0 0 14 13"><path d="M.6.5v11.8h12.8M2.5 9.5l3-4.2 2.6 2.4 4.3-5.4"/></svg></span>
+            <span><svg width="15" height="14" viewBox="0 0 14 13"><g style="stroke-width:1.05"><rect x=".6" y=".6" width="12.8" height="11.6" rx="1.4"/><path d="M.6 4.6h12.8M.6 8.4h12.8M7 4.6v7.6"/></g><rect x=".6" y=".6" width="12.8" height="3.4" style="fill:currentColor;stroke:none;opacity:.8"/></svg></span>
+          </div>
+        </div>
+        <div class="bal-period row">
+          <span class="period row">Last 30 days <svg width="9" height="5" viewBox="0 0 9 5"><path d="M.5.5 4.5 4.5 8.5.5"/></svg></span>
+          <span class="delta row num"><svg width="8" height="8" viewBox="0 0 8 8"><path d="M.5.5l7 7M7.5 2.5v5h-5"/></svg><span>&minus;$14<span class="c">.15</span></span></span>
+        </div>
+        <div class="chart">
+          <svg width="472" height="236" viewBox="0 0 450 225" style="stroke:none">
+            <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6fb"/><stop offset="1" stop-color="#fbfbff"/></linearGradient></defs>
+            <path style="stroke:none" d="M0 .75H437c4 0 6 3 7 12l6 95V225H0z" fill="url(#g)"/>
+            <path style="stroke:#7083ee;stroke-width:1.5" d="M0 .75H437c4 0 6 3 7 12l6 95" fill="none"/>
+          </svg>
+          <div class="axis"><span>Oct 3</span><span>Oct 8</span><span>Oct 13</span><span>Oct 18</span><span>Oct 23</span></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="acc">
+          <div class="acc-head row">Accounts
+            <span class="btn-circ push"><svg width="9" height="9" viewBox="0 0 9 9"><path d="M4.5 0v9M0 4.5h9"/></svg></span>
+            <span class="kebab"><svg width="2" height="10" viewBox="0 0 2 10"><circle cx="1" cy="1" r=".9"/><circle cx="1" cy="5" r=".9"/><circle cx="1" cy="9" r=".9"/></svg></span>
+          </div>
+          <div class="acc-rows">
+            <div class="acc-row row"><span class="logo"></span>Checking &bull;&bull;2502<span class="amount num">$987<span class="c">.85</span></span></div>
+            <div class="acc-row row"><span class="logo"></span>Savings &bull;&bull;5679<span class="amount num">$1,000<span class="c">.00</span></span></div>
+          </div>
+          <div class="needs">
+            <div class="sub">Accounts for all your needs</div>
+            <div class="para">Create dedicated accounts for operating expenses, taxes, team<br>budgets, and more.</div>
+          </div>
+          <div class="create row"><span class="btn-circ"><svg width="9" height="9" viewBox="0 0 9 9"><path d="M4.5 0v9M0 4.5h9"/></svg></span>Create account</div>
+        </div>
+        <div class="auto">
+          <div>
+            <div class="t1">Automate transfers</div>
+            <div class="para">Create auto transfer rules to seamlessly move money<br>between your accounts</div>
+          </div>
+          <span class="btn-circ"><svg width="9" height="8" viewBox="0 0 9 8"><path d="M0 4h8.5M5 .5 8.5 4 5 7.5"/></svg></span>
+        </div>
+      </article>
+
+      <article class="card low">
+        <div class="low-head row">Bill Pay
+          <span class="btn-circ push"><svg width="8" height="10" viewBox="0 0 8 10"><path d="M4 7V.8M1.5 3.2 4 .7l2.5 2.5M0 9.4h8"/></svg></span>
+          <span class="kebab"><svg width="2" height="10" viewBox="0 0 2 10"><circle cx="1" cy="1" r=".9"/><circle cx="1" cy="5" r=".9"/><circle cx="1" cy="9" r=".9"/></svg></span>
+        </div>
+        <div class="stats three">
+          <div><div class="label">Outstanding</div><div class="value">1</div></div>
+          <div><div class="label">Overdue</div><div class="value">&ndash;</div></div>
+          <div><div class="label">Due soon</div><div class="value">1</div></div>
+        </div>
+        <div class="foot row">
+          <div><div class="label">Inbox</div><div class="value">0 items &middot; $0</div></div>
+          <span class="view push row">View <svg width="5" height="8" viewBox="0 0 5 8"><path d="M.6.5 4.2 4 .6 7.5"/></svg></span>
+        </div>
+      </article>
+
+      <article class="card low">
+        <div class="low-head row">Invoicing
+          <span class="btn-circ push"><svg width="9" height="9" viewBox="0 0 9 9"><path d="M4.5 0v9M0 4.5h9"/></svg></span>
+          <span class="kebab"><svg width="2" height="10" viewBox="0 0 2 10"><circle cx="1" cy="1" r=".9"/><circle cx="1" cy="5" r=".9"/><circle cx="1" cy="9" r=".9"/></svg></span>
+        </div>
+        <div class="stats two">
+          <div><div class="label">Overdue</div><div class="value">&ndash;</div></div>
+          <div><div class="label">Paid</div><div class="value">&ndash;</div></div>
+        </div>
+        <div class="foot row">
+          <div><div class="label">Open</div><div class="value">1 invoice &middot; $10<span class="c cents-wide">.60</span></div></div>
+          <span class="view push row">View <svg width="5" height="8" viewBox="0 0 5 8"><path d="M.6.5 4.2 4 .6 7.5"/></svg></span>
+        </div>
+      </article>
+    </section>
+  </div>
+</main>
+
+<div class="help">?</div>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>linear-36-settings recreation</title>
+<meta name="viewport" content="width=1512">
+<style>
+@font-face{font-family:"Inter";src:url(fonts/inter-latin-opsz-normal.woff2) format("woff2");font-weight:100 900}
+
+/* ===== Linear system, measured at 1.2698 image px per CSS px (see notes.md) ===== */
+:root{
+  /* shell (same values as linear-19-project) */
+  --sidebar-w:244px; --inset:8px; --statusbar-h:37px; --header-h:44px;
+  --row:28px; --row-gap:1px; --icon:16px; --icon-gap:6px; --chip-inner:8px; --item-pad:10px; --sidebar-pad:12px;
+  /* settings */
+  --settings-top:16px; --sec-projects:9px; --sec-features:8px; --sec-admin:9px; --sec-teams:10px; --settings-icon-gap:6px; --crumb-h:48px; --row-chev:.75; --crumb-chev:.75;
+  --col-w:640px; --page-end:64px; --section-gap:48px; --head-gap:15px; --head-gap-danger:16px;
+  --group-pad:16px; --srow-pad:14px; --srow-min:62px; --tile:32px; --tile-gap:12px; --value-gap:12px; --ctl-h:30px; --select-gap:6px;
+  /* radii */
+  --r-canvas:12px; --r-group:10px; --r-tile:7px; --r-nav:6px; --r-pill:999px;
+  /* type */
+  --fs-ui:13px; --lh-ui:16px; --fs-small:12px; --fs-trial:11px; --fs-head:15px; --lh-head:24px; --lh-title:20px; --lh-desc:16px; --lh-expl:24px;
+  --fw-regular:400; --fw-value:450; --fw-medium:500;
+  /* surfaces and lines */
+  --frame:#f3f3f3; --canvas:#fcfcfc; --surface:#ffffff; --tile-bg:#eeeeee; --nav-sel:#e5e5e5;
+  --line-canvas:#ebebeb; --line-group:#f0f0f0; --line-row:#f2f2f2; --line-ctl:#e6e6e6;
+  /* ink */
+  --ink-title:#040404; --ink-action:#181818; --ink-nav:#474747; --ink-desc:#555555; --ink-value:#565656; --ink-muted:#929292; --ink-icon:#3c3c3c; --ink-chev:#4a4a4a;
+  --pink:#d9459b;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--frame);font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) "Inter",sans-serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;color:var(--ink-title);overflow:hidden}
+svg.i{width:var(--icon);height:var(--icon);flex:none;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;align-items:center;gap:var(--settings-icon-gap);height:var(--row);white-space:nowrap}
+
+.app{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--statusbar-h);height:100vh}
+
+/* settings sidebar */
+.sidebar{grid-row:1/3;display:flex;flex-direction:column;gap:var(--row-gap);padding:var(--settings-top) var(--sidebar-pad) 0;color:var(--ink-nav)}
+.sidebar .row{padding-left:var(--item-pad)}
+.sidebar .back svg.i{width:12px;height:12px;margin:0 2px 0 0;stroke-width:1.6}
+.sidebar .back{gap:var(--icon-gap)}
+.sidebar .head{margin-top:var(--sec)}
+.sidebar .h-projects{--sec:var(--sec-projects)} .sidebar .h-features{--sec:var(--sec-features)} .sidebar .h-admin{--sec:var(--sec-admin)} .sidebar .h-teams{--sec:var(--sec-teams)}
+.sidebar .sel{background:var(--nav-sel);border-radius:var(--r-nav);color:#3e3e3e}
+.teamdot{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#7fd0f3 0 30%,#29a9e1 31%);flex:none}
+.teamsq{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--pink);background:#fdf0f7;color:var(--pink);display:grid;place-items:center;flex:none}
+.teamsq svg.i{width:11px;height:11px;stroke-width:1.8}
+.lock{width:10px;height:10px;color:#9a9a9a;stroke-width:1.8}
+.foot{margin:auto -2px 9px;display:flex;align-items:center;gap:5px}
+.help{width:26px;height:26px;border-radius:50%;border:1px solid #dddddd;display:grid;place-items:center;font-size:var(--fs-small);color:#555}
+.trial{height:26px;display:flex;align-items:center;gap:var(--icon-gap);padding:0 8px;border-radius:var(--r-pill);border:1px solid #d9d9d9;font-size:var(--fs-trial);font-weight:var(--fw-medium);color:#141414}
+.trial i{width:13px;height:13px;border-radius:50%;background:#3a3a3a;color:#fff;font:700 8px/13px "Inter",sans-serif;text-align:center;font-style:normal}
+.trial span{color:var(--ink-muted);font-weight:var(--fw-regular)}
+
+/* canvas: a scroll area shown scrolled to its end, with a floating back link */
+.canvas{position:relative;margin:var(--inset) var(--inset) 0 0;background:var(--canvas);border-radius:var(--r-canvas);box-shadow:0 0 0 1px var(--line-canvas),0 1px 3px rgba(0,0,0,.035);overflow:hidden;min-height:0;display:flex;flex-direction:column;justify-content:flex-end}
+.crumb{position:absolute;inset:0 auto auto 0;height:var(--crumb-h);display:flex;align-items:center;gap:4px;padding-left:16px;color:#4b4b4b} /* sticky back link floats over the scroll area */
+.crumb svg.i{stroke-width:1.6;transform:scale(var(--crumb-chev))}  /* glyph shrinks, box keeps the text in place */
+.column{width:var(--col-w);margin:0 auto;padding-bottom:var(--page-end)}
+.column h2,.column .expl{padding-inline:var(--group-pad)}
+.column h2{margin-top:var(--section-gap);font-size:var(--fs-head);line-height:var(--lh-head);font-weight:var(--fw-medium)}
+.column .expl{line-height:var(--lh-expl);color:#525252}
+.column .expl a{color:#0b0b0b;font-weight:var(--fw-medium);text-decoration:none;display:inline-flex;align-items:center;gap:2px;margin-left:2px}
+.column .expl a svg.i{width:12px;height:12px;stroke-width:1.6}
+.group.danger{margin-top:var(--head-gap-danger)}
+.group{margin-top:var(--head-gap);background:var(--surface);border:1px solid var(--line-group);border-radius:var(--r-group);box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.srow{display:flex;align-items:center;gap:var(--tile-gap);min-height:var(--srow-min);padding:var(--srow-pad) var(--group-pad);white-space:nowrap}
+.srow + .srow{border-top:1px solid transparent;background:linear-gradient(var(--line-row),var(--line-row)) var(--group-pad) 0/calc(100% - 2 * var(--group-pad)) 1px no-repeat;background-origin:border-box}
+.tile{width:var(--tile);height:var(--tile);border-radius:var(--r-tile);background:var(--tile-bg);display:grid;place-items:center;flex:none;color:var(--ink-icon)}
+.txt{flex:1;min-width:0}
+.txt b{display:block;font-weight:var(--fw-value);line-height:var(--lh-title)}
+.txt span{display:block;font-size:var(--fs-small);line-height:var(--lh-desc);color:var(--ink-desc)}
+.val{display:flex;align-items:center;gap:var(--value-gap);font-size:var(--fs-small);color:var(--ink-value)}
+.val svg.i{stroke-width:1.6;color:var(--ink-chev);transform:scale(var(--row-chev))}
+.select{height:var(--ctl-h);display:flex;align-items:center;gap:var(--select-gap);padding:0 8px 0 12px;border-radius:var(--r-pill);background:var(--surface);box-shadow:0 0 0 1px var(--line-ctl),0 1px 1px rgba(0,0,0,.05);font-weight:var(--fw-value);color:#202020}
+.select svg.i{width:12px;height:12px;stroke-width:1.6}
+.act{padding:0 8px;font-weight:var(--fw-value);color:var(--ink-action)}
+
+.statusbar{display:flex;align-items:center;justify-content:flex-end;gap:20px;padding-right:calc(2 * var(--inset));color:#626262}
+.statusbar span{display:flex;align-items:center;gap:var(--chip-inner)}
+.statusbar svg.i{color:#5f5f5f;stroke-width:1.25}
+</style>
+</head>
+<body>
+<!--ICONS-->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="i-agent" viewBox="0 0 16 16"><path d="M13 8.5V3.5A1.5 1.5 0 0011.5 2h-8A1.5 1.5 0 002 3.5v8A1.5 1.5 0 003.5 13H8"/><path d="M8 7l6.5 2.4-2.8 1.2-1.2 2.8z" fill="currentColor"/></symbol>
+<symbol id="i-api" viewBox="0 0 16 16"><path d="M5 4L1.5 8 5 12M11 4l3.5 4-3.5 4M9.5 2.5l-3 11"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4"/></symbol>
+<symbol id="i-asks" viewBox="0 0 16 16"><path d="M2 14L7 2h2l5 12" fill="currentColor"/><circle cx="12" cy="6" r="1.8" fill="currentColor"/></symbol>
+<symbol id="i-bell" viewBox="0 0 16 16"><path d="M4 11V7a4 4 0 018 0v4l1.5 1.5h-11z"/><path d="M6.5 14a1.5 1.5 0 003 0"/><path d="M9.5 12.5l1.5 1.5 3-3"/></symbol>
+<symbol id="i-bldg" viewBox="0 0 16 16"><path d="M3 14.5V2h10v12.5M1.5 14.5h13M5.5 4.5h1M9.5 4.5h1M5.5 7.5h1M9.5 7.5h1M5.5 10.5h1M9.5 10.5h1" stroke-width="1.6"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 16 16"><path d="M9.5 1.5L3 9.5h5l-1.5 5L13 6.5H8z" fill="currentColor"/></symbol>
+<symbol id="i-bubble" viewBox="0 0 16 16"><path d="M8 2.5c-3.3 0-5.5 2.2-5.5 5 0 1.4.6 2.6 1.6 3.5L3.5 14l3-1.2c.5.1 1 .2 1.5.2 3.3 0 5.5-2.2 5.5-5s-2.2-5.5-5.5-5.5z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="11" rx="2.5"/><path d="M2 6h12"/></symbol>
+<symbol id="i-calin" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="11" rx="2.5"/><path d="M2 6h12M7 10h6M11 8l2 2-2 2"/></symbol>
+<symbol id="i-card" viewBox="0 0 16 16"><rect x="1.5" y="3" width="13" height="10" rx="2" fill="currentColor"/><path d="M1.5 6.5h13" stroke="#fff" stroke-width="1.6"/></symbol>
+<symbol id="i-caret" viewBox="0 0 16 16"><path d="M3.5 5.5h9L8 11z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-chart" viewBox="0 0 16 16"><path d="M2 14h12M3 12l3.5-4 2.5 2 4.5-6"/></symbol>
+<symbol id="i-chat" viewBox="0 0 16 16"><path d="M8 2.5a5.5 5.5 0 00-4.8 8.2L2.5 13.5l2.8-.7A5.5 5.5 0 108 2.5z"/><path d="M5.8 8.2l1.6 1.5 3-3"/></symbol>
+<symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></symbol>
+<symbol id="i-chevdown" viewBox="0 0 16 16"><path d="M3.5 6l4.5 4.5L12.5 6"/></symbol>
+<symbol id="i-chevleft" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></symbol>
+<symbol id="i-compose" viewBox="0 0 16 16"><path d="M13 9v3.5a1.5 1.5 0 01-1.5 1.5h-8A1.5 1.5 0 012 12.5v-8A1.5 1.5 0 013.5 3H7"/><path d="M12 2l2 2-6 6H6V8z"/></symbol>
+<symbol id="i-creq" viewBox="0 0 16 16"><rect x="2" y="2" width="7" height="12" rx="1"/><path d="M4 5h3M4 8h3M11 7h3M11 10h3M11 13h3"/></symbol>
+<symbol id="i-cube" viewBox="0 0 16 16"><path d="M8 1.5l6 3.2v6.6L8 14.5l-6-3.2V4.7z"/><path d="M2 4.7l6 3.2 6-3.2M8 7.9v6.6"/></symbol>
+<symbol id="i-cyc" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M7 5.6v4.8L10.5 8z" fill="currentColor"/></symbol>
+<symbol id="i-diam" viewBox="0 0 16 16"><path d="M8 1.5L14.5 8 8 14.5 1.5 8z"/></symbol>
+<symbol id="i-doc" viewBox="0 0 16 16"><path d="M4 1.8h5l3.2 3.2v8.7a.5.5 0 01-.5.5H4a.5.5 0 01-.5-.5V2.3a.5.5 0 01.5-.5z"/><path d="M9 1.8V5h3.2"/></symbol>
+<symbol id="i-dots" viewBox="0 0 16 16"><circle cx="3" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="13" cy="8" r="1.1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-emoj" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3" fill="currentColor"/><path d="M5.3 9.3c1.4 1.6 4 1.6 5.4 0" stroke="#fff"/><circle cx="5.8" cy="6.3" r=".9" fill="#fff" stroke="none"/><circle cx="10.2" cy="6.3" r=".9" fill="#fff" stroke="none"/></symbol>
+<symbol id="i-emoji" viewBox="0 0 16 16"><circle cx="7.5" cy="8.5" r="5.5"/><path d="M5.5 10.2c1.1 1.2 2.9 1.2 4 0"/><circle cx="5.8" cy="7.3" r=".6" fill="currentColor"/><circle cx="9.2" cy="7.3" r=".6" fill="currentColor"/><path d="M12 1.5v3M10.5 3h3"/></symbol>
+<symbol id="i-extlink" viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></symbol>
+<symbol id="i-flame" viewBox="0 0 16 16"><path d="M8 1.8c.3 2.2 3.8 3.6 3.8 7.2A3.8 3.8 0 014.2 9c0-1.6.8-2.6 1.6-3.4.1 1.2.7 1.9 1.4 2.2C7 6 7.3 3.6 8 1.8z" fill="currentColor"/></symbol>
+<symbol id="i-gh" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3"/><path d="M6 14v-2.5c0-1 .4-1.6 1-2-2-.2-3.3-1-3.3-3 0-.7.3-1.3.7-1.8-.1-.4-.1-1 .1-1.6.8 0 1.4.4 1.9.8a6 6 0 013.2 0c.5-.4 1.1-.8 1.9-.8.2.6.2 1.2.1 1.6.4.5.7 1.1.7 1.8 0 2-1.3 2.8-3.3 3 .6.4 1 1 1 2V14"/></symbol>
+<symbol id="i-grid" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1.5" fill="currentColor"/><rect x="9" y="2" width="5" height="5" rx="1.5" fill="currentColor"/><rect x="2" y="9" width="5" height="5" rx="1.5" fill="currentColor"/><rect x="9" y="9" width="5" height="5" rx="1.5" fill="currentColor"/></symbol>
+<symbol id="i-hist" viewBox="0 0 16 16"><path d="M2.8 6A5.5 5.5 0 112.5 8"/><path d="M2.5 3v3h3M8 5v3.2l2 1.3"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 16 16"><path d="M2 9l2-6h8l2 6v4H2z"/><path d="M2 9h4l1 2h2l1-2h4"/></symbol>
+<symbol id="i-init" viewBox="0 0 16 16"><path d="M3 14V8a5 5 0 0110 0v6"/><path d="M8 8l2.5 4.5h-5z" fill="currentColor"/></symbol>
+<symbol id="i-issues" viewBox="0 0 16 16"><rect x="2" y="2" width="9" height="9" rx="2"/><path d="M5 14h7a2 2 0 002-2V5"/></symbol>
+<symbol id="i-layers" viewBox="0 0 16 16"><path d="M8 2l6 3.5L8 9 2 5.5z"/><path d="M2 9l6 3.5L14 9"/></symbol>
+<symbol id="i-layersplus" viewBox="0 0 16 16"><path d="M8 2l6 3.5L8 9 2 5.5z"/><path d="M2 9l6 3.5L14 9"/><path d="M8 4v3M6.5 5.5h3"/></symbol>
+<symbol id="i-lead" viewBox="0 0 16 16"><circle cx="8" cy="4.5" r="2" fill="currentColor"/><path d="M3 13l1.5-3M13 13l-1.5-3M6 9.5h4" stroke-dasharray="1.6 1.6"/></symbol>
+<symbol id="i-link" viewBox="0 0 16 16"><path d="M7 9l2-2"/><path d="M6 5l1.5-1.5a3 3 0 014.2 4.2L10 9.3M6 6.7L4.3 8.4a3 3 0 004.2 4.2L10 11"/></symbol>
+<symbol id="i-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7.5" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 015.6 0v2"/></symbol>
+<symbol id="i-memb" viewBox="0 0 16 16"><circle cx="6" cy="5" r="2.3"/><path d="M1.8 13.5c.5-2.4 2.2-3.8 4.2-3.8s3.7 1.4 4.2 3.8"/><path d="M11 3.5a2.2 2.2 0 010 4.2M12 9.8c1.3.6 2.1 1.8 2.3 3.7"/></symbol>
+<symbol id="i-myiss" viewBox="0 0 16 16"><path d="M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></symbol>
+<symbol id="i-noassign" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.4"/><path d="M3.5 13.5c.8-2 2.5-3 4.5-3s3.7 1 4.5 3" /><path d="M2 5l.01 0M14 5l.01 0M3.5 2.5l.01 0M12.5 2.5l.01 0" stroke-width="2"/></symbol>
+<symbol id="i-nopri" viewBox="0 0 16 16"><path d="M2 8h2.2M6.9 8h2.2M11.8 8H14"/></symbol>
+<symbol id="i-panel" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2"/><rect x="8.5" y="5" width="3.5" height="6" rx=".6" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-people" viewBox="0 0 16 16"><circle cx="6" cy="5" r="2.2" fill="currentColor"/><circle cx="11" cy="6" r="1.8" fill="currentColor"/><path d="M1.5 13c0-2.4 2-4 4.5-4s4.5 1.6 4.5 4zM10.5 9.2c2.2 0 4 1.3 4 3.3h-3.5" fill="currentColor"/></symbol>
+<symbol id="i-person" viewBox="0 0 16 16"><circle cx="8" cy="6.5" r="2.2"/><path d="M4 13c.7-1.8 2.2-2.6 4-2.6s3.3.8 4 2.6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 16 16"><path d="M3 10l3-3 2.5 2.5L13 5"/></symbol>
+<symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5L14 14"/></symbol>
+<symbol id="i-send" viewBox="0 0 16 16"><path d="M2.5 2.5l11 5.5-11 5.5 2-5.5z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 1.5l5.5 2v4.3c0 3.3-2.3 5.6-5.5 6.7-3.2-1.1-5.5-3.4-5.5-6.7V3.5z" fill="currentColor"/><path d="M5.6 8l1.7 1.7 3.2-3.2" stroke="#fff"/></symbol>
+<symbol id="i-spark" viewBox="0 0 16 16"><path d="M8 1.5v13M1.5 8h13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2"/></symbol>
+<symbol id="i-star" viewBox="0 0 16 16"><path d="M8 1.8l1.9 3.9 4.2.6-3 3 .7 4.2L8 11.5l-3.8 2 .7-4.2-3-3 4.2-.6z"/></symbol>
+<symbol id="i-stat" viewBox="0 0 16 16"><path d="M8 1.5l5.6 3.2v6.6L8 14.5l-5.6-3.2V4.7z"/><path d="M8 4.5v7a3.5 3.5 0 000-7z" fill="currentColor"/></symbol>
+<symbol id="i-summ" viewBox="0 0 16 16"><path d="M3 2.5v9h6M5.5 5h7M5.5 8h4"/><path d="M11 9.5l2.5 2-2.5 2"/></symbol>
+<symbol id="i-swap" viewBox="0 0 16 16"><path d="M2.5 5h10M10 2.5L12.5 5 10 7.5M13.5 11h-10M6 8.5L3.5 11 6 13.5"/></symbol>
+<symbol id="i-tag" viewBox="0 0 16 16"><path d="M2 5.5A1.5 1.5 0 013.5 4h7.3l3.2 4-3.2 4H3.5A1.5 1.5 0 012 10.5z"/><circle cx="6" cy="8" r="1" fill="currentColor"/></symbol>
+<symbol id="i-tasks" viewBox="0 0 16 16"><path d="M2 3l1.5 1.5L6 2M2 8l1.5 1.5L6 7M2 13l1.5 1.5L6 12M8.5 3.5H14M8.5 8.5H14M8.5 13.5H14"/></symbol>
+<symbol id="i-team" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2"/><circle cx="8" cy="7" r="2"/><path d="M4.5 12.5c.6-1.7 2-2.5 3.5-2.5s2.9.8 3.5 2.5"/></symbol>
+<symbol id="i-tpl" viewBox="0 0 16 16"><path d="M3 2.5h10a.5.5 0 01.5.5v6.5l-4 4H3a.5.5 0 01-.5-.5V3a.5.5 0 01.5-.5z"/><path d="M13.5 9.5h-4v4"/></symbol>
+<symbol id="i-tri" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M5 8h6M6.5 6.2L4.7 8l1.8 1.8M9.5 6.2L11.3 8 9.5 9.8"/></symbol>
+<symbol id="i-upd" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2.5"/><path d="M4.5 10l2.2-2.5 1.8 1.6L11.5 6"/></symbol>
+<symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2L14.5 14H1.5z"/><path d="M8 2v12"/></symbol>
+<symbol id="i-wf" viewBox="0 0 16 16"><path d="M3 4h6M3 8h4M3 12h6"/><circle cx="12" cy="4" r="1.6"/><circle cx="10" cy="8" r="1.6"/><circle cx="12" cy="12" r="1.6"/></symbol>
+</svg>
+<!--/ICONS-->
+<div class="app">
+  <nav class="sidebar">
+    <div class="row back"><svg class="i"><use href="#i-chevleft"/></svg>Back to app</div>
+    <div class="row"><svg class="i"><use href="#i-flame"/></svg>SLAs</div>
+    <div class="row head h-projects">Projects</div>
+    <div class="row"><svg class="i"><use href="#i-tag"/></svg>Labels</div>
+    <div class="row"><svg class="i"><use href="#i-tpl"/></svg>Templates</div>
+    <div class="row"><svg class="i"><use href="#i-stat"/></svg>Statuses</div>
+    <div class="row"><svg class="i"><use href="#i-upd"/></svg>Updates</div>
+    <div class="row head h-features">Features</div>
+    <div class="row"><svg class="i"><use href="#i-spark"/></svg>AI &amp; Agents</div>
+    <div class="row"><svg class="i"><use href="#i-init"/></svg>Initiatives</div>
+    <div class="row"><svg class="i"><use href="#i-doc"/></svg>Documents</div>
+    <div class="row"><svg class="i"><use href="#i-creq"/></svg>Customer requests</div>
+    <div class="row"><svg class="i"><use href="#i-bolt"/></svg>Pulse</div>
+    <div class="row"><svg class="i"><use href="#i-asks"/></svg>Asks</div>
+    <div class="row"><svg class="i"><use href="#i-emoj"/></svg>Emojis</div>
+    <div class="row"><svg class="i"><use href="#i-grid"/></svg>Integrations</div>
+    <div class="row head h-admin">Administration</div>
+    <div class="row"><svg class="i"><use href="#i-bldg"/></svg>Workspace</div>
+    <div class="row"><svg class="i"><use href="#i-team"/></svg>Teams</div>
+    <div class="row"><svg class="i"><use href="#i-memb"/></svg>Members</div>
+    <div class="row"><svg class="i"><use href="#i-shield"/></svg>Security</div>
+    <div class="row"><svg class="i"><use href="#i-api"/></svg>API</div>
+    <div class="row"><svg class="i"><use href="#i-grid"/></svg>Applications</div>
+    <div class="row"><svg class="i"><use href="#i-card"/></svg>Billing</div>
+    <div class="row"><svg class="i"><use href="#i-swap"/></svg>Import &amp; export</div>
+    <div class="row head h-teams">Your teams</div>
+    <div class="row"><span class="teamsq"><svg class="i"><use href="#i-person"/></svg></span>SLMobbin</div>
+    <div class="row sel"><span class="teamdot"></span>AS Mobbin<svg class="i lock"><use href="#i-lock"/></svg></div>
+    <div class="row"><svg class="i"><use href="#i-plus"/></svg>Join or create a team</div>
+    <div class="foot"><span class="help">?</span><span class="trial"><i>!</i>Business trial ends <span>28d</span></span></div>
+  </nav>
+
+  <main class="canvas">
+    <div class="crumb"><svg class="i"><use href="#i-chevleft"/></svg>Teams</div>
+    <div class="column">
+      <h2>Workflows</h2>
+      <div class="group">
+        <div class="srow"><span class="tile"><svg class="i"><use href="#i-tag"/></svg></span><span class="txt"><b>Labels</b><span>Manage team-specific labels</span></span><span class="val"><svg class="i"><use href="#i-chev"/></svg></span></div>
+        <div class="srow"><span class="tile"><svg class="i"><use href="#i-wf"/></svg></span><span class="txt"><b>Workflows &amp; automations</b><span>Manage issue automations, git workflows and other workflows</span></span><span class="val"><svg class="i"><use href="#i-chev"/></svg></span></div>
+        <div class="srow"><span class="tile"><svg class="i"><use href="#i-tri"/></svg></span><span class="txt"><b>Triage</b><span>Streamline how you handle requests from outside your team</span></span><span class="val">Off<svg class="i"><use href="#i-chev"/></svg></span></div>
+        <div class="srow"><span class="tile"><svg class="i"><use href="#i-cyc"/></svg></span><span class="txt"><b>Cycles</b><span>Focus your team over short, time-boxed windows</span></span><span class="val">Every 4 weeks, 1 week cooldown<svg class="i"><use href="#i-chev"/></svg></span></div>
+      </div>
+
+      <h2>AI</h2>
+      <div class="group">
+        <div class="srow"><span class="tile"><svg class="i"><use href="#i-agent"/></svg></span><span class="txt"><b>Agents</b><span>Add guidance for how agents should operate within this team</span></span><span class="val"><svg class="i"><use href="#i-chev"/></svg></span></div>
+        <div class="srow"><span class="tile"><svg class="i"><use href="#i-summ"/></svg></span><span class="txt"><b>Discussion summaries</b><span>Automatically generate summaries for issues and comments</span></span><span class="val"><svg class="i"><use href="#i-chev"/></svg></span></div>
+      </div>
+
+      <h2>Team hierarchy</h2>
+      <p class="expl">Teams can be nested to reflect your team structure and to share workflows and settings. <a href="#">Docs<svg class="i"><use href="#i-extlink"/></svg></a></p>
+      <div class="group">
+        <div class="srow ctl"><span class="txt"><b>Parent team</b></span><span class="select">No parent team<svg class="i"><use href="#i-chevdown"/></svg></span></div>
+      </div>
+
+      <h2>Danger zone</h2>
+      <div class="group danger">
+        <div class="srow"><span class="txt"><b>Leave team</b><span>Remove yourself as a member of this team</span></span><span class="act">Leave team...</span></div>
+        <div class="srow"><span class="txt"><b>Retire team</b><span>Prevent creating and updating issues in this team while preserving all historical data</span></span><span class="act">Retire...</span></div>
+        <div class="srow"><span class="txt"><b>Delete team</b><span>Permanently delete this team and all its data, with a 30-day restoration window</span></span><span class="act">Delete...</span></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="statusbar">
+    <span><svg class="i"><use href="#i-send"/></svg>Ask Linear</span>
+    <span><svg class="i"><use href="#i-hist"/></svg></span>
+  </footer>
+</div>
+</body>
+</html>

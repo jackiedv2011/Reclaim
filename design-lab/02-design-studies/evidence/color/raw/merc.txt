@@ -1,0 +1,30 @@
+== 01-reference-library/mercury/02-transactions-detail-drawer.jpg
+  patch sidebar                #fbfcfe (L=99.0%, hue 219, sat 60%, R-B -3.0 cool)  noise 0.0
+  patch canvas                 #ffffff (L=99.9%, hue 125, sat 1%, R-B -0.0 neutral)  noise 1.5
+  patch drawer                 #f7f7f7 (L=96.8%, hue 251, sat 3%, R-B -0.5 neutral)  noise 24.4
+  patch nav active pill        #f3f4f8 (L=96.3%, hue 227, sat 26%, R-B -5.0 cool)  noise 0.0
+  patch selected row           #f7f7f9 (L=97.3%, hue 240, sat 14%, R-B -2.0 cool)  noise 0.0
+  patch row normal             #ffffff (L=100.0%, hue 0, sat 0%, R-B +0.0 neutral)  noise 0.0
+  prof  sidebar|canvas x268-282 fbfcfe fbfcfe fbfcfe fbfcfe fafafc f1f1f3 fafafc ffffff fefefe ffffff fdfdfd ffffff ffffff ffffff ffffff
+  edge  sidebar border         #fbfcfe -> #f1f1f3 -> #ffffff  line contrast 1.099
+  prof  drawer edge x1370-1420 ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff fefefe fefefe fcfcfc fafafa f5f5f5 ebebeb fbfbfb fefefe ffffff fefefe ffffff ffffff ffffff ffffff ffffff
+  prof  drawer edge y300       ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff fefefe fefefe fcfcfc fafafa f5f5f5 ebebeb fbfbfb fefefe ffffff fefefe ffffff ffffff ffffff ffffff ffffff
+  prof  topbar bottom x900     ffffff ffffff fefefe fdfdfd ededed f6f6f6 fefefe ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff fefefe fdfdfd f3f3f3 f9f9f9 ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+  edge  topbar border          #ffffff -> #f3f3f3 -> #ffffff  line contrast 1.110
+  prof  row dividers x1100     ffffff ffffff ffffff eeeef0 f8f8fa f9f9fb f7f7f9 f7f7f9 f7f7f9 f7f7f9 f7f7f9 f7f7f9 f7f7f9 f7f7f9 f6f6f8 fefeff f0f0f2 f9f9fb a8a7ad eeedf3 faf9fe f1f0f5 949398 ffffff f9f9fb f7f7f9 f7f7f9 f7f7f9 f7f7f9 f7f7f9 f7f7f9 f7f7f9 f7f7f9 f7f7f9 f8f7fc f2f2f4 ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff fdfdfd fdfdfd fefefe 707070 d6d7db 9a9ba0 f0f1f5 e7e8ec 5b5c60 848587 feffff feffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff fdfdfd fbfbfb fefefe fdfdfd ffffff
+  edge  row divider            #f7f7f9 -> #ffffff -> #ffffff  line contrast 1.067
+  ink   title                  #18171d (L=10.2%, hue 246, sat 12%, R-B -5.4 cool)  on #ffffff contrast 17.84
+  ink   body Oct 29            #39383d (L=23.0%, hue 250, sat 4%, R-B -3.8 cool)  on #f7f7f9 contrast 10.83
+  ink   col header             #8b8b8f (L=55.3%, hue 250, sat 2%, R-B -4.1 cool)  on #ffffff contrast 3.40
+  ink   drawer label           #727276 (L=45.4%, hue 249, sat 2%, R-B -3.4 cool)  on #ffffff contrast 4.81
+  ink   drawer meta            #6a6a6e (L=42.2%, hue 248, sat 2%, R-B -3.7 cool)  on #ffffff contrast 5.41
+  ink   money in green         #39795d (L=34.8%, hue 154, sat 36%, R-B -36.2 cool)  on #ffffff contrast 5.18
+  ink   link blue              #7d81c1 (L=62.4%, hue 236, sat 35%, R-B -67.2 cool)  on #ffffff contrast 3.62
+  ink   failed text            #bc718e (L=58.9%, hue 336, sat 36%, R-B +45.6 warm)  on #ffffff contrast 3.57
+  mode  failed badge           #ffffff (L=100.0%, hue 0, sat 0%, R-B +0.0 neutral)  share 20%
+  ink   amount neg             #3a393f (L=23.6%, hue 250, sat 5%, R-B -4.5 cool)  on #f7f7f9 contrast 10.62
+  radius drawer TL             16.5 img px = 12.4 CSS px
+  radius select TL             9.5 img px = 7.1 CSS px
+  radius search TL             7.0 img px = 5.3 CSS px
+  radius move money TL         22.75 img px = 17.1 CSS px
+  radius failed badge TL       2.5 img px = 1.9 CSS px

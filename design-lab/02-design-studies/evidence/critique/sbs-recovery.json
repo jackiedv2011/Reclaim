@@ -1,0 +1,92 @@
+{
+ "title": "Recovery: V2 vs Linear issue detail (main column + rail)",
+ "height": 600,
+ "panels": [
+  {
+   "img": "02-design-studies/v2-renders/v2-Recovery.png",
+   "box": [
+    440,
+    0,
+    2880,
+    1300
+   ],
+   "title": "V2 Recovery",
+   "marks": [
+    {
+     "box": [
+      516,
+      364,
+      2164,
+      464
+     ],
+     "text": "2 figures as stat cards"
+    },
+    {
+     "box": [
+      1994,
+      608,
+      2132,
+      666
+     ],
+     "text": "1 Draft is a button"
+    },
+    {
+     "box": [
+      516,
+      714,
+      2146,
+      1172
+     ],
+     "text": "3/5 773 px, every event ruled"
+    }
+   ],
+   "notes": [
+    "Title 20/500 is smaller than the 22/500 figures",
+    "Drafted follow-up never on screen; AI appears only as credits"
+   ]
+  },
+  {
+   "img": "01-reference-library/linear/09-issue-detail-subissues.jpg",
+   "box": [
+    310,
+    0,
+    1920,
+    1000
+   ],
+   "title": "Linear 09",
+   "marks": [
+    {
+     "box": [
+      385,
+      108,
+      910,
+      162
+     ],
+     "text": "one title ~22"
+    },
+    {
+     "box": [
+      385,
+      185,
+      1372,
+      248
+     ],
+     "text": "reading 15 px"
+    },
+    {
+     "box": [
+      1495,
+      122,
+      1900,
+      595
+     ],
+     "text": "303 rail, no rules"
+    }
+   ],
+   "notes": [
+    "Main column capped at 766, rail 303, gap 63",
+    "One size jump; activity is one grey line, composer below"
+   ]
+  }
+ ]
+}

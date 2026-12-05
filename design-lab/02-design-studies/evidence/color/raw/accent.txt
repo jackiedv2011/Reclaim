@@ -1,0 +1,19 @@
+mercury    hue 231  n=45  accent median 0.05%  mean 0.11%  max 0.50% (23-profile-menu.jpg)  any-saturated median 0.09%
+linear     hue 234  n=32  accent median 0.00%  mean 0.03%  max 0.72% (27-insights-bar-chart-table-dark.png)  any-saturated median 0.08%
+attio      hue 223  n=33  accent median 0.27%  mean 0.42%  max 5.48% (21-report-builder-viz-menu.jpg)  any-saturated median 0.36%
+stripe     hue 248  n=33  accent median 0.24%  mean 0.61%  max 6.06% (17-customer-profile-empty-sections.jpg)  any-saturated median 0.30%
+ramp       hue  64  n=45  accent median 0.21%  mean 0.35%  max 2.84% (40-ai-policy-chat-disagreements.png)  any-saturated median 0.57%
+airwallex  hue 255  n=18  accent median 0.33%  mean 0.34%  max 0.74% (12-bills-bulk-selection.jpg)  any-saturated median 0.55%
+notion     hue 210  n=14  accent median 0.17%  mean 0.22%  max 0.85% (01-ai-chat-answer.jpg)  any-saturated median 0.32%
+rillet     hue 250  n=18  accent median 3.28%  mean 3.98%  max 11.95% (15-flux-explanation-drawer-ai-draft-approve.png)  any-saturated median 3.71%
+V2 Approval.png green(147) 0.09%  any-saturated 1.07%
+V2 Findings.png green(147) 0.03%  any-saturated 0.97%
+V2 Main.png     green(147) 0.19%  any-saturated 0.59%
+V2 Recovery.png green(147) 0.07%  any-saturated 0.73%
+V2 Vendor.png   green(147) 0.02%  any-saturated 0.74%
+Findings 0.97% [(37, np.float64(0.229)), (202, np.float64(0.208)), (217, np.float64(0.177)), (22, np.float64(0.152)), (7, np.float64(0.06))]
+  bbox css x 22-1415 y 20-616
+Main 0.59% [(142, np.float64(0.197)), (37, np.float64(0.098)), (202, np.float64(0.089)), (217, np.float64(0.076)), (22, np.float64(0.067))]
+  bbox css x 22-1399 y 20-487
+Vendor 0.74% [(37, np.float64(0.171)), (202, np.float64(0.155)), (217, np.float64(0.122)), (22, np.float64(0.114)), (7, np.float64(0.047))]
+  bbox css x 22-1399 y 20-763

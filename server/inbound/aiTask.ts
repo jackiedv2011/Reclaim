@@ -77,6 +77,22 @@ function pseudonymise(text: string, names: Pseudonymizer, values: Array<[string,
   return out
 }
 
+const GREETING = /^[ \t]*(?:hi|hello|hey|dear|good (?:morning|afternoon|evening))[ \t]+([A-Za-z][A-Za-z.'’ -]{1,40}?)[ \t]*[,!:]?[ \t]*$/im
+const SIGN_OFF = /^[ \t]*(?:best|thanks|thank you|many thanks|regards|kind regards|best regards|warm regards|cheers|sincerely|respectfully)[ \t]*[,.!]?[ \t]*\n+[ \t]*([A-Z][A-Za-z.'’ -]{1,40}?)[ \t]*$/gim
+
+/**
+ * The person names a reply names outright: who it greets (the customer) and who signs it.
+ * shortcut: catches only greeting and sign-off lines, not names inside sentences; a name found here is
+ * hidden everywhere in the reply. Upgrade to an entity tagger if names elsewhere matter.
+ */
+export function namesInReply(text: string): string[] {
+  const found = new Set<string>()
+  const greet = GREETING.exec(text)?.[1]?.trim()
+  if (greet && !/^(?:there|team|all|everyone|both)$/i.test(greet)) found.add(greet)
+  for (const m of text.matchAll(SIGN_OFF)) found.add(m[1].trim())
+  return [...found].filter((n) => !n.includes('[['))
+}
+
 export function createClassifyReplyTask(store: InboundStore): AiTask<Input, ClassifyPacket, Output, ReplyClassification> {
   return {
     id: CLASSIFY_TASK,
@@ -84,7 +100,7 @@ export function createClassifyReplyTask(store: InboundStore): AiTask<Input, Clas
     purpose: 'Read one supplier reply and suggest which vendor status it is, for a person to approve or change.',
     fields: [
       "the supplier's reply text, quoted history removed, with email addresses, links, phone and long numbers removed (at most 4,000 characters)",
-      'placeholders for the supplier name and the sender name',
+      'placeholders for the supplier name, the sender name and the names in the greeting and sign-off',
       'the requested amount and requested method of the case',
     ],
     permission: 'ai.invoke',
@@ -104,7 +120,9 @@ export function createClassifyReplyTask(store: InboundStore): AiTask<Input, Clas
       const names = new Pseudonymizer()
       const scrubbed = scrubFreeText(message.reply, AI_REPLY_CHARS).text
       const localPart = message.from ? message.from.slice(0, message.from.indexOf('@')) : ''
-      const reply = pseudonymise(scrubbed, names, [['SUPPLIER', c.finding.vendor], ['SENDER', message.fromName], ['SENDER', localPart]])
+      const known = pseudonymise(scrubbed, names, [['SUPPLIER', c.finding.vendor], ['SENDER', message.fromName], ['SENDER', localPart]])
+      // Greeting and sign-off names (often a first name only) are not in any field we hold.
+      const reply = pseudonymise(known, names, namesInReply(known).map((n, i) => [`PERSON_${i + 1}`, n] as [string, string]))
       const requestedAmount = typeof c.state.requestedAmount === 'number' ? c.state.requestedAmount : null
       const amounts = new Set(findAmounts(reply).filter((a) => a.currency === 'USD' && a.minor !== null).map((a) => a.minor!))
       if (requestedAmount !== null) amounts.add(Math.round(requestedAmount * 100))

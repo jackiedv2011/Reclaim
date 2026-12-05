@@ -1,0 +1,87 @@
+/* #/insights = Mercury 25's layout (Insights) + Mercury 21's card content, drawn with the system. Scoped under .v4-ins.
+   The shell's band stands where Mercury 25's search row is; the page starts at the title. */
+.v4-ins { min-height: 100%; display: flex; flex-direction: column; padding: 0 var(--s-6) var(--s-6); background: var(--canvas);
+  font: var(--t-body); letter-spacing: var(--tr-body); color: var(--ink-2); }
+.v4-ins .brush, .v4-ins .lower { margin-left: calc(-1 * var(--s-6)); margin-right: calc(-1 * var(--s-6)); }
+
+/* title row: page title and the source chip (Mercury's "Share feedback" slot carries the data source) */
+.v4-ins .head { margin-top: var(--s-6); min-height: var(--control); display: flex; align-items: center; gap: var(--s-3); }
+.v4-ins .head h1 { font: var(--t-title); letter-spacing: var(--tr-title); color: var(--ink-1); }
+.v4-ins .head .src { margin-left: 0; }
+
+/* toolbar: picker chips with carets; each is a native select underneath (a real filter) */
+.v4-ins .toolbar { margin-top: var(--s-8); display: flex; align-items: center; gap: var(--s-2); }
+.v4-ins .pick { position: relative; }
+.v4-ins .pick:focus-within { box-shadow: var(--focus-ring); }
+.v4-ins .pick select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.v4-ins .vsep { width: 1px; height: var(--control-xs); background: var(--line-1); }
+.v4-ins .fig-ctl { margin-left: auto; }
+
+/* timeline brush: months across the page, the covered period boxed in the accent */
+.v4-ins .brush { margin-top: var(--s-6); height: 47px; display: flex; padding: 0 var(--s-6); border-bottom: 1px solid var(--line-1); box-sizing: content-box; }
+.v4-ins .mo { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px;
+  font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
+.v4-ins .mo.faded { color: var(--ink-4); }
+.v4-ins .mo.in { background: var(--accent-tint); border-block: 1px solid var(--accent); }
+.v4-ins .mo.first { border-left: 1px solid var(--accent); border-radius: var(--r-tag) 0 0 var(--r-tag); }
+.v4-ins .mo.last { border-right: 1px solid var(--accent); border-radius: 0 var(--r-tag) var(--r-tag) 0; }
+.v4-ins .mo em { position: absolute; font-style: normal; white-space: nowrap; }
+.v4-ins .mo .yr { top: -22px; left: 50%; transform: translateX(-50%); }
+.v4-ins .mo .sel { z-index: 1; top: 3px; left: var(--s-1); padding: 0 var(--s-1); border-radius: var(--r-tag); background: var(--accent); color: var(--on-accent); }
+
+/* three figures, bottom-aligned, the first larger; labels with Mercury's dotted underline */
+.v4-ins .figures { margin-top: var(--s-8); padding-left: var(--s-6); display: flex; align-items: flex-end; }
+.v4-ins .fig { display: flex; flex-direction: column; color: var(--ink-1); }
+.v4-ins .fig:nth-child(1) { width: 378px; }
+.v4-ins .fig:nth-child(2) { width: 301px; }
+.v4-ins .fig .lbl { align-self: flex-start; padding-bottom: var(--s-1); font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2);
+  background: radial-gradient(circle, var(--ink-4) 30%, transparent 40%) 0 100% / 2px 1px repeat-x; }
+
+/* trends beside the chart */
+.v4-ins .insight { margin-top: var(--s-8); display: grid; grid-template-columns: 422px minmax(0, 1fr); column-gap: var(--s-3); }
+.v4-ins .reading { display: flex; flex-direction: column; gap: var(--s-6); }
+.v4-ins .count { margin-bottom: calc(-1 * var(--s-4)); font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
+.v4-ins .item { display: grid; grid-template-columns: var(--s-6) minmax(0, 1fr); }
+.v4-ins .item > .i { margin-top: 2px; color: var(--ink-3); }
+.v4-ins .item h3 { display: flex; align-items: center; gap: var(--s-3); font: var(--t-ui); font-weight: var(--w-medium); letter-spacing: var(--tr-ui); color: var(--ink-1); }
+.v4-ins .item.done h3, .v4-ins .item.done p { color: var(--ink-3); }
+/* next steps: Mercury's trends end in prose, so the ghost buttons appear on hover or keyboard focus only */
+.v4-ins .links { margin: -6px calc(-1 * var(--s-2)) -6px auto; display: flex; gap: var(--s-1); opacity: 0; transition: opacity var(--dur-quick) var(--ease-out); }
+.v4-ins .item:hover .links, .v4-ins .item:focus-within .links { opacity: 1; }
+.v4-ins .more { align-self: flex-start; margin: 0 0 var(--s-2) calc(-1 * var(--s-3)); }
+.v4-ins .note { display: flex; flex-direction: column; align-items: flex-start; margin-top: auto; padding-top: var(--s-2);
+  font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
+
+/* the chart, in the chart tokens: history --chart-2, the series --chart-1, flags --chart-flag */
+.v4-ins .chart { display: block; width: 100%; height: auto; min-width: 0; }
+.v4-ins .chart .dot { fill: var(--line-2); }
+.v4-ins .chart .grid { fill: var(--line-1); }
+.v4-ins .chart .base { fill: var(--line-2); }
+.v4-ins .chart .ax { font: var(--t-small); letter-spacing: var(--tr-small); fill: var(--ink-3); }
+.v4-ins .chart .hist .bar { fill: var(--chart-2); }
+.v4-ins .chart .series .bar { fill: var(--chart-1); }
+.v4-ins .chart .flag { fill: var(--chart-flag); stroke: var(--canvas); }
+.v4-ins .chart .line { fill: none; stroke: var(--chart-1); stroke-width: 1.5; stroke-linejoin: round; }
+.v4-ins .chart .pt { fill: var(--chart-1); stroke: var(--canvas); stroke-width: 1.5; }
+.v4-ins .chart a:hover .flag { opacity: .7; }
+
+/* lower cards: system cards holding Mercury 21's content */
+.v4-ins .lower { margin-top: var(--s-6); padding: var(--s-6) var(--s-6) 0; border-top: 1px solid var(--line-1);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); align-items: start; }
+.v4-ins .card h2 { display: flex; align-items: center; justify-content: space-between; }
+.v4-ins .card h2 .btn { margin: -6px calc(-1 * var(--s-2)) -6px 0; }
+.v4-ins .card .k { margin-top: var(--s-6); font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
+.v4-ins .card .big { display: block; color: var(--ink-1); }
+.v4-ins .card .d { font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); }
+.v4-ins .readout { margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--line-1); display: flex; flex-direction: column; gap: var(--s-2);
+  font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); }
+.v4-ins .readout .by { display: flex; align-items: center; gap: var(--s-3); font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
+.v4-ins .bars { margin-top: var(--s-3); display: flex; flex-direction: column; font: var(--t-ui); letter-spacing: var(--tr-ui); }
+.v4-ins .bars a, .v4-ins .bars .rest > span { display: grid; grid-template-columns: minmax(0, 1fr) auto 42px; column-gap: var(--s-2); align-items: baseline; padding: var(--s-3) 0 10px; }
+.v4-ins .bars a:hover .nm { text-decoration: underline; text-decoration-color: var(--line-2); }
+.v4-ins .bars .nm { color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v4-ins .bars .v { color: var(--ink-1); font-variant-numeric: tabular-nums; }
+.v4-ins .bars .p { text-align: right; font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.v4-ins .bars .bar { grid-column: 1 / -1; margin-top: 10px; height: 4px; background: var(--fill); }
+.v4-ins .bars .bar b { display: block; height: 100%; background: var(--chart-1); }
+.v4-ins .bars .rest .nm, .v4-ins .bars .rest .v { color: var(--ink-3); }

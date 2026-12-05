@@ -1,0 +1,79 @@
+[
+ {
+  "name": "sidebar",
+  "x": 0,
+  "y": 0,
+  "w": 348,
+  "h": 1205
+ },
+ {
+  "name": "page-header",
+  "x": 348,
+  "y": 0,
+  "w": 1115,
+  "h": 62
+ },
+ {
+  "name": "unpublished-banner",
+  "x": 365,
+  "y": 140,
+  "w": 762,
+  "h": 60
+ },
+ {
+  "name": "publish-button",
+  "x": 958,
+  "y": 150,
+  "w": 160,
+  "h": 38
+ },
+ {
+  "name": "canvas-blocks",
+  "x": 420,
+  "y": 600,
+  "w": 950,
+  "h": 120
+ },
+ {
+  "name": "ai-panel",
+  "x": 1463,
+  "y": 0,
+  "w": 457,
+  "h": 1205
+ },
+ {
+  "name": "panel-header",
+  "x": 1463,
+  "y": 0,
+  "w": 457,
+  "h": 62
+ },
+ {
+  "name": "tools-used-and-draft-card",
+  "x": 1480,
+  "y": 145,
+  "w": 420,
+  "h": 165
+ },
+ {
+  "name": "answer-prose",
+  "x": 1480,
+  "y": 320,
+  "w": 420,
+  "h": 480
+ },
+ {
+  "name": "follow-ups",
+  "x": 1480,
+  "y": 885,
+  "w": 420,
+  "h": 140
+ },
+ {
+  "name": "composer",
+  "x": 1478,
+  "y": 1045,
+  "w": 430,
+  "h": 150
+ }
+]

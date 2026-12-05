@@ -1,0 +1,65 @@
+{
+ "title": "Marco's approval: V2 phone page vs Ramp approver summary",
+ "height": 700,
+ "panels": [
+  {
+   "img": "02-design-studies/evidence/ai/v2-approval-fullpage.png",
+   "box": [
+    0,
+    0,
+    780,
+    2000
+   ],
+   "title": "V2 approval (full page, 390 CSS)",
+   "marks": [
+    {
+     "box": [
+      40,
+      1690,
+      740,
+      1800
+     ],
+     "text": "Approve is not pinned"
+    }
+   ],
+   "notes": [
+    "M: Approve and send sits at 847 CSS px in an 844 viewport only because the artboard is min-height 1000; at 100vh it is at 691 and visible (evidence/review/v2-fold-artboard-artefact.png). Not sticky: a longer email or proof list would push it off",
+    "Verdict is one line with a grey glyph plus \"Quick check done by Dana\": one reason sentence, no evidence chips"
+   ]
+  },
+  {
+   "img": "01-reference-library/ramp/39-ai-request-approver-recommendation.png",
+   "box": [
+    0,
+    0,
+    1478,
+    1650
+   ],
+   "title": "Ramp approver view",
+   "marks": [
+    {
+     "box": [
+      160,
+      548,
+      1314,
+      1242
+     ],
+     "text": "Recommendation + Findings"
+    },
+    {
+     "box": [
+      840,
+      1566,
+      1264,
+      1636
+     ],
+     "text": "sticky decision"
+    }
+   ],
+   "notes": [
+    "Bold verdict sentence, findings with green/yellow dots",
+    "Comment C / Ask Ramp / Reject / Approve Cmd+Enter in a sticky footer"
+   ]
+  }
+ ]
+}

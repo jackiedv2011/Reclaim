@@ -1,0 +1,35 @@
+/* Findings table: rows 44, header 36, group bands 36, rules full-bleed from the sidebar edge to the window edge. */
+.tbl {
+  --cols: calc(var(--mono-sm) + var(--s-3)) minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2fr) minmax(0, 2.2fr) minmax(0, 3fr) minmax(0, 1.4fr);
+}
+.th, .tr { display: grid; grid-template-columns: var(--cols); align-items: center; padding: 0 var(--gutter);
+  border-bottom: var(--hair) solid var(--line-subtle); }
+.th > span, .tr > span { padding-right: var(--s-3); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.th > span:last-child, .tr > span:last-child { padding-right: 0; }
+.th { height: var(--head-row); font-size: var(--fs-meta); line-height: var(--lh-meta); color: var(--ink-2); }
+.tr { height: var(--row); position: relative; cursor: default; transition: background var(--dur-instant) var(--ease-out); }
+.tr > span { display: flex; align-items: center; }
+.tbl .r { justify-content: flex-end; text-align: right; }
+.tr:hover { background: var(--surface-hover); }
+.tr.cur { background: var(--surface-selected); }
+.tr.cur::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--s-half); background: var(--ink-1); }
+.tr .verdict { overflow: hidden; text-overflow: ellipsis; }
+
+/* hover: a 14 checkbox fades in over the monogram */
+.c-mono { position: relative; }
+.hover-check { position: absolute; left: calc((var(--mono-sm) - var(--check)) / 2); width: var(--check); height: var(--check);
+  border: var(--hair) solid var(--ink-4); border-radius: var(--r-tag); background: var(--canvas); opacity: 0;
+  transition: opacity var(--dur-instant) var(--ease-out); }
+.tr:hover .hover-check { opacity: 1; }
+
+.grp { height: var(--head-row); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--gutter);
+  background: var(--surface-sunken); font-weight: var(--fw-medium); }
+.grp .ct { color: var(--ink-3); font-weight: var(--fw-regular); font-size: var(--fs-meta); }
+.grp > span { display: flex; align-items: center; gap: var(--s-2); }
+/* m18: the tab already names the status, so the column goes */
+.tbl.no-status {
+  --cols: calc(var(--mono-sm) + var(--s-3)) minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2fr) minmax(0, 2.2fr) minmax(0, 1.4fr);
+}
+
+/* footer: count only, never money (D2); pinned to the bottom when the list is short */
+.lfoot { height: var(--foot-row); flex: none; display: flex; align-items: center; padding: 0 var(--gutter); color: var(--ink-2); margin-top: auto; }

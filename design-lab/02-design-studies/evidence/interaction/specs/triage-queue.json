@@ -1,0 +1,63 @@
+{
+ "title": "Triage: queue beside the record, decision in a sticky footer",
+ "height": 560,
+ "panels": [
+  {
+   "img": "02-design-studies/v2-renders/v2-Findings.png",
+   "box": [
+    0,
+    0,
+    2880,
+    1800
+   ],
+   "title": "V2 Findings + drawer",
+   "marks": [
+    {
+     "box": [
+      2117,
+      32,
+      2851,
+      86
+     ],
+     "text": "1 of 9 + arrows"
+    }
+   ],
+   "notes": [
+    "Pager and arrows; Confirm (key C) / Dismiss not pinned: off this frame only because of the 1000 px artboard (at 100vh they show; review image)"
+   ]
+  },
+  {
+   "img": "01-reference-library/ramp/28-ai-bill-higher-risk-fraud.png",
+   "box": [
+    0,
+    0,
+    2560,
+    1322
+   ],
+   "title": "Ramp bill review",
+   "marks": [
+    {
+     "box": [
+      0,
+      102,
+      422,
+      1322
+     ],
+     "text": "grouped queue"
+    },
+    {
+     "box": [
+      1414,
+      1226,
+      1677,
+      1303
+     ],
+     "text": "Cmd+Enter"
+    }
+   ],
+   "notes": [
+    "Queue grouped by state (Missing info / Ready for review), Prev / Next, document right, primary with Cmd+Enter"
+   ]
+  }
+ ]
+}

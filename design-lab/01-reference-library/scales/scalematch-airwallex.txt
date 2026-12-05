@@ -1,0 +1,1 @@
+17-transfer-detail-drawer.jpg                      best k 1.000 ncc 0.392 shift (0, 0)  | k=1: 0.392  k=1.05: 0.296  k=0.952: 0.202

@@ -1,0 +1,68 @@
+/* Insights (#/insights, D12). One 960 column on the gutter like Home; groups by space, rules only between rows a person
+   can act on. No cards, no KPI strip. Chart: grey history, the last three months a step darker, only the flagged parts
+   of November marked in risk ink (components.md "Leak-focused chart"). Token variables only. */
+.in-wrap { max-width: calc(var(--w-home) + 2 * var(--gutter)); padding: var(--s-6) var(--gutter) var(--s-16); }
+.in-sec { margin-top: var(--s-12); }
+.in-h { padding-bottom: var(--s-2); border-bottom: var(--hair) solid var(--line-subtle); }
+.in-h .ct, .in-sub .ct { margin-left: var(--s-tight); color: var(--ink-3); font-size: var(--fs-meta); font-weight: var(--fw-regular); }
+.in-sub { margin-top: var(--s-8); padding-bottom: var(--s-2); border-bottom: var(--hair) solid var(--line-subtle);
+  color: var(--ink-2); font-size: var(--fs-body); font-weight: var(--fw-medium); }
+.in-empty { padding: var(--s-4) 0; color: var(--ink-2); }
+
+/* insight rows: lens label · one sentence ending in its evidence · next step */
+.in-row { display: grid; grid-template-columns: calc(var(--fact-label) + var(--s-16)) minmax(0, 1fr) auto; column-gap: var(--s-6);
+  align-items: start; padding: var(--s-3) 0; border-bottom: var(--hair) solid var(--line-subtle); }
+.in-kind { color: var(--ink-2); }
+.in-kind.risk { color: var(--risk-ink); }
+.in-sent { max-width: var(--w-prose); }
+.in-row.done .in-sent { color: var(--ink-2); }
+.in-ev { margin-left: var(--s-1); color: var(--ink-2); white-space: nowrap; }
+.in-ev:hover { color: var(--ink-1); }
+.in-acts { display: flex; align-items: center; gap: var(--s-1); margin-top: calc((var(--lh-body) - var(--control-sm)) / 2); }
+.in-acts .btn { margin-right: var(--s-1); }
+
+/* price-creep lens: the figure with its comparison in words, then chart + the reading beside it */
+.in-fig { margin-top: var(--s-4); font-size: var(--fs-heading); line-height: var(--lh-heading); letter-spacing: var(--tr-heading); }
+.in-cmp { margin-left: var(--s-2); color: var(--ink-2); font-size: var(--fs-body); letter-spacing: 0; }
+.in-cap { margin-top: var(--s-4); color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.in-lens { display: grid; grid-template-columns: minmax(0, 1fr) var(--menu-w); /* reading column 240 (components.md) */
+  column-gap: var(--s-8); align-items: start; }
+
+.in-chart { --plot: calc(3 * var(--s-16)); position: relative; margin-top: var(--s-6); padding-left: var(--s-16); }
+.in-grid { position: absolute; left: 0; right: 0; top: 0; height: var(--plot); display: flex; flex-direction: column; pointer-events: none; }
+.in-grid span { flex: 1; border-top: var(--hair) solid var(--chart-grid); position: relative; }
+.in-grid i { position: absolute; left: 0; top: calc(-1 * var(--lh-meta) / 2); font-style: normal; color: var(--ink-3);
+  font-size: var(--fs-meta); line-height: var(--lh-meta); font-variant-numeric: tabular-nums; background: var(--canvas); padding-right: var(--s-2); }
+.in-bars { position: relative; display: flex; gap: var(--s-2); }
+.in-col-bar { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.in-plot { height: var(--plot); display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
+.in-stack { display: flex; flex-direction: column; border-radius: var(--s-half) var(--s-half) 0 0; overflow: hidden; }
+.in-seg { flex-basis: 0; min-height: 0; background: var(--chart-bar); transition: filter var(--dur-instant) var(--ease-out); }
+.in-seg.recent { background: var(--chart-bar-recent); }
+.in-seg.flag { background: var(--risk-fill); box-shadow: inset 0 0 0 var(--hair) var(--chart-flag); }
+.in-seg.flag + .in-seg.flag { margin-top: var(--s-half); }
+.in-seg.flag:hover { background: var(--canvas); }
+.in-val { align-self: flex-end; margin-bottom: var(--s-1); color: var(--risk-ink); font-size: var(--fs-meta); line-height: var(--lh-meta);
+  white-space: nowrap; font-variant-numeric: tabular-nums; }
+.in-mon { margin-top: var(--s-2); text-align: center; color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+
+.in-reading { margin-top: var(--s-4); display: flex; flex-direction: column; gap: var(--s-3); padding-left: var(--s-4);
+  border-left: var(--hair) solid transparent; line-height: calc(var(--lh-body) + var(--s-half)); }
+.in-reading.dash { border-left-style: dashed; border-left-color: var(--dash-unconfirmed); }
+.in-by { color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.in-rv { align-self: flex-start; margin-left: calc(-1 * var(--s-2)); }
+
+/* ranked lists: thin inline bar, figures right-aligned; never a total across kinds */
+.in-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-12); }
+.in-two .in-cap { margin-top: var(--s-3); margin-bottom: var(--s-1); }
+.in-rank a, .in-rank .rest > span { height: var(--row); display: grid; align-items: center; column-gap: var(--s-3);
+  border-bottom: var(--hair) solid var(--line-subtle); transition: background var(--dur-instant) var(--ease-out); }
+.in-rank a:hover { background: var(--surface-hover); }
+.in-rank.disc a { grid-template-columns: minmax(0, 1fr) auto var(--s-16) auto; }
+.in-rank.paid a, .in-rank.paid .rest > span { grid-template-columns: minmax(0, 1fr) var(--s-16) var(--s-12) calc(var(--fact-label) - var(--s-2)); }
+.in-rank .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.in-rank .r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.in-bar { height: var(--s-1); border-radius: var(--r-full); background: var(--chart-grid); overflow: hidden; }
+.in-bar b { display: block; height: 100%; background: var(--chart-bar-recent); border-radius: var(--r-full); }
+
+.dataline.in-foot { margin-top: var(--s-12); padding: 0; max-width: var(--w-prose); }

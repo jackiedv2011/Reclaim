@@ -115,7 +115,7 @@ export function createInboundRoutes(deps: WorkstreamDeps): RouteGroup {
             proposal = deps.approvals.propose(systemContext(tenant.tenantId, 'ai'), {
               projectId: message.projectId, findingId: message.findingId, origin: 'ai',
               payload: { kind: 'case_command', command: 'vendor_update', input: update },
-              reason: `An AI reading of a supplier reply (inbound message ${message.id}) suggests ${CATEGORY_LABEL[outcome.result.category]}. Read the reply first.`,
+              reason: `AI read the vendor’s reply as ${CATEGORY_LABEL[outcome.result.category]}. Read the reply first.`,
               sourceRefs: [`inbound:${message.id}`, `ai:${outcome.invocationId}`], dedupeKey: `inbound:${message.id}:ai:${outcome.invocationId}`,
             })
           } catch (err) {

@@ -453,8 +453,8 @@
     heroLines = heroLinesOf();
     if (heroLines.length) tl.fromTo(heroLines, HERO.lines, { x: 0, yPercent: 0, opacity: 1, stagger: .1 }, 0);
     if (heroWrap) tl.fromTo(heroWrap, HERO.wrap, { opacity: 1, yPercent: 0 }, .1);
-    if (heroDesc) tl.fromTo(heroDesc, HERO.desc, { opacity: 1, y: 0 }, .5);
-    if (heroJumps.length) tl.fromTo(heroJumps, HERO.jumps, { opacity: 1, y: 0, stagger: .2 }, .8);
+    if (heroDesc) tl.fromTo(heroDesc, HERO.desc, { opacity: 1, y: 0 }, .2);
+    if (heroJumps.length) tl.fromTo(heroJumps, HERO.jumps, { opacity: 1, y: 0, stagger: .08 }, .3);
     return tl;
   };
 
@@ -781,7 +781,8 @@
 
   // ---------- boot: wait for fonts, then intro → hero ----------
   const boot = async () => {
-    try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]); } catch (e) { /* ignore */ }
+    try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 300))]); } catch (e) { /* ignore */ }
+    document.fonts?.ready.then(() => { splitAll(); ScrollTrigger.refresh(); });   // late fonts: re-measure the split lines
     splitAll();   // real font metrics now
     ScrollTrigger.refresh();
     await playIntro();

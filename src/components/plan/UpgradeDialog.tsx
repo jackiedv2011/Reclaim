@@ -80,7 +80,7 @@ function PlanCard({ plan, current, highlight, action }: { plan: Plan; current: b
         {current ? <span className="wk-mark" data-tone="quiet">Current plan</span> : highlight ? <span className="wk-mark" data-tone="strong">Most popular</span> : null}
       </div>
       <div className="wk-display" style={{ fontSize: 20, marginTop: 8 }}>{pitch.tagline}</div>
-      <div className="wk-num" style={{ fontSize: 14, marginTop: 6, fontWeight: 600 }}>{pitch.price}</div>
+      <div className="wk-num" style={{ fontSize: 14, marginTop: 6, fontWeight: 500 }}>{pitch.price}</div>
       <p className="wk-dim" style={{ fontSize: 13, marginTop: 8 }}>{pitch.summary}</p>
       <ul className="wk-plan-features">
         {pitch.features.map((f) => (

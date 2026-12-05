@@ -1,0 +1,16 @@
+== 01-reference-library/airwallex/10-invoice-drawer-manage-menu.jpg 1920 1205
+ y=200: #131416[0..24] #131416[47..65] #131416[108..264] #131416[280..302] #b2b2b2[306..943] #ffffff[945..995] #ffffff[1255..1920]
+ y=700: #151618[0..303] #b2b2b2[311..366] #b1b1b1[380..943] #ffffff[945..1920]
+ y=1100: #131416[0..302] #b2b2b2[306..943] #ffffff[945..1613] #ffffff[1631..1656] #ffffff[1846..1869] #ffffff[1888..1920]
+== 01-reference-library/airwallex/05-wallet-balances-table.jpg 1920 1205
+ y=300: #15191c[0..25] #15191c[40..64] #15191c[72..302] #ffffff[307..364] #ffffff[377..421] #cecece[423..469] #cacaca[469..496] #ffffff[516..544] #ffffff[836..1591] #6131ff[1599..1616] #6131ff[1624..1696] #ffffff[1728..1777] #ffffff[1799..1847] #ffffff[1857..1920]
+ y=800: #15191c[0..302] #ffffff[307..364] #ffffff[377..1847] #ffffff[1857..1920]
+== 01-reference-library/notion/04-page-side-peek.jpg 1920 1200
+ y=300: #f9f8f6[0..19] #f9f8f6[255..341] #ffffff[344..477] #ffffff[479..955] #ffffff[960..1065] #ffffff[1488..1920]
+ y=800: #f9f8f6[0..174] #e8e7e5[176..320] #f9f8f6[320..341] #ffffff[344..955] #ffffff[960..1299] #ffffff[1312..1416] #ffffff[1423..1499] #ffffff[1528..1665] #ffffff[1672..1784] #ffffff[1792..1920]
+== 01-reference-library/rillet/14-ai-flux-analysis-table-statuses.png 1920 1080
+ y=300: #4d2ee9[0..56] #ffffff[60..273] #f9f8fb[273..317] #fefefe[676..690] #fefbff[981..993] #fffeff[1080..1098] #ffffff[1132..1144] #fcfbfe[1347..1360] #ebeaed[1361..1379] #f9f8fb[1572..1776] #4d2ee9[1784..1920]
+ y=700: #4d2ee9[0..56] #ffffff[64..86] #fefbff[86..114] #fffeff[114..274] #f9f8fb[274..317] #fffeff[322..340] #fffeff[370..392] #ffffff[522..608] #ffffff[692..748] #ffffff[818..858] #dcf2f0[948..964] #ffffff[974..1004] #ffffff[1082..1140] #ffffff[1162..1222] #fffeff[1292..1311] #fefbff[1311..1328] #ffffff[1343..1488] #fffeff[1610..1664] #fbfbfb[1680..1728] #f8f8fa[1740..1776] #4d2deb[1794..1848] #4d2ee9[1866..1920]
+== 01-reference-library/rillet/17-ai-accruals-register-needs-review.png 1920 1080
+ y=300: #4d2ee9[0..56] #ffffff[64..274] #f9f9fa[274..328] #fbf6fe[328..344] #fdf5ff[344..358] #f9f8fd[364..574] #fdf5ff[584..596] #fbf6ff[596..608] #fcf5ff[608..627] #f9f8fb[642..1624] #faf7fc[1624..1776] #4d2ee9[1784..1920]
+ y=700: #4d2ee9[0..56] #ffffff[64..274] #f9f9fa[274..321] #ffffff[321..342] #fefefe[344..358] #ffffff[360..396] #fefefe[462..537] #fefefe[874..890] #fdfdfe[1058..1132] #ffffff[1232..1347] #ffffff[1448..1528] #fffaff[1622..1640] #fbf8fc[1656..1668] #fefbff[1686..1708] #faf7fd[1739..1782] #4d2ee9[1786..1856] #4d2ee9[1862..1920]

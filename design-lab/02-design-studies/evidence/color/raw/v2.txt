@@ -1,0 +1,15 @@
+== 02-design-studies/v2-renders/v2-Findings.png
+  prof  drawer left shadow y1400 (2x) ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff fefefe fefefe fefefe fefefe fefefe fefefe fefefe fdfdfd fdfdfd fdfdfd fdfdfd fcfcfc fcfcfc fcfcfc fbfbfb fbfbfb fafafa fafafa fafafa f9f9f9 f8f8f8 f8f8f8 f7f7f7 f7f7f7 f6f6f6 f6f6f6 f5f5f5 f4f4f4 f3f3f3 f3f3f3 f2f2f2 f1f1f1 f0f0f0 f0f0f0 ededed ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+  edge  sidebar border         #ffffff -> #ededed -> #ffffff  line contrast 1.171
+  edge  row line               #f4f4f5 -> #e6e6e7 -> #ffffff  line contrast 1.135
+  mode  selected row           #f5f5f5 (L=96.1%, hue 0, sat 0%, R-B +0.0 neutral)  share 57%
+  mode  search fill            #f5f5f5 (L=96.1%, hue 0, sat 0%, R-B +0.0 neutral)  share 100%
+  mode  drawer                 #ffffff (L=100.0%, hue 0, sat 0%, R-B +0.0 neutral)  share 100%
+== 02-design-studies/v2-renders/v2-Vendor.png
+  prof  popover bottom shadow x1100 (2x) ffffff ffffff ffffff ffffff ffffff e7e7e7 d9d9d9 dadada dbdbdb dcdcdc d2d2d2 dddddd dedede dfdfdf e0e0e0 e1e1e1 e1e1e1 e2e2e2 e3e3e3 e4e4e4 e4e4e4 e5e5e5 e6e6e6 e7e7e7 e8e8e8 e8e8e8 e9e9e9 eaeaea ebebeb ebebeb ececec ededed ededed eeeeee efefef efefef f0f0f0 f1f1f1 f1f1f1 f2f2f2 f3f3f3 f3f3f3 f4f4f4 f4f4f4 f5f5f5 f5f5f5 f6f6f6 f6f6f6 f7f7f7 f7f7f7 f8f8f8 f8f8f8 f8f8f8 f9f9f9 f9f9f9 f9f9f9 fafafa fafafa fafafa fbfbfb fbfbfb fbfbfb fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fdfdfd fdfdfd fdfdfd fdfdfd fdfdfd fdfdfd
+  prof  popover left shadow y300 ebebeb fdfdfd fdfdfd fdfdfd fcfcfc fcfcfc fcfcfc fcfcfc fcfcfc fbfbfb fbfbfb fbfbfb fafafa fafafa fafafa f9f9f9 f9f9f9 f9f9f9 f8f8f8 f8f8f8 f8f8f8 f7f7f7 f7f7f7 f6f6f6 f6f6f6 f5f5f5 f5f5f5 f4f4f4 f4f4f4 f3f3f3 f3f3f3 f2f2f2 f1f1f1 f1f1f1 f0f0f0 efefef efefef eeeeee ededed ededed ececec e7e7e7 ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+== 02-design-studies/v2-renders/v2-Main.png
+  mode  Start btn              #01fd75 (L=49.8%, hue 147, sat 99%, R-B -116.0 cool)  share 75%
+  ink   returned green         #00803a (L=25.1%, hue 147, sat 100%, R-B -58.0 cool)  on #ffffff contrast 5.06
+  ink   kpi label              #737373 (L=45.1%, hue 0, sat 0%, R-B +0.0 neutral)  on #ffffff contrast 4.74
+  ink   row secondary          #525252 (L=32.2%, hue 0, sat 0%, R-B +0.0 neutral)  on #ffffff contrast 7.81

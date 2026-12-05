@@ -1,0 +1,125 @@
+/* Payments ledger, vendors list, vendor preview and profile, payment panel, vendor chart. Token variables only. */
+
+/* passive facts as coloured words (principle 3); returned money in the ink green, never a fill (amendment 1) */
+.risk-words { color: var(--risk-ink); }
+.returned-words { color: var(--returned); }
+.txn { font-family: var(--font-mono); font-size: var(--fs-meta); line-height: var(--lh-meta); color: var(--ink-3); }
+
+/* applied filter chip: a real filter in the page, solid (a proposal would be dashed) */
+.toolbar .fchip.on { background: var(--surface-sunken); border-color: transparent; color: var(--ink-1); }
+.lfoot .pager { display: inline-flex; margin-left: var(--s-3); }
+
+/* ---------- dense ledger: 36 rows, amount beside the vendor (P9), QuickBooks id last in Geist Mono */
+.tbl.ledger {
+  --cols: minmax(0, 1.1fr) minmax(0, 3fr) minmax(0, 1.7fr) minmax(0, 1.6fr) minmax(0, 1.6fr) minmax(0, 2.6fr) minmax(0, 1.8fr);
+}
+.tbl.ledger.no-vendor {
+  --cols: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1.9fr) minmax(0, 1.5fr) minmax(0, 2.4fr) minmax(0, 1.9fr);
+}
+.ledger .tr { height: var(--row-dense); }
+/* air between the amount's right edge and the method that follows it */
+.ledger .c-method, .vendors .c-method { padding-left: var(--s-6); }
+
+/* ---------- vendors list: 44 rows with the 20 monogram */
+.tbl.vendors {
+  --cols: calc(var(--mono-sm) + var(--s-3)) minmax(0, 3.4fr) minmax(0, 1.6fr) minmax(0, 2.6fr) minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.1fr);
+}
+.tbl.bills { --cols: minmax(0, 2fr) minmax(0, 1.6fr) minmax(0, 2fr) minmax(0, 1.4fr); }
+
+/* ---------- side panels (payment, vendor preview): the drawer frame */
+.rec-panel .df .decide { width: 100%; }
+.rec-panel .facts-grid { margin-top: var(--s-4); }
+
+.pp-none, .vp-none { margin-top: var(--s-2); }
+.pp-findings > li { padding: var(--s-3) 0; border-bottom: var(--hair) solid var(--line-subtle); }
+.pp-findings > li:last-child { border-bottom: 0; padding-bottom: 0; }
+.pp-head { display: flex; align-items: baseline; gap: var(--s-3); }
+.pp-head .pp-amt { margin-left: auto; }
+.pp-head:hover > span:first-child { text-decoration: underline; text-underline-offset: var(--s-1); text-decoration-color: var(--line-float); }
+.pp-verdict { margin-top: var(--s-1); color: var(--ink-2); }
+.pp-verdict .verdict { color: var(--ink-1); }
+.pp-verdict .verdict.v-cant { color: var(--caution-ink); }
+.pp-meta { margin-top: var(--s-2); display: flex; align-items: center; gap: var(--s-2); }
+.pp-twin { width: calc(100% + 2 * var(--s-2)); height: var(--fact-pitch); margin: var(--s-2) calc(-1 * var(--s-2)) 0; padding: 0 var(--s-2);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--s-2); align-items: center; border-radius: var(--r-control);
+  transition: background var(--dur-instant) var(--ease-out); }
+.pp-twin:hover { background: var(--surface-hover-side); }
+
+.vp-name { display: flex; align-items: center; gap: var(--s-3); }
+.vp-title { font-size: var(--fs-reading); line-height: var(--lh-reading); letter-spacing: var(--tr-reading); }
+.vp-name + .amount { margin-top: var(--s-6); }
+.vp-open { margin-top: var(--s-2); }
+.vp-open a { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-3); row-gap: var(--s-half);
+  padding: var(--s-2) var(--s-2); margin: 0 calc(-1 * var(--s-2)); border-radius: var(--r-control);
+  transition: background var(--dur-instant) var(--ease-out); }
+.vp-open a:hover { background: var(--surface-hover-side); }
+.vp-open a > .status { grid-column: 1 / -1; }
+.vp-open li + li { border-top: var(--hair) solid var(--line-subtle); }
+
+/* ---------- vendor profile: head on the gutter, 720 + 48 + 280 below; the rail drops under when Ask is docked */
+.vp-top { padding: 0 var(--gutter); }
+.vtitle { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-4); }
+.vtitle h1 { font-size: var(--fs-entity); line-height: var(--lh-entity); letter-spacing: var(--tr-entity); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.vtitle .acts { margin-left: auto; display: flex; gap: var(--s-2); }
+.vsub { margin-top: var(--s-1); padding-left: calc(var(--mono-lg) + var(--s-4)); color: var(--ink-3); }
+.vfig { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: var(--s-3); margin-top: var(--s-6); }
+.vfig .vfig-amt { font-size: var(--fs-heading); line-height: var(--lh-heading); letter-spacing: var(--tr-heading); }
+.vp-top .tabs { margin-top: var(--s-6); }
+
+.vp-cols { display: grid; grid-template-columns: minmax(0, var(--w-main)) var(--w-rail); gap: var(--w-rail-gap);
+  padding: var(--s-8) var(--gutter) var(--s-16); }
+.app.dock .vp-cols { grid-template-columns: minmax(0, var(--w-main)); }
+.vp-wide { max-width: calc(var(--w-main) + 2 * var(--gutter)); padding: var(--s-6) var(--gutter) var(--s-16); }
+.vp-rail .facts-grid { margin-top: 0; }
+.vp-rail .vmail { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vbank-h { margin: var(--s-6) 0 var(--s-1); }
+.vbank-ch { margin-top: var(--s-1); color: var(--ink-2); }
+
+.vsec { margin-top: var(--s-12); }
+.vsec > .slabel { margin-bottom: var(--s-2); }
+.vnone { color: var(--ink-3); }
+.vlist { border-top: var(--hair) solid var(--line-subtle); }
+.vrow { height: var(--row); display: grid; align-items: center; column-gap: var(--s-3); border-bottom: var(--hair) solid var(--line-subtle);
+  transition: background var(--dur-instant) var(--ease-out); }
+.vrow:hover { background: var(--surface-hover); }
+.vrow > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vrow > .r { text-align: right; }
+.vrow-f { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 2.4fr) minmax(0, 2fr) minmax(0, 1fr); }
+.vrow-r { grid-template-columns: minmax(0, 2.4fr) minmax(0, 2.2fr) minmax(0, 2.4fr) minmax(0, 3.4fr); }
+/* tables inside the 720 column start at its edge, not at the gutter */
+.vp-main .tbl .th, .vp-main .tbl .tr, .vp-wide .tbl .th, .vp-wide .tbl .tr { padding: 0; }
+.vfoot { height: var(--foot-row); display: flex; align-items: center; color: var(--ink-2); }
+.vfoot .inline-act { margin-left: var(--s-3); }
+
+/* ---------- leak-focused chart (D12) with the reading beside it */
+.sc { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--s-12) * 5); gap: var(--s-8); }
+.sc.solo { grid-template-columns: minmax(0, 1fr); }
+.sc-q { font-size: var(--fs-reading); line-height: var(--lh-reading); letter-spacing: var(--tr-reading); }
+.sc-bars, .sc-months { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--s-2);
+  padding-right: calc(var(--s-8) + var(--s-1)); }
+.sc-bars { position: relative; height: calc(var(--s-12) * 4); margin-top: var(--s-6); align-items: end; }
+.sc-gl { position: absolute; left: 0; right: 0; border-top: var(--hair) solid var(--chart-grid); }
+.sc-gl span { position: absolute; right: 0; bottom: var(--s-half); color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta);
+  font-variant-numeric: tabular-nums; }
+.sc-col { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--hair); }
+.sc-seg { display: block; flex: none; background: var(--chart-bar); border-radius: var(--s-half) var(--s-half) 0 0;
+  transition: background var(--dur-instant) var(--ease-out); }
+.sc-seg + .sc-seg { border-radius: 0; }
+.sc-seg.recent { background: var(--chart-bar-recent); }
+.sc-seg.flag { background: var(--risk-fill); box-shadow: inset 0 0 0 var(--hair) var(--chart-flag); }
+.sc-col.hot .sc-seg:not(.flag) { background: var(--ink-4); }
+.sc-months { border-top: var(--hair) solid var(--line); padding-top: var(--s-2); color: var(--ink-3); font-size: var(--fs-meta);
+  line-height: var(--lh-meta); text-align: center; }
+.sc-cap { margin-top: var(--s-3); min-height: calc(4 * var(--lh-meta) + 3 * var(--s-1)); display: flex; flex-direction: column;
+  gap: var(--s-1); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.sc-cap ul { display: flex; flex-direction: column; gap: var(--s-1); }
+.sc-cap a:hover { text-decoration: underline; text-underline-offset: var(--s-half); }
+
+.sc-reading { align-self: start; display: flex; flex-direction: column; gap: var(--s-4); padding-left: var(--s-4);
+  border-left: var(--hair) dashed transparent; line-height: calc(var(--lh-body) + var(--s-half)); }
+.sc-reading.unconfirmed { border-left-color: var(--dash-unconfirmed); }
+.sc-by { color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.sc-by .inline-act { font-size: var(--fs-meta); }
+/* the current-row bar sits just outside a table that starts at the column edge, not on its first letter */
+.vp-main .tr.cur::before, .vp-wide .tr.cur::before { left: calc(-1 * var(--s-2)); }

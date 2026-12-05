@@ -1,0 +1,45 @@
+{
+ "title": "Selected and hover rows",
+ "height": 170,
+ "panels": [
+  {
+   "img": "02-design-studies/v2-renders/v2-Findings.png",
+   "box": [
+    521,
+    310,
+    2030,
+    497
+   ],
+   "title": "V2 selected row",
+   "notes": [
+    "Fill #f4f4f5 (source CSS), no left rule, no checkbox"
+   ]
+  },
+  {
+   "img": "01-reference-library/linear/04-issue-list-row-hover.jpg",
+   "box": [
+    320,
+    340,
+    1900,
+    456
+   ],
+   "title": "Linear hover",
+   "notes": [
+    "Hover reveals a checkbox and a soft fill; nothing else moves"
+   ]
+  },
+  {
+   "img": "01-reference-library/mercury/12-drawer-toast-merchant-blocked.jpg",
+   "box": [
+    280,
+    385,
+    1412,
+    520
+   ],
+   "title": "Mercury selected + drawer",
+   "notes": [
+    "Row fill while its drawer is open; drawer shows \"Saved\" inline"
+   ]
+  }
+ ]
+}

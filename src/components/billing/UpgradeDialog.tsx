@@ -184,7 +184,7 @@ export function UpgradeDialog({ open, onOpenChange, onConfirm, lockedCount, lock
               <p>Who is this subscription for? We use this for the receipt and recovery correspondence.</p>
               <div style={{ display: 'grid', gap: '0.9rem' }}>
                 <label style={{ display: 'grid', gap: '0.35rem' }}>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>Business name</span>
+                  <span style={{ fontSize: '0.82rem', fontWeight: 500 }}>Business name</span>
                   <input
                     className="rc-input"
                     value={business}
@@ -194,7 +194,7 @@ export function UpgradeDialog({ open, onOpenChange, onConfirm, lockedCount, lock
                   />
                 </label>
                 <label style={{ display: 'grid', gap: '0.35rem' }}>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>Billing email</span>
+                  <span style={{ fontSize: '0.82rem', fontWeight: 500 }}>Billing email</span>
                   <input
                     className="rc-input"
                     type="email"

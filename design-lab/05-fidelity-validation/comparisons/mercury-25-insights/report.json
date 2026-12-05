@@ -1,0 +1,60 @@
+{
+  "reference": "mercury-25-insights/ref.png",
+  "recreation": "mercury-25-insights/render.png",
+  "size": [
+    1920,
+    1205
+  ],
+  "global": {
+    "ssim": 0.9177,
+    "mean_abs_diff": 4.16,
+    "pct_pixels_off": 3.5
+  },
+  "regions": {
+    "sidebar": {
+      "ssim": 0.9432,
+      "mean_abs_diff": 4.4,
+      "pct_pixels_off": 3.53
+    },
+    "page-title": {
+      "ssim": 0.7088,
+      "mean_abs_diff": 17.01,
+      "pct_pixels_off": 12.3
+    },
+    "toolbar": {
+      "ssim": 0.8558,
+      "mean_abs_diff": 6.29,
+      "pct_pixels_off": 5.14
+    },
+    "timeline-brush": {
+      "ssim": 0.875,
+      "mean_abs_diff": 7.27,
+      "pct_pixels_off": 7.51
+    },
+    "figures": {
+      "ssim": 0.8892,
+      "mean_abs_diff": 5.64,
+      "pct_pixels_off": 4.68
+    },
+    "trend-sentences": {
+      "ssim": 0.7133,
+      "mean_abs_diff": 16.68,
+      "pct_pixels_off": 14.07
+    },
+    "chart": {
+      "ssim": 0.9284,
+      "mean_abs_diff": 2.03,
+      "pct_pixels_off": 1.73
+    },
+    "disclaimer": {
+      "ssim": 0.7674,
+      "mean_abs_diff": 10.04,
+      "pct_pixels_off": 12.69
+    },
+    "settings-menu": {
+      "ssim": 0.8445,
+      "mean_abs_diff": 8.76,
+      "pct_pixels_off": 7.88
+    }
+  }
+}

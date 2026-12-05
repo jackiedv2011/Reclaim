@@ -1,0 +1,4 @@
+01-companies-table.jpg                             best k 1.010 ncc 0.387 shift (0, 2)  | k=1: 0.373  k=1.05: 0.212  k=0.952: 0.104
+02-companies-table-sorted-unsaved.jpg              best k 1.000 ncc 0.314 shift (4, 0)  | k=1: 0.314  k=1.05: 0.185  k=0.952: 0.114
+04-column-header-menu.jpg                          best k 1.000 ncc 0.315 shift (4, 0)  | k=1: 0.315  k=1.05: 0.186  k=0.952: 0.114
+11-company-record-activity-changes.jpg             best k 1.000 ncc 0.321 shift (4, 0)  | k=1: 0.321  k=1.05: 0.188  k=0.952: 0.117

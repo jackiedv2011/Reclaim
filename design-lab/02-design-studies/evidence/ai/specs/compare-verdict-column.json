@@ -1,0 +1,82 @@
+{
+ "title": "Verdict as a table column: V2 vs Ramp vs Rillet",
+ "height": 460,
+ "panels": [
+  {
+   "img": "02-design-studies/v2-renders/v2-Findings.png",
+   "box": [
+    521,
+    245,
+    2030,
+    1138
+   ],
+   "title": "V2 \"Reclaim's read\"",
+   "marks": [
+    {
+     "box": [
+      1391,
+      256,
+      1601,
+      300
+     ],
+     "text": "10px glyph header"
+    }
+   ],
+   "notes": [
+    "Column is named after the AI, not the decision",
+    "Free-text phrases (Clear, Call to confirm, Bulk order, likely fine) in #525252: no states, not filterable",
+    "2 of 9 rows show a dash, so the column reads as optional commentary"
+   ]
+  },
+  {
+   "img": "01-reference-library/ramp/29-ai-for-approval-suggested-action.png",
+   "box": [
+    384,
+    474,
+    2483,
+    1203
+   ],
+   "title": "Ramp \"Suggested action\"",
+   "marks": [
+    {
+     "box": [
+      932,
+      484,
+      1216,
+      1203
+     ],
+     "text": "two states"
+    }
+   ],
+   "notes": [
+    "Column named by job; two fixed states as chips (green Ready to approve / grey Review recommended)",
+    "Next approver + Approve button in the same row"
+   ]
+  },
+  {
+   "img": "01-reference-library/rillet/14-ai-flux-analysis-table-statuses.png",
+   "box": [
+    320,
+    440,
+    1610,
+    960
+   ],
+   "title": "Rillet flux Status",
+   "marks": [
+    {
+     "box": [
+      1482,
+      445,
+      1610,
+      960
+     ],
+     "text": "AI Draft = a status"
+    }
+   ],
+   "notes": [
+    "\"AI Draft\" is one value of the normal Status column (lavender), next to Draft and Needs attention",
+    "Approving changes the status; the mark disappears"
+   ]
+  }
+ ]
+}

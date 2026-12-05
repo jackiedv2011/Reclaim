@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Attio 27 recreation</title>
+<!-- Internal design exercise only. Scale 1.2698 (1512 CSS viewport). Real layout from the token block; see notes.md. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..700&display=block">
+<style>
+  :root {
+    /* type (Inter) */
+    --font: 'Inter', sans-serif;
+    --t-body: 400 14px/20px var(--font);  --tr: -0.006em; /* Inter 14 is 1% wider than the measured strings (fit 13.87 at 0) */
+    --t-small: 400 12px/16px var(--font);
+    --t-title: 500 16px/20px var(--font);
+    --w-strong: 500;
+    /* colour */
+    --ink: #1a1b1e; --ink-2: #5d5f64; --ink-3: #7d7f84; --info-ink: #2f55a4;
+    --page: #ffffff; --side: #fbfbfb; --canvas: #fbfbfb; --hover: #f1f1f1; --bubble: #f5f5f5; --chip: #f6f8f7; --dash: #f6f6f6;
+    --line: #ededed; --line-2: #e6e6e6; --line-3: #e3e3e3; --dot: #dcdcdc;
+    --blue: #276def; --blue-soft: #e5eeff; --blue-line: #d6e2fb; --send: #abc7f9;
+    --tile-red: #feebeb; --tile-red-line: #f8d6d6; --tile-red-ink: #d6454c;
+    --tile-blue: #e3edff; --tile-yel: #fff2c7; --tile-cyan: #ddf6ff;
+    /* space */
+    --s1: 1px; --s2: 2px; --s3: 3px; --s4: 4px; --s5: 5px; --s6: 6px; --s7: 7px; --s8: 8px; --s9: 9px; --s10: 10px; --s11: 11px; --s12: 12px; --s13: 13px; --s14: 14px; --s16: 16px; --s17: 17px; --s18: 18px;
+    /* sizes */
+    --sidebar-w: 275px; --panel-w: 360px; --bar-h: 48px; --row-h: 28px; --row-gap: 1px; --rec-h: 30px; --foot-row: 40px;
+    --ctl-h: 28px; --search-h: 30px; --icon: 14px; --icon-btn: 24px; --tile: 22px; --tile-l: 24px; --logo: 24px;
+    --node-w: 201px; --node-h: 71px; --node-gap: 69px; --grid: 10px; --card-w: 243px; --composer-h: 115px;
+    --r-xs: 4px; --r-s: 6px; --r-m: 8px; --r-l: 10px; --r-xl: 12px; --r-xxl: 14px;
+    --dot-r: 0.85px; --dot-fade: 1.05px; --ring: 1.5px;  /* canvas grid dot and handle ring (M: 2-3 img px) */
+    --lift: 2px;  /* labels sit ~1.5 px above the geometric centre of their row (M:) */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { display: flex; height: 100vh; overflow: hidden; font: var(--t-body); letter-spacing: var(--tr); color: var(--ink); background: var(--page); }
+  svg.i { width: var(--icon); height: var(--icon); flex: none; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+  .g { color: var(--ink-2); } .g3 { color: var(--ink-3); }
+  .small { font: var(--t-small); }
+  b { font-weight: var(--w-strong); }
+  .ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+  /* ---------- sidebar ---------- */
+  .side { width: var(--sidebar-w); flex: none; display: flex; flex-direction: column; background: var(--side); border-right: var(--s1) solid var(--line); padding: 0 var(--s8); }
+  .ws { display: flex; align-items: center; height: var(--bar-h); margin: 0 calc(-1 * var(--s8)); padding: 0 var(--s16) 0 var(--s11); border-bottom: var(--s1) solid var(--line); }
+  .ws .logo { width: var(--logo); height: var(--logo); border-radius: var(--r-s); background: #2b2b2b; }
+  .ws .name { font: var(--t-title); font-weight: 600; margin-left: var(--s12); }
+  .ws .chev { margin-left: var(--s8); width: 10px; height: 10px; stroke-width: 1.3; }
+  .ws .toggle { margin-left: auto; width: 16px; height: 16px; }
+  .search { display: flex; gap: var(--s7); margin: var(--s9) var(--s3) 0; }
+  .search .box { flex: 1; display: flex; align-items: center; gap: var(--s7); height: var(--search-h); padding: 0 var(--s4) var(--s1) var(--s8); background: var(--page); border: var(--s1) solid var(--line-3); border-radius: var(--r-m); }
+  .search .box .k { margin-left: auto; font: 400 10px/16px var(--font); padding: 0 var(--s3); border: var(--s1) solid var(--line-2); border-radius: var(--r-xs); color: var(--ink-3); }
+  .search .inbox { width: 28px; height: var(--search-h); display: grid; place-items: center; background: var(--page); border: var(--s1) solid var(--line-3); border-radius: var(--r-m); }
+  .nav { display: flex; flex-direction: column; gap: var(--row-gap); margin-top: var(--s11); }
+  .item { display: flex; align-items: center; gap: var(--s6); height: var(--row-h); padding: 0 var(--s8) var(--lift); border-radius: var(--r-s); }
+  .item svg.i, .item .sq { width: 16px; }
+  .item.on { background: var(--hover); }
+  .sq { height: 16px; display: grid; place-items: center; }
+  .sq i { width: 12px; height: 12px; border-radius: 3px; }
+  .sect { margin-top: var(--s12); }
+  .sect > .item { font: var(--t-small); color: var(--ink-2); padding-bottom: 0; }
+  .sect > .item svg.i { width: 9px; height: 9px; margin: 0 var(--s3) 0 var(--s4); }
+  .recs { display: flex; flex-direction: column; margin-top: var(--s2); }
+  .recs .item { height: var(--rec-h); }
+  .newlist { display: flex; align-items: center; justify-content: center; gap: var(--s8); height: var(--row-h); margin-top: var(--s4); padding-bottom: var(--lift); background: var(--dash); border: var(--s1) dashed #dedede; border-radius: var(--r-s); color: var(--ink-3); }
+  .chats { display: flex; flex-direction: column; gap: var(--row-gap); margin-top: var(--s4); }
+  .getstart { align-self: center; display: flex; align-items: center; gap: var(--s8); height: 34px; margin-top: auto; margin-bottom: var(--s8); padding: 0 var(--s14) var(--lift); background: var(--page); border: var(--s1) solid var(--line-2); border-radius: 17px; }
+  .foot { display: flex; align-items: center; gap: var(--s6); height: calc(var(--foot-row) + var(--s1)); margin: 0 calc(-1 * var(--s8)); padding: 0 var(--s8) var(--lift) var(--s16); border-top: var(--s1) solid var(--line); }
+  .foot .up { width: var(--logo); height: var(--logo); display: grid; place-items: center; margin-left: calc(-1 * var(--s3)); background: var(--page); border: var(--s1) solid var(--line-3); border-radius: var(--r-s); }
+  .foot .keep { margin-left: auto; padding: var(--s2) var(--s6); font: var(--t-small); background: var(--page); border: var(--s1) solid var(--line-3); border-radius: var(--r-s); }
+
+  /* ---------- main ---------- */
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .bar { display: flex; align-items: center; height: calc(var(--bar-h) + var(--s1)); padding: 0 var(--s14) var(--s1) var(--s16); border-bottom: var(--s1) solid var(--line); }
+  .crumbs { display: flex; align-items: center; gap: var(--s6); }
+  .crumbs svg.i + span { margin-left: var(--s1); }
+  .crumbs .star { margin-left: var(--s10); }
+  .bar .right { margin-left: auto; display: flex; align-items: center; gap: var(--s8); }
+  .avatar { width: 20px; height: 20px; margin-right: var(--s6); border-radius: 50%; background: #2b2b2b; }
+  .vr { width: var(--s1); height: 18px; background: var(--line-2); margin: 0 var(--s6); }
+  .tabsbar { display: flex; align-items: stretch; height: calc(var(--bar-h) + var(--s1)); padding: 0 var(--s7) 0 var(--s12); border-bottom: var(--s1) solid var(--line); }
+  .tab { display: flex; align-items: center; margin: 0 var(--s2) calc(-1 * var(--s1)) 0; border-bottom: var(--s1) solid transparent; color: var(--ink-2); }
+  .tab span { display: flex; align-items: center; gap: var(--s8); height: var(--ctl-h); padding: 0 var(--s8) var(--s1); border: var(--s1) solid transparent; border-radius: var(--r-m); }
+  .tab.on { color: var(--ink); border-bottom-color: var(--ink); }
+  .tab.on span { background: var(--side); border-color: #ececec; }
+  .tabsbar .draft { align-self: center; margin-left: auto; margin-right: var(--s8); }
+  .live { align-self: center; display: flex; align-items: center; gap: var(--s8); height: var(--ctl-h); padding: 0 var(--s10) 0 var(--s7); border: var(--s1) solid var(--line-2); border-radius: var(--r-m); color: var(--ink-2); }
+  .toggle-sw { width: 21px; height: 12px; border-radius: var(--r-s); background: #ececec; padding: var(--s2); }
+  .toggle-sw i { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--page); }
+
+  .canvas { flex: 1; position: relative; overflow: hidden; background: var(--canvas) radial-gradient(circle, var(--dot) var(--dot-r), transparent var(--dot-fade)) 2px 0 / var(--grid) var(--grid); }
+  .topbar { display: flex; gap: var(--s11); padding: var(--s12) var(--s11) 0 var(--s13); }
+  .banner { flex: 1; display: flex; align-items: center; gap: var(--s8); height: 46px; padding: 0 var(--s7) 0 var(--s14); background: var(--blue-soft); border: var(--s1) solid var(--blue-line); border-radius: var(--r-m); color: var(--info-ink); }
+  .banner .pub { margin-left: auto; height: var(--ctl-h); padding: 0 var(--s8) var(--s1); display: flex; align-items: center; border-radius: var(--r-s); background: var(--blue); color: #fff; }
+  .objcard { width: var(--card-w); display: flex; align-items: center; gap: var(--s8); height: 46px; padding: 0 var(--s16) 0 var(--s10); background: var(--page); border: var(--s1) solid var(--line-2); border-radius: var(--r-l); box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .objcard .name { flex: 1; font: var(--t-title); font-weight: 600; }
+  .tile { flex: none; display: grid; place-items: center; width: var(--tile); height: var(--tile); border-radius: 5px; border: var(--s1) solid transparent; }
+  .tile.l { width: 28px; height: 28px; border-radius: var(--r-s); }
+  .tile.red { background: var(--tile-red); border-color: var(--tile-red-line); color: var(--tile-red-ink); }
+
+  .flow { display: flex; align-items: flex-end; margin: 317px 0 0 57px; }
+  .nodewrap { display: flex; flex-direction: column; align-items: flex-start; }
+  .node { width: var(--node-w); height: var(--node-h); padding: var(--s9) var(--s12) 0; background: var(--page); border: var(--s1) solid var(--line-3); border-radius: var(--r-xl); box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .node .hd { display: flex; align-items: center; gap: var(--s6); font-weight: 500; }
+  .node .sub { margin-top: var(--s10); color: var(--ink-2); }
+  .trig { display: flex; align-items: center; gap: var(--s4); height: 22px; padding: 0 var(--s8) var(--s1) var(--s6); border-radius: var(--r-s) var(--r-s) 0 0; background: #e9f0fe; border: var(--s1) solid #cfdefb; border-bottom: 0; color: #385ca0; font: var(--t-small); font-weight: 500; }
+  .edge { width: var(--node-gap); height: var(--node-h); display: flex; align-items: center; color: #bdbdbd; }
+  .edge.end { width: var(--s6); }
+  .edge .h, .node .h { flex: none; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; border: var(--ring) solid var(--blue); background: var(--blue); box-shadow: inset 0 0 0 var(--ring) #fff; }
+  .edge .ln { flex: 1; height: var(--s1); background: #cfcfcf; margin: 0 -2px 0 var(--s6); }
+  .edge svg.i { width: 8px; height: 8px; margin-right: var(--s3); }
+  .edge .h.open { background: var(--page); box-shadow: none; border-width: var(--s1); }
+  .tile.blue { background: var(--tile-blue); border-color: #c9dafb; color: #2d62d0; }
+  .tile.yel { background: var(--tile-yel); border-color: #f6dc8a; color: #c07c00; }
+  .tile.cyan { background: var(--tile-cyan); border-color: #a9e2f5; color: #108ab3; }
+
+  /* the canvas toolbar floats over the canvas */
+  .toolbar { position: absolute; left: 252px; bottom: var(--s10); display: flex; align-items: center; gap: var(--s6); height: 46px; padding: 0 var(--s7); background: var(--page); border: var(--s1) solid var(--line-2); border-radius: var(--r-xl); box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+  .tb { display: flex; align-items: center; gap: var(--s7); height: 30px; padding: 0 var(--s8) var(--s1); border: var(--s1) solid var(--line-2); border-radius: var(--r-m); }
+  .tb.sq { width: 30px; justify-content: center; padding: 0; }
+  .tb.on { width: 28px; height: 28px; background: #236eee; border-color: #236eee; color: #fff; justify-content: center; padding: 0; border-radius: var(--r-s); }
+  .tb .k { font: 400 10px/14px var(--font); padding: 0 var(--s3); border: var(--s1) solid var(--line-3); border-radius: var(--r-xs); color: var(--ink-3); }
+  .toolbar .vr { margin: 0; }
+
+  /* ---------- Ask panel ---------- */
+  .panel { width: var(--panel-w); flex: none; display: flex; flex-direction: column; border-left: var(--s1) solid var(--line); background: var(--page); }
+  .phead { display: flex; align-items: center; height: calc(var(--bar-h) + var(--s1)); padding: 0 var(--s12) var(--s1) var(--s18); border-bottom: var(--s1) solid var(--line); }
+  .phead .ell { flex: 1; font-weight: 500; }
+  .ib { width: var(--icon-btn); height: var(--icon-btn); display: grid; place-items: center; color: var(--ink-2); }
+  .phead .ib + .ib { margin-left: var(--s4); }
+  .thread { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--s14) 0 var(--s17); }
+  .bubble { align-self: flex-end; width: 244px; margin-right: var(--s2); padding: var(--s8) var(--s10); background: var(--bubble); border-radius: var(--r-l); }
+  .tools { display: flex; align-items: center; gap: var(--s4); margin-top: 35px; color: var(--ink-2); }
+  .thread > p, .thread ol { margin-right: var(--s10); }
+  .thread > p { margin-top: var(--s12); }
+  .draftcard { display: flex; align-items: center; gap: var(--s8); margin: var(--s16) 0 var(--s8); padding: var(--s10) var(--s12) var(--s12) var(--s10); border: var(--s1) solid var(--line-2); border-radius: var(--r-l); }
+  .draftcard .tile { width: var(--tile-l); height: var(--tile-l); }
+  .draftcard .txt { flex: 1; min-width: 0; }
+  .draftcard .row { display: flex; gap: var(--s8); }
+  .draftcard .row .ell { flex: 1; font-weight: var(--w-strong); }
+  .draftcard .sub { color: var(--ink-3); }
+  .draftcard .tag { color: var(--ink-3); margin-right: var(--s6); }
+  .thread ol { margin-top: var(--s14); padding-left: 24px; display: flex; flex-direction: column; gap: var(--s4); }
+  .thread > p.note { margin-top: var(--s10); }
+  .note { padding-left: var(--s8); border-left: var(--s2) solid var(--line-3); }
+  .thread > p.after { margin-top: var(--s10); }
+  .acts { display: flex; gap: var(--s4); margin-top: var(--s8); }
+  .ups { display: flex; flex-direction: column; margin: 26px var(--s16) var(--s14) 0; color: var(--ink-2); }
+  .ups div { display: flex; gap: var(--s10); padding: var(--s6) 0 var(--s6) var(--s8); }
+  .ups svg.i { margin-top: var(--s2); color: var(--ink-3); }
+  .composer { height: var(--composer-h); flex: none; margin: 0 var(--s10) var(--s10) var(--s12); display: flex; flex-direction: column; padding: var(--s6) var(--s8) var(--s8) var(--s6); border: var(--s1) solid var(--line-3); border-radius: var(--r-xxl); box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+  .composer .ph { padding-left: var(--s4); color: var(--ink-3); }
+  .composer .row { margin-top: auto; display: flex; align-items: center; gap: var(--s4); }
+  .composer .chip { display: flex; align-items: center; gap: var(--s6); height: var(--ctl-h); width: 180px; padding: 0 var(--s8) var(--s1); background: var(--chip); border: var(--s1) solid #ebebeb; border-radius: var(--r-m); color: var(--ink-2); }
+  .composer .auto { margin-left: auto; padding: 0 var(--s6); color: var(--ink-2); }
+  .composer .send { margin-left: var(--s2); width: var(--ctl-h); height: var(--ctl-h); display: grid; place-items: center; border-radius: var(--r-m); background: var(--send); color: #fff; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="display:none">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 12 12"><path d="M1.5 5.2 6 1.5l4.5 3.7v4.8a.8.8 0 0 1-.8.8H2.3a.8.8 0 0 1-.8-.8z"/><path d="M4.5 8.2h3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 12 12"><rect x="1.2" y="1.2" width="9.6" height="9.6" rx="2"/><path d="m3.8 6 1.6 1.6 2.8-3.2"/></symbol>
+    <symbol id="i-note" viewBox="0 0 12 12"><path d="M2.2 1.2h4.6l3 3v6.6H2.2z"/><path d="M6.8 1.2v3h3"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 12 12"><rect x="1" y="2.2" width="10" height="7.6" rx="1.4"/><path d="m1.4 3 4.6 3.4L10.6 3"/></symbol>
+    <symbol id="i-call" viewBox="0 0 12 12"><rect x="1" y="2.6" width="7" height="6.8" rx="1.4"/><path d="m8 5 3-1.6v5.2L8 7"/></symbol>
+    <symbol id="i-rep" viewBox="0 0 12 12"><rect x="1.2" y="1.2" width="9.6" height="9.6" rx="2"/><path d="M4 8V5.5M6 8V3.8M8 8V6.2"/></symbol>
+    <symbol id="i-seq" viewBox="0 0 12 12"><path d="M1.3 1.6 10.8 6l-9.5 4.4L3 6z"/><path d="M3 6h4"/></symbol>
+    <symbol id="i-wf" viewBox="0 0 12 12"><rect x="1" y="1" width="4" height="4" rx="1"/><circle cx="9" cy="9" r="2"/><path d="M3 5v2.2A1.8 1.8 0 0 0 4.8 9H7"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 12 12"><path d="M6 1.3c2.8 0 4.7 1.9 4.7 4.4S8.8 10.1 6 10.1c-.7 0-1.3-.1-1.9-.3L1.6 10.8l.8-2.2A4.2 4.2 0 0 1 1.3 5.7C1.3 3.2 3.2 1.3 6 1.3z"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 12 12"><path d="m3.5 4.8 2.5 2.5 2.5-2.5"/></symbol>
+    <symbol id="i-chevr" viewBox="0 0 12 12"><path d="m4.8 3.5 2.5 2.5-2.5 2.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 12 12"><circle cx="5.2" cy="5.2" r="3.9"/><path d="m8.1 8.1 2.6 2.6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 12 12"><path d="m6 1.2 1.5 3.1 3.4.4-2.5 2.3.7 3.4L6 8.7l-3.1 1.7.7-3.4L1.1 4.7l3.4-.4z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.9"/><path d="M6 5.4v3M6 3.6v.1"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 12 12"><path d="M6 1.5v9M1.5 6h9"/></symbol>
+    <symbol id="i-hist" viewBox="0 0 12 12"><path d="M1.6 6A4.4 4.4 0 1 0 3 2.8"/><path d="M1.4 1.6v2.2h2.2M6 3.6V6l1.6 1.2"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 12 12"><circle cx="6" cy="2" r=".5"/><circle cx="6" cy="6" r=".5"/><circle cx="6" cy="10" r=".5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 12 12"><path d="m2 2 8 8M10 2l-8 8"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 12 12"><rect x="3.6" y="3.6" width="7.2" height="7.2" rx="1.5"/><path d="M8.4 3.6V2.4a1.2 1.2 0 0 0-1.2-1.2H2.4a1.2 1.2 0 0 0-1.2 1.2v4.8a1.2 1.2 0 0 0 1.2 1.2h1.2"/></symbol>
+    <symbol id="i-up" viewBox="0 0 12 12"><path d="M3.4 5.2v5.6H1.4V5.2zM3.4 5.2 5.6 1.2c1 0 1.6.7 1.4 1.7L6.7 4.4h3a1 1 0 0 1 1 1.2l-.9 4.2a1.2 1.2 0 0 1-1.2 1H3.4"/></symbol>
+    <symbol id="i-down" viewBox="0 0 12 12"><g transform="rotate(180 6 6)"><path d="M3.4 5.2v5.6H1.4V5.2zM3.4 5.2 5.6 1.2c1 0 1.6.7 1.4 1.7L6.7 4.4h3a1 1 0 0 1 1 1.2l-.9 4.2a1.2 1.2 0 0 1-1.2 1H3.4"/></g></symbol>
+    <symbol id="i-retry" viewBox="0 0 12 12"><path d="M1.5 4.5h8l-2-2M10.5 7.5h-8l2 2"/></symbol>
+    <symbol id="i-ret" viewBox="0 0 12 12"><path d="M2.5 1.5v4.2a1.6 1.6 0 0 0 1.6 1.6h6.4M8.2 5l2.3 2.3-2.3 2.3"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 12 12"><rect x="4.2" y="1" width="3.6" height="6.2" rx="1.8"/><path d="M2.4 5.6a3.6 3.6 0 0 0 7.2 0M6 9.2v1.8"/></symbol>
+    <symbol id="i-arrup" viewBox="0 0 12 12"><path d="M6 10V2M2.8 5.2 6 2l3.2 3.2"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 12 12"><path d="M3.6 6.4V3a.9.9 0 0 1 1.8 0v2.6V1.9a.9.9 0 0 1 1.8 0v3.7V2.6a.9.9 0 0 1 1.8 0v4.6c0 2.2-1.5 3.8-3.6 3.8-1.4 0-2.2-.6-3-1.8L1.3 6.6a.9.9 0 0 1 1.4-1.1z"/></symbol>
+    <symbol id="i-ptr" viewBox="0 0 12 12"><path d="m2 2 7.6 3-3.2 1.2-1.2 3.4z"/></symbol>
+    <symbol id="i-addb" viewBox="0 0 12 12"><path d="M10.6 5.2V3a1.6 1.6 0 0 0-1.6-1.6H3A1.6 1.6 0 0 0 1.4 3v4A1.6 1.6 0 0 0 3 8.6h3.4M9.2 7.4v3.6M7.4 9.2H11"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 12 12"><rect x="1" y="1.6" width="10" height="8.8" rx="1.6"/><path d="M4.4 1.6v8.8M2.4 4h.8M2.4 5.6h.8"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 12 12"><path d="M1.2 6.6 2.6 2.2h6.8l1.4 4.4v2.4a1 1 0 0 1-1 1H2.2a1 1 0 0 1-1-1z"/><path d="M1.2 6.6h2.8l.8 1.4h2.4l.8-1.4h2.8"/></symbol>
+    <symbol id="i-user" viewBox="0 0 12 12"><circle cx="5" cy="3.8" r="2.4"/><path d="M1 10.6c.4-2 2-3.2 4-3.2 1 0 1.8.3 2.4.8M9.4 7.4v3.4M7.7 9.1h3.4"/></symbol>
+    <symbol id="i-upc" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5"/><path d="M6 8.6V3.6M4 5.6l2-2 2 2"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 12 12"><circle cx="6" cy="6" r="1.7"/><path d="M6 1.2v1.3M6 9.5v1.3M1.2 6h1.3M9.5 6h1.3M2.6 2.6l.9.9M8.5 8.5l.9.9M2.6 9.4l.9-.9M8.5 3.5l.9-.9"/></symbol>
+    <symbol id="i-runs" viewBox="0 0 12 12"><path d="M6 1v2.6M6 8.4V11"/><rect x="1.4" y="3.6" width="9.2" height="4.8" rx="2.4"/></symbol>
+    <symbol id="i-help" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5"/><path d="M4.6 4.6a1.4 1.4 0 1 1 1.9 1.3c-.3.2-.5.4-.5.8v.4M6 8.6v.1"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 12 12"><rect x="1.4" y="2" width="9.2" height="8.6" rx="1.6"/><path d="M1.4 4.6h9.2M4 1v2M8 1v2M4.6 7.4l1.2 1 2-2"/></symbol>
+    <symbol id="i-task" viewBox="0 0 12 12"><rect x="1.4" y="1.4" width="9.2" height="9.2" rx="1.8"/><path d="m4 6.2 1.4 1.4L8.2 4.6"/></symbol>
+    <symbol id="i-rec" viewBox="0 0 12 12"><rect x="1.4" y="1.4" width="9.2" height="9.2" rx="1.8"/><circle cx="4.6" cy="4.6" r="1.2"/><path d="M3.4 8.2h3M8.4 6.4l.6 1.4 1.4.6-1.4.6"/></symbol>
+    <symbol id="i-trig" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.8"/><circle cx="6" cy="6" r="2.2"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 12 12"><rect x="1.2" y="1.8" width="9.6" height="8.4" rx="1.8"/><path d="M8 6H4.4M5.8 4.4 4.2 6l1.6 1.6"/></symbol>
+    <symbol id="i-slash" viewBox="0 0 12 12"><rect x="1.4" y="1.4" width="9.2" height="9.2" rx="2"/><path d="M7 3.6 5 8.4"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============ SIDEBAR ============ -->
+<aside class="side">
+  <div class="ws"><div class="logo"></div><span class="name">ASMobbin</span><svg class="i chev"><use href="#i-chev"/></svg><svg class="i toggle"><use href="#i-panel"/></svg></div>
+  <div class="search">
+    <div class="box"><svg class="i"><use href="#i-search"/></svg><span>Search</span><span class="k">&#8984;K</span></div>
+    <div class="inbox"><svg class="i"><use href="#i-inbox"/></svg></div>
+  </div>
+  <nav class="nav">
+    <div class="item"><svg class="i"><use href="#i-home"/></svg>Home</div>
+    <div class="item"><svg class="i"><use href="#i-check"/></svg>Tasks</div>
+    <div class="item"><svg class="i"><use href="#i-note"/></svg>Notes</div>
+    <div class="item"><svg class="i"><use href="#i-mail"/></svg>Emails</div>
+    <div class="item"><svg class="i"><use href="#i-call"/></svg>Calls</div>
+    <div class="item"><svg class="i"><use href="#i-rep"/></svg>Reports</div>
+    <div class="item"><svg class="i"><use href="#i-seq"/></svg>Sequences</div>
+    <div class="item on"><svg class="i"><use href="#i-wf"/></svg>Workflows</div>
+  </nav>
+  <div class="sect">
+    <div class="item"><svg class="i"><use href="#i-chev"/></svg>Records</div>
+    <div class="recs">
+      <div class="item"><span class="sq"><i style="background:#2d6ff0"></i></span>Companies</div>
+      <div class="item"><span class="sq"><i style="background:#2d6ff0"></i></span>People</div>
+      <div class="item"><span class="sq"><i style="background:#ef6c24"></i></span>Deals</div>
+      <div class="item"><span class="sq"><i style="background:#21a8e0"></i></span>Users</div>
+      <div class="item"><span class="sq"><i style="background:#8b5cf0"></i></span>Workspaces</div>
+    </div>
+  </div>
+  <div class="sect">
+    <div class="item"><svg class="i"><use href="#i-chev"/></svg>Lists</div>
+    <div class="newlist"><svg class="i"><use href="#i-plus"/></svg>New list</div>
+  </div>
+  <div class="sect">
+    <div class="item"><svg class="i"><use href="#i-chev"/></svg>Chats</div>
+    <div class="chats">
+      <div class="item"><svg class="i"><use href="#i-chat"/></svg><span class="ell">Schedule follow-up email for Monday</span></div>
+      <div class="item"><svg class="i"><use href="#i-chat"/></svg>How to record calls</div>
+      <div class="item"><svg class="i"><use href="#i-chat"/></svg>Meeting prep for Weekly Retro</div>
+      <div class="item"><svg class="i"><use href="#i-chat"/></svg>Draft Q4 plan follow-up email</div>
+    </div>
+  </div>
+  <div class="getstart">Getting started <span class="small g3">3/6</span></div>
+  <div class="foot"><svg class="i"><use href="#i-user"/></svg>Invite team members</div>
+  <div class="foot"><span class="up"><svg class="i"><use href="#i-upc"/></svg></span>13 days left on trial!<span class="keep">Keep Pro</span></div>
+</aside>
+
+<!-- ============ MAIN ============ -->
+<main class="main">
+  <div class="bar">
+    <div class="crumbs"><svg class="i g"><use href="#i-wf"/></svg><span class="g">Workflows</span><span class="g3">/</span><span>Schedule follow-up email to client next Monday</span><svg class="i g star"><use href="#i-star"/></svg></div>
+    <div class="right"><span class="avatar"></span><span class="g">Share</span><span class="vr"></span><svg class="i g"><use href="#i-help"/></svg><span class="ib"><svg class="i"><use href="#i-dots"/></svg></span></div>
+  </div>
+  <div class="tabsbar">
+    <div class="tab on"><span><svg class="i"><use href="#i-wf"/></svg>Editor</span></div>
+    <div class="tab"><span><svg class="i"><use href="#i-runs"/></svg>Runs</span></div>
+    <div class="tab"><span><svg class="i"><use href="#i-gear"/></svg>Settings</span></div>
+    <span class="draft small g3">Draft</span>
+    <div class="live"><span class="toggle-sw"><i></i></span>Live</div>
+  </div>
+  <div class="canvas">
+    <div class="topbar">
+      <div class="banner"><svg class="i"><use href="#i-info"/></svg>This workflow has unpublished changes<span class="pub">Publish changes</span></div>
+      <div class="objcard"><span class="tile l red"><svg class="i"><use href="#i-wf"/></svg></span><span class="name ell">Schedule follow-up email to client next Monday</span><svg class="i g"><use href="#i-exit"/></svg></div>
+    </div>
+    <div class="flow">
+      <div class="nodewrap"><span class="trig"><svg class="i"><use href="#i-trig"/></svg>Trigger</span><div class="node">
+        <div class="hd"><span class="tile blue"><svg class="i"><use href="#i-rec"/></svg></span>Record action</div>
+        <div class="sub small ell">Manually trigger follow-up from a People record</div></div></div>
+      <div class="edge"><span class="h"></span><span class="ln"></span><svg class="i"><use href="#i-chevr"/></svg></div>
+      <div class="node"><div class="hd"><span class="tile yel"><svg class="i"><use href="#i-cal"/></svg></span>Delay until</div>
+        <div class="sub small ell">Wait until Monday Sep 7 at 9:00 AM</div></div>
+      <div class="edge"><span class="h"></span><span class="ln"></span><svg class="i"><use href="#i-chevr"/></svg></div>
+      <div class="node"><div class="hd"><span class="tile cyan"><svg class="i"><use href="#i-task"/></svg></span>Create task</div>
+        <div class="sub small ell">Create follow-up email reminder task</div></div>
+      <div class="edge end"><span class="h open"></span></div>
+    </div>
+    <div class="toolbar">
+      <div class="tb"><svg class="i"><use href="#i-search"/></svg>100%<svg class="i" style="margin-left:var(--s1)"><use href="#i-chev"/></svg></div>
+      <div class="tb sq"><svg class="i"><use href="#i-hand"/></svg></div>
+      <div class="tb on"><svg class="i"><use href="#i-ptr"/></svg></div>
+      <span class="vr"></span>
+      <div class="tb"><svg class="i"><use href="#i-addb"/></svg>Add block<span class="k">B</span></div>
+      <div class="tb sq"><svg class="i"><use href="#i-slash"/></svg></div>
+    </div>
+  </div>
+</main>
+
+<!-- ============ ASK PANEL ============ -->
+<aside class="panel">
+  <div class="phead"><span class="ell">Schedule follow-up email to client next Monday</span>
+    <span class="ib" style="margin-right:var(--s6)"><svg class="i"><use href="#i-star"/></svg></span><span class="ib"><svg class="i"><use href="#i-plus"/></svg></span><span class="ib"><svg class="i"><use href="#i-hist"/></svg></span><span class="ib"><svg class="i"><use href="#i-dots"/></svg></span><span class="ib"><svg class="i"><use href="#i-x"/></svg></span></div>
+  <div class="thread">
+    <div class="bubble">Schedule a follow-up email to the client for next Monday<br>9am</div>
+    <div class="tools">16 tools used <svg class="i"><use href="#i-chevr"/></svg></div>
+    <p>Your workflow is ready! Here's what was built:</p>
+    <div class="draftcard"><span class="tile red"><svg class="i"><use href="#i-wf"/></svg></span>
+      <div class="txt"><div class="row"><span class="ell">Schedule follow-up email to client next Monday</span><span class="small tag">Draft</span></div>
+        <div class="small sub ell">Manually triggered from a People record. Waits until Monday.</div></div></div>
+    <p class="struct" style="margin-top:0">Here's the structure:</p>
+    <ol>
+      <li><b>Record action trigger</b> — manually trigger it from any People (client) record</li>
+      <li><b>Delay until</b> — pauses the run until <b>Monday Sep 7 at 9:00 AM Jakarta time</b></li>
+      <li><b>Create task</b> — creates a <i>"Send follow-up email to client"</i> task assigned to you, linked to the triggered client record</li>
+    </ol>
+    <p class="note"><b>Note:</b> There's no native "send email" step in Attio workflows, so the task acts as your prompt to send the email manually at the right time. If you'd like to send emails automatically, you can set up a <b>Sequence</b> in Attio and swap the last step for an "Enroll in sequence" block.</p>
+    <p class="after">When you're ready to use it, just hit <b>Publish</b> in the workflow editor and then trigger it from a client's record page.</p>
+    <div class="acts"><span class="ib"><svg class="i"><use href="#i-copy"/></svg></span><span class="ib"><svg class="i"><use href="#i-up"/></svg></span><span class="ib"><svg class="i"><use href="#i-down"/></svg></span><span class="ib"><svg class="i"><use href="#i-retry"/></svg></span></div>
+    <div class="ups">
+      <div><svg class="i"><use href="#i-ret"/></svg>Publish this workflow</div>
+      <div><svg class="i"><use href="#i-ret"/></svg>Draft the follow-up email text</div>
+      <div><svg class="i"><use href="#i-ret"/></svg>Suggest who should be assigned to the task</div>
+    </div>
+  </div>
+  <div class="composer">
+    <div class="ph">Ask anything...</div>
+    <div class="row">
+      <span class="chip"><svg class="i"><use href="#i-wf"/></svg><span class="small ell">Schedule follow-up email to client</span></span>
+      <span class="auto">Auto</span>
+      <span class="ib"><svg class="i"><use href="#i-slash"/></svg></span>
+      <span class="ib"><svg class="i"><use href="#i-mic"/></svg></span>
+      <span class="send"><svg class="i"><use href="#i-arrup"/></svg></span>
+    </div>
+  </div>
+</aside>
+</body>
+</html>

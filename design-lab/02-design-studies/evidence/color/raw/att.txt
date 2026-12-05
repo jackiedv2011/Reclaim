@@ -1,0 +1,59 @@
+== 01-reference-library/attio/01-companies-table.jpg
+  mode  sidebar                #fbfbfb (L=98.4%, hue 0, sat 0%, R-B +0.0 neutral)  share 81%
+  mode  canvas                 #ffffff (L=100.0%, hue 0, sat 0%, R-B +0.0 neutral)  share 100%
+  mode  nav active             #efeff1 (L=94.1%, hue 240, sat 7%, R-B -2.0 cool)  share 91%
+  mode  header row             #ffffff (L=100.0%, hue 0, sat 0%, R-B +0.0 neutral)  share 59%
+  mode  no-contact column      #fbf9ff (L=98.8%, hue 259, sat 100%, R-B -4.0 cool)  share 13%
+  prof  sidebar edge y900      fbfbfb fbfbfb fbfbfb fbfbfb fafafa fdfdfd f9f9f9 fafafa efefef fcfcfc ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+  edge  sidebar edge           #fbfbfb -> #efefef -> #ffffff  line contrast 1.111
+  prof  header divider x900    ffffff ffffff ffffff ffffff ffffff ffffff ffffff fefefe ffffff fefefe ffffff eeeeee fcfcfc ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+  edge  header div             #ffffff -> #eeeeee -> #ffffff  line contrast 1.160
+  prof  toolbar divider x900   ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff f2f2f2 f4f4f4 ffffff fefefe ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+  prof  col grid x655-680 y600 ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff f5f5f7 f3f3f5 fafafc fbfbfd fcfcfe fcfcfe f9f9fb f9fafc f9fafc f9fafe f9fafe f9fafe f9fafe faf9fe faf9fe faf9ff
+  edge  col grid line          #ffffff -> #f3f3f5 -> #f9fafe  line contrast 1.108
+  prof  row lines x1200 y240-330 faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe fbfaff f0eff4 f3f2f7 fdfcff f8f7fc faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe faf9fe f9f8fd eeedf2 f7f6fb
+  edge  row line               #faf9fe -> #fdfcff -> #faf9fe  line contrast 1.025
+  mode  chip B2C               #f1f7cb (L=88.2%, hue 68, sat 73%, R-B +38.0 warm)  share 2%
+  ink   chip B2C ink           #464b1f (L=20.7%, hue 66, sat 42%, R-B +39.5 warm)  on #f1f7cb contrast 8.27
+  mode  chip ConsumerDiscr     #e3e9ff (L=94.5%, hue 227, sat 100%, R-B -28.0 cool)  share 5%
+  ink   chip ConsumerDiscr ink #1e2a58 (L=23.3%, hue 228, sat 49%, R-B -57.8 cool)  on #e3e9ff contrast 11.41
+  mode  chip Ecommerce         #f9ebe3 (L=93.3%, hue 21, sat 65%, R-B +22.0 warm)  share 3%
+  ink   chip Ecommerce ink     #4f2f1b (L=20.7%, hue 22, sat 48%, R-B +51.3 warm)  on #f9ebe3 contrast 10.30
+  mode  chip Finance           #fbebd5 (L=91.0%, hue 34, sat 83%, R-B +38.0 warm)  share 4%
+  ink   chip Finance ink       #574920 (L=23.3%, hue 44, sat 47%, R-B +55.2 warm)  on #fbebd5 contrast 7.53
+  ink   link lvmh              #4c4c51 (L=30.7%, hue 240, sat 3%, R-B -5.3 cool)  on #fbf9ff contrast 8.20
+  patch grey dot               #cfcfd8 (L=82.9%, hue 240, sat 10%, R-B -8.6 cool)  noise 0.3
+  mode  Add billing btn        #3d6deb (L=58.0%, hue 223, sat 81%, R-B -174.0 cool)  share 3%
+  patch sparkle                #c5b6ec (L=81.9%, hue 257, sat 59%, R-B -38.7 cool)  noise 47.1
+  ink   company name           #070709 (L=3.1%, hue 229, sat 12%, R-B -1.8 cool)  on #ffffff contrast 20.09
+  ink   col header             #0c0d0f (L=5.2%, hue 223, sat 10%, R-B -2.6 cool)  on #ffffff contrast 19.47
+  ink   no contact             #95949a (L=59.3%, hue 250, sat 3%, R-B -4.7 cool)  on #fbf9ff contrast 2.86
+  ink   count footer           #1d1d1e (L=11.5%, hue 243, sat 2%, R-B -0.9 neutral)  on #ffffff contrast 16.86
+  ink   nav text               #0c0b0e (L=4.9%, hue 244, sat 9%, R-B -2.1 cool)  on #ffffff contrast 19.62
+  ink   section label          #6e6e71 (L=43.7%, hue 240, sat 1%, R-B -2.8 cool)  on #ffffff contrast 5.08
+  mode  tooltip                #252529 (L=15.3%, hue 240, sat 5%, R-B -4.0 cool)  share 18%
+  radius nav active TL         6.25 img px = 4.7 CSS px
+  radius chip B2C TL           8.75 img px = 6.6 CSS px
+  radius Add billing TL        1.0 img px = 0.8 CSS px
+  radius View settings TL      23.75 img px = 17.8 CSS px
+== 01-reference-library/attio/04-column-header-menu.jpg
+  mode  menu bg                #ffffff (L=100.0%, hue 0, sat 0%, R-B +0.0 neutral)  share 82%
+  prof  menu bottom x800       ffffff ffffff ffffff fffeff fffeff fffeff fffffd fffffd feffff fcffff fcffff f6f9ff c8cbd4 d4d6e2 e5e8f1 e6e6ee edeef2 efeff1 f3f3f3 f4f5f7 f2f3f5 e8e8e8 f2f2f2 fefefe fafafa fcfafb fdfbfc ffffff fdfdff fdfeff feffff e3e6eb f0f3f8 faffff fbfeff fffeff fefafb fffdff fffdff fffafe fbfaff f7f9ff f9fdff dce4ff 96a0d1 6e7bb0
+  prof  menu left y350         ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff fefefe fefefe fdfdfd fcfcfc fcfcfc fcfcfc fbfbfb f9f9f9 f6f6f6 f4f4f4 f5f5f5 e6e6e6 e8e8e8 f9f9f9 ffffff fefefe fefefe ffffff ffffff ffffff ffffff ffffff
+  edge  menu edge L            #ffffff -> #e6e6e6 -> #ffffff  line contrast 1.248
+  radius menu BL               0.5 img px = 0.4 CSS px
+  mode  chip domain blue       #ffffff (L=100.0%, hue 0, sat 0%, R-B +0.0 neutral)  share 10%
+  ink   chip domain blue ink   #576cb4 (L=52.2%, hue 226, sat 38%, R-B -93.1 cool)  on #ffffff contrast 5.00
+  mode  chip 51-250            #f9ebe3 (L=93.3%, hue 21, sat 65%, R-B +22.0 warm)  share 4%
+  ink   chip 51-250 ink        #4e2e1c (L=20.8%, hue 21, sat 47%, R-B +49.7 warm)  on #f9ebe3 contrast 10.40
+  mode  chip 100K+             #fbf9ff (L=98.8%, hue 259, sat 100%, R-B -4.0 cool)  share 8%
+  ink   chip 100K+ ink         #301681 (L=29.5%, hue 254, sat 71%, R-B -81.0 cool)  on #fbf9ff contrast 12.93
+  mode  chip 5K-10K            #e1f3e7 (L=91.8%, hue 140, sat 43%, R-B -6.0 cool)  share 3%
+  ink   chip 5K-10K ink        #254232 (L=20.1%, hue 147, sat 29%, R-B -13.2 cool)  on #e1f3e7 contrast 9.57
+  mode  chip 1K-5K             #f1f5d5 (L=89.8%, hue 67, sat 62%, R-B +28.0 warm)  share 6%
+  ink   chip 1K-5K ink         #494f22 (L=22.2%, hue 67, sat 40%, R-B +39.4 warm)  on #f1f5d5 contrast 7.70
+  mode  chip 11-50             #fff9fd (L=98.8%, hue 319, sat 100%, R-B +2.0 warm)  share 2%
+  ink   chip 11-50 ink         #4f222a (L=22.1%, hue 349, sat 40%, R-B +37.2 warm)  on #fff9fd contrast 12.72
+  patch dot weak               #ed934f (L=61.9%, hue 25, sat 82%, R-B +158.2 warm)  noise 7.2
+  patch dot very weak          #e9675f (L=64.3%, hue 3, sat 76%, R-B +138.2 warm)  noise 5.2
+  patch bolt very strong       #5dba82 (L=54.7%, hue 144, sat 41%, R-B -37.5 cool)  noise 5.4

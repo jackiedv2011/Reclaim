@@ -18,7 +18,7 @@ export function Locked({ children, title, note, reason }: { children: ReactNode;
         <div className="wk-locked-card" role="note">
           <Lock aria-hidden="true" />
           <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={{ fontWeight: 600, fontSize: 14 }}>{title}</div>
+            <div style={{ fontWeight: 500, fontSize: 14 }}>{title}</div>
             {note ? <div className="wk-dim" style={{ fontSize: 13, marginTop: 2 }}>{note}</div> : null}
           </div>
           <button type="button" className="wk-btn" data-variant="primary" data-size="sm" onClick={() => setOpen(true)}>

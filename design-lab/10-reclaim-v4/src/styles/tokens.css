@@ -1,0 +1,44 @@
+/* Legacy names (2026-12-04, foundation pass). Every value now lives in system.css under SYSTEM.md's names; this file
+   only keeps the old --m-* (Mercury 24 recreation) and V3 names alive for the screens that still read them.
+   Colours, type, radii and shadows point at system tokens, so they follow the dark block there; the rest are layout
+   lengths with no system equivalent. Don't use any of these in new code. Delete a name once nothing reads it. */
+:root {
+  /* ---------- Mercury 24 shell layout (scale 1.2698) ---------- */
+  --m-sidebar-w: 216px; --m-band-h: 63px; --m-side-pad: 12px; --m-nav-top: 24px; --m-nav-h: 36px; --m-nav-gap: 4px; --m-nav-pad: 10px;
+  --m-icon-gap: 17px; --m-mark: 33px; --m-mark-pad: 15px;
+  --m-column: 969px; --m-band-gap: 16px; --m-mm-w: 178px; --m-gutter: 24px;
+  --m-title-top: 29px; --m-actions-top: 22px; --m-cards-top: 23px;
+  --m-pill-gap: 12px; --m-card-gap-x: 23px; --m-card-gap-y: 38px; --m-card-pad: 25px;
+
+  /* ---------- Mercury names still read by records.css → system ---------- */
+  --m-cents: var(--cents); --m-cents-raise: var(--cents-raise);
+  --m-fill: var(--fill); --m-green: var(--returned); --m-indigo: var(--accent); --m-ink-icon: var(--ink-3);
+  --m-line-input: var(--line-2); --m-pink: var(--risk-ink); --m-r-card: var(--r-card);
+
+  /* ---------- V3 type → system (numbers = the system ramp's sizes and lines) ---------- */
+  --fw-regular: var(--w-regular); --fw-medium: var(--w-medium);
+  --fs-meta: 13px; --lh-meta: 20px;                                  /* = --t-small */
+  --fs-body: 15px; --lh-body: 24px;                                  /* = --t-body */
+  --fs-reading: 15px; --lh-reading: 24px; --tr-reading: var(--tr-body); /* reading text is --t-body */
+  --lh-heading: 28px;                                                /* = --t-heading */
+  --fs-title: 26px; --lh-title: 32px;                                /* = --t-title */
+
+  /* ---------- V3 colour, radius and elevation → system ---------- */
+  --line: var(--line-2); --line-float: var(--line-2); --line-subtle: var(--line-1); --risk-line: var(--risk-fill);
+  --surface-hover: var(--hover); --surface-hover-side: var(--selected); --surface-selected: var(--selected); --surface-sunken: var(--sunken);
+  --dash-unconfirmed: var(--ink-3);
+  --r-full: var(--r-pill); --r-surface: var(--r-card);
+  --shadow-1: var(--float); --shadow-2: var(--float); --shadow-composer: var(--ring);
+
+  /* ---------- V3 sizes (layout; not in SYSTEM.md) ---------- */
+  --s-half: 2px; --s-tight: 6px;
+  --control-sm: 28px;   /* not a system size: drawer buttons, to move to --control */
+  --head-row: 36px; --foot-row: var(--row);
+  --fact-pitch: 28px; --fact-label: 96px; /* drawer facts; SYSTEM's .fields is 44 / 120 */
+  --check: 14px; --tl-dot: 9px; --hair: 1px; --mark: 33px; --mono-sm: 28px;
+  --sidebar-w: 216px; --band: 64px; --gutter: 24px;
+  --drawer-w: 400px; --drawer-inset: 8px; --drawer-head: 48px; --drawer-foot: 56px; --drawer-pad: 24px;
+  --panel-w: 360px; --menu-w: 240px;
+  --w-main: 720px; --w-rail: 280px; --w-rail-gap: 48px; --w-phone: 390px;
+  --toast-time: 7000ms; /* read by Toast.tsx */
+}

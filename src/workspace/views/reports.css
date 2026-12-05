@@ -1,0 +1,59 @@
+/* Reports: the Overview "mix" carried over. Color only in data. */
+
+/* Fact row: big figures, mono label under each. dt stays first in the DOM for readers and tests. */
+html[data-surface='workspace'] .wk .wk-rp-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: 1px; margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--line-soft); }
+html[data-surface='workspace'] .wk .wk-rp-facts > div { display: flex; min-width: 0; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; padding: 16px 20px; background: var(--surface); transition: background-color var(--t-med) ease; }
+html[data-surface='workspace'] .wk .wk-rp-facts > div:hover { background: var(--surface-hi); }
+html[data-surface='workspace'] .wk .wk-rp-facts dt { color: var(--text-muted); font: 400 11px/1.4 var(--f-mono); }
+html[data-surface='workspace'] .wk .wk-rp-facts dd { margin: 0; color: var(--text); font: 500 24px/1.15 var(--f-display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* Bento: monthly bars as the wide hero, narrow panels beside it. */
+html[data-surface='workspace'] .wk .wk-rp-bento { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr); align-items: stretch; gap: var(--gap, 16px); }
+html[data-surface='workspace'] .wk .wk-rp-bento > .wk-months { justify-content: space-between; }
+html[data-surface='workspace'] .wk .wk-rp-side { display: flex; min-width: 0; flex-direction: column; gap: var(--gap, 16px); }
+html[data-surface='workspace'] .wk .wk-rp-side > .wk-panelcard { flex: 1; }
+@media (max-width: 1180px) { html[data-surface='workspace'] .wk .wk-rp-bento { grid-template-columns: minmax(0, 1fr); } }
+
+html[data-surface='workspace'] .wk .wk-rp-panel { display: flex; flex-direction: column; gap: 12px; }
+html[data-surface='workspace'] .wk .wk-rp-readout { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 4px 8px; min-height: 40px; font-size: 13px; }
+html[data-surface='workspace'] .wk .wk-rp-readout span { overflow: hidden; color: var(--text-dim); text-overflow: ellipsis; white-space: nowrap; }
+html[data-surface='workspace'] .wk .wk-rp-readout span:first-child { grid-column: 1 / 3; }
+html[data-surface='workspace'] .wk .wk-rp-readout b + span { grid-column: auto; }
+html[data-surface='workspace'] .wk .wk-rp-readout strong { grid-column: 3; color: var(--text); font: 500 18px/1.2 var(--f-text); font-variant-numeric: tabular-nums; text-align: right; }
+html[data-surface='workspace'] .wk .wk-rp-readout small { grid-column: 1 / -1; color: var(--text-muted); font: 400 11px var(--f-mono); }
+
+/* One stacked block, a segment per slice. */
+html[data-surface='workspace'] .wk .wk-rp-stack { display: flex; gap: 2px; height: 32px; }
+html[data-surface='workspace'] .wk .wk-rp-stack i { min-width: 4px; flex-basis: 0; border-radius: 4px; transform-origin: left; animation: wk-rp-grow var(--t-slow) var(--ease-out) both; transition: opacity var(--t-med) ease; }
+html[data-surface='workspace'] .wk .wk-rp-stack i[data-dim] { opacity: .3; }
+html[data-surface='workspace'] .wk .wk-rp-stack i[data-kind='paid'] { background: color-mix(in srgb, var(--kind-paid) var(--shade, 100%), var(--surface-hi)); }
+html[data-surface='workspace'] .wk .wk-rp-stack i[data-rest] { background: var(--surface-hi); box-shadow: inset 0 0 0 1px var(--line); }
+
+html[data-surface='workspace'] .wk .wk-rp-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+html[data-surface='workspace'] .wk .wk-rp-list li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 32px; border-top: 1px dashed var(--line-soft); color: var(--text-dim); font-size: 13px; cursor: default; transition: color var(--t-med) ease; }
+html[data-surface='workspace'] .wk .wk-rp-list li[data-active] { color: var(--text); }
+html[data-surface='workspace'] .wk .wk-rp-list span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-surface='workspace'] .wk .wk-rp-list em { color: var(--text-muted); font: 400 12px var(--f-mono); font-style: normal; font-variant-numeric: tabular-nums; }
+
+/* Mono code badges, tinted by kind so they read in both themes. */
+html[data-surface='workspace'] .wk :is(.wk-rp-code, .wk-rp-readout b, .wk-rp-list b) { justify-self: start; padding: 2px 6px; border-radius: 4px; font: 500 10px/1.4 var(--f-mono); }
+html[data-surface='workspace'] .wk .wk-rp-code { display: inline-block; min-width: 40px; margin-right: 12px; text-align: center; vertical-align: 1px; }
+html[data-surface='workspace'] .wk :is(.wk-rp-code, .wk-rp-readout b, .wk-rp-list b)[data-kind='recoverable'] { background: color-mix(in srgb, var(--accent-ink) 18%, transparent); color: var(--accent-ink); }
+html[data-surface='workspace'] .wk :is(.wk-rp-code, .wk-rp-readout b, .wk-rp-list b)[data-kind='review'] { background: color-mix(in srgb, var(--kind-review-dot) 18%, transparent); color: var(--kind-review-dot); }
+html[data-surface='workspace'] .wk :is(.wk-rp-code, .wk-rp-readout b, .wk-rp-list b)[data-kind='security'] { background: color-mix(in srgb, var(--kind-security) 18%, transparent); color: var(--kind-security); }
+html[data-surface='workspace'] .wk :is(.wk-rp-code, .wk-rp-readout b, .wk-rp-list b)[data-kind='opportunity'] { background: color-mix(in srgb, var(--kind-prevent-dot) 18%, transparent); color: var(--kind-prevent-dot); }
+html[data-surface='workspace'] .wk .wk-rp-stack i[data-kind='recoverable'] { background: var(--accent-ink); }
+html[data-surface='workspace'] .wk .wk-rp-stack i[data-kind='review'] { background: var(--kind-review-dot); }
+html[data-surface='workspace'] .wk .wk-rp-stack i[data-kind='security'] { background: var(--kind-security); }
+html[data-surface='workspace'] .wk .wk-rp-stack i[data-kind='opportunity'] { background: var(--kind-prevent-dot); }
+
+/* Tables: tabular figures, mono counts, quiet hover. */
+html[data-surface='workspace'] .wk .wk-rp-table :is(.wk-num, .wk-table-money) { font-family: var(--f-mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+html[data-surface='workspace'] .wk .wk-rp-table .wk-table-sub { font-family: var(--f-mono); font-size: 11px; }
+html[data-surface='workspace'] .wk .wk-rp-table tbody tr { transition: background-color var(--t-med) ease; }
+html[data-surface='workspace'] .wk .wk-rp-table tbody tr:hover { background: color-mix(in srgb, var(--surface-hi) 60%, transparent); }
+
+@keyframes wk-rp-grow { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-surface='workspace'] .wk :is(.wk-rp-stack i, .wk-rp-facts > div, .wk-rp-list li, .wk-rp-table tbody tr) { animation: none; transition: none; }
+}

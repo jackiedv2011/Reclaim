@@ -1,0 +1,184 @@
+/* Reclaim V3 design tokens (Phase 6a, 2026-12-03). Whole CSS px. Rationale and sources: tokens.md. */
+
+@font-face {
+  font-family: "Geist";
+  src: url("fonts/geist-latin.woff2") format("woff2"); /* local copy, variable 100–900, has tnum */
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("fonts/geist-mono.woff2") format("woff2"); /* local copy (OFL, fonts/OFL-Geist.txt), variable; IDs only */
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  /* ---------- Type: Geist, size / line-height / weight / tracking ---------- */
+  --font: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  --fs-meta: 12px;    --lh-meta: 16px;    --tr-meta: 0;         /* column headers, timestamps, chips, help */
+  --fs-body: 14px;    --lh-body: 20px;    --tr-body: 0;         /* rows, nav, facts, buttons, docked answers */
+  --fs-reading: 16px; --lh-reading: 24px; --tr-reading: -0.005em; /* verdict line, emails, answers */
+  --lh-prose: 26px;                                              /* 16 px running prose (AI workspace, email body) */
+  --fs-heading: 20px; --lh-heading: 28px; --tr-heading: -0.01em;  /* section headings, D2 figures */
+  --fs-title: 28px;   --lh-title: 36px;   --tr-title: -0.02em;    /* every page title, drawer amount */
+  --fs-entity: 40px;  --lh-entity: 48px;  --tr-entity: -0.025em;  /* vendor / recovery full page name (optional) */
+  --fs-mark: 10px;                                               /* monogram letters only */
+
+  --fw-regular: 400;
+  --fw-medium: 500;   /* selected nav/tab, buttons, section labels, tags. Nothing heavier. */
+
+  --cents: 0.7em;     --cents-raise: 0.36em;  /* raised cents, figures >= 20 px only */
+
+  /* ---------- Neutrals: neutral surfaces, green-black ink ---------- */
+  --canvas: #ffffff;
+  --surface-sidebar: #fbfbfb;   /* 1.6% step, Attio 27 measured */
+  --surface-sunken: #f4f4f4;    /* inputs' fill, group band, chip fill, skeleton */
+  --surface-hover: #f9f9f9;     /* row hover on canvas, delta ~6 */
+  --surface-hover-side: #f1f1f1;/* item hover on the sidebar */
+  --surface-selected: #f3f3f3;  /* current row, delta ~12 */
+  --surface-nav-active: #efefef;/* selected nav pill on the sidebar */
+
+  --ink-1: #121613;   /* 18.3:1  text, money, titles */
+  --ink-2: #454c47;   /*  8.8:1  labels, column headers, status words */
+  --ink-3: #646b66;   /*  5.5:1  meta, timestamps, icons idle */
+  --ink-4: #979d98;   /*  2.8:1  placeholder and empty values only */
+
+  --line-subtle: #eeeeee; /* 1.16  row rules, band, sidebar edge, section rules */
+  --line: #e4e4e4;        /* 1.27  inputs, outline buttons, draft card, settings groups */
+  --line-float: #dcdcdc;  /* 1.37  drawer, docked panel edge, menus, toasts */
+
+  /* ---------- Accent: one fill, one job ---------- */
+  --accent: #00fd74;        /* fill only: the one primary action, the brand mark */
+  --accent-hover: #00ea6b;
+  --accent-press: #00d862;
+  --on-accent: #08130c;     /* 13.8:1 on --accent */
+  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px #7a827c; /* 3.95:1 */
+  --returned: #00803a;      /* text or mark only: money proven back (D9, amendment 1). 5.0:1 on white */
+  --dash-unconfirmed: var(--ink-3); /* the dashed "not yet confirmed" mark, 5.5:1 (amendment 10) */
+
+  /* ---------- Status: pale tint + dark text, never green ---------- */
+  --risk-fill: #fdf1ee;    --risk-ink: #9a2b1d;    --risk-line: #9a2b1d;  /* 6.9:1; line only on bank-details box */
+  --caution-fill: #fbf3e1; --caution-ink: #714f0e;                        /* 6.7:1 */
+  --info-fill: #eef2f7;    --info-ink: #2c4a6e;                           /* 8.1:1 */
+  --neutral-fill: #f2f2f2; --neutral-ink: #454c47;                        /* 7.9:1 */
+
+  /* ---------- Charts ---------- */
+  --chart-bar: #e4e4e4;      /* history */
+  --chart-bar-recent: #b9bdba;
+  --chart-flag: var(--risk-ink);
+  --chart-grid: #f1f1f1;
+
+  /* ---------- Spacing ---------- */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px; --s-8: 32px; --s-12: 48px; --s-16: 64px;
+  --s-half: 2px; --s-tight: 6px; /* inside controls only */
+
+  /* ---------- Radii ---------- */
+  --r-tag: 4px;     /* tags, record chips, checkboxes, keycaps */
+  --r-control: 8px; /* inputs, search, nav pill, menu items, row fills */
+  --r-mono: 6px;    /* 20 px monogram (8 at 32) */
+  --r-surface: 12px;/* drawer, menus, toasts, draft card, settings group */
+  --r-modal: 16px;
+  --r-full: 999px;  /* buttons, segmented tabs, avatars, dots */
+
+  /* ---------- Elevation (shadow colour is the ink, never black) ---------- */
+  --shadow-0: none;
+  --shadow-1: 0 1px 5px rgb(18 22 19 / 0.05);                                       /* drawer, docked panel */
+  --shadow-2: 0 8px 24px -8px rgb(18 22 19 / 0.12), 0 1px 2px rgb(18 22 19 / 0.04); /* menu, toast, popover */
+  --shadow-3: 0 24px 48px -16px rgb(18 22 19 / 0.20);                               /* modal */
+  --scrim: rgb(14 20 16 / 0.24);
+  --shadow-composer: 0 2px 10px rgb(18 22 19 / 0.06);
+
+  /* ---------- Sizes ---------- */
+  --row-dense: 36px;    /* Payments ledger, answer tables */
+  --row: 44px;          /* one-line list row */
+  --row-control: 48px;  /* row carrying a 32 px button (Home work list) */
+  --row-two: 64px;      /* two-line row (Approvals list, Settings); 64 tested over 56, see tokens.md */
+  --head-row: 36px;     /* table header */
+  --foot-row: 44px;     /* list footer */
+  --fact-pitch: 28px;   /* label/value grid in drawer and rails */
+  --fact-label: 96px;
+
+  --control-sm: 28px;   /* row and toolbar buttons, icon buttons */
+  --control: 32px;      /* page and panel buttons, inputs, search */
+  --control-lg: 44px;   /* phone full-width buttons, palette input */
+  --control-xs: 24px;   /* toast Undo pill (Phase 6b) */
+  --icon: 16px;  --icon-stroke: 1.25px;
+  --glyph: 12px;        /* status glyph (Phase 6b) */
+  --tl-dot: 9px;        /* timeline dot, centred on a 1 px rule at x 4 (Phase 6b) */
+  --mark: 24px;         /* brand mark in the switcher row (Phase 6b) */
+  --hair: 1px;          /* every rule, edge and dashed mark (Phase 6b) */
+  --mono-sm: 20px; --mono-lg: 32px;
+  --check: 14px;
+  --tag-h: 20px;
+  --chip-h: 20px;
+
+  --sidebar-w: 224px;
+  --search-w: 480px;    /* band search field, max width (Phase 6b) */
+  --nav-item: 36px; --nav-gap: 4px;   /* 40 pitch */
+  --band: 48px;
+  --gutter: 24px;
+  --title-row: 56px; --tab-row: 40px;
+
+  --drawer-w: 400px; --drawer-inset: 8px; --drawer-head: 48px; --drawer-foot: 56px; --drawer-pad: 24px;
+  --panel-w: 360px;   /* docked Ask Reclaim */
+  --toast-h: 44px;
+  --menu-w: 240px; --palette-w: 640px;
+
+  --w-home: 960px;
+  --w-main: 720px; --w-rail: 280px; --w-rail-gap: 48px; /* detail and recovery pages */
+  --w-settings: 640px;
+  --w-ai: 720px;      /* AI workspace column and composer */
+  --w-prose: 640px;   /* any running text */
+  --w-phone: 390px;
+
+  /* ---------- Motion ---------- */
+  --dur-instant: 80ms;  /* hover, press */
+  --dur-quick: 140ms;   /* content swap, menu */
+  --dur-base: 200ms;    /* drawer, docked panel, toast enter */
+  --dur-exit: 140ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --toast-time: 7000ms;
+  --send-delay: 30s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-instant: 0ms; --dur-quick: 0ms; --dur-base: 0ms; --dur-exit: 0ms; }
+}
+
+/* Dark (M6, Phase 7 fix). The canvas stays #0e100f; D9 says "true-black dark mode" (founder question Q8).
+   System preference applies unless the person picked Light or Dark in Settings → Appearance (data-theme on <html>).
+   The same values appear twice: once for the OS setting, once for the explicit choice. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #0e100f; --surface-sidebar: #090b0a; --surface-sunken: #161917;
+    --surface-hover: #131614; --surface-hover-side: #141715; --surface-selected: #1a1d1b; --surface-nav-active: #1d201e;
+    --ink-1: #f2f4f2; --ink-2: #b4bbb6; --ink-3: #8a918c; --ink-4: #5f6661;
+    --line-subtle: #1e211f; --line: #262a27; --line-float: #303431;
+    --risk-fill: #2a1512; --risk-ink: #f0a596; --risk-line: #f0a596;
+    --caution-fill: #2a2110; --caution-ink: #e9c77f;
+    --info-fill: #141d29; --info-ink: #a9c1df;
+    --returned: #3ccf7a;
+    --neutral-fill: #1d201e; --neutral-ink: #b4bbb6;
+    --chart-bar: #262a27; --chart-bar-recent: #4a504c; --chart-grid: #181b19;
+    --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px #8a918c; /* dark ring: --ink-3 dark on the dark canvas, 5.9:1; no white gap */
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --canvas: #0e100f; --surface-sidebar: #090b0a; --surface-sunken: #161917;
+  --surface-hover: #131614; --surface-hover-side: #141715; --surface-selected: #1a1d1b; --surface-nav-active: #1d201e;
+  --ink-1: #f2f4f2; --ink-2: #b4bbb6; --ink-3: #8a918c; --ink-4: #5f6661;
+  --line-subtle: #1e211f; --line: #262a27; --line-float: #303431;
+  --risk-fill: #2a1512; --risk-ink: #f0a596; --risk-line: #f0a596;
+  --caution-fill: #2a2110; --caution-ink: #e9c77f;
+  --info-fill: #141d29; --info-ink: #a9c1df;
+  --returned: #3ccf7a;
+  --neutral-fill: #1d201e; --neutral-ink: #b4bbb6;
+  --chart-bar: #262a27; --chart-bar-recent: #4a504c; --chart-grid: #181b19;
+  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px #8a918c; /* dark ring: --ink-3 dark on the dark canvas, 5.9:1; no white gap */
+  color-scheme: dark;
+}

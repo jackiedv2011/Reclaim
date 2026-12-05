@@ -1,0 +1,122 @@
+/* #/ask = Claude (claude.ai 01 new chat, 05 thread), drawn with the system. Scoped under .v4-ask.
+   The shell's sidebar stands where Claude's is (Recents = "Recent questions"); everything right of it is copied:
+   no band, no rail, one 704 column, the composer is the page. */
+.v4-ask { height: 100%; display: grid; grid-template-rows: var(--panel-head) minmax(0, 1fr) auto; background: var(--canvas);
+  font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); }
+
+/* new question (Claude 01): greeting with the mark, the composer, chips, all centred a little above the middle */
+.v4-ask.is-new { display: grid; grid-template-rows: 1fr; place-items: center; }
+.v4-ask .hello { width: 672px; max-width: calc(100% - 2 * var(--s-8)); margin-top: -12vh; display: flex; flex-direction: column; align-items: center; }
+.v4-ask .greet { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-8);
+  font: var(--t-figure); letter-spacing: var(--tr-figure); color: var(--ink-1); }
+.v4-ask .greet .brand-mark { margin-top: 2px; }
+.v4-ask .hello .cmp { width: 100%; }
+.v4-ask .starters { margin-top: var(--s-4); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); }
+.v4-ask .starters .chip .i, .v4-ask .follow .chip .i { color: var(--ink-3); }
+.v4-ask .hello .fine { margin-top: var(--s-6); max-width: 520px; text-align: center; }
+.v4-ask .fine { font: var(--t-label); letter-spacing: var(--tr-label); color: var(--ink-3); }
+
+/* thread header (Claude 05): the title at the left, one button at the right; no rule, the page is one surface */
+.v4-ask .hd { display: flex; align-items: center; gap: var(--s-2); min-width: 0; padding: 0 var(--s-4) 0 var(--s-6); }
+.v4-ask .hd .btn { margin-left: auto; }
+.v4-ask .title { font: var(--t-ui); font-weight: var(--w-medium); letter-spacing: var(--tr-ui); color: var(--ink-1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.v4-ask .scroll { min-height: 0; overflow: auto; padding: var(--s-6) var(--s-6) var(--s-12); }
+
+/* the conversation: one 704 column; your question is a grey bubble at the right, the answer is plain --t-body */
+.v4-ask .prose { width: 704px; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; font: var(--t-body); letter-spacing: var(--tr-body); color: var(--ink-1); }
+.v4-ask .prose > * + * { margin-top: var(--s-4); }
+.v4-ask .prose > h3 + *, .v4-ask .prose > .worked + .steps { margin-top: var(--s-2); }
+.v4-ask .umsg { align-self: flex-end; max-width: 80%; padding: 10px var(--s-4); border-radius: var(--r-card); background: var(--fill); color: var(--ink-1); }
+.v4-ask .prose > .umsg + * { margin-top: var(--s-6); }
+.v4-ask .prose h3 { font: var(--t-body); font-weight: var(--w-medium); letter-spacing: var(--tr-body); color: var(--ink-1); }
+.v4-ask .prose > ul { padding-left: 24px; }
+.v4-ask .prose > ul li + li { margin-top: var(--s-2); }
+.v4-ask .prose > ul li::before { content: ''; float: left; width: 5px; height: 5px; margin: 10px 0 0 -16px; border-radius: var(--r-circle); background: var(--ink-2); }
+.v4-ask .meta { font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-3); }
+/* Claude's one grey line for the work: "Checked 45 payments… ›", opens the steps */
+.v4-ask .worked { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--s-1); font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-3); }
+.v4-ask .worked:hover:not(:disabled) { color: var(--ink-1); }
+.v4-ask .worked:disabled { cursor: default; color: var(--ink-3); }
+
+/* steps of the work, as rail-style rows */
+.v4-ask .steps { display: flex; flex-direction: column; font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); }
+.v4-ask .steps li { display: grid; grid-template-columns: var(--control-xs) minmax(0, 1fr) auto; column-gap: var(--s-2); padding: 6px 0; }
+.v4-ask .steps .n { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.v4-ask .steps .mt { color: var(--ink-3); white-space: nowrap; }
+.v4-ask .steps li.todo .tx { color: var(--ink-3); }
+.v4-ask .steps li.running .mt, .v4-ask .steps li.input .mt { color: var(--ink-1); }
+.v4-ask .steps li.failed .mt { color: var(--risk-ink); }
+
+/* objects a person accepts (plan, proposal): a .card; the email draft is the system .email */
+.v4-ask .obj { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-4); }
+.v4-ask .obj > p { font: var(--t-ui); letter-spacing: var(--tr-ui); }
+.v4-ask .obj h3 span { color: var(--ink-3); font-weight: var(--w-regular); }
+.v4-ask .obj .steps li { padding: var(--s-1) 0; }
+.v4-ask .obj .done { color: var(--ink-3); }
+.v4-ask .chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.v4-ask .chips .chip { cursor: default; }
+.v4-ask .acts { display: flex; gap: var(--s-2); }
+.v4-ask textarea.input { display: block; width: 100%; min-height: 192px; }
+.v4-ask .email-body p + p { margin-top: var(--s-4); }
+
+.v4-ask .skel { display: flex; flex-direction: column; gap: var(--s-3); }
+.v4-ask .skel span { height: 10px; border-radius: var(--r-tag); background: var(--fill); }
+.v4-ask .skel span:nth-child(2) { width: 92%; }
+.v4-ask .skel span:nth-child(3) { width: 60%; }
+.v4-ask .skel .btn { align-self: flex-start; }
+
+/* an answer's table: the system table, dense rows */
+.v4-ask .atbl th { padding-left: 0; }
+.v4-ask .atbl td { padding-left: 0; white-space: nowrap; }
+
+/* an answer's table: the system table, dense rows */
+.v4-ask .atbl th { padding-left: 0; }
+.v4-ask .atbl td { padding-left: 0; white-space: nowrap; }
+
+/* Claude's end of an answer: four grey icon buttons, then (ours) the sources count; the mark closes the reply */
+.v4-ask .actions { display: flex; align-items: center; gap: 2px; margin-inline: calc(-1 * var(--s-2)); color: var(--ink-3); }
+.v4-ask .prose > .actions { margin-top: var(--s-4); }
+.v4-ask .srcs { margin-left: var(--s-2); height: var(--control); display: inline-flex; align-items: center; gap: var(--s-1); padding: 0 var(--s-2);
+  border-radius: var(--r-control); font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-3); }
+.v4-ask .srcs:hover { background: var(--hover); color: var(--ink-1); }
+.v4-ask .srclist { display: flex; flex-direction: column; border-top: 1px solid var(--line-1); }
+.v4-ask .srclist a, .v4-ask .srclist li > span { display: flex; justify-content: space-between; gap: var(--s-4); padding: 10px 0; border-bottom: 1px solid var(--line-1);
+  font: var(--t-ui); letter-spacing: var(--tr-ui); }
+.v4-ask .srclist a:hover .lb { color: var(--ink-1); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
+.v4-ask .srclist .lb { color: var(--ink-2); }
+.v4-ask .srclist .mt { color: var(--ink-3); white-space: nowrap; }
+.v4-ask .endmark { align-self: flex-start; color: var(--ink-1); }
+.v4-ask .prose > .endmark { margin-top: var(--s-6); }
+
+/* follow-up questions: chips, as Claude's starters */
+.v4-ask .follow { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+/* needs input: tag, question, choices */
+.v4-ask .input-q { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); }
+.v4-ask .choices { align-self: stretch; display: flex; flex-direction: column; font: var(--t-ui); letter-spacing: var(--tr-ui); }
+.v4-ask .choices label { display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--line-1); cursor: pointer; }
+.v4-ask .choices label:first-child { border-top: 1px solid var(--line-1); }
+.v4-ask .choices input { position: absolute; opacity: 0; width: 0; height: 0; }
+.v4-ask .choices .dot { width: var(--icon); height: var(--icon); flex: none; margin-top: 2px; border-radius: var(--r-circle); border: 1px solid var(--ink-3); background: var(--canvas); }
+.v4-ask .choices label.on .dot { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 4px var(--canvas); }
+.v4-ask .choices input:focus-visible + .dot { box-shadow: var(--focus-ring); }
+.v4-ask .choices .tx { display: flex; flex-direction: column; }
+
+/* Claude's composer: a white box with a hairline ring, the question on top, the tools along the bottom */
+.v4-ask .dock { padding: 0 var(--s-6) var(--s-3); }
+.v4-ask .dock .cmp { width: 752px; max-width: 100%; margin: 0 auto; }
+.v4-ask .dock .fine { margin-top: var(--s-2); text-align: center; }
+.v4-ask .cmp { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-4) var(--s-3) var(--s-3) var(--s-4); background: var(--canvas);
+  border-radius: var(--r-sheet); box-shadow: var(--float); }
+.v4-ask .cmp:focus-within { box-shadow: var(--float), 0 0 0 1px var(--line-2); }
+.v4-ask .cmp-in { display: block; width: 100%; min-height: 48px; resize: none; outline: none; box-shadow: none; background: none; border: 0;
+  font: var(--t-body); letter-spacing: var(--tr-body); color: var(--ink-1); }
+.v4-ask .cmp-in::placeholder { color: var(--ink-4); }
+.v4-ask .cmp-tools { display: flex; align-items: center; gap: var(--s-2); margin-left: calc(-1 * var(--s-2)); }
+.v4-ask .cmp-src { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); }
+.v4-ask .cmp-src .i { color: var(--ink-3); }
+.v4-ask .send:disabled { opacity: .4; }
+
+/* on this page the composer owns the bottom: lift the shared toast above it */
+.app:has(.v4-ask) .toast { bottom: 150px; }

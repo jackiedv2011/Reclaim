@@ -1,0 +1,59 @@
+/* Case page hero: the vendor's payment timeline beside a mono fact tape. Color only in data. */
+html[data-surface='workspace'] .wk .cd-hero { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr); gap: var(--gap); margin-bottom: var(--gap); }
+@media (max-width: 1180px) { html[data-surface='workspace'] .wk .cd-hero { grid-template-columns: minmax(0, 1fr); } }
+
+html[data-surface='workspace'] .wk .cd-plot-card { padding: var(--pad) var(--pad) 8px; }
+html[data-surface='workspace'] .wk .cd-plot-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+html[data-surface='workspace'] .wk .cd-plot-head h2 { font: 500 15px/1.3 var(--f-text); }
+html[data-surface='workspace'] .wk .cd-plot-head p { margin-top: 4px; color: var(--text-muted); font-size: 13px; }
+html[data-surface='workspace'] .wk .cd-readout { display: flex; min-height: 56px; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
+html[data-surface='workspace'] .wk .cd-readout > span { color: var(--text-muted); font: 400 12px var(--f-mono); }
+html[data-surface='workspace'] .wk .cd-readout > strong { font: 500 20px/1.2 var(--f-text); font-variant-numeric: tabular-nums; }
+html[data-surface='workspace'] .wk .cd-readout > small { color: var(--text-dim); font-size: 12px; }
+html[data-surface='workspace'] .wk .cd-legend { display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; color: var(--text-dim); font-size: 12px; }
+html[data-surface='workspace'] .wk .cd-legend li { display: inline-flex; align-items: center; gap: 8px; }
+html[data-surface='workspace'] .wk .cd-legend i { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+html[data-surface='workspace'] .wk .cd-legend i[data-band] { width: 16px; height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--text-muted) 22%, transparent); }
+
+html[data-surface='workspace'] .wk .cd-plot { position: relative; height: 200px; margin-top: 16px; }
+html[data-surface='workspace'] .wk .cd-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+html[data-surface='workspace'] .wk .cd-band { fill: color-mix(in srgb, var(--text-muted) 14%, transparent); }
+html[data-surface='workspace'] .wk .cd-base { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+html[data-surface='workspace'] .wk .cd-stem { stroke: var(--line-strong); stroke-width: 2; vector-effect: non-scaling-stroke; }
+html[data-surface='workspace'] .wk .cd-stem[data-active] { stroke: var(--text-dim); }
+html[data-surface='workspace'] .wk .cd-arc { fill: none; stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+
+html[data-surface='workspace'] .wk .cd-dot { position: absolute; width: 10px; height: 10px; padding: 0; border: 0; border-radius: 50%; background: var(--text-muted); box-shadow: 0 0 0 3px var(--surface); transform: translate(-50%, -50%); cursor: default; transition: transform var(--t-med) var(--ease-out); }
+html[data-surface='workspace'] .wk .cd-dot[data-kind] { width: 14px; height: 14px; }
+html[data-surface='workspace'] .wk .cd-dot[data-active] { transform: translate(-50%, -50%) scale(1.35); }
+html[data-surface='workspace'] .wk .cd-dot:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+html[data-surface='workspace'] .wk .cd-rule { position: absolute; top: 0; bottom: 8%; width: 0; border-left: 1px dashed; pointer-events: none; }
+html[data-surface='workspace'] .wk .cd-rule > span { position: absolute; top: 0; left: 8px; color: var(--text-dim); font: 400 11px var(--f-mono); white-space: nowrap; }
+
+html[data-surface='workspace'] .wk .cd-axis { display: flex; justify-content: space-between; height: 24px; margin-top: 8px; color: var(--text-muted); font: 400 11px var(--f-mono); }
+
+/* Kind colors, matching the Overview. */
+html[data-surface='workspace'] .wk :is(.cd-dot, .cd-legend i)[data-kind='recoverable'] { background: var(--accent-ink); }
+html[data-surface='workspace'] .wk :is(.cd-dot, .cd-legend i)[data-kind='review'] { background: var(--kind-review-dot); }
+html[data-surface='workspace'] .wk :is(.cd-dot, .cd-legend i)[data-kind='security'] { background: var(--kind-security); }
+html[data-surface='workspace'] .wk :is(.cd-dot, .cd-legend i)[data-kind='opportunity'] { background: var(--kind-prevent-dot); }
+html[data-surface='workspace'] .wk :is(.cd-stem, .cd-arc)[data-kind='recoverable'] { stroke: var(--accent-ink); }
+html[data-surface='workspace'] .wk :is(.cd-stem, .cd-arc)[data-kind='review'] { stroke: var(--kind-review-dot); }
+html[data-surface='workspace'] .wk :is(.cd-stem, .cd-arc)[data-kind='security'] { stroke: var(--kind-security); }
+html[data-surface='workspace'] .wk :is(.cd-stem, .cd-arc)[data-kind='opportunity'] { stroke: var(--kind-prevent-dot); }
+html[data-surface='workspace'] .wk .cd-rule[data-kind='recoverable'] { border-color: var(--accent-ink); }
+html[data-surface='workspace'] .wk .cd-rule[data-kind='review'] { border-color: var(--kind-review-dot); }
+html[data-surface='workspace'] .wk .cd-rule[data-kind='security'] { border-color: var(--kind-security); }
+html[data-surface='workspace'] .wk .cd-rule[data-kind='opportunity'] { border-color: var(--kind-prevent-dot); }
+
+/* Fact tape: reuses the Overview tape's head and code badge, with key/value rows. */
+html[data-surface='workspace'] .wk .cd-tape dl { margin: 0; padding: 4px 0; }
+html[data-surface='workspace'] .wk .cd-tape dl > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: baseline; gap: 12px; min-height: 36px; padding: 8px var(--pad); font-size: 12px; }
+html[data-surface='workspace'] .wk .cd-tape dl > div + div { border-top: 1px dashed var(--line-soft); }
+html[data-surface='workspace'] .wk .cd-tape dt { color: var(--text-muted); }
+html[data-surface='workspace'] .wk .cd-tape dd { overflow-wrap: anywhere; color: var(--text); font-variant-numeric: tabular-nums; }
+html[data-surface='workspace'] .wk .cd-tape-row dd { display: flex; justify-content: space-between; gap: 12px; }
+
+@media (max-width: 640px) { html[data-surface='workspace'] .wk .cd-plot { height: 160px; } html[data-surface='workspace'] .wk .cd-readout { align-items: flex-start; text-align: left; } }
+@media (prefers-reduced-motion: reduce) { html[data-surface='workspace'] .wk .cd-dot { transition: none; } }

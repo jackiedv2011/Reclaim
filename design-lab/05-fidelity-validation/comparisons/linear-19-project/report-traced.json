@@ -1,0 +1,65 @@
+{
+  "reference": "04-coded-recreations/linear-19-project/ref.png",
+  "recreation": "04-coded-recreations/linear-19-project/render.png",
+  "size": [
+    1920,
+    1200
+  ],
+  "global": {
+    "ssim": 0.9097,
+    "mean_abs_diff": 6.45,
+    "pct_pixels_off": 5.59
+  },
+  "regions": {
+    "sidebar": {
+      "ssim": 0.9565,
+      "mean_abs_diff": 2.99,
+      "pct_pixels_off": 3.0
+    },
+    "header": {
+      "ssim": 0.9204,
+      "mean_abs_diff": 5.73,
+      "pct_pixels_off": 4.63
+    },
+    "tabs": {
+      "ssim": 0.8144,
+      "mean_abs_diff": 10.24,
+      "pct_pixels_off": 9.01
+    },
+    "title-block": {
+      "ssim": 0.8243,
+      "mean_abs_diff": 16.82,
+      "pct_pixels_off": 13.87
+    },
+    "properties": {
+      "ssim": 0.8687,
+      "mean_abs_diff": 10.59,
+      "pct_pixels_off": 9.37
+    },
+    "latest-update": {
+      "ssim": 0.9001,
+      "mean_abs_diff": 7.44,
+      "pct_pixels_off": 6.75
+    },
+    "update-diff": {
+      "ssim": 0.8231,
+      "mean_abs_diff": 12.92,
+      "pct_pixels_off": 12.1
+    },
+    "right-rail": {
+      "ssim": 0.8215,
+      "mean_abs_diff": 9.66,
+      "pct_pixels_off": 8.05
+    },
+    "progress-chart": {
+      "ssim": 0.8938,
+      "mean_abs_diff": 5.99,
+      "pct_pixels_off": 4.7
+    },
+    "activity": {
+      "ssim": 0.7334,
+      "mean_abs_diff": 15.31,
+      "pct_pixels_off": 13.84
+    }
+  }
+}

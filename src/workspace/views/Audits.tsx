@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Sparkles, Upload, Search, Banknote } from 'lucide-react'
+import { Plus, Upload, Search, Banknote } from 'lucide-react'
 import { useEntitlements } from '@/lib/auth/AuthContext'
 import { formatCurrency, plural } from '@/lib/format'
 import { overviewSummary } from '@/ledger/views'
@@ -10,6 +10,9 @@ import type { LedgerEnvironment } from '@/ledger/store'
 import { describeQuickBooksSync } from '@/ledger/quickbooksSync'
 import type { LedgerProjectSummary } from '@/ledger/projects'
 import { Facts } from './Reports'
+import { useHeadlineMoney } from '../preferences'
+import { AuditTape, CoverageMatrix, FlagBar } from './AuditVisuals'
+import './audits.css'
 
 interface AuditsProps {
   env: LedgerEnvironment
@@ -50,9 +53,33 @@ export function Audits({
     s.skippedCount,
     env.imports.flatMap((batch) => batch.detectedColumns ?? [])
   )
+  const money = useHeadlineMoney()
+  // shortcut: an audit's flaggedValue is one figure across currencies; split it when audits carry per-currency totals.
+  const flaggedOf = (p: LedgerProjectSummary) => (!sampleSession && p.id === activeProjectId ? l.flagged : p.flaggedValue)
+  const maxFlagged = Math.max(sampleSession ? l.flagged : 0, ...projects.map(flaggedOf), 0)
+  const latest = env.imports.at(-1)
 
   return (
     <>
+      {env.records.length > 0 ? (
+        <section className="wk-section au-bento" aria-label="The open audit at a glance">
+          <CoverageMatrix records={env.records} findings={env.result.findings} />
+          <AuditTape
+            rows={[
+              ['PAYMENTS', s.recordCount.toLocaleString('en-US')],
+              ['VENDORS', s.vendorCount.toLocaleString('en-US')],
+              ['SPAN', s.dateRangeLabel ?? '—'],
+              ['CHECKS', `${readiness.availableCheckCount}/${readiness.totalCheckCount}`],
+              ['FLAGGED', `${money(l.flagged)} · ${l.flaggedCount}`],
+              ['OPEN', String(l.openCount)],
+              ['SKIPPED', String(s.skippedCount)],
+              ['FILES', String(env.imports.length)],
+            ]}
+            foot={latest ? `${latest.sourceLabel} · ${when(latest.importedAt)}` : undefined}
+          />
+        </section>
+      ) : null}
+
       <section className="wk-section">
         <div className="wk-section-head">
           <h2 className="wk-display wk-h2">Your audits</h2>
@@ -65,7 +92,7 @@ export function Audits({
             <p>Start your first audit above. Every audit is kept here so you can come back to it.</p>
           </div>
         ) : (
-          <div className="wk-table-wrap">
+          <div className="wk-table-wrap au-list">
             <table className="wk-table">
               <thead>
                 <tr>
@@ -87,10 +114,11 @@ export function Audits({
                         </span>
                       </div>
                       <div className="wk-table-sub">Demo data — not saved to your account</div>
+                      <FlagBar value={l.flagged} max={maxFlagged} label={money(l.flagged)} />
                     </td>
                     <td className="wk-num">{s.recordCount}</td>
                     <td className="wk-num">{l.openCount}</td>
-                    <td className="wk-dim">Now</td>
+                    <td className="wk-dim au-mono">Now</td>
                     <td className="wk-right wk-table-money">{formatCurrency(l.potential)}</td>
                   </tr>
                 ) : null}
@@ -108,10 +136,11 @@ export function Audits({
                           ) : null}
                         </div>
                         <div className="wk-table-sub">{p.sourceLabel}</div>
+                        <FlagBar value={flaggedOf(p)} max={maxFlagged} label={money(flaggedOf(p))} />
                       </td>
                       <td className="wk-num">{p.recordCount}</td>
                       <td className="wk-num">{isActive ? l.openCount : p.openCaseCount}</td>
-                      <td className="wk-dim">{when(p.updatedAt)}</td>
+                      <td className="wk-dim au-mono">{when(p.updatedAt)}</td>
                       <td className="wk-right wk-table-money">{isActive ? formatCurrency(l.potential) : p.potentialRecoveryValue === undefined ? '—' : formatCurrency(p.potentialRecoveryValue)}</td>
                     </tr>
                   )
@@ -132,7 +161,7 @@ export function Audits({
             Each audit keeps its own findings, decisions and recoveries. Start a new audit for a new file (a new month, a new entity); add records to the open
             audit when you export more of the same books.
           </p>
-          <div className="wk-launch-steps" style={{ marginTop: 18 }} aria-label="How an audit works">
+          <div className="wk-launch-steps" style={{ marginTop: 16 }} aria-label="How an audit works">
             <div>
               <b>
                 <Upload aria-hidden="true" style={{ width: 14, height: 14, verticalAlign: '-2px', marginRight: 6 }} />
@@ -155,13 +184,12 @@ export function Audits({
               <span>Send the request from your own email, then record what came back.</span>
             </div>
           </div>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginTop: 18 }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 24 }}>
             <button type="button" className="wk-btn" data-variant="primary" data-size="sm" onClick={onStartAudit}>
               <Plus aria-hidden="true" />
               Start a new audit
             </button>
             <button type="button" className="wk-btn" data-variant="ghost" data-size="sm" onClick={onRunSample}>
-              <Sparkles aria-hidden="true" />
               Try the sample ledger
             </button>
             <span className="wk-dim" style={{ fontSize: 12.5, marginLeft: 'auto' }} data-testid="audit-usage">

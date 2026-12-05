@@ -187,7 +187,7 @@ export async function handleWebhook(deps: WorkstreamDeps, store: InboundStore, r
         const proposal = deps.approvals.propose(systemContext(route.user_id, 'inbound'), {
           projectId: route.project_id, findingId: route.finding_id, origin: 'inbound',
           payload: { kind: 'case_command', command: 'vendor_update', input },
-          reason: `A supplier reply (inbound message ${id}) reads as ${CATEGORY_LABEL[classification.category]}. Suggested by fixed rules; read the reply first.`,
+          reason: `Reclaim’s rules read the vendor’s reply as ${CATEGORY_LABEL[classification.category]}. Read the reply first.`,
           sourceRefs: [`inbound:${id}`], dedupeKey: `inbound:${id}:rules`,
         })
         store.setProposal(route.user_id, id, proposal.id, null)

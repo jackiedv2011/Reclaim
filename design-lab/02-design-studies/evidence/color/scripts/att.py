@@ -1,0 +1,23 @@
+import sys; sys.path.insert(0, sys.argv[1]); from pr import *
+use('01-reference-library/attio/01-companies-table.jpg')
+M('sidebar',30,1000,280,80); M('canvas',600,1000,800,100); M('nav active',200,474,120,22); M('header row',1290,195,120,30)
+M('no-contact column',1280,300,100,20)
+PR('sidebar edge y900',340,900,362,900); E('sidebar edge',340,900,360,900)
+PR('header divider x900',900,50,900,75); E('header div',900,52,900,72)
+PR('toolbar divider x900',900,115,900,135)
+PR('col grid x655-680 y600',655,600,680,600); E('col grid line',655,600,678,600)
+PR('row lines x1200 y240-330',1200,240,1200,330); E('row line',1200,265,1200,300)
+for lab,box in [('chip B2C',(675,249,50,24)),('chip ConsumerDiscr',(731,249,164,24)),('chip Ecommerce',(902,249,122,24)),('chip Finance',(760,340,50,24))]:
+    M(lab,*box); I(lab+' ink',*box)
+I('link lvmh',1047,250,41,20); P('grey dot',1504,258,5,5); M('Add billing btn',226,1150,104,29); P('sparkle',1004,209,8,8)
+I('company name',443,250,49,20); I('col header',708,204,92,18); I('no contact',1277,250,90,20); I('count footer',576,708,74,20); I('nav text',45,132,105,20); I('section label',48,366,62,17)
+M('tooltip',224,62,160,30)
+R('nav active TL',12,468,20); R('chip B2C TL',672,246,14); R('Add billing TL',222,1146,18); R('View settings TL',1540,72,24)
+save_crops('att01')
+use('01-reference-library/attio/04-column-header-menu.jpg')
+M('menu bg',700,300,250,30); PR('menu bottom x800',800,445,800,490); PR('menu left y350',640,350,675,350); E('menu edge L',650,350,672,350)
+R('menu BL',664,423,34,corner='bl')
+for lab,box in [('chip domain blue',(678,488,126,24)),('chip 51-250',(902,477,76,24)),('chip 100K+',(902,523,76,24)),('chip 5K-10K',(902,614,73,24)),('chip 1K-5K',(902,660,66,24)),('chip 11-50',(902,705,63,24))]:
+    M(lab,*box); I(lab+' ink',*box)
+for lab,x,y in [('dot weak',1142,489),('dot very weak',1142,717),('bolt very strong',1142,443)]: P(lab,x-2,y-2,5,5)
+save_crops('att04')

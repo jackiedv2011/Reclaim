@@ -1,0 +1,70 @@
+{
+  "reference": "04-coded-recreations/mercury-01-table/ref.png",
+  "recreation": "04-coded-recreations/mercury-01-table/render.png",
+  "size": [
+    1920,
+    1200
+  ],
+  "global": {
+    "ssim": 0.9042,
+    "mean_abs_diff": 5.06,
+    "pct_pixels_off": 4.27
+  },
+  "regions": {
+    "sidebar": {
+      "ssim": 0.9275,
+      "mean_abs_diff": 4.71,
+      "pct_pixels_off": 4.52
+    },
+    "top-band": {
+      "ssim": 0.9333,
+      "mean_abs_diff": 4.09,
+      "pct_pixels_off": 3.39
+    },
+    "page-title": {
+      "ssim": 0.7899,
+      "mean_abs_diff": 21.99,
+      "pct_pixels_off": 15.35
+    },
+    "toolbar": {
+      "ssim": 0.8343,
+      "mean_abs_diff": 6.49,
+      "pct_pixels_off": 5.05
+    },
+    "summary-strip": {
+      "ssim": 0.9232,
+      "mean_abs_diff": 5.25,
+      "pct_pixels_off": 4.61
+    },
+    "table-header": {
+      "ssim": 0.9269,
+      "mean_abs_diff": 3.35,
+      "pct_pixels_off": 3.37
+    },
+    "first-rows": {
+      "ssim": 0.8988,
+      "mean_abs_diff": 5.07,
+      "pct_pixels_off": 4.31
+    },
+    "logo-and-name-column": {
+      "ssim": 0.8676,
+      "mean_abs_diff": 8.12,
+      "pct_pixels_off": 7.03
+    },
+    "amount-column": {
+      "ssim": 0.841,
+      "mean_abs_diff": 9.37,
+      "pct_pixels_off": 6.82
+    },
+    "ai-category-chip": {
+      "ssim": 0.8362,
+      "mean_abs_diff": 6.87,
+      "pct_pixels_off": 4.98
+    },
+    "failed-badges": {
+      "ssim": 0.7929,
+      "mean_abs_diff": 7.51,
+      "pct_pixels_off": 9.54
+    }
+  }
+}

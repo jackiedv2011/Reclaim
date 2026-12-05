@@ -10,7 +10,7 @@ import {
   FileBarChart,
   FolderSearch,
   Globe,
-  Gem,
+  CreditCard,
   LayoutGrid,
   LogOut,
   Menu,
@@ -110,7 +110,7 @@ function Shell({ mode, onModeChange, auditCount, findingCount, recoveryCount, wo
     { mode: 'audits', label: 'Audits', icon: FolderSearch, count: auditCount },
   ]
   const secondary: NavEntry[] = [
-    { mode: 'plans', label: 'Plans', icon: Gem },
+    { mode: 'plans', label: 'Plans', icon: CreditCard },
     { mode: 'settings', label: 'Settings', icon: SettingsIcon },
   ]
   const query = findQuery.trim().toLowerCase()

@@ -1,0 +1,54 @@
+== 01-reference-library/stripe/09-payments-list-status-filters.jpg
+  mode  sidebar                #ffffff (L=100.0%, hue 0, sat 0%, R-B +0.0 neutral)  share 100%
+  mode  canvas                 #ffffff (L=100.0%, hue 0, sat 0%, R-B +0.0 neutral)  share 100%
+  mode  search fill            #f7f7fb (L=97.6%, hue 240, sat 33%, R-B -4.0 cool)  share 100%
+  mode  dev bar                #f7f7fb (L=97.6%, hue 240, sat 33%, R-B -4.0 cool)  share 100%
+  prof  sidebar edge y900      ffffff ffffff fdfdfd ffffff ffffff fdfffe feffff fdfffe f5f7f6 f2f2f2 fefefe ffffff fefefe ffffff ffffff fefefe ffffff ffffff ffffff ffffff ffffff
+  edge  sidebar edge           #fefefe -> #f2f2f2 -> #ffffff  line contrast 1.113
+  prof  dev bar top x600       ffffff ffffff ffffff ffffff ffffff ffffff fffffd fffffd ffffff ffffff fcfdff feffff fafeff d9dde0 edf2f6 f3f8fc f5f9fc f3f7fa f6f7fb f6f7fb f5f6f8
+  edge  dev bar top            #ffffff -> #d9dde0 -> #f6f7fa  line contrast 1.366
+  prof  rows x1200 y290-400    ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff fefffd feffff feffff f7f8fc feffff feffff feffff fefffd ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff fffffd feffff feffff feffff f3f4f9 ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+  edge  row line               #ffffff -> #f1f2f6 -> #ffffff  line contrast 1.119
+  ink   nav active purple      #422faf (L=43.6%, hue 248, sat 57%, R-B -109.0 cool)  on #ffffff contrast 9.30
+  ink   nav text               #161b24 (L=11.5%, hue 218, sat 23%, R-B -13.7 cool)  on #ffffff contrast 17.20
+  ink   section label          #484d55 (L=30.8%, hue 215, sat 9%, R-B -13.8 cool)  on #ffffff contrast 8.51
+  ink   title                  #222229 (L=14.6%, hue 241, sat 10%, R-B -7.2 cool)  on #ffffff contrast 15.87
+  ink   amount bold            #141c26 (L=11.3%, hue 213, sat 32%, R-B -18.4 cool)  on #ffffff contrast 17.24
+  ink   description            #1a2029 (L=13.1%, hue 216, sat 23%, R-B -15.4 cool)  on #ffffff contrast 16.42
+  ink   col header             #303744 (L=22.8%, hue 219, sat 17%, R-B -19.2 cool)  on #ffffff contrast 11.95
+  ink   pager text             #4c5158 (L=32.1%, hue 213, sat 7%, R-B -11.9 cool)  on #ffffff contrast 7.99
+  mode  pill Succeeded         #ebffe1 (L=94.1%, hue 100, sat 100%, R-B +10.0 warm)  share 3%
+  ink   pill Succeeded ink     #3a6229 (L=27.2%, hue 102, sat 41%, R-B +16.7 warm)  on #ebffe1 contrast 6.77
+  mode  pill Failed            #fff5f7 (L=98.0%, hue 348, sat 100%, R-B +8.0 warm)  share 6%
+  ink   pill Failed ink        #8c374c (L=38.2%, hue 344, sat 44%, R-B +63.5 warm)  on #fff5f7 contrast 7.12
+  mode  pill Incomplete        #f7f7fb (L=97.6%, hue 240, sat 33%, R-B -4.0 cool)  share 5%
+  ink   pill Incomplete ink    #60666f (L=40.6%, hue 217, sat 7%, R-B -15.0 cool)  on #f7f7fb contrast 5.43
+  mode  pill Cancelled         #f7f7fb (L=97.6%, hue 240, sat 33%, R-B -4.0 cool)  share 6%
+  ink   pill Cancelled ink     #5d646d (L=39.7%, hue 216, sat 8%, R-B -15.9 cool)  on #f7f7fb contrast 5.63
+  edge  filter pill border     #f8f8f9 -> #515a63 -> #b4bbc0  line contrast 6.613
+  patch purple plus            #9686f3 (L=73.8%, hue 248, sat 82%, R-B -93.1 cool)  noise 56.9
+  radius search TL             1.0 img px = 0.8 CSS px
+  radius filter pill TL        11.5 img px = 8.6 CSS px
+  radius All seg TL            15.25 img px = 11.4 CSS px
+  radius status pill TL        5.0 img px = 3.8 CSS px
+== 01-reference-library/stripe/19-invoice-detail-more-actions-menu.jpg
+  mode  menu bg                #ffffff (L=100.0%, hue 0, sat 0%, R-B +0.0 neutral)  share 55%
+  prof  menu left y600         fefefe fefefe fefefe fefefe fefefe fefefe fefefe fefefe fefefe fdfdfd fdfdfd fdfdfd fdfdfd fdfdfd fdfdfd fcfcfc fdfdfd fcfcfc fcfcfc fbfbfb fbfbfb fafafa fafafa fafafa f9f9f9 f8f8f8 f7f7f7 f6f6f6 f5f5f5 f4f4f4 f3f3f3 f2f2f2 f2f1ef f0efed f0f0f0 eeeeee eaebed ecedef e7ebee dbdfe2 e4e8eb fcffff fdfeff fcfdff ffffff fefefe
+  prof  menu bottom x1750      ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff f9fafe f1f4fb 5b626c 010914 131d29 212934 848b95 d8dbe4 e8e7ed e4e2e5 e9e7e8 e9e7e8 e6e4e5 f1f1f1 ebedec ededed eeeeee efefef f1f1f1 f2f2f2 f3f3f3 f4f4f4 f4f4f4 f5f5f5 f6f6f6 f7f7f7 f8f8f8 f7f7f7 f7f7f7 f8f8f8 f9f9f9 feffff f6f8f7 f6f8f7 fbfdfc fafcfb f7f9f8 fafcfb feffff feffff f7f8fa
+  edge  menu edge              #fafafa -> #dbdfe2 -> #fefeff  line contrast 1.288
+  radius menu BL               1.0 img px = 0.8 CSS px
+  mode  Open badge             #ddffff (L=93.3%, hue 180, sat 100%, R-B -34.0 cool)  share 3%
+  ink   Open badge ink         #2f5993 (L=38.0%, hue 214, sat 52%, R-B -100.5 cool)  on #ddffff contrast 6.66
+  ink   menu group label       #0a131c (L=7.6%, hue 212, sat 47%, R-B -18.3 cool)  on #ffffff contrast 18.75
+  ink   link purple            #4d3ea9 (L=45.2%, hue 248, sat 46%, R-B -91.2 cool)  on #ffffff contrast 8.14
+== 01-reference-library/stripe/33-invoice-review-send-modal-preview.jpg
+  patch scrim                  #cfd9e5 (L=85.5%, hue 212, sat 30%, R-B -22.0 cool)  noise 0.0
+  patch scrim top bar          #cfd9e5 (L=85.5%, hue 212, sat 30%, R-B -22.0 cool)  noise 0.0
+  mode  modal bg               #ffffff (L=100.0%, hue 0, sat 0%, R-B +0.0 neutral)  share 90%
+  mode  preview pane           #f3f7f9 (L=96.5%, hue 199, sat 33%, R-B -6.0 cool)  share 30%
+  prof  modal bottom x900      ffffff fffffd fffffd fffffd fffffd feffff fdfeff fcffff cbced5 b5b9c2 b5bbc7 b7bfcc b7bfcc b8c0cd bac2cf bbc3d0 bcc4d1 bdc5d2 bec6d3 bfc7d4 c1c9d6 c2cad7 c3cbd8 c4ccd9 c5cdda c6cedb c6cedb c6cedb c6cedb c7d1dd c8d2de c8d2de c9d3df cad4e0 cad4e0 cbd5e1 cbd5e1 cad4e0 cbd5e1 cbd5e1 cbd5e1 cbd5e1 ccd6e2 ccd6e2 ccd6e2 cdd7e3 cdd7e3 cdd7e3 cdd7e3 cdd7e3 cdd7e3 cdd7e3 cdd7e3 ccd6e2 ccd6e2 cdd7e3 cdd7e3 cdd7e3 cdd7e3 ced8e4 ced8e4
+  prof  modal left y900        cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 cfd9e5 ced8e4 ced8e4 ced8e4 cdd7e3 cdd7e3 cdd7e3 cdd7e3 cdd7e3 cdd7e3 ccd6e2 cdd7e3 cdd7e3 cdd7e3 cdd7e3 cdd7e3 ccd6e2 cbd5e1 cbd5e1 cad4e0 c9d3df c8d2de c8d2de c8d2de c8d2de c7d1dd c6d0dc c3cfdb c3cfdb c3ccdb c1cad9 c1c8da c1c8d8 bfc5d3 bcc3cd d9dce1 fbffff fdfffe
+  radius modal TL              21.5 img px = 16.1 CSS px
+  mode  primary btn            #5539ff (L=61.2%, hue 248, sat 100%, R-B -170.0 cool)  share 15%
+  patch checkbox               #9a93f5 (L=76.9%, hue 244, sat 84%, R-B -91.5 cool)  noise 43.9
+  ink   modal title            #161f2b (L=12.8%, hue 215, sat 33%, R-B -21.4 cool)  on #ffffff contrast 16.64

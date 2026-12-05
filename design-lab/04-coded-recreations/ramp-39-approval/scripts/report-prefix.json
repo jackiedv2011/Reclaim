@@ -1,0 +1,60 @@
+{
+  "reference": "04-coded-recreations/ramp-39-approval/ref.png",
+  "recreation": "04-coded-recreations/ramp-39-approval/render.png",
+  "size": [
+    1478,
+    1650
+  ],
+  "global": {
+    "ssim": 0.8783,
+    "mean_abs_diff": 10.18,
+    "pct_pixels_off": 6.95
+  },
+  "regions": {
+    "header": {
+      "ssim": 0.8864,
+      "mean_abs_diff": 9.99,
+      "pct_pixels_off": 6.28
+    },
+    "tabs": {
+      "ssim": 0.9297,
+      "mean_abs_diff": 4.98,
+      "pct_pixels_off": 4.66
+    },
+    "recommendation-box": {
+      "ssim": 0.7163,
+      "mean_abs_diff": 22.99,
+      "pct_pixels_off": 15.29
+    },
+    "recommendation-sentence": {
+      "ssim": 0.5998,
+      "mean_abs_diff": 30.05,
+      "pct_pixels_off": 19.08
+    },
+    "findings-list": {
+      "ssim": 0.6759,
+      "mean_abs_diff": 29.33,
+      "pct_pixels_off": 19.53
+    },
+    "details": {
+      "ssim": 0.9177,
+      "mean_abs_diff": 7.19,
+      "pct_pixels_off": 5.22
+    },
+    "sticky-footer": {
+      "ssim": 0.8866,
+      "mean_abs_diff": 6.98,
+      "pct_pixels_off": 5.81
+    },
+    "reject-button": {
+      "ssim": 0.6748,
+      "mean_abs_diff": 24.68,
+      "pct_pixels_off": 17.25
+    },
+    "approve-button": {
+      "ssim": 0.8008,
+      "mean_abs_diff": 15.73,
+      "pct_pixels_off": 12.23
+    }
+  }
+}

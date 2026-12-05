@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Attio 27 recreation</title>
+<!-- Internal design exercise only. Positions: reference img px × 0.75 (scale 1.333). Text boxes use line-height 1.2109 so top = baseline − 0.96875·size. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..700&display=block">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body { width: 1512.00px; height: 949px; position: relative; overflow: hidden; font-family: 'Inter', sans-serif; font-size: 13.86px; color: #1a1b1e; font-feature-settings: 'cv11'; }
+  .a { position: absolute; }
+  .t { position: absolute; white-space: nowrap; line-height: 1.2109; margin-top: 1.1px; }
+  .m { font-weight: 400; } .sb { font-weight: 500; }
+  .s { font-size: 11.86px; }
+  .g { color: #5d5f64; } .g2 { color: #7d7f84; }
+  svg.i { position: absolute; width: 12.60px; height: 12.60px; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+
+  /* shell */
+  .sidebar { left: 0; top: 0; width: 274.05px; height: 949px; background: #fbfbfb; border-right: 0.79px solid #ededed; }
+  .canvas { left: 274.05px; top: 96.86px; width: 878.06px; height: 852.34px; background-color: #fbfbfb;
+    background-image: radial-gradient(circle, #dcdcdc 0.89px, transparent 1.10px); background-size: 10.00px 10.00px; background-position: -2.67px -1.69px; }
+  .hdr-rule { left: 274.05px; top: 48.04px; width: 1237.95px; height: 0.79px; background: #ededed; }
+  .tabs-rule { left: 274.05px; top: 96.86px; width: 878.06px; height: 0.79px; background: #efefef; }
+  .panel { left: 1152.11px; top: 0; width: 359.89px; height: 949px; background: #fff; border-left: 0.79px solid #eeeeee; }
+
+  .box { position: absolute; background: #fff; border: 0.79px solid #e6e6e6; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 12 12"><path d="M1.5 5.2 6 1.5l4.5 3.7v4.8a.8.8 0 0 1-.8.8H2.3a.8.8 0 0 1-.8-.8z"/><path d="M4.5 8.2h3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 12 12"><rect x="1.2" y="1.2" width="9.6" height="9.6" rx="2"/><path d="m3.8 6 1.6 1.6 2.8-3.2"/></symbol>
+    <symbol id="i-note" viewBox="0 0 12 12"><path d="M2.2 1.2h4.6l3 3v6.6H2.2z"/><path d="M6.8 1.2v3h3"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 12 12"><rect x="1" y="2.2" width="10" height="7.6" rx="1.4"/><path d="m1.4 3 4.6 3.4L10.6 3"/></symbol>
+    <symbol id="i-call" viewBox="0 0 12 12"><rect x="1" y="2.6" width="7" height="6.8" rx="1.4"/><path d="m8 5 3-1.6v5.2L8 7"/></symbol>
+    <symbol id="i-rep" viewBox="0 0 12 12"><rect x="1.2" y="1.2" width="9.6" height="9.6" rx="2"/><path d="M4 8V5.5M6 8V3.8M8 8V6.2"/></symbol>
+    <symbol id="i-seq" viewBox="0 0 12 12"><path d="M1.3 1.6 10.8 6l-9.5 4.4L3 6z"/><path d="M3 6h4"/></symbol>
+    <symbol id="i-wf" viewBox="0 0 12 12"><rect x="1" y="1" width="4" height="4" rx="1"/><circle cx="9" cy="9" r="2"/><path d="M3 5v2.2A1.8 1.8 0 0 0 4.8 9H7"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 12 12"><path d="M6 1.3c2.8 0 4.7 1.9 4.7 4.4S8.8 10.1 6 10.1c-.7 0-1.3-.1-1.9-.3L1.6 10.8l.8-2.2A4.2 4.2 0 0 1 1.3 5.7C1.3 3.2 3.2 1.3 6 1.3z"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 12 12"><path d="m3.5 4.8 2.5 2.5 2.5-2.5"/></symbol>
+    <symbol id="i-chevr" viewBox="0 0 12 12"><path d="m4.8 3.5 2.5 2.5-2.5 2.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 12 12"><circle cx="5.2" cy="5.2" r="3.9"/><path d="m8.1 8.1 2.6 2.6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 12 12"><path d="m6 1.2 1.5 3.1 3.4.4-2.5 2.3.7 3.4L6 8.7l-3.1 1.7.7-3.4L1.1 4.7l3.4-.4z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.9"/><path d="M6 5.4v3M6 3.6v.1"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 12 12"><path d="M6 1.5v9M1.5 6h9"/></symbol>
+    <symbol id="i-hist" viewBox="0 0 12 12"><path d="M1.6 6A4.4 4.4 0 1 0 3 2.8"/><path d="M1.4 1.6v2.2h2.2M6 3.6V6l1.6 1.2"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 12 12"><circle cx="6" cy="2" r=".5"/><circle cx="6" cy="6" r=".5"/><circle cx="6" cy="10" r=".5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 12 12"><path d="m2 2 8 8M10 2l-8 8"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 12 12"><rect x="3.6" y="3.6" width="7.2" height="7.2" rx="1.5"/><path d="M8.4 3.6V2.4a1.2 1.2 0 0 0-1.2-1.2H2.4a1.2 1.2 0 0 0-1.2 1.2v4.8a1.2 1.2 0 0 0 1.2 1.2h1.2"/></symbol>
+    <symbol id="i-up" viewBox="0 0 12 12"><path d="M3.4 5.2v5.6H1.4V5.2zM3.4 5.2 5.6 1.2c1 0 1.6.7 1.4 1.7L6.7 4.4h3a1 1 0 0 1 1 1.2l-.9 4.2a1.2 1.2 0 0 1-1.2 1H3.4"/></symbol>
+    <symbol id="i-down" viewBox="0 0 12 12"><g transform="rotate(180 6 6)"><path d="M3.4 5.2v5.6H1.4V5.2zM3.4 5.2 5.6 1.2c1 0 1.6.7 1.4 1.7L6.7 4.4h3a1 1 0 0 1 1 1.2l-.9 4.2a1.2 1.2 0 0 1-1.2 1H3.4"/></g></symbol>
+    <symbol id="i-retry" viewBox="0 0 12 12"><path d="M1.5 4.5h8l-2-2M10.5 7.5h-8l2 2"/></symbol>
+    <symbol id="i-ret" viewBox="0 0 12 12"><path d="M2.5 1.5v4.2a1.6 1.6 0 0 0 1.6 1.6h6.4M8.2 5l2.3 2.3-2.3 2.3"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 12 12"><rect x="4.2" y="1" width="3.6" height="6.2" rx="1.8"/><path d="M2.4 5.6a3.6 3.6 0 0 0 7.2 0M6 9.2v1.8"/></symbol>
+    <symbol id="i-arrup" viewBox="0 0 12 12"><path d="M6 10V2M2.8 5.2 6 2l3.2 3.2"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 12 12"><path d="M3.6 6.4V3a.9.9 0 0 1 1.8 0v2.6V1.9a.9.9 0 0 1 1.8 0v3.7V2.6a.9.9 0 0 1 1.8 0v4.6c0 2.2-1.5 3.8-3.6 3.8-1.4 0-2.2-.6-3-1.8L1.3 6.6a.9.9 0 0 1 1.4-1.1z"/></symbol>
+    <symbol id="i-ptr" viewBox="0 0 12 12"><path d="m2 2 7.6 3-3.2 1.2-1.2 3.4z"/></symbol>
+    <symbol id="i-addb" viewBox="0 0 12 12"><path d="M10.6 5.2V3a1.6 1.6 0 0 0-1.6-1.6H3A1.6 1.6 0 0 0 1.4 3v4A1.6 1.6 0 0 0 3 8.6h3.4M9.2 7.4v3.6M7.4 9.2H11"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 12 12"><rect x="1" y="1.6" width="10" height="8.8" rx="1.6"/><path d="M4.4 1.6v8.8M2.4 4h.8M2.4 5.6h.8"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 12 12"><path d="M1.2 6.6 2.6 2.2h6.8l1.4 4.4v2.4a1 1 0 0 1-1 1H2.2a1 1 0 0 1-1-1z"/><path d="M1.2 6.6h2.8l.8 1.4h2.4l.8-1.4h2.8"/></symbol>
+    <symbol id="i-user" viewBox="0 0 12 12"><circle cx="5" cy="3.8" r="2.4"/><path d="M1 10.6c.4-2 2-3.2 4-3.2 1 0 1.8.3 2.4.8M9.4 7.4v3.4M7.7 9.1h3.4"/></symbol>
+    <symbol id="i-upc" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5"/><path d="M6 8.6V3.6M4 5.6l2-2 2 2"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 12 12"><circle cx="6" cy="6" r="1.7"/><path d="M6 1.2v1.3M6 9.5v1.3M1.2 6h1.3M9.5 6h1.3M2.6 2.6l.9.9M8.5 8.5l.9.9M2.6 9.4l.9-.9M8.5 3.5l.9-.9"/></symbol>
+    <symbol id="i-runs" viewBox="0 0 12 12"><path d="M6 1v2.6M6 8.4V11"/><rect x="1.4" y="3.6" width="9.2" height="4.8" rx="2.4"/></symbol>
+    <symbol id="i-help" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5"/><path d="M4.6 4.6a1.4 1.4 0 1 1 1.9 1.3c-.3.2-.5.4-.5.8v.4M6 8.6v.1"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 12 12"><rect x="1.4" y="2" width="9.2" height="8.6" rx="1.6"/><path d="M1.4 4.6h9.2M4 1v2M8 1v2M4.6 7.4l1.2 1 2-2"/></symbol>
+    <symbol id="i-task" viewBox="0 0 12 12"><rect x="1.4" y="1.4" width="9.2" height="9.2" rx="1.8"/><path d="m4 6.2 1.4 1.4L8.2 4.6"/></symbol>
+    <symbol id="i-rec" viewBox="0 0 12 12"><rect x="1.4" y="1.4" width="9.2" height="9.2" rx="1.8"/><circle cx="4.6" cy="4.6" r="1.2"/><path d="M3.4 8.2h3M8.4 6.4l.6 1.4 1.4.6-1.4.6"/></symbol>
+    <symbol id="i-trig" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.8"/><circle cx="6" cy="6" r="2.2"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 12 12"><rect x="1.2" y="1.8" width="9.6" height="8.4" rx="1.8"/><path d="M8 6H4.4M5.8 4.4 4.2 6l1.6 1.6"/></symbol>
+    <symbol id="i-slash" viewBox="0 0 12 12"><rect x="1.4" y="1.4" width="9.2" height="9.2" rx="2"/><path d="M7 3.6 5 8.4"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============ SIDEBAR ============ -->
+<div class="a sidebar"></div>
+<div class="a" style="left:11.02px;top:11.81px;width:23.62px;height:23.62px;border-radius:6.30px;background:#2b2b2b"></div><!-- neutral mark for the workspace logo -->
+<div class="t sb" style="left:46.62px;top:13.09px;font-size:15.75px">ASMobbin</div>
+<svg class="i" style="left:130.72px;top:16.38px;width:10.50px;height:10.50px;stroke-width:1.3"><use href="#i-chev"/></svg>
+<svg class="i" style="left:241.76px;top:16.38px;width:15.75px;height:15.75px;color:#3a3b3e"><use href="#i-panel"/></svg>
+<div class="box" style="left:11.02px;top:58.27px;width:215.77px;height:29.92px;border-radius:8.40px;border-color:#e3e3e3;box-shadow:0 1.05px 1.57px rgba(0,0,0,.04)"></div>
+<svg class="i" style="left:19.69px;top:66.94px;width:11.55px;height:11.55px;stroke-width:1.2"><use href="#i-search"/></svg>
+<div class="t m" style="left:40.32px;top:62.96px">Search</div>
+<div class="a" style="left:195.30px;top:65.10px;width:22.05px;height:16.80px;border-radius:4.20px;border:0.79px solid #e6e6e6;font-size:10.50px;line-height:15.75px;text-align:center;color:#7d7f84">&#8984;K</div>
+<div class="box" style="left:233.89px;top:58.27px;width:28.35px;height:29.92px;border-radius:8.40px;border-color:#e3e3e3"></div>
+<svg class="i" style="left:241.76px;top:66.94px;width:12.60px;height:12.60px"><use href="#i-inbox"/></svg>
+
+<div class="a" style="left:7.87px;top:301.61px;width:258.30px;height:27.56px;border-radius:7.35px;background:#f1f1f1"></div>
+<svg class="i" style="left:18.11px;top:106.36px"><use href="#i-home"/></svg><div class="t m" style="left:37.90px;top:103.12px">Home</div>
+<svg class="i" style="left:18.11px;top:134.71px"><use href="#i-check"/></svg><div class="t m" style="left:37.90px;top:131.47px">Tasks</div>
+<svg class="i" style="left:18.11px;top:163.80px"><use href="#i-note"/></svg><div class="t m" style="left:37.90px;top:160.61px">Notes</div>
+<svg class="i" style="left:18.11px;top:192.99px"><use href="#i-mail"/></svg><div class="t m" style="left:37.90px;top:189.75px">Emails</div>
+<svg class="i" style="left:18.11px;top:222.07px"><use href="#i-call"/></svg><div class="t m" style="left:37.90px;top:218.88px">Calls</div>
+<svg class="i" style="left:18.11px;top:251.26px"><use href="#i-rep"/></svg><div class="t m" style="left:37.90px;top:248.02px">Reports</div>
+<svg class="i" style="left:18.11px;top:280.35px"><use href="#i-seq"/></svg><div class="t m" style="left:37.90px;top:277.16px">Sequences</div>
+<svg class="i" style="left:18.11px;top:308.70px"><use href="#i-wf"/></svg><div class="t m" style="left:37.90px;top:305.51px">Workflows</div>
+
+<svg class="i g" style="left:19.69px;top:348.07px;width:9.45px;height:9.45px"><use href="#i-chev"/></svg><div class="t m s g" style="left:37.90px;top:346.81px">Records</div>
+<div class="a" style="left:15.75px;top:380.41px;width:12.60px;height:12.60px;border-radius:3.15px;background:#2d6ff0"></div><div class="t m" style="left:37.90px;top:377.17px">Companies</div>
+<div class="a" style="left:15.75px;top:410.34px;width:12.60px;height:12.60px;border-radius:3.15px;background:#2d6ff0"></div><div class="t m" style="left:37.90px;top:407.09px">People</div>
+<div class="a" style="left:15.75px;top:440.26px;width:12.60px;height:12.60px;border-radius:3.15px;background:#ef6c24"></div><div class="t m" style="left:37.90px;top:437.02px">Deals</div>
+<div class="a" style="left:15.75px;top:470.19px;width:12.60px;height:12.60px;border-radius:3.15px;background:#21a8e0"></div><div class="t m" style="left:37.90px;top:466.94px">Users</div>
+<div class="a" style="left:15.75px;top:500.11px;width:12.60px;height:12.60px;border-radius:3.15px;background:#8b5cf0"></div><div class="t m" style="left:37.90px;top:496.87px">Workspaces</div>
+
+<svg class="i g" style="left:19.69px;top:541.80px;width:9.45px;height:9.45px"><use href="#i-chev"/></svg><div class="t m s g" style="left:37.90px;top:540.54px">Lists</div>
+<div class="a" style="left:9.45px;top:566.21px;width:256.72px;height:27.56px;border-radius:7.35px;background:#f6f6f6;border:0.79px dashed #dedede"></div>
+<svg class="i g2" style="left:102.37px;top:573.82px;width:9.45px;height:9.45px;stroke-width:1.2"><use href="#i-plus"/></svg><div class="t m g2" style="left:121.43px;top:569.32px">New list</div>
+
+<svg class="i g" style="left:19.69px;top:613.51px;width:9.45px;height:9.45px"><use href="#i-chev"/></svg><div class="t m s g" style="left:37.90px;top:612.20px">Chats</div>
+<svg class="i" style="left:17.32px;top:645.01px"><use href="#i-chat"/></svg><div class="t m" style="left:37.90px;top:641.77px">Schedule follow-up email for M…</div>
+<svg class="i" style="left:17.32px;top:674.10px"><use href="#i-chat"/></svg><div class="t m" style="left:37.90px;top:670.91px">How to record calls</div>
+<svg class="i" style="left:17.32px;top:703.29px"><use href="#i-chat"/></svg><div class="t m" style="left:37.90px;top:700.04px">Meeting prep for Weekly Retro</div>
+<svg class="i" style="left:17.32px;top:731.64px"><use href="#i-chat"/></svg><div class="t m" style="left:37.90px;top:728.39px">Draft Q4 plan follow-up email</div>
+
+<div class="box" style="left:61.42px;top:825.30px;width:153.56px;height:33.86px;border-radius:16.90px;border-color:#e6e6e6;box-shadow:0 1.05px 2.10px rgba(0,0,0,.04)"></div>
+<div class="t m" style="left:75.76px;top:831.56px">Getting started</div>
+<div class="t m s g2" style="left:179.97px;top:833.49px">3/6</div>
+<div class="a" style="left:0;top:864.67px;width:274.05px;height:0.79px;background:#ededed"></div>
+<svg class="i" style="left:18.90px;top:879.06px"><use href="#i-user"/></svg><div class="t m" style="left:37.90px;top:876.44px">Invite team members</div>
+<div class="a" style="left:0;top:907.20px;width:274.05px;height:0.79px;background:#ededed"></div>
+<div class="box" style="left:11.02px;top:917.70px;width:23.62px;height:23.62px;border-radius:6.30px;border-color:#e3e3e3"></div>
+<svg class="i" style="left:17.32px;top:923.16px;width:11.55px;height:11.55px"><use href="#i-upc"/></svg>
+<div class="t m" style="left:42.68px;top:919.76px">13 days left on trial!</div>
+<div class="box" style="left:199.24px;top:918.22px;width:64.57px;height:21.26px;border-radius:6.30px;border-color:#e3e3e3"></div>
+<div class="t m s" style="left:205.38px;top:921.69px">Keep Pro</div>
+
+<!-- ============ MAIN ============ -->
+<div class="a canvas"></div>
+<div class="a" style="left:274.84px;top:0;width:877.27px;height:96.86px;background:#fff"></div>
+<div class="hdr-rule a"></div>
+<div class="tabs-rule a"></div>
+<svg class="i g" style="left:292.16px;top:21.63px"><use href="#i-wf"/></svg>
+<div class="t m g" style="left:312.79px;top:14.92px">Workflows</div>
+<div class="t g2" style="left:385.66px;top:14.92px">/</div>
+<div class="t m" style="left:397.84px;top:14.92px">Schedule follow-up email to client next Monday</div>
+<svg class="i g" style="left:724.08px;top:21.21px;width:12.60px;height:12.60px"><use href="#i-star"/></svg>
+<div class="a" style="left:990.67px;top:18.48px;width:19.69px;height:19.69px;border-radius:50%;background:#2b2b2b"></div>
+<div class="t m g" style="left:1024.69px;top:14.92px">Share</div>
+<div class="a" style="left:1077.82px;top:17.85px;width:0.79px;height:18.90px;background:#e6e6e6"></div>
+<svg class="i g" style="left:1091.47px;top:21.63px"><use href="#i-help"/></svg>
+<svg class="i g" style="left:1119.82px;top:21.63px;stroke-width:1.6"><use href="#i-dots"/></svg>
+
+<div class="box" style="left:288.22px;top:60.64px;width:75.60px;height:27.56px;border-radius:7.35px;background:#fbfbfb;border-color:#ececec"></div>
+<svg class="i" style="left:296.10px;top:68.14px"><use href="#i-wf"/></svg><div class="t m" style="left:317.52px;top:63.75px">Editor</div>
+<div class="a" style="left:286.65px;top:96.07px;width:76.39px;height:1.57px;background:#1a1b1e"></div>
+<svg class="i g" style="left:377.21px;top:68.14px"><use href="#i-runs"/></svg><div class="t m g" style="left:397.84px;top:63.75px">Runs</div>
+<svg class="i g" style="left:451.24px;top:68.14px"><use href="#i-gear"/></svg><div class="t m g" style="left:472.66px;top:63.75px">Settings</div>
+<div class="t m s g2" style="left:1034.25px;top:65.68px">Draft</div>
+<div class="box" style="left:1069.42px;top:60.64px;width:72.45px;height:27.56px;border-radius:8.40px;border-color:#e6e6e6"></div>
+<div class="a" style="left:1077.30px;top:68.14px;width:22.05px;height:12.60px;border-radius:6.30px;background:#ececec"></div>
+<div class="a" style="left:1078.87px;top:69.72px;width:9.45px;height:9.45px;border-radius:50%;background:#fff"></div>
+<div class="t m g" style="left:1107.38px;top:63.75px">Live</div>
+
+<!-- banner + produced object card -->
+<div class="a" style="left:288.22px;top:110.25px;width:599.29px;height:46.46px;border-radius:8.40px;background:#e5eeff;border:0.79px solid #d6e2fb"></div>
+<svg class="i" style="left:303.19px;top:127.15px;color:#2f55a4"><use href="#i-info"/></svg>
+<div class="t" style="left:326.23px;top:123.95px;color:#2f55a4">This workflow has unpublished changes</div>
+<div class="a" style="left:755.21px;top:118.91px;width:122.85px;height:27.56px;border-radius:6.30px;background:#276def"></div>
+<div class="t" style="left:763.5px;top:123.95px;color:#fff">Publish changes</div>
+<div class="box" style="left:898.54px;top:110.25px;width:242.55px;height:45.67px;border-radius:10.50px;border-color:#e6e6e6;box-shadow:0 1.05px 2.10px rgba(0,0,0,.04)"></div>
+<div class="a" style="left:909.56px;top:119.28px;width:27.56px;height:27.56px;border-radius:6.30px;background:#feebeb;border:0.79px solid #f8d6d6"></div>
+<svg class="i" style="left:916.96px;top:126.63px;color:#d6454c"><use href="#i-wf"/></svg>
+<div class="t sb" style="left:944.37px;top:121.2px;font-size:15.75px">Schedule follow-u…</div>
+<svg class="i g" style="left:1111.16px;top:127.15px"><use href="#i-exit"/></svg>
+
+<!-- workflow nodes -->
+<div class="a" style="left:332.32px;top:470.92px;width:71.66px;height:23.10px;border-radius:6.30px 6.30px 0 0;background:#e9f0fe;border:0.79px solid #cfdefb;border-bottom:0"></div>
+<svg class="i" style="left:340.20px;top:476.17px;width:11.02px;height:11.02px;color:#385ca0"><use href="#i-trig"/></svg>
+<div class="t m s" style="left:355.32px;top:473.2px;color:#385ca0">Trigger</div>
+<div class="box" style="left:332.32px;top:492.97px;width:200.81px;height:70.87px;border-radius:12.60px;border-color:#e3e3e3;box-shadow:0 1.05px 2.10px rgba(0,0,0,.05)"></div>
+<div class="box" style="left:602.44px;top:492.97px;width:200.81px;height:70.87px;border-radius:12.60px;border-color:#e3e3e3;box-shadow:0 1.05px 2.10px rgba(0,0,0,.05)"></div>
+<div class="box" style="left:872.55px;top:492.97px;width:200.81px;height:70.87px;border-radius:12.60px;border-color:#e3e3e3;box-shadow:0 1.05px 2.10px rgba(0,0,0,.05)"></div>
+<div class="a" style="left:344.14px;top:504.00px;width:22.05px;height:22.05px;border-radius:5.25px;background:#e3edff;border:0.79px solid #c9dafb"></div>
+<svg class="i" style="left:348.81px;top:508.72px;color:#2d62d0"><use href="#i-rec"/></svg>
+<div class="t sb" style="left:373.43px;top:506.62px">Record action</div>
+<div class="t s g" style="left:345.19px;top:537.39px">Manually trigger follow-up fr…</div>
+<div class="a" style="left:613.46px;top:504.00px;width:22.05px;height:22.05px;border-radius:5.25px;background:#fff2c7;border:0.79px solid #f6dc8a"></div>
+<svg class="i" style="left:618.19px;top:508.72px;color:#c07c00"><use href="#i-cal"/></svg>
+<div class="t sb" style="left:643.54px;top:506.62px">Delay until</div>
+<div class="t s g" style="left:614.51px;top:537.39px">Wait until Monday Sep 7 at 9…</div>
+<div class="a" style="left:884.36px;top:504.00px;width:22.05px;height:22.05px;border-radius:5.25px;background:#ddf6ff;border:0.79px solid #a9e2f5"></div>
+<svg class="i" style="left:889.09px;top:508.72px;color:#108ab3"><use href="#i-task"/></svg>
+<div class="t sb" style="left:912.87px;top:506.62px">Create task</div>
+<div class="t s g" style="left:884.62px;top:537.39px">Create follow-up email remin…</div>
+<!-- connectors -->
+<div class="a" style="left:538.65px;top:528.04px;width:57.75px;height:0.79px;background:#cfcfcf"></div>
+<div class="a" style="left:809.02px;top:528.04px;width:57.75px;height:0.79px;background:#cfcfcf"></div>
+<svg class="i" style="left:590.10px;top:524.26px;width:8.40px;height:8.40px;color:#bdbdbd"><use href="#i-chevr"/></svg>
+<svg class="i" style="left:860.47px;top:524.26px;width:8.40px;height:8.40px;color:#bdbdbd"><use href="#i-chevr"/></svg>
+<div class="a" style="left:528.15px;top:523.42px;width:9.97px;height:9.97px;border-radius:50%;background:#fff;border:1.57px solid #2d6ff0;box-shadow:inset 0 0 0 1.47px #fff, inset 0 0 0 5.25px #2d6ff0"></div>
+<div class="a" style="left:798.26px;top:523.42px;width:9.97px;height:9.97px;border-radius:50%;background:#fff;border:1.57px solid #2d6ff0;box-shadow:inset 0 0 0 1.47px #fff, inset 0 0 0 5.25px #2d6ff0"></div>
+<div class="a" style="left:1067.58px;top:523.42px;width:9.97px;height:9.97px;border-radius:50%;background:#fff;border:1.15px solid #2d6ff0"></div>
+
+<!-- toolbar -->
+<div class="box" style="left:529.20px;top:893.02px;width:357.52px;height:45.67px;border-radius:12.60px;border-color:#e6e6e6;box-shadow:0 2.10px 6.30px rgba(0,0,0,.06)"></div>
+<div class="box" style="left:537.07px;top:900.90px;width:94.50px;height:29.92px;border-radius:8.40px;border-color:#e6e6e6"></div>
+<svg class="i" style="left:544.53px;top:909.61px;width:12.07px;height:12.07px;stroke-width:1.2"><use href="#i-search"/></svg>
+<div class="t m" style="left:564.06px;top:905.1px">100%</div>
+<svg class="i" style="left:611.62px;top:910.35px;width:10.50px;height:10.50px;stroke-width:1.2"><use href="#i-chev"/></svg>
+<div class="box" style="left:639.45px;top:900.90px;width:29.92px;height:29.92px;border-radius:8.40px;border-color:#e6e6e6"></div>
+<svg class="i" style="left:647.95px;top:909.40px"><use href="#i-hand"/></svg>
+<div class="a" style="left:675.67px;top:900.90px;width:28.35px;height:29.92px;border-radius:7.35px;background:#236eee"></div>
+<svg class="i" style="left:684.07px;top:909.40px;color:#fff"><use href="#i-ptr"/></svg>
+<div class="a" style="left:712.32px;top:905.10px;width:0.79px;height:21.00px;background:#e6e6e6"></div>
+<div class="box" style="left:720.56px;top:900.90px;width:122.06px;height:29.92px;border-radius:8.40px;border-color:#e6e6e6"></div>
+<svg class="i" style="left:728.44px;top:909.40px"><use href="#i-addb"/></svg>
+<div class="t m" style="left:748.28px;top:905.1px">Add block</div>
+<div class="a" style="left:821.10px;top:907.99px;width:14.17px;height:15.75px;border-radius:3.67px;border:0.79px solid #e3e3e3;font-size:9.97px;line-height:14.17px;text-align:center;color:#7d7f84">B</div>
+<div class="box" style="left:851.29px;top:900.90px;width:28.35px;height:29.92px;border-radius:8.40px;border-color:#e6e6e6"></div>
+<svg class="i" style="left:859.16px;top:909.40px"><use href="#i-slash"/></svg>
+
+<!-- ============ ASK PANEL ============ -->
+<div class="a panel"></div>
+<div class="a" style="left:1252.12px;top:42.00px;width:244.12px;height:36.75px;border-radius:10.50px;background:#f5f5f5"></div>
+<div class="a" style="left:1152.90px;top:0;width:359.10px;height:48.04px;background:#fff"></div>
+<div class="a" style="left:1152.90px;top:48.04px;width:359.10px;height:0.79px;background:#ededed"></div>
+<div class="t m" style="left:1170.38px;top:15.71px">Schedule follow-up email…</div>
+<svg class="i g" style="left:1362.37px;top:18.48px"><use href="#i-star"/></svg>
+<svg class="i g" style="left:1395.45px;top:18.48px"><use href="#i-plus"/></svg>
+<svg class="i g" style="left:1423.01px;top:18.48px"><use href="#i-hist"/></svg>
+<svg class="i g" style="left:1451.62px;top:18.48px;stroke-width:1.6"><use href="#i-dots"/></svg>
+<svg class="i g" style="left:1482.07px;top:19.00px;width:11.02px;height:11.02px"><use href="#i-x"/></svg>
+<div class="t" style="left:1260.94px;top:52.72px">9am</div>
+
+<div class="t g" style="left:1168.91px;top:118.87px">16 tools used</div>
+<svg class="i g" style="left:1259.47px;top:123.48px;width:9.45px;height:9.45px;stroke-width:1.2"><use href="#i-chevr"/></svg>
+<div class="t" style="left:1171.17px;top:151.16px">Your workflow is ready! Here's what was built:</div>
+<div class="box" style="left:1169.43px;top:186.64px;width:329.17px;height:59.85px;border-radius:10.50px;border-color:#e6e6e6"></div>
+<div class="a" style="left:1180.46px;top:203.96px;width:23.62px;height:23.62px;border-radius:6.30px;background:#ffeaec;border:0.79px solid #f8d6d6"></div>
+<svg class="i" style="left:1185.97px;top:209.47px;color:#d6454c"><use href="#i-wf"/></svg>
+<div class="t m" style="left:1211.33px;top:199.18px">Schedule follow-up email to client …</div>
+<div class="t s g2" style="left:1458.76px;top:201.13px">Draft</div>
+<div class="t s g2" style="left:1211.43px;top:218.45px">Manually triggered from a People record. Wait…</div>
+<div class="t" style="left:1171.17px;top:255.11px">Here's the structure:</div>
+
+<div class="t" style="left:1177.47px;top:288.97px">1.</div>
+<div class="t" style="left:1194.79px;top:288.97px"><b class="sb">Record action trigger</b> — manually trigger it</div>
+<div class="t" style="left:1194.79px;top:308.66px">from any People (client) record</div>
+<div class="t" style="left:1177.47px;top:333.07px">2.</div>
+<div class="t" style="left:1194.79px;top:333.07px"><b class="sb">Delay until</b> — pauses the run until <b class="sb">Monday</b></div>
+<div class="t sb" style="left:1194.79px;top:352.76px">Sep 7 at 9:00 AM Jakarta time</div>
+<div class="t" style="left:1177.47px;top:377.17px">3.</div>
+<div class="t" style="left:1194.79px;top:377.17px"><b class="sb">Create task</b> — creates a <i>"Send follow-up</i></div>
+<div class="t" style="left:1194.79px;top:396.86px"><i>email to client"</i> task assigned to you, linked</div>
+<div class="t" style="left:1194.79px;top:416.54px">to the triggered client record</div>
+
+<div class="a" style="left:1171.38px;top:445.72px;width:1.57px;height:121.27px;background:#e3e3e3"></div>
+<div class="t" style="left:1179.83px;top:446.47px"><b class="sb">Note:</b> There's no native "send email" step in</div>
+<div class="t" style="left:1179.83px;top:466.94px">Attio workflows, so the task acts as your</div>
+<div class="t" style="left:1179.83px;top:486.63px">prompt to send the email manually at the right</div>
+<div class="t" style="left:1179.83px;top:507.11px">time. If you'd like to send emails automatically,</div>
+<div class="t" style="left:1179.83px;top:526.79px">you can set up a <b class="sb">Sequence</b> in Attio and swap</div>
+<div class="t" style="left:1179.83px;top:546.48px">the last step for an "Enroll in sequence" block.</div>
+<div class="t" style="left:1171.17px;top:576.41px">When you're ready to use it, just hit <b class="sb">Publish</b> in</div>
+<div class="t" style="left:1171.17px;top:596.88px">the workflow editor and then trigger it from a</div>
+<div class="t" style="left:1171.17px;top:616.57px">client's record page.</div>
+
+<svg class="i g" style="left:1176.52px;top:648.90px"><use href="#i-copy"/></svg>
+<svg class="i g" style="left:1204.87px;top:648.90px"><use href="#i-up"/></svg>
+<svg class="i g" style="left:1232.43px;top:648.90px"><use href="#i-down"/></svg>
+<svg class="i g" style="left:1260.00px;top:648.90px"><use href="#i-retry"/></svg>
+
+<svg class="i g2" style="left:1180.72px;top:704.13px;width:10.50px;height:10.50px"><use href="#i-ret"/></svg><div class="t g" style="left:1201.09px;top:701.62px">Publish this workflow</div>
+<svg class="i g2" style="left:1180.72px;top:736.47px;width:10.50px;height:10.50px"><use href="#i-ret"/></svg><div class="t g" style="left:1201.09px;top:733.91px">Draft the follow-up email text</div>
+<svg class="i g2" style="left:1180.72px;top:767.97px;width:10.50px;height:10.50px"><use href="#i-ret"/></svg><div class="t g" style="left:1201.09px;top:765.41px">Suggest who should be assigned to the</div>
+<div class="t g" style="left:1201.09px;top:785.88px">task</div>
+
+<div class="box" style="left:1164.71px;top:824.51px;width:337.84px;height:114.97px;border-radius:14.70px;border-color:#e3e3e3;box-shadow:0 1.05px 3.15px rgba(0,0,0,.05)"></div>
+<div class="t g2" style="left:1175.10px;top:833.13px">Ask anything...</div>
+<div class="a" style="left:1171.80px;top:902.47px;width:160.65px;height:28.35px;border-radius:8.40px;background:#f6f8f7;border:0.79px solid #ebebeb"></div>
+<svg class="i g" style="left:1179.67px;top:910.35px;width:11.55px;height:11.55px"><use href="#i-wf"/></svg>
+<div class="t m s g" style="left:1198.73px;top:909.46px">Schedule follow-up em…</div>
+<div class="t m g" style="left:1364.89px;top:908.25px">Auto</div>
+<svg class="i g" style="left:1412.77px;top:910.35px;width:11.81px;height:11.81px"><use href="#i-slash"/></svg>
+<svg class="i g" style="left:1442.17px;top:910.35px;width:11.02px;height:11.02px"><use href="#i-mic"/></svg>
+<div class="a" style="left:1466.32px;top:903.26px;width:26.77px;height:26.77px;border-radius:8.40px;background:#abc7f9"></div>
+<svg class="i" style="left:1473.67px;top:910.66px;width:12.07px;height:12.07px;color:#fff;stroke-width:1.3"><use href="#i-arrup"/></svg>
+</body>
+</html>

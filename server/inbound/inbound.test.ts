@@ -10,7 +10,7 @@ import { authorizedProject } from '../testProject.ts'
 import { createMockProvider } from '../aiGateway/providers.ts'
 import type { WorkstreamSettings } from '../workstream.ts'
 import { signWebhook, MAX_WEBHOOK_BYTES } from './webhook.ts'
-import { CLASSIFY_TASK, type ClassifyPacket } from './aiTask.ts'
+import { CLASSIFY_TASK, namesInReply, type ClassifyPacket } from './aiTask.ts'
 
 // Synthetic everything: an invented secret, a .test reply domain, no network, no real mailbox.
 const SECRET = `whsec_test_${randomBytes(16).toString('hex')}`
@@ -417,6 +417,12 @@ describe('AI classification (opt-in)', () => {
     expect(JSON.stringify(packet)).not.toMatch(/Sierra Coffee Supply|Marco|marco@|sierra\.test|INV-/)
     expect(packet.reply.length).toBeLessThanOrEqual(4000)
     expect(packet).toMatchObject({ requestedAmount: 6800, requestedMethod: 'refund' })
+  })
+
+  it('finds the greeted and signing names, and nothing generic', () => {
+    expect(namesInReply('Hi Test,\n\nWe will refund it.\n\nBest,\nMaria\nSierra Coffee Supply')).toEqual(['Test', 'Maria'])
+    expect(namesInReply('Dear Jo Ann:\nOk.\nKind regards,\nPeter van Dijk')).toEqual(['Jo Ann', 'Peter van Dijk'])
+    expect(namesInReply('Hi there,\nThanks for flagging this. We will refund $6,800.00.')).toEqual([])
   })
 
   it('discards forged offsets, unsupported amounts, bad status pairs and stray dates', async () => {

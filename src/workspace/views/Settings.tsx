@@ -8,6 +8,7 @@ import { PlanBilling } from '@/components/plan/PlanBilling'
 import { QuickBooksSettings } from '@/components/audit/QuickBooksSource'
 import { AccountData } from './AccountData'
 import { GmailSettings } from '@/components/gmail/Gmail'
+import { AiSettings } from '@/components/ai/AiSettings'
 import { ladder } from '../selectors'
 import type { ResolvedTheme, ThemeChoice } from '@/workspace/theme'
 
@@ -87,6 +88,8 @@ export function SettingsView({ env, onClear, onEditOnboarding, theme, resolvedTh
           </div>
         </section>
       ) : null}
+
+      {user && !user.isGuest ? <AiSettings /> : null}
 
       <section className="wk-section">
         <h2 className="wk-display wk-h2">Appearance</h2>

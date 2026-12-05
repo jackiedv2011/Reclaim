@@ -1,0 +1,49 @@
+/* Loaded globally (main.tsx). Holds the docked Ask panel (Attio 27's layout drawn with .panel, .card, .btn, .chip,
+   .src and .tag) and the spacing of EvidenceChip's .src after the sentence's last word. Layout only. */
+.nowrap > .src { margin-left: var(--s-1); }
+
+/* ---------- Docked Ask panel ---------- */
+.v4-askp { width: var(--panel-w); } /* placement is the system .panel's; shell.css keeps its column, so the page reflows */
+.v4-askp .ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* the thread is anchored to the composer, like the reference (scrolled to its end) */
+.v4-askp .athread { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; padding: 0 var(--s-4); }
+.v4-askp .flow { margin-top: auto; display: flex; flex-direction: column; padding-top: var(--s-4); font: var(--t-body); letter-spacing: var(--tr-body); color: var(--ink-2); }
+.v4-askp .turn { display: flex; flex-direction: column; }
+.v4-askp .turn + .turn { margin-top: var(--s-4); }
+.v4-askp .bubble { align-self: flex-end; max-width: 250px; padding: var(--s-2) var(--s-3); background: var(--fill); border-radius: var(--r-card); color: var(--ink-1); }
+.v4-askp .tools { align-self: flex-start; display: flex; align-items: center; gap: var(--s-1); margin-top: var(--s-8);
+  font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-3); }
+.v4-askp .tools:hover { color: var(--ink-1); }
+.v4-askp .turn > p { margin-top: var(--s-3); }
+.v4-askp .turn > p.after { color: var(--ink-3); }
+
+/* the proposal as Attio's object card; its action is the view's primary (secondary when the page has one) */
+.v4-askp .card { display: flex; align-items: center; gap: var(--s-2); margin: var(--s-4) 0 var(--s-2); padding: var(--s-3); }
+.v4-askp .tile { width: var(--control-xs); height: var(--control-xs); flex: none; display: grid; place-items: center;
+  border-radius: var(--r-control); background: var(--accent-tint); color: var(--accent-ink); }
+.v4-askp .card .txt { flex: 1; min-width: 0; }
+.v4-askp .card .line { display: flex; align-items: center; gap: var(--s-2); font: var(--t-ui); font-weight: var(--w-medium); letter-spacing: var(--tr-ui); color: var(--ink-1); }
+.v4-askp .card .line .ell { flex: 1; }
+.v4-askp .card .sub { font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
+.v4-askp .apply { align-self: flex-start; }
+
+.v4-askp .anote { padding-left: var(--s-2); border-left: 2px solid var(--line-2); font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-3); }
+.v4-askp .anote b { font-weight: var(--w-medium); color: var(--ink-2); }
+.v4-askp .acts { display: flex; margin: var(--s-2) 0 0 calc(-1 * var(--s-2)); }
+.v4-askp .ups { display: flex; flex-direction: column; margin: var(--s-6) 0 var(--s-3); font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-3); }
+.v4-askp .ups button { display: flex; gap: var(--s-3); padding: var(--s-1) var(--s-2); border-radius: var(--r-control); }
+.v4-askp .ups button:hover { background: var(--hover); color: var(--ink-1); }
+.v4-askp .ups .i { margin-top: var(--s-1); }
+
+/* the composer: a .panel-style surface (canvas, --r-card) with a --line-2 edge */
+.v4-askp .composer { height: 116px; flex: none; margin: var(--s-2) var(--s-3) var(--s-3); display: flex; flex-direction: column; padding: var(--s-2);
+  background: var(--canvas); border: 1px solid var(--line-2); border-radius: var(--r-card); }
+.v4-askp .composer:focus-within { border-color: var(--accent); }
+.v4-askp .composer input { height: var(--control); padding: 0 var(--s-1); outline: none; box-shadow: none; font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-1); }
+.v4-askp .composer input::placeholder { color: var(--ink-4); }
+.v4-askp .composer .cbar { margin-top: auto; display: flex; align-items: center; gap: var(--s-1); min-width: 0; }
+.v4-askp .composer .chip { min-width: 0; max-width: 160px; cursor: default; }
+.v4-askp .composer button.chip { cursor: pointer; }
+.v4-askp .send { margin-left: auto; }
+

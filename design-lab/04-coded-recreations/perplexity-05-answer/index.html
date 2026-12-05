@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recreation: Perplexity 05 answer with inline citations</title>
+<!-- Internal design exercise (Phase 4). Never publish. Viewport 1512x949 CSS, rendered at 1.2698x (1920/1512). -->
+<style>
+@font-face { font-family: 'GeistSub'; src: url(fonts/geist-latin.woff2) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'PlexMonoSub'; src: url(fonts/plexmono-400-latin.woff2) format('woff2'); font-weight: 400; }
+
+/* ===== System (evidence for every token in notes.md) ===== */
+:root {
+  /* type: size / line-height; weights are Geist values that match FK Grotesk Neue's darkness */
+  --font: 'GeistSub', sans-serif;
+  --mono: 'PlexMonoSub', monospace;
+  --text-body: 16px;   --lh-body: 26px;
+  --text-heading: 16px; --lh-heading: 20px;
+  --text-ui: 14px;     --lh-ui: 20px;
+  --text-meta: 12px;
+  --text-cite: 10px;   --lh-cite: 20px;
+  --w-regular: 380;
+  --w-medium: 470;
+  --track-body: -0.003em;     /* substitution compensation: Geist is ~1% wider than FK Grotesk Neue */
+  --track-heading: -0.029em;  /* substitution compensation: Geist Medium is ~7% wider than FK Medium */
+
+  /* surfaces, rules, inks */
+  --canvas: #f9f9f7;
+  --sidebar: #f1f1ed;
+  --raised: #fdfbf9;
+  --fill: #ebe9e3;      /* selected nav item AND citation pill */
+  --fill-2: #f3f1ed;    /* model chip */
+  --fill-3: #e4e2dd;    /* New button disc */
+  --rule: #e9e9e7;      /* header rule, rail cards */
+  --rule-2: #e1dfdb;    /* sidebar edge and footer rule, controls, composer */
+  --ink: #13120f;
+  --ink-2: #605f5b;
+  --ink-3: #85837f;
+  --ink-cite: #3b3833;
+  --inverse: #29251f;
+  --send: #908f8b;
+  --badge-fill: #fbf2e3; --badge-rule: #ede3cf; --badge-ink: #5a4a22;
+
+  /* spacing steps */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px;
+
+  /* radii */
+  --r-cite: 4px; --r-control: 8px; --r-card: 10px; --r-composer: 14px; --r-full: 999px;
+
+  /* elevation */
+  --shadow-composer: 0 2px 10px rgb(0 0 0 / 8%);  /* M: canvas darkens ~12 img (9 CSS) below, ~7 above, ~9 at the sides */
+
+  /* sizes */
+  --sidebar-w: 200px;
+  --header-h: 56px;       /* 55 + 1 px rule */
+  --nav-h: 40px;
+  --nav-gap: 1px;
+  --control-h: 32px;
+  --icon-btn: 28px;
+  --hbtn-w: 36px;
+  --card-h: 46px;
+  --rail-w: 334px;
+  --answer-w: 710px;
+  --composer-w: 720px;
+  --list-indent: 38px;
+  --cite-max: 159px;
+  --icon-sm: 12px; --icon-lg: 20px;  /* action row outdents by (button - icon) / 2 so the first and last icon edges align with the text edge */
+  --rail-chevron-gap: 9px;  /* M: value ink to chevron ink 11.8 CSS; off the 4/8/12/16 scale */
+  --workspace-pad-l: 16px;
+  --workspace-pad-r: 44px;
+  --rail-top: 32px;
+  --scroll-offset: 5px;   /* capture's scroll position, not a design value */
+}
+
+/* ===== Layout ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--canvas); }
+body { display: grid; grid-template-columns: var(--sidebar-w) 1fr; font-family: var(--font); font-weight: var(--w-regular); color: var(--ink); -webkit-font-smoothing: antialiased; }
+svg { display: block; flex: none; }
+button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+
+/* Sidebar */
+.sidebar { display: flex; flex-direction: column; background: var(--sidebar); border-right: 1px solid var(--rule-2); }
+.side-top { height: var(--header-h); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 14px 0 18px; }
+.icon-btn { width: var(--icon-btn); height: var(--icon-btn); }
+.nav, .side-foot { display: flex; flex-direction: column; gap: var(--nav-gap); padding: 0 var(--s-2); }
+.nav-item { display: flex; align-items: center; gap: var(--s-3); height: var(--nav-h); padding-left: var(--s-3); border-radius: var(--r-card);
+  font-size: var(--text-ui); line-height: var(--lh-ui); color: var(--ink-2); }
+.nav-item.is-new { gap: var(--s-2); padding-left: var(--s-2); }
+.nav-item.is-on { background: var(--fill); color: var(--ink); }
+.side-foot { margin-top: auto; border-top: 1px solid var(--rule-2); padding-block: var(--s-2); }
+.user { gap: 6px; padding: 0 var(--s-2) 0 6px; }
+.avatar { display: grid; width: 28px; height: 28px; }
+.avatar > * { grid-area: 1 / 1; }
+.avatar-img { border-radius: var(--r-full); background: #cfccc6; border: 2px solid var(--inverse); }
+.pro { align-self: end; justify-self: center; margin-bottom: -6px; height: 13px; padding: 0 3px; border-radius: var(--r-full); background: var(--inverse);
+  color: #fff; font-size: 9px; font-weight: 600; line-height: 13px; }
+.bell { margin-left: auto; }
+
+/* Main column */
+.main { display: grid; grid-template-rows: var(--header-h) 1fr; min-width: 0; min-height: 0; }
+.header { display: flex; align-items: center; padding: 0 var(--s-3) 0 14px; border-bottom: 1px solid var(--rule); }
+.title { margin-left: 10px; font-size: var(--text-ui); line-height: var(--lh-ui); font-weight: var(--w-medium); }
+.badge { display: inline-flex; align-items: center; gap: 5px; height: 24px; margin-left: var(--s-2); padding: 0 var(--s-3) 0 9px; border-radius: var(--r-full);
+  background: var(--badge-fill); border: 1px solid var(--badge-rule); color: var(--badge-ink); font-size: var(--text-meta); font-weight: 500; }
+.badge-mark { width: 12px; height: 12px; border-radius: 2px; background: #b9a57a; }
+.header-actions { margin-left: auto; display: flex; gap: var(--s-2); }
+.hbtn { width: var(--hbtn-w); height: var(--control-h); border: 1px solid var(--rule-2); border-radius: var(--r-control); }
+.share { gap: var(--s-1); height: var(--control-h); padding: 0 var(--s-3); border-radius: var(--r-control); background: var(--inverse); color: #fff;
+  font-size: var(--text-ui); font-weight: var(--w-medium); }
+
+.workspace { display: flex; min-height: 0; padding: 0 var(--workspace-pad-r) 0 var(--workspace-pad-l); }
+.thread { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.thread-scroll { flex: 1; min-height: 0; overflow: hidden; padding-top: var(--scroll-offset); }
+.rail { width: var(--rail-w); flex: none; display: flex; flex-direction: column; gap: var(--s-4); padding-top: var(--rail-top); }
+
+/* Answer prose: 8 inside a topic, 16 between topics */
+.prose { width: var(--answer-w); margin: 0 auto; font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: var(--track-body); white-space: nowrap; }
+.prose > * + * { margin-top: var(--s-4); }
+.prose > h3 + *, .prose > p + ul, .prose li + li { margin-top: var(--s-2); }
+.prose h3 { font-size: var(--text-heading); line-height: var(--lh-heading); font-weight: var(--w-medium); letter-spacing: var(--track-heading); }
+.prose ul { list-style: none; padding-left: var(--list-indent); }
+.prose li::before { content: ''; float: left; width: 5px; height: 5px; margin: 12px 0 0 -20px; border-radius: var(--r-full); background: #8f8d89; }
+.cite { display: inline-flex; vertical-align: 2px; height: 20px; padding: 0 5px; margin-left: var(--s-1); border-radius: var(--r-cite); background: var(--fill); color: var(--ink-cite);
+  font: 400 var(--text-cite)/var(--lh-cite) var(--mono); letter-spacing: 0; }
+.cite.is-cut { max-width: var(--cite-max); }
+.cite.is-cut span { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 80%, rgba(0, 0, 0, .25)); }
+
+.actions { display: flex; align-items: center; height: var(--control-h); margin-inline: calc((var(--icon-lg) - var(--control-h)) / 2) calc((var(--icon-sm) - var(--control-h)) / 2); color: var(--ink-2); }
+.act { width: var(--control-h); height: var(--control-h); }
+.act-group { margin-left: auto; display: flex; align-items: center; gap: var(--s-1); }
+.sources { gap: 6px; height: var(--control-h); padding: 0 6px; margin-right: var(--s-2); font-size: var(--text-ui); }
+
+/* Rail */
+.card { display: flex; align-items: center; height: var(--card-h); padding: 0 var(--s-3); border: 1px solid var(--rule); border-radius: var(--r-card);
+  font-size: var(--text-ui); line-height: var(--lh-ui); color: var(--ink-2); }
+.card-value { margin-left: auto; margin-right: var(--rail-chevron-gap); }
+
+/* Composer (docked at the bottom of the thread) */
+.dock { flex: none; padding-bottom: var(--s-4); }
+.composer { width: var(--composer-w); margin: 0 auto; padding: var(--s-3); background: var(--raised); border: 1px solid var(--rule-2); border-radius: var(--r-composer); box-shadow: var(--shadow-composer); }
+.input { height: 36px; padding: var(--s-1) var(--s-2) var(--s-2); font-size: var(--text-body); line-height: 24px; letter-spacing: var(--track-body); color: var(--ink-3); }
+.tools { display: flex; align-items: center; gap: var(--s-2); height: var(--control-h); font-size: var(--text-ui); }
+.tool { width: var(--control-h); height: var(--control-h); }
+.chip { gap: 6px; height: var(--control-h); padding: 0 10px; border-radius: var(--r-full); }
+.chip.mode { border: 1px solid var(--rule-2); }
+.chip.model { background: var(--fill-2); padding-right: var(--s-3); color: var(--ink-3); }
+.tools-end { margin-left: auto; display: flex; gap: var(--s-2); }
+.send { width: var(--control-h); height: var(--control-h); border-radius: var(--r-full); background: var(--send); }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="side-top">
+    <!-- neutral grey mark in place of the product logo -->
+    <svg width="20" height="20" viewBox="0 0 20 21" fill="none" stroke="#6f6d68" stroke-width="1.6"><path d="M10 1v19M2 5l16 11M18 5L2 16M2 5v11M18 5v11"/></svg>
+    <button class="icon-btn" aria-label="Collapse sidebar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#5f5d59" stroke-width="1.15"><rect x="1.5" y="2" width="13" height="12" rx="2"/><path d="M6 2v12"/></svg></button>
+  </div>
+  <nav class="nav">
+    <a class="nav-item is-new"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#e4e2dd"/><path d="M12 6.5v11M6.5 12h11" stroke="#5f5d59" stroke-width="1.3"/></svg>New</a>
+    <a class="nav-item is-on"><svg width="16" height="16" viewBox="0 0 17 16" fill="none" stroke="#1b1916" stroke-width="1.3"><rect x="2" y="1.5" width="13" height="9.5" rx="1.5"/><path d="M0.5 14h16M6.5 5v2M10.5 5v2"/></svg>Computer</a>
+    <a class="nav-item"><svg width="16" height="16" viewBox="0 0 17 16" fill="none" stroke="#5f5d59" stroke-width="1.2"><rect x="4.5" y="1.5" width="11" height="10" rx="2"/><path d="M4.5 4.5h-1a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-1"/></svg>Spaces</a>
+    <a class="nav-item"><svg width="16" height="16" viewBox="0 0 17 16" fill="none" stroke="#5f5d59" stroke-width="1.2"><rect x="2" y="1" width="13" height="14" rx="1"/><path d="M2 9h5l3-8M7 9v6"/></svg>Artifacts</a>
+    <a class="nav-item"><svg width="16" height="16" viewBox="0 0 17 17" fill="none" stroke="#5f5d59" stroke-width="1.2"><path d="M8.5 1l6.5 3.75v7.5L8.5 16 2 12.25v-7.5z"/><circle cx="8.5" cy="8.5" r="2.6"/></svg>Customize</a>
+    <a class="nav-item"><svg width="16" height="16" viewBox="0 0 17 16" fill="none" stroke="#5f5d59" stroke-width="1.2"><path d="M2.2 8a6.3 6.3 0 1 0 1.6-4.2M1.8 1.5v3h3"/><path d="M8.5 4.5v3.7l2.5 1.6"/></svg>History</a>
+  </nav>
+  <div class="side-foot">
+    <div class="nav-item user">
+      <span class="avatar"><span class="avatar-img"></span><span class="pro">Pro</span></span>
+      Dana Moore
+      <svg class="bell" width="16" height="17" viewBox="0 0 16 17" fill="none" stroke="#5f5d59" stroke-width="1.2"><path d="M2 12.5h11l-1.4-2V6.5a4.1 4.1 0 0 0-8.2 0v4z M6 14.5a1.8 1.8 0 0 0 3.2 0"/><circle cx="14" cy="2.5" r="2.2" fill="#1d7a80" stroke="none"/></svg>
+    </div>
+    <div class="nav-item"><svg width="16" height="16" viewBox="0 0 16 17" fill="none" stroke="#5f5d59" stroke-width="1.2"><circle cx="6.5" cy="4.5" r="3.2"/><path d="M1 15.5a5.5 5.5 0 0 1 9-4.2M12.5 10.5v5M10 13h5"/></svg>Add your team</div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="header">
+    <button class="icon-btn" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3d3b37" stroke-width="1.2"><path d="M14 8H2.5M7 3.5L2.5 8 7 12.5"/></svg></button>
+    <div class="title">Habits Linked to Longer Healthier Life</div>
+    <!-- grey mark in place of the emoji -->
+    <span class="badge"><span class="badge-mark"></span>Health &amp; Wellness</span>
+    <div class="header-actions">
+      <button class="hbtn" aria-label="More"><svg width="14" height="4" viewBox="0 0 14 4" fill="#1b1916"><circle cx="2" cy="2" r="1.4"/><circle cx="7" cy="2" r="1.4"/><circle cx="12" cy="2" r="1.4"/></svg></button>
+      <button class="hbtn" aria-label="Panel"><svg width="13" height="12" viewBox="0 0 13 12" fill="#fff" stroke="#1b1916" stroke-width="1.15"><rect x=".6" y=".6" width="11.8" height="10.8" rx="2"/><path d="M8.6 .6v10.8"/></svg></button>
+      <button class="share"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.2"><path d="M1.5 4a1.5 1.5 0 0 1 1.5-1.5h3l1.5 2h5.5A1.5 1.5 0 0 1 14.5 6v6.5A1.5 1.5 0 0 1 13 14H3a1.5 1.5 0 0 1-1.5-1.5z"/></svg>Share</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <section class="thread">
+      <div class="thread-scroll">
+        <article class="prose">
+          <p>Not smoking — smoking remains the leading cause of preventable death and harms nearly every<br>organ; quitting sharply reduces risk at any age.<span class="cite">heart</span></p>
+          <h3>The American Heart Association's framework: Life's Essential 8</h3>
+          <p>The AHA consolidates the evidence into eight measures, where higher scores are tied to longer<br>lifespan, compressed illness (more healthy years), and lower risk of heart disease, stroke, cancer,<br>and dementia:<span class="cite">ahajournals</span></p>
+          <ul>
+            <li>Behaviors: healthy diet, physical activity, avoiding nicotine, healthy sleep</li>
+            <li>Health factors: healthy weight, blood lipids, blood glucose, blood pressure</li>
+          </ul>
+          <h3>Additional habits with growing support</h3>
+          <ul>
+            <li>Staying mentally engaged — learning new skills is associated with lower dementia and<br>cognitive-decline risk.<span class="cite is-cut"><span>nutritionsource.hsph.harvard.edu</span></span></li>
+            <li>Good hydration — a study of 11,000+ adults linked staying well-hydrated to fewer chronic<br>conditions and longer life.<span class="cite">health.harvard</span></li>
+            <li>Optimism and stress management — positive outlook is linked to longer lifespan in large<br>cohorts.<span class="cite">health.harvard</span></li>
+          </ul>
+          <h3>Bottom line</h3>
+          <p>If you optimize the big levers, the experts at the Buck Institute estimate most people could<br>reasonably expect to reach 95 in good health. Their rough ranking of impact: strong relationships<br>first, then exercise (potentially +5 years), diet (+3–4 years), and sleep (+2–3 years).<span class="cite">time</span></p>
+          <p>Want me to turn this into a personalized action plan? Since you have a health connector and<br>calendar linked, I could look at your own activity, sleep, or heart-rate data and suggest concrete,<br>scheduled habits to focus on.</p>
+          <div class="actions">
+            <button class="act" aria-label="Task"><svg width="20" height="16" viewBox="0 0 19 16" fill="none" stroke="#64635f" stroke-width="1.2"><rect x="1.5" y="1" width="16" height="11" rx="1.5"/><path d="M6.5 6.5l2 2 4-4M0.5 15h18"/></svg></button>
+            <div class="act-group">
+              <button class="sources">
+                <!-- neutral grey marks in place of source favicons -->
+                <svg width="30" height="16" viewBox="0 0 31 16"><circle cx="8" cy="8" r="7.5" fill="#5d5c58"/><circle cx="15.5" cy="8" r="7.5" fill="#f9f9f7"/><circle cx="15.5" cy="8" r="6.5" fill="#bdbab4"/><circle cx="23" cy="8" r="7.5" fill="#f9f9f7"/><circle cx="23" cy="8" r="6.5" fill="none" stroke="#c8c6c1"/><circle cx="23" cy="8" r="3.6" fill="none" stroke="#7a7873" stroke-width=".9"/></svg>20 sources</button>
+              <button class="act" aria-label="Branch"><svg width="16" height="16" viewBox="0 0 14 16" fill="none" stroke="#64635f" stroke-width="1.3"><path d="M7 15V8L1.5 2.5M7 8l5.5-5.5M1.5 6V2.5H5M12.5 6V2.5H9"/></svg></button>
+              <button class="act" aria-label="Good"><svg width="16" height="16" viewBox="0 0 14 15" fill="none" stroke="#64635f" stroke-width="1.2"><path d="M1 6.5h3V14H1zM4 6.5L7 1c1.5 0 2 1 1.7 2.3L8.2 5.5h3.8c1 0 1.6.9 1.4 1.8l-1.2 5.3a1.6 1.6 0 0 1-1.6 1.3H4"/></svg></button>
+              <button class="act" aria-label="Bad"><svg width="16" height="16" viewBox="0 0 14 15" fill="none" stroke="#64635f" stroke-width="1.2"><path d="M1 1h3v7.5H1zM4 8.5L7 14c1.5 0 2-1 1.7-2.3L8.2 9.5h3.8c1 0 1.6-.9 1.4-1.8L12.2 2.4A1.6 1.6 0 0 0 10.6 1H4"/></svg></button>
+              <button class="act" aria-label="More"><svg width="12" height="3" viewBox="0 0 12 3" fill="#64635f"><circle cx="1.2" cy="1.5" r="1.2"/><circle cx="6" cy="1.5" r="1.2"/><circle cx="10.8" cy="1.5" r="1.2"/></svg></button>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="dock">
+        <div class="composer">
+          <div class="input">Type a command...</div>
+          <div class="tools">
+            <button class="tool" aria-label="Attach"><svg width="16" height="16" viewBox="0 0 16 16" stroke="#5f5d59" stroke-width="1.2"><path d="M8 1.5v13M1.5 8h13"/></svg></button>
+            <button class="chip mode"><svg width="14" height="14" viewBox="0 0 13 12" fill="none" stroke="#1b1916" stroke-width="1.2"><rect x="1.5" y="1" width="10" height="7.5" rx="1"/><path d="M0.5 11h12M5 4v1.5M8 4v1.5"/></svg>Computer<svg width="10" height="6" viewBox="0 0 9 6" fill="none" stroke="#1b1916" stroke-width="1.2"><path d="M1 1l3.5 3.5L8 1"/></svg></button>
+            <!-- neutral grey mark in place of the model vendor logo -->
+            <button class="chip model"><svg width="14" height="14" viewBox="0 0 15 15" stroke="#9a9792" stroke-width="1.4"><path d="M7.5 0v15M0 7.5h15M2.2 2.2l10.6 10.6M12.8 2.2L2.2 12.8"/></svg>Claude Opus 4.8</button>
+            <div class="tools-end">
+              <button class="tool" aria-label="Voice"><svg width="11" height="15" viewBox="0 0 11 15" fill="none" stroke="#5f5d59" stroke-width="1.2"><rect x="3" y="1" width="5" height="8.5" rx="2.5"/><path d="M1 7.5a4.5 4.5 0 0 0 9 0M5.5 12v2.5"/></svg></button>
+              <button class="send" aria-label="Send"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.3"><path d="M7 13V1.5M2.5 6L7 1.5 11.5 6"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="rail">
+      <div class="card">Sources<span class="card-value">20</span><svg width="6" height="10" viewBox="0 0 6 10" fill="none" stroke="#4d4b47" stroke-width="1.2"><path d="M1 1l4 4-4 4"/></svg></div>
+      <div class="card">Usage<span class="card-value">35s</span><svg width="6" height="10" viewBox="0 0 6 10" fill="none" stroke="#4d4b47" stroke-width="1.2"><path d="M1 1l4 4-4 4"/></svg></div>
+    </aside>
+  </div>
+</div>
+
+</body>
+</html>

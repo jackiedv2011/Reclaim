@@ -1,0 +1,101 @@
+{
+ "title": "Verdict on the record: V2 drawer vs Ramp bill review vs Linear triage",
+ "height": 520,
+ "panels": [
+  {
+   "img": "02-design-studies/v2-renders/v2-Findings.png",
+   "box": [
+    2102,
+    115,
+    2851,
+    1051
+   ],
+   "title": "V2 Findings drawer",
+   "marks": [
+    {
+     "box": [
+      2125,
+      331,
+      2825,
+      412
+     ],
+     "text": "12px grey glyph + 13px line"
+    }
+   ],
+   "notes": [
+    "Verdict is one 13px sentence under the amount, same size as a fact row",
+    "Confirm / Dismiss are not pinned: at the 1000 px artboard height they sit at y 938, off this 900 px frame (at 100vh: 838-876, visible; see evidence/review/v2-fold-artboard-artefact.png). Longer content would push them off. No evidence chips; \"Why\" is a grey link",
+    "Quick check sits below, unrelated to the verdict"
+   ]
+  },
+  {
+   "img": "01-reference-library/ramp/30-ai-bill-review-recommended-queue.png",
+   "box": [
+    435,
+    0,
+    1715,
+    1322
+   ],
+   "title": "Ramp: Review recommended",
+   "marks": [
+    {
+     "box": [
+      506,
+      348,
+      1647,
+      622
+     ],
+     "text": "verdict = first section"
+    },
+    {
+     "box": [
+      1267,
+      1229,
+      1651,
+      1302
+     ],
+     "text": "decision"
+    }
+   ],
+   "notes": [
+    "Verdict is a heading (cap 1.47x body), sentence with $ and vendor, reason with evidence chips, \"6 checks passed\"",
+    "No AI glyph: labelled by what it says",
+    "Reject / Approve in a footer bar under it (pinned: the description text runs under the bar in this frame)"
+   ]
+  },
+  {
+   "img": "01-reference-library/linear/30-triage-intelligence-duplicate-reason-dark.png",
+   "box": [
+    110,
+    200,
+    1470,
+    1146
+   ],
+   "title": "Linear: Why this looks like a duplicate",
+   "marks": [
+    {
+     "box": [
+      328,
+      298,
+      690,
+      354
+     ],
+     "text": "dashed = pending"
+    },
+    {
+     "box": [
+      360,
+      1054,
+      938,
+      1118
+     ],
+     "text": "effect-named action"
+    }
+   ],
+   "notes": [
+    "Suggestion looks like the property it would set",
+    "Reasons are bullets, then one button named by its effect"
+   ]
+  }
+ ]
+}

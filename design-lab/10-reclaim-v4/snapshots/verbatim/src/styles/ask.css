@@ -1,0 +1,96 @@
+/* Docked Ask Reclaim = Attio 27's Ask panel, token block ported from 04-coded-recreations/attio-27-ask-panel
+   (CSS px at 1.2698; evidence in that notes.md). Everything is scoped under .v4-askp. Also holds builder E's
+   self-hosted fonts (Inter for Attio, Linear and Mercury; Geist + IBM Plex Mono for Perplexity). */
+@font-face { font-family: "E-Inter"; src: url("/fonts/inter-latin-opsz-wght.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "E-Geist"; src: url("/fonts/geist-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "E-PlexMono"; src: url("/fonts/plexmono-400-latin.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+.ei { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+
+.v4-askp {
+  --font: "E-Inter", sans-serif;
+  --t-body: 400 14px/20px var(--font); --tr: -0.006em;
+  --t-small: 400 12px/16px var(--font);
+  --w-strong: 500;
+  --ink: #1a1b1e; --ink-2: #5d5f64; --ink-3: #7d7f84; --on-fill: #ffffff;
+  --page: #ffffff; --hover: #f1f1f1; --bubble: #f5f5f5; --chip: #f6f8f7;
+  --line: #ededed; --line-2: #e6e6e6; --line-3: #e3e3e3; --chip-line: #ebebeb;
+  --blue: #276def; --send: #abc7f9;
+  --tile-red: #feebeb; --tile-red-line: #f8d6d6; --tile-red-ink: #d6454c;
+  --shadow-comp: 0 1px 3px rgba(0,0,0,.05);
+  --s2: 2px; --s4: 4px; --s6: 6px; --s8: 8px; --s10: 10px; --s12: 12px; --s14: 14px; --s16: 16px;
+  --bw: 1px; --nudge: 1px;
+  --panel-in: 17px; --phead-in: 18px;
+  --card-mt: 15px; --card-mb: 9px; --card-py: 11px; --card-pl: 10px; --tag-drop: 1px;
+  --tools-mt: 39px; --ups-mt: 28px; --ups-mb: 11px;
+  --bar-h: 48px; --ctl-h: 28px; --icon-btn: 24px; --tile-l: 24px; --chip-w: 180px; --bubble-w: 245px; --composer-h: 116px;
+  --r-xs: 4px; --r-s: 6px; --r-m: 8px; --r-l: 10px; --r-xxl: 14px;
+
+  grid-column: 3; grid-row: 1 / -1; min-height: 0; width: var(--panel-w, 360px);
+  display: flex; flex-direction: column; background: var(--page); border-left: var(--bw) solid var(--line);
+  font: var(--t-body); letter-spacing: var(--tr); color: var(--ink);
+}
+.v4-askp button { font: inherit; letter-spacing: inherit; color: inherit; }
+.v4-askp b { font-weight: var(--w-strong); }
+.v4-askp .ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+.v4-askp .ahead { flex: none; display: flex; align-items: center; height: calc(var(--bar-h) + var(--bw));
+  padding: 0 var(--s12) var(--nudge) var(--phead-in); border-bottom: var(--bw) solid var(--line); }
+.v4-askp .ahead .ell { flex: 1; font-weight: var(--w-strong); }
+.v4-askp .ib { width: var(--icon-btn); height: var(--icon-btn); display: grid; place-items: center; flex: none; color: var(--ink-2); border-radius: var(--r-s); }
+.v4-askp .ib:hover, .v4-askp .ib[aria-pressed="true"] { background: var(--hover); color: var(--ink); }
+.v4-askp .ahead .ib + .ib { margin-left: var(--s4); }
+
+/* the thread is anchored to the composer, like the reference (scrolled to its end) */
+.v4-askp .athread { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; padding: 0 var(--s16) 0 var(--panel-in); }
+.v4-askp .flow { margin-top: auto; display: flex; flex-direction: column; padding-top: var(--s16); }
+.v4-askp .turn { display: flex; flex-direction: column; }
+.v4-askp .turn + .turn { margin-top: var(--s16); }
+.v4-askp .bubble { align-self: flex-end; max-width: var(--bubble-w); margin-right: var(--s2); padding: var(--s8) var(--s10);
+  background: var(--bubble); border-radius: var(--r-l); }
+.v4-askp .tools { align-self: flex-start; display: flex; align-items: center; gap: var(--s4); margin: var(--tools-mt) 0 0 calc(-1 * var(--s2));
+  padding: 0 var(--s2); color: var(--ink-2); }
+.v4-askp .tools:hover { color: var(--ink); }
+.v4-askp .turn > p { margin: var(--s12) var(--s8) 0 0; }
+.v4-askp .turn > p.after { margin-top: var(--s10); color: var(--ink-2); }
+
+/* the proposal as Attio's object card, its action as the blue "Publish changes" button */
+.v4-askp .card { display: flex; align-items: center; gap: var(--s8); margin: var(--card-mt) 0 var(--card-mb) calc(-1 * var(--s2));
+  padding: var(--card-py) var(--s10) var(--card-py) var(--card-pl); border: var(--bw) solid var(--line-2); border-radius: var(--r-l); }
+.v4-askp .tile { width: var(--tile-l); height: var(--tile-l); flex: none; display: grid; place-items: center; border-radius: var(--r-s);
+  background: var(--tile-red); box-shadow: inset 0 0 0 var(--bw) var(--tile-red-line); color: var(--tile-red-ink); }
+.v4-askp .card .txt { flex: 1; min-width: 0; }
+.v4-askp .card .row { display: flex; gap: var(--s8); }
+.v4-askp .card .row .ell { flex: 1; font-weight: var(--w-strong); }
+.v4-askp .card .dtag { font: var(--t-small); color: var(--ink-3); margin-top: var(--tag-drop); }
+.v4-askp .card .sub { font: var(--t-small); color: var(--ink-3); }
+.v4-askp .blue { align-self: flex-start; height: var(--ctl-h); padding: 0 var(--s10); border-radius: var(--r-s); background: var(--blue); color: var(--on-fill); }
+.v4-askp .blue:hover { filter: brightness(.95); }
+.v4-askp .blue.quiet { background: var(--page); color: var(--ink); box-shadow: inset 0 0 0 var(--bw) var(--line-3); }
+
+.v4-askp .anote { margin-right: var(--s8); padding-left: var(--s8); border-left: var(--s2) solid var(--line-3); }
+.v4-askp .acts { display: flex; gap: var(--s4); margin-top: var(--s8); margin-left: calc(-1 * var(--s4)); }
+.v4-askp .ups { display: flex; flex-direction: column; margin: var(--ups-mt) var(--s14) var(--ups-mb) 0; color: var(--ink-2); }
+.v4-askp .ups button { display: flex; gap: var(--s10); padding: var(--s6) var(--s8); border-radius: var(--r-s); text-align: left; }
+.v4-askp .ups button:hover { background: var(--hover); color: var(--ink); }
+.v4-askp .ups .ei { margin-top: var(--s2); color: var(--ink-3); }
+
+/* the record chip inside an answer, in Attio's chip style */
+.v4-askp .chip { height: 20px; padding: 0 var(--s6); margin-left: var(--s4); border-radius: var(--r-xs); background: var(--chip);
+  box-shadow: inset 0 0 0 var(--bw) var(--chip-line); color: var(--ink-2); font: var(--t-small); vertical-align: 1px; }
+.v4-askp .chip.missing { background: none; box-shadow: inset 0 0 0 var(--bw) var(--line-3); color: var(--ink-3); }
+.v4-askp .inline-act { margin-left: var(--s8); color: var(--blue); font-weight: var(--w-strong); }
+
+.v4-askp .composer { height: var(--composer-h); flex: none; margin: var(--s8) var(--s10) var(--s10); display: flex; flex-direction: column;
+  padding: var(--s6) var(--s8) var(--s8) var(--s6); border: var(--bw) solid var(--line-3); border-radius: var(--r-xxl); box-shadow: var(--shadow-comp); }
+.v4-askp .composer input { height: 20px; padding-left: var(--s4); border: 0; outline: none; background: none; font: inherit; letter-spacing: inherit; color: var(--ink); box-shadow: none; }
+.v4-askp .composer input::placeholder { color: var(--ink-3); }
+.v4-askp .composer .row { margin-top: auto; display: flex; align-items: center; gap: var(--s4); }
+.v4-askp .chip-ctx { display: flex; align-items: center; gap: var(--s6); height: var(--ctl-h); max-width: var(--chip-w); padding: 0 var(--s8) var(--nudge);
+  background: var(--chip); border: var(--bw) solid var(--chip-line); border-radius: var(--r-m); color: var(--ink-2); font: var(--t-small); }
+.v4-askp .send { margin-left: auto; width: var(--ctl-h); height: var(--ctl-h); display: grid; place-items: center; border-radius: var(--r-m);
+  background: var(--send); color: var(--on-fill); }
+.v4-askp .send.on { background: var(--blue); }
+
+/* Settings hides the sidebar (one content column), so the dock takes the second column there. */
+.app.chromeless .v4-askp { grid-column: 2; }

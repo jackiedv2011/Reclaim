@@ -1,0 +1,138 @@
+// #/recoveries  (?tab=all|ready|approved|vendor|returned|closed)  V4: Linear's issue list (linear/02, /04) drawn with the
+// system. Linear's header row, its view tabs (system pill tabs; "All" in Linear's "All issues" slot, grouped by D2 status,
+// then Reclaim's D2 tabs, grouped by whose turn, D10), the right-hand filter and display chips (vendor filter, grouping),
+// group bands and 44 px rows: bill number, title (vendor › who acts next), then Linear's label slot (status tag, amount),
+// whose turn (avatar) and date. Hover fills the row and shows Linear's checkbox.
+import { Fragment, useState } from 'react';
+import { Icon } from '../components/Icon';
+import { StatusGlyph } from '../components/StatusGlyph';
+import { Amount, Avatar, Chip, Tabs } from '../components/primitives';
+import { turn, type Turn } from '../data/recoveries-extra';
+import { people, vendorById, type Recovery, type Status } from '../data/sample';
+import { day } from '../format';
+import { navigate, useEscape, useStore } from '../store';
+import { billOf } from '../v4/recoveries/linear';
+import { eventsOf, liveOf, openDraft, useRecoveryState } from './recoveryStore';
+import '../styles/recoveries.css';
+
+const ORDER: Status[] = ['Ready to request', 'Approved', 'With vendor', 'Vendor agreed', 'Partly returned', 'Returned', 'Closed (nothing returned)'];
+
+const TABS: { id: string; label: string; has: Status[] }[] = [
+  { id: 'all', label: 'All', has: ORDER },
+  { id: 'ready', label: 'Ready to request', has: ['Ready to request'] },
+  { id: 'approved', label: 'Approved', has: ['Approved'] },
+  { id: 'vendor', label: 'With vendor', has: ['With vendor', 'Vendor agreed', 'Partly returned'] },
+  { id: 'returned', label: 'Returned', has: ['Returned'] },
+  { id: 'closed', label: 'Closed', has: ['Closed (nothing returned)'] },
+];
+
+type Group = { key: string; name: string; who?: 'dana' | 'marco'; test: (x: { r: Recovery; t: Turn }) => boolean };
+
+const BY_TURN: Group[] = [
+  { key: 'you', name: 'Your turn', who: 'dana' as const },
+  { key: 'marco', name: 'Waiting on Marco', who: 'marco' as const },
+  { key: 'approved', name: 'Approved, not sent yet' },
+  { key: 'vendor', name: 'With vendors' },
+  { key: 'closed', name: 'Closed' },
+].map((g) => ({ ...g, test: (x: { t: Turn }) => x.t.who === g.key }));
+
+/** The All tab groups by the other tabs, so "With vendor" counts the same rows (With vendor, Vendor agreed, Partly returned) in both. */
+const BY_STATUS: Group[] = TABS.slice(1).map((t) => ({ key: t.id, name: t.label, test: (x) => t.has.includes(x.r.status) }));
+
+const href = (tab: string) => `#/recoveries${tab === 'all' ? '' : `?tab=${tab}`}`;
+
+const whoAvatar = (t: Turn, r: Recovery) =>
+  t.who === 'you' ? <Avatar initials={people.dana.initials} /> : t.who === 'marco' || t.who === 'approved' ? <Avatar initials={people.marco.initials} />
+    : t.who === 'vendor' ? <Avatar initials={vendorById(r.vendorId).initials} /> : <span className="rc-noav" />;
+
+export function Recoveries() {
+  const s = useRecoveryState();
+  const { route, recoveries } = useStore();
+  const [grouped, setGrouped] = useState(true);
+  const [vendor, setVendor] = useState<string | null>(null);
+  const [menu, setMenu] = useState(false);
+  useEscape(() => setMenu(false), menu);
+  const all = recoveries.map((r) => ({ r, t: turn(r, liveOf(s, r.id), !!openDraft(s, r)) }));
+  const tab = TABS.find((t) => t.id === route.query.get('tab')) ?? TABS[0];
+  const rows = all.filter((x) => tab.has.includes(x.r.status) && (!vendor || x.r.vendorId === vendor));
+  const yours = all.filter((x) => x.t.who === 'you').length; // the sidebar's Recoveries count
+  const groupSet = tab.id === 'all' ? BY_STATUS : BY_TURN;
+  const groups = grouped ? groupSet.map((g) => ({ ...g, list: rows.filter(g.test) })) : [{ ...groupSet[0], name: '', list: rows }];
+  const vendorIds = [...new Set(all.map((x) => x.r.vendorId))];
+  const by = tab.id === 'all' ? 'status' : 'whose turn';
+
+  return (
+    <div className="v4-rc">
+      <header className="rc-head">
+        <h1>Recoveries</h1>
+        <span className="ink-3">{yours} waiting on you</span>
+      </header>
+
+      <div className="rc-tabrow">
+        <Tabs label="Recovery status" current={tab.id} items={TABS.map((t) => {
+          const n = all.filter((x) => t.has.includes(x.r.status)).length;
+          return { id: t.id, label: t.label, href: href(t.id), count: n || undefined };
+        })} />
+        <span className="rc-right">
+          <span className="menu-anchor">
+            <Chip icon="filter" on={!!vendor} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+              {vendor ? vendorById(vendor).name : 'Vendor'}
+            </Chip>
+            {menu && (
+              <div className="menu down rc-menu" role="menu">
+                <p className="menu-label">Vendor</p>
+                <button type="button" role="menuitemradio" aria-checked={!vendor} onClick={() => { setVendor(null); setMenu(false); }}>All vendors</button>
+                {vendorIds.map((id) => (
+                  <button key={id} type="button" role="menuitemradio" aria-checked={vendor === id} onClick={() => { setVendor(id); setMenu(false); }}>
+                    {vendorById(id).name}{vendor === id && <Icon name="check" className="kn" />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </span>
+          <Chip icon="sliders" caret={false} on={grouped} onClick={() => setGrouped(!grouped)} aria-label={`Group by ${by}`}>
+            {grouped ? `Grouped by ${by}` : 'Not grouped'}
+          </Chip>
+        </span>
+      </div>
+
+      {rows.length ? (
+        <div className="rc-list" role="table" aria-label={`Recoveries · ${tab.label}`}>
+          {groups.map((g) => g.list.length > 0 && (
+            <Fragment key={g.key}>
+              {g.name && (
+                <div className="rc-band" role="row">
+                  <span role="rowheader" className="rc-band-in">
+                    <Icon name="chevD" />
+                    {g.who && <Avatar initials={people[g.who].initials} />}
+                    <span className="nm">{g.name}</span>
+                    <span className="ink-3">{g.list.length}</span>
+                  </span>
+                </div>
+              )}
+              {g.list.map(({ r, t }) => {
+                const v = vendorById(r.vendorId);
+                const open = () => navigate(`#/recoveries/${r.id}`);
+                return (
+                  <div key={r.id} role="row" className="rc-row" tabIndex={0} aria-label={`${v.name}, ${r.title}`} onClick={open}
+                    onKeyDown={(e) => { if (e.key === 'Enter') open(); }}>
+                    <span className="rc-check" aria-hidden="true" />
+                    <span role="cell" className="rc-id t-mono">{billOf(r)}</span>
+                    <span role="cell" className="rc-title"><b>{v.name}</b><Icon name="chevR" /><span className="par">{t.line}</span></span>
+                    <span role="cell"><StatusGlyph status={r.status} /></span>
+                    <span role="cell" className="rc-amt"><Amount cents={r.requested} /></span>
+                    <span role="cell">{whoAvatar(t, r)}</span>
+                    <span role="cell" className="rc-date">{day(eventsOf(s, r.id)[0].date)}</span>
+                  </div>
+                );
+              })}
+            </Fragment>
+          ))}
+        </div>
+      ) : (
+        <p className="rc-empty">{vendor ? `No recoveries with ${vendorById(vendor).name} here.`
+          : tab.id === 'all' ? 'No recoveries yet.' : `No recoveries are ${tab.label.toLowerCase()}${tab.id === 'returned' || tab.id === 'closed' ? ' yet' : ''}.`}</p>
+      )}
+    </div>
+  );
+}

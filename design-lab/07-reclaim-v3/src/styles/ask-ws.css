@@ -1,0 +1,117 @@
+/* Ask Reclaim workspace (#/ask). 720 answer column + 48 + 280 rail, like a detail page. Prose 16 / 26 stops at 640.
+   No bubbles, no avatars, question left-aligned as the title. Dashed outline = proposed, not yet accepted (§10). */
+.aw { display: grid; grid-template-columns: minmax(0, var(--w-ai)) var(--w-rail); column-gap: var(--w-rail-gap);
+  padding: 0 var(--gutter); min-height: 100%; }
+.aw-main { display: flex; flex-direction: column; min-width: 0; }
+.aw-doc { flex: 1; padding: var(--s-6) 0 var(--s-12); }
+.aw-doc .trow { margin-top: calc(-1 * var(--s-2)); }
+
+.aw-meta { color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.aw-q { margin-top: var(--s-1); font-size: var(--fs-title); line-height: var(--lh-title); letter-spacing: var(--tr-title); }
+
+/* the work: one line, expandable to the steps and what each read */
+.aw-worked { margin-top: var(--s-4); display: inline-flex; align-items: center; gap: var(--s-1); color: var(--ink-3); }
+.aw-worked:hover:not(:disabled) { color: var(--ink-1); }
+.aw-worked:disabled { color: var(--ink-3); }
+.aw-steps { margin-top: var(--s-2); display: flex; flex-direction: column; max-width: var(--w-prose); }
+.aw-obj .aw-steps { margin-top: 0; }
+.aw-steps li { min-height: var(--fact-pitch); display: grid; grid-template-columns: var(--s-6) minmax(0, 1fr) auto; column-gap: var(--s-2); align-items: center; }
+.aw-steps .n { color: var(--ink-3); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; display: flex; }
+.aw-steps .n .i { width: var(--s-3); height: var(--s-3); }
+.aw-steps .mt { color: var(--ink-3); font-size: var(--fs-meta); white-space: nowrap; }
+.aw-steps li.todo .tx { color: var(--ink-3); }
+.aw-steps li.running .mt, .aw-steps li.input .mt { color: var(--ink-1); }
+.aw-steps li.failed .mt { color: var(--caution-ink); }
+
+/* an object a person accepts: plan, proposal, draft. Dashed until accepted, then solid. */
+.aw-obj { margin-top: var(--s-6); display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-4) var(--s-6);
+  border: var(--hair) solid var(--line); border-radius: var(--r-surface); }
+.aw-obj.dash { border-style: dashed; border-color: var(--dash-unconfirmed); }
+.aw-oh { font-weight: var(--fw-medium); }
+.aw-oh span { font-weight: var(--fw-regular); }
+.aw-acts { display: flex; align-items: center; gap: var(--s-2); }
+.aw-chips { display: flex; flex-wrap: wrap; gap: var(--s-tight); }
+
+/* working: skeleton lines in the answer's slot */
+.aw-skel { margin-top: var(--s-6); display: flex; flex-direction: column; gap: var(--s-3); max-width: var(--w-prose); }
+.aw-skel span { height: var(--s-2); border-radius: var(--r-tag); background: var(--surface-sunken); }
+.aw-skel span:nth-child(2) { width: 92%; }
+.aw-skel span:nth-child(3) { width: 60%; }
+.aw-skel .btn { align-self: flex-start; margin-left: calc(-1 * var(--s-2)); }
+
+/* failure: one sentence in the answer's slot, then Try again. No red box. */
+.aw-fail { margin-top: var(--s-6); max-width: var(--w-prose); color: var(--ink-2); font-size: var(--fs-reading); line-height: var(--lh-prose); }
+
+/* the answer, as a document */
+.aw-ans { margin-top: var(--s-6); }
+.aw-lead, .aw-p { max-width: var(--w-prose); font-size: var(--fs-reading); line-height: var(--lh-prose); letter-spacing: var(--tr-reading); }
+.aw-p { margin-top: var(--s-4); }
+.aw-lead .ret { color: var(--returned); }
+.aw-ups { margin-top: var(--s-6); max-width: var(--w-prose); }
+.aw-foot { margin-top: var(--s-4); display: flex; align-items: center; gap: var(--s-3); color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+
+.aw-tbl { width: 100%; margin-top: var(--s-6); border-collapse: collapse; }
+.aw-tbl th { height: var(--head-row); text-align: left; font-weight: var(--fw-regular); color: var(--ink-2); font-size: var(--fs-meta);
+  border-bottom: var(--hair) solid var(--line-subtle); padding-right: var(--s-3); }
+.aw-tbl td { height: var(--row-dense); border-bottom: var(--hair) solid var(--line-subtle); padding-right: var(--s-3); white-space: nowrap; }
+.aw-tbl .r { text-align: right; padding-right: 0; }
+
+/* needs input: a caution tag, the question, the choices, one primary */
+.aw-input { margin-top: var(--s-6); display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); max-width: var(--w-prose); }
+.aw-input .tag { margin-left: 0; }
+.aw-choices { align-self: stretch; display: flex; flex-direction: column; }
+.aw-choices label { display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-3) 0; border-bottom: var(--hair) solid var(--line-subtle); cursor: pointer; }
+.aw-choices label:first-child { border-top: var(--hair) solid var(--line-subtle); }
+.aw-choices input { position: absolute; opacity: 0; width: 0; height: 0; }
+.aw-choices .dot { width: var(--icon); height: var(--icon); flex: none; margin-top: var(--s-half); border-radius: var(--r-full);
+  border: var(--hair) solid var(--ink-4); background: var(--canvas); }
+.aw-choices label.on .dot { border-color: var(--ink-1); background: var(--ink-1); box-shadow: inset 0 0 0 var(--s-1) var(--canvas); }
+.aw-choices input:focus-visible + .dot { box-shadow: var(--focus-ring); }
+.aw-choices .tx { display: flex; flex-direction: column; }
+
+/* the email draft: one object, From / To / Subject, body, then Send */
+.aw-dline { margin-top: var(--s-4); color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.aw-mail { margin-top: var(--s-2); gap: 0; }
+.aw-mail .hd { display: grid; grid-template-columns: var(--s-16) minmax(0, 1fr); min-height: var(--fact-pitch); align-items: center; }
+.aw-mail .hd > span:first-child { color: var(--ink-3); font-size: var(--fs-meta); }
+.aw-body { margin-top: var(--s-3); max-width: var(--w-prose); font-size: var(--fs-reading); line-height: var(--lh-prose); white-space: pre-line; }
+.aw-body p + p { margin-top: var(--s-4); }
+textarea.aw-body { width: 100%; min-height: calc(3 * var(--s-16)); padding: var(--s-2) var(--s-3); border: var(--hair) solid var(--line);
+  border-radius: var(--r-control); font: inherit; font-size: var(--fs-reading); line-height: var(--lh-prose); color: var(--ink-1); resize: vertical; outline: none; }
+textarea.aw-body:focus-visible { box-shadow: var(--focus-ring); }
+.aw-mail .aw-acts { margin-top: var(--s-4); }
+
+/* composer: pinned to the bottom of the column */
+.aw-composer { position: sticky; bottom: 0; padding: var(--s-3) 0 var(--s-4); background: var(--canvas); }
+.aw-box { height: var(--control-lg); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-2) 0 var(--s-4);
+  border: var(--hair) solid var(--line); border-radius: var(--r-surface); background: var(--canvas); box-shadow: var(--shadow-composer); }
+.aw-box input { flex: 1; height: 100%; outline: none; font-size: var(--fs-reading); }
+.aw-box input::placeholder { color: var(--ink-3); }
+/* focus ring on the rounded box, not the square input inside it (token ring, same radius as the field) */
+.aw-box input:focus-visible { box-shadow: none; }
+.aw-box:focus-within { box-shadow: var(--focus-ring), var(--shadow-composer); }
+.aw-box .ibtn { color: var(--ink-1); }
+.aw-fixed { margin-top: var(--s-2); color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+
+/* rail: sources for this answer, then past questions */
+.aw-rail { position: sticky; top: 0; align-self: start; max-height: calc(100vh - var(--band)); overflow: auto;
+  padding: var(--s-6) 0; display: flex; flex-direction: column; align-items: stretch; gap: var(--s-8); }
+.aw-rail > .btn { align-self: flex-start; }
+.aw-rh { padding-bottom: var(--s-2); border-bottom: var(--hair) solid var(--line-subtle); font-size: var(--fs-body); font-weight: var(--fw-medium); }
+.aw-rh .ct { margin-left: var(--s-tight); color: var(--ink-3); font-size: var(--fs-meta); font-weight: var(--fw-regular); }
+.aw-rnote { padding-top: var(--s-3); color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.aw-src a, .aw-src li > span { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: var(--s-2) 0;
+  border-bottom: var(--hair) solid var(--line-subtle); transition: background var(--dur-instant) var(--ease-out); }
+.aw-src a:hover { background: var(--surface-hover); }
+.aw-src .lb, .aw-hist .lb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aw-src .mt, .aw-hist .mt { color: var(--ink-3); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.aw-src .mt { grid-row: 2; }
+.aw-src .i { grid-column: 2; grid-row: 1 / 3; align-self: center; color: var(--ink-3); }
+.aw-hist { margin-top: var(--s-2); display: flex; flex-direction: column; gap: var(--s-half); }
+.aw-hist a { display: flex; flex-direction: column; padding: var(--s-tight) var(--s-2); margin: 0 calc(-1 * var(--s-2)); border-radius: var(--r-control);
+  color: var(--ink-2); transition: background var(--dur-instant) var(--ease-out); }
+.aw-hist a:hover { background: var(--surface-hover-side); }
+.aw-hist a.on { background: var(--surface-selected); color: var(--ink-1); }
+
+/* on this page the composer owns the bottom-left corner: lift the shared toast above it */
+.app:has(.aw) .toast { bottom: calc(var(--control-lg) + var(--s-12) + var(--s-4)); }

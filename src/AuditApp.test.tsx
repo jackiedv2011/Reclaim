@@ -4,6 +4,7 @@ import { AuditApp } from '@/AuditApp'
 import { getSampleLedger, sampleLedgerCsv } from '@/data/sampleLedger'
 import { detectFindings } from '@/lib/detection'
 import { formatCurrency } from '@/lib/format'
+import { formatMoney } from '@/workspace/money'
 import { assessRecordReadiness } from '@/audit/dataReadiness'
 import { clearEnvironment, mergeImport, recordEvidence, setCaseState } from '@/ledger/store'
 import { attestDuplicate } from '@/recovery/testEvidence'
@@ -291,8 +292,8 @@ describe('AuditApp', () => {
     expect(document.querySelector('.wk-grid-foot')!.textContent).toContain(`${expected} flagged for review`)
 
     goToMode('Reports')
-    await waitFor(() => expect(fact('Open flagged value (USD)')).toBe(expected))
-    expect(fact('Flagged exposure · USD')).toBe(expected)
+    // Reports' summary is a headline figure: whole dollars.
+    await waitFor(() => expect(fact('Open flagged value (USD)')).toBe(formatMoney(sumFlagged(sampleFindings()), 'USD', { cents: false })))
     expect(fact('Flagged exposure · Unknown')).toBe('')
   })
 
@@ -502,7 +503,7 @@ describe('AuditApp', () => {
     expect(within(returns).getAllByRole('button')).toHaveLength(1)
     expect(returns).toHaveTextContent('part of the claim')
     goToMode('Reports')
-    expect(fact('Recovered')).toBe(formatCurrency(partial))
+    expect(fact('Recovered')).toBe(formatMoney(partial, 'USD', { cents: false }))
     goToMode('Recoveries')
     expect(stageValue('Recovered')).toBe(formatCurrency(partial))
     const lane = document.querySelector('[data-stage="requested"] .wk-ticket-money')
@@ -660,6 +661,39 @@ describe('AuditApp', () => {
     cleanup()
     render(<AuditApp />)
     await waitFor(() => expect(fact('Status')).toBe('Waiting on vendor'))
+  })
+
+  it('"Draft with AI" shows what is sent before AI runs, turns AI on, and drafts after "Allow once"', async () => {
+    await openAttestedCase()
+    await decide('I reviewed this check')
+    const panel = await screen.findByTestId('recovery-request')
+    fireEvent.change(within(panel).getByLabelText('Vendor email'), { target: { value: 'billing@supplier.test' } })
+    fireEvent.click(within(panel).getByLabelText('I confirmed this supplier billing address'))
+    fireEvent.click(within(panel).getByLabelText('No, Reclaim surfaced it'))
+    fireEvent.click(within(panel).getByRole('button', { name: 'Approve recovery request' }))
+    await waitFor(() => expect(within(panel).getByRole('button', { name: 'Draft with AI' })).toBeEnabled())
+    let drafts = 0
+    const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+      const path = String(url)
+      if (path === '/api/ai/draft') return ++drafts === 1 ? json(409, { code: 'ai_consent_required', message: 'Review what this task sends and give consent first.' }) : json(200, { subject: 'AI subject', body: 'AI-written letter.' })
+      if (path.endsWith('/preview')) return json(200, { task: 'draft_recovery_request', purpose: 'p', packetHash: 'a'.repeat(64), packet: { supplier: '[[SUPPLIER]]', amountRequested: 6800 }, provider: 'anthropic', model: 'claude-sonnet-5-5', policy: { mode: 'off', version: 1 } })
+      if (path === '/api/ai/policy') return json(200, { policy: { mode: 'on_demand', version: 2 } })
+      if (path.endsWith('/consent')) return json(201, { consent: { id: 'c1' } })
+      return json(404, {})
+    })
+    fireEvent.click(within(panel).getByRole('button', { name: 'Draft with AI' }))
+    const sheet = await screen.findByTestId('ai-consent')
+    expect(sheet).toHaveTextContent('Before AI runs')
+    await waitFor(() => expect(sheet).toHaveTextContent('Hidden before sending: vendor name'))
+    expect(sheet).toHaveTextContent('AI is off for this account')
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Allow once' }))
+    await waitFor(() => expect(within(panel).getByLabelText('Message')).toHaveValue('AI-written letter.'))
+    const calls = fetchMock.mock.calls.map(([u, init]) => [String(u), (init as RequestInit | undefined)?.method ?? 'GET', (init as RequestInit | undefined)?.body])
+    expect(calls.find(([u, m]) => u === '/api/ai/policy' && m === 'PUT')?.[2]).toBe(JSON.stringify({ mode: 'on_demand', acknowledged: true }))
+    expect(JSON.parse(calls.find(([u]) => String(u).endsWith('/consent'))?.[2] as string)).toMatchObject({ scope: 'packet', packetHash: 'a'.repeat(64) })
+    expect(drafts).toBe(2)
+    fetchMock.mockRestore()
   })
 
   it('dismissing through the dialog keeps the structured reason and the note', async () => {

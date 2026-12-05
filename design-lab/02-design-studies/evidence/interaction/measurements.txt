@@ -1,0 +1,20 @@
+linear04 canvas                              #fcfcfc noise 0.0
+linear04 hovered row fill                    #f6f6f6 noise 0.0
+linear04 hovered row edges (x=1300) [np.int64(392), np.int64(393), np.int64(448), np.int64(449)]
+linear02 row (selected?) fill                #ffffff noise 0.5
+linear02 canvas                              #fcfcfc noise 0.0
+linear02 group header                        #f3f3f3 noise 0.0
+linear14 toast bg                            #ffffff noise 0.0
+linear14 undo btn bg                         #fdfdfd noise 2.8
+mercury12 selected row                       #f7f7f9 noise 0.0
+mercury12 canvas                             #ffffff noise 0.0
+mercury12 toast bg                           #1e1e28 noise 0.0
+mercury15 skeleton bar                       #edeef2 noise 0.2
+mercury15 canvas                             #ffffff noise 0.0
+mercury10 selected row                       #ffffff noise 0.0
+notion07 selected row                        #e1edfb noise 0.0
+linear10 inbox selected                      #f1f1f1 noise 0.0
+linear10 inbox list bg                       #fcfcfc noise 0.0
+ramp30 queue selected                        #e3dedb noise 0.0
+ramp30 queue bg                              #ffffff noise 0.0
+[["",14,28,"flex","visible"],["",14,28,"flex","visible"],["",14,28,"flex","visible"],["",14,28,"flex","visible"],["Confirm C",938,38,"flex","visible"],["Needs info",938,38,"block","visible"],["Dismiss",938,38,"block","visible"]]

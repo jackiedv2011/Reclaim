@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>linear-19-project recreation</title>
+<meta name="viewport" content="width=1512">
+<style>
+@font-face{font-family:"Inter";src:url(fonts/inter-latin-opsz-normal.woff2) format("woff2");font-weight:100 900}
+
+/* ===== Linear system, measured at 1.2698 image px per CSS px (see notes.md) ===== */
+:root{
+  /* shell */
+  --sidebar-w:244px; --inset:8px; --statusbar-h:37px; --header-h:44px; --tabrow-h:44px;
+  --rail-w:389px; --doc-max:796px; --doc-pad:32px; --gap-card:8px;
+  /* rows and controls */
+  --row:28px; --row-gap:1px; --section-gap:18px; --icon:16px; --icon-gap:6px; --btn:28px; --btn-gap:4px;
+  --item-pad:8px; --sidebar-pad:12px; --chip-pad:6px; --chip-gap:4px; --chip-inner:8px; --label-w:82px; --value-x:88px;
+  --card-pad:16px; --rail-pad:14px; --card-head:40px; --rail-head:38px; --meta-row:32px;
+  /* vertical rhythm of the overview page (measured; several are off the 4/8 scale, see notes) */
+  --doc-top:30px; --sp-title:17px; --sp-desc:7px; --sp-props:18px; --sp-res:12px; --sp-card:18px;
+  --sp-p:12px; --sp-para:16px; --sp-block:16px; --sp-legend:6px; --sp-chart:29px; --sp-seg:28px; --seg-a:182px; --seg-b:161px; --act-ic:14px; --act-gap:8px; --outline-top:355px; --nav-top:7px; --team-end:4px;
+  /* radii */
+  --r-canvas:12px; --r-card:8px; --r-rail:10px; --r-tile:6px; --r-pill:999px;
+  /* type: size / line-height / weight */
+  --fs-title:23px; --lh-title:28px; --fw-title:570;
+  --fs-prose:15px; --lh-prose:24px; --track-prose:-0.0035em;
+  --fs-ws:14px; --fs-ui:13px; --lh-ui:16px; --fs-small:12px; --lh-act:17px;
+  --fw-regular:400; --fw-value:450; --fw-medium:500;
+  /* surfaces and lines (pure neutral) */
+  --frame:#f3f3f3; --canvas:#fcfcfc; --surface:#ffffff; --fill:#f0f0f0; --tile:#f1f1f1;
+  --line-canvas:#ebebeb; --line-header:#ececec; --line-card:#e8e8e8; --line-rail:#efefef; --line-pill:#efefef; --diff-bar:#e2e2e2;
+  /* ink */
+  --ink-title:#111111; --ink-1:#1c1c1c; --ink-value:#2b2b2b; --ink-prose:#2d2d2d; --ink-nav:#555555; --ink-2:#5d5d5d; --ink-3:#666666; --ink-icon:#444444;
+  /* glyph colours */
+  --green:#479159; --green-bg:#dcefe2; --orange:#eb6d37; --yellow:#d4b63a; --violet:#674192; --indigo:#5e6ad2; --scope:#9a9a9a; --red:#ef6b6b; --mark:#bdbdbd;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--frame);font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) "Inter",sans-serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;color:var(--ink-1);overflow:hidden}
+svg.i{width:var(--icon);height:var(--icon);flex:none;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;color:var(--ink-icon)}
+.row{display:flex;align-items:center;gap:var(--icon-gap);height:var(--row);white-space:nowrap}
+.btn{display:grid;place-items:center;width:var(--btn);height:var(--btn);border-radius:50%;flex:none}
+.av{display:grid;place-items:center;border-radius:50%;background:var(--violet);color:#fff;font-size:9px;letter-spacing:-.02em;flex:none;width:18px;height:18px}
+.grey{color:var(--ink-2)}
+
+/* ===== app grid ===== */
+.app{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--statusbar-h);height:100vh}
+
+/* sidebar */
+.sidebar{grid-row:1/3;padding:var(--inset) var(--sidebar-pad) 0;color:var(--ink-nav);position:relative}
+.ws{display:flex;align-items:center;height:var(--header-h);gap:var(--icon-gap)}
+.ws .av{width:20px;height:20px;background:#1f9d55;font-size:10px}
+.ws b{font-size:var(--fs-ws);font-weight:var(--fw-medium);color:var(--ink-1)}
+.ws .tools{margin-left:auto;display:flex;gap:var(--btn-gap)}
+.ws .compose{background:var(--surface);box-shadow:0 0 0 1px var(--line-header),0 1px 2px rgba(0,0,0,.05)}
+.nav{display:flex;flex-direction:column;gap:var(--row-gap);padding-top:var(--nav-top)}
+.nav .row{padding-left:var(--item-pad)}
+.nav .row svg.i{color:var(--ink-nav)}
+.nav .label{font-size:var(--fs-small);margin-top:var(--section-gap);gap:8px}
+.nav .sub{padding-left:calc(var(--item-pad) + 14px)}
+.nav .team-end{margin-bottom:var(--team-end)}
+svg.caret{width:8px;height:8px;fill:currentColor;stroke:none;color:#666}
+.teamdot{width:14px;height:14px;margin:1px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#7fd0f3 0 30%,#29a9e1 31%);flex:none}
+.help{position:absolute;left:10px;bottom:9px;width:26px;height:26px;border-radius:50%;border:1px solid #dddddd;display:grid;place-items:center;font-size:var(--fs-small);color:var(--ink-nav)}
+
+/* canvas */
+.canvas{margin:var(--inset) var(--inset) 0 0;background:var(--canvas);border-radius:var(--r-canvas);box-shadow:0 0 0 1px var(--line-canvas),0 1px 3px rgba(0,0,0,.035);display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.topbar{height:var(--header-h);flex:none;display:flex;align-items:center;padding:0 var(--inset) 0 20px;border-bottom:1px solid var(--line-header);gap:var(--icon-gap);color:#2e2e2e}
+.topbar > .teamdot{margin-right:3px}
+.topbar .crumb-sep{width:12px;height:12px;stroke-width:1.8;color:#666}
+.doctile{width:16px;height:16px;flex:none;display:grid;place-items:center}
+.doctile::before{content:"";width:12px;height:14px;border-radius:2px;background:linear-gradient(#e9e9e9,#cfcfcf);box-shadow:inset 0 0 0 1px #d2d2d2}
+.topbar .acts{display:flex;gap:var(--btn-gap);margin-left:6px}
+.topbar .right{margin-left:auto;display:flex;gap:var(--btn-gap)}
+.tabrow{height:var(--tabrow-h);flex:none;display:flex;align-items:center;gap:var(--inset);padding:0 var(--inset)}
+.tab{display:flex;align-items:center;gap:var(--icon-gap);height:var(--row);padding:0 10px;border-radius:var(--r-pill);font-size:var(--fs-small);color:var(--ink-2);background:var(--surface);box-shadow:0 0 0 1px var(--line-pill),0 1px 1px rgba(0,0,0,.05)}
+.tab.sel{background:var(--fill);color:#1b1b1b;font-weight:var(--fw-medium);box-shadow:0 0 0 1px #e4e4e4}
+.tabrow .right{margin-left:auto;display:flex;gap:6px}
+.tabrow .right .btn:first-child{background:var(--surface);box-shadow:0 0 0 1px var(--line-header),0 1px 2px rgba(0,0,0,.05)}
+.tabrow .right .btn:last-child{background:#eeeeee}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) var(--rail-w);column-gap:var(--inset);padding-right:var(--inset)}
+
+/* document column */
+.doc{padding:var(--doc-top) 0 0 calc(var(--doc-pad) + var(--card-pad) + 1px);overflow:hidden;position:relative}
+.doc > *{max-width:calc(var(--doc-max) - 2 * (var(--card-pad) + 1px))}
+.ptile{width:28px;height:28px;border-radius:var(--r-tile);background:var(--tile);display:grid;place-items:center}
+.ptile::before{content:"";width:18px;height:20px;border-radius:2px;background:linear-gradient(#ececec,#bdbdbd);box-shadow:inset 0 0 0 1px #cbcbcb}
+h1{margin-top:var(--sp-title);font-size:var(--fs-title);line-height:var(--lh-title);font-weight:var(--fw-title);color:var(--ink-title)}
+.prose{font-size:var(--fs-prose);line-height:var(--lh-prose);letter-spacing:var(--track-prose);color:var(--ink-prose)}
+.desc{margin-top:var(--sp-desc)}
+.props{margin-top:var(--sp-props);display:grid;grid-template-columns:var(--label-w) 1fr;row-gap:2px;align-items:start}
+.props .k{height:var(--row);display:flex;align-items:center;color:var(--ink-2)}
+.props .v{display:flex;flex-direction:column;row-gap:2px}
+.props .line{display:flex;gap:var(--chip-gap)}
+.props .k.res,.props .v.res{margin-top:var(--sp-res)}
+.chip{display:flex;align-items:center;gap:var(--chip-inner);height:var(--row);padding:0 var(--chip-pad);color:var(--ink-value);font-weight:var(--fw-value)}
+.ip{width:12px;height:12px;margin:2px;border-radius:50%;border:2px solid var(--yellow);background:conic-gradient(var(--yellow) 0 50%,transparent 0);flex:none}
+.urg{width:14px;height:14px;margin:1px;border-radius:3px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;flex:none}
+.mark{width:14px;height:14px;margin:1px;border-radius:4px;background:var(--mark);flex:none}
+.doc > .card{max-width:var(--doc-max)}
+.card{margin:var(--sp-card) 0 0 calc(-1 * (var(--card-pad) + 1px));border:1px solid var(--line-card);border-bottom:0;border-radius:var(--r-card) var(--r-card) 0 0;padding:0 var(--card-pad) var(--card-pad)}
+.card-head{height:var(--card-head);display:flex;align-items:center;gap:8px;color:var(--ink-2)}
+.card-head .upd{margin-left:auto;display:flex;align-items:center;gap:var(--icon-gap)}
+.meta{height:var(--meta-row);display:flex;align-items:center;gap:var(--chip-inner);color:var(--ink-2)}
+.health{display:flex;align-items:center;gap:8px;color:var(--green);margin-right:4px}
+.health i{width:18px;height:18px;border-radius:50%;background:var(--green-bg);display:grid;place-items:center}
+.health svg.i{width:12px;height:12px;color:var(--green);stroke-width:1.8}
+.meta .t{margin-left:4px}
+.update p{margin-top:var(--sp-p)}.update p + p{margin-top:var(--sp-para)}
+.diff{margin-top:var(--sp-block);border-left:2px solid var(--diff-bar);padding-left:14px;font-size:var(--fs-small)}
+.diff .row{color:#333;font-weight:var(--fw-value);gap:var(--chip-inner)}
+.diff .k{width:calc(var(--value-x) - var(--chip-inner));color:var(--ink-2);font-weight:var(--fw-regular)}
+.diff .row > svg.i{color:#333;stroke-width:1.7}
+.diff .not{color:var(--ink-3);font-weight:var(--fw-regular)}
+.diff .note{color:var(--ink-3);font-weight:var(--fw-regular)}
+.diff .head{color:var(--ink-2);font-weight:var(--fw-regular)}
+.diff .ms{gap:var(--icon-gap)}
+.diff .ms span + span{margin-left:var(--icon-gap)}  /* icon 6, then 12 between values */
+.diff .ms .d{color:#5f5f5f;font-weight:var(--fw-regular)}
+svg.diam,.diff .row > svg.diam{stroke-width:2.2;color:#cbcbcb}
+svg.diam.on,.diff .row > svg.diam.on{color:#e8cf56}
+.diff .ms span:first-of-type,.mrow .n{font-weight:var(--fw-medium);color:var(--ink-1)}
+.diff .av{width:14px;height:14px;font-size:7px;margin:1px}
+.actions{margin-top:var(--sp-block);display:flex;align-items:center;gap:16px}
+.actions .pill{width:36px;height:32px;border-radius:var(--r-pill);background:var(--surface);box-shadow:0 0 0 1px #e6e6e6;display:grid;place-items:center}
+.outline{position:absolute;left:4px;top:var(--outline-top);width:8px;display:flex;flex-direction:column;gap:10px} /* floating heading outline (minimap) */
+.outline i{display:block;height:2px;width:6px;margin-left:auto;background:#a8a8a8}
+.outline i.on{background:#555}.outline i.l{width:8px}.outline i.m{width:6px}
+
+/* right rail: a scroll panel shown scrolled to its end */
+.rail{display:flex;flex-direction:column;justify-content:flex-end;gap:var(--gap-card);padding-bottom:var(--inset);overflow:hidden;min-height:0}
+.rcard{flex:none;background:var(--surface);border:1px solid var(--line-rail);border-radius:var(--r-rail);box-shadow:0 1px 2px rgba(0,0,0,.03);padding:0 var(--rail-pad) 10px}
+.rhead{height:var(--rail-head);display:flex;align-items:center;gap:8px;color:var(--ink-2)}
+.rhead .see{margin-left:auto;font-size:var(--fs-small)}
+.mrow{display:flex;align-items:center;gap:var(--icon-gap);height:40px;font-weight:var(--fw-value);white-space:nowrap}
+.mrow .n{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.mrow .f,.mrow .d,.mrow .btn{flex:none}
+.mrow .f{color:var(--ink-2);font-weight:var(--fw-regular);margin-left:4px}
+.mrow .d{margin-left:auto;color:var(--ink-2);font-weight:var(--fw-regular)}
+.mrow .btn{width:20px}
+.milestones{padding-bottom:14px}
+.legend{margin-top:var(--sp-legend);display:grid;grid-template-columns:repeat(3,120px);margin-left:-2px;font-size:var(--fs-small);line-height:20px;color:var(--ink-2)}
+.legend span::before{content:"";display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:1px;background:var(--c)}
+.legend b{display:block;font-weight:var(--fw-regular);color:var(--ink-1);padding-left:13px}
+.chart{position:relative;margin-top:var(--sp-chart)}
+.chart svg{display:block;width:100%;height:148px;overflow:visible}
+.axis{display:flex;justify-content:flex-end;color:var(--ink-2)}
+.tip{position:absolute;left:-6px;bottom:-4px;height:24px;display:flex;align-items:center;gap:6px;padding:0 6px;background:var(--surface);border-radius:6px;box-shadow:0 0 0 1px #ececec,0 2px 6px rgba(0,0,0,.08)} /* hover tooltip floats */
+.tip hr{width:1px;height:14px;border:0;background:#e0e0e0}
+.tip svg.i{width:12px;height:12px;stroke-width:1.5;color:#333}
+.seg{margin-top:var(--sp-seg);display:grid;grid-template-columns:var(--seg-a) var(--seg-b);gap:8px;font-size:var(--fs-small)}
+.seg span{height:var(--row);border-radius:var(--r-pill);display:grid;place-items:center;color:var(--ink-2);box-shadow:0 0 0 1px #ececec}
+.seg span.sel{background:var(--fill);color:#2c2c2c;font-weight:var(--fw-medium);box-shadow:none}
+.who{margin-top:var(--inset)}
+.who .row{height:44px;padding-left:6px;gap:var(--inset)}
+.who .row > span:nth-child(2){flex:1}
+.who .pct{display:grid;grid-template-columns:20px 36px auto;column-gap:6px;align-items:center;color:var(--ink-2);width:110px;flex:none}
+.who .pct b{font-weight:var(--fw-regular);text-align:right}
+.ring{width:16px;height:16px;fill:none;stroke-width:2;stroke:var(--indigo)}
+.acts-list{display:flex;flex-direction:column;gap:12px;font-size:var(--fs-small);line-height:var(--lh-act);color:var(--ink-3)}
+.act{display:flex;align-items:center;gap:var(--act-gap)}
+.act b{font-weight:var(--fw-value);color:#2e2e2e}
+.act .ic{width:var(--act-ic);display:flex;align-items:center;justify-content:center;flex:none}
+.act .ic svg.i{stroke-width:1.7;color:#333}
+.act .pulse{width:16px;height:16px;border-radius:50%;background:var(--green-bg);display:grid;place-items:center}
+.act .pulse svg.i{width:11px;height:11px;color:var(--green);stroke-width:1.9}
+
+/* status bar */
+.statusbar{display:flex;align-items:center;justify-content:flex-end;gap:20px;padding-right:calc(2 * var(--inset));color:#626262}
+.statusbar span{display:flex;align-items:center;gap:var(--chip-inner)}
+.statusbar svg.i{color:#5f5f5f}
+</style>
+</head>
+<body>
+<!--ICONS-->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="i-arrow" viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 16 16"><path d="M4 11V7a4 4 0 018 0v4l1.5 1.5h-11z"/><path d="M6.5 14a1.5 1.5 0 003 0"/><path d="M9.5 12.5l1.5 1.5 3-3"/></symbol>
+<symbol id="i-bubble" viewBox="0 0 16 16"><path d="M8 2.5c-3.3 0-5.5 2.2-5.5 5 0 1.4.6 2.6 1.6 3.5L3.5 14l3-1.2c.5.1 1 .2 1.5.2 3.3 0 5.5-2.2 5.5-5s-2.2-5.5-5.5-5.5z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="11" rx="2.5"/><path d="M2 6h12"/></symbol>
+<symbol id="i-calin" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="11" rx="2.5"/><path d="M2 6h12M7 10h6M11 8l2 2-2 2"/></symbol>
+<symbol id="i-caret" viewBox="0 0 16 16"><path d="M3.5 5.5h9L8 11z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-chart" viewBox="0 0 16 16"><path d="M2 14h12M3 12l3.5-4 2.5 2 4.5-6"/></symbol>
+<symbol id="i-chat" viewBox="0 0 16 16"><path d="M8 2.5a5.5 5.5 0 00-4.8 8.2L2.5 13.5l2.8-.7A5.5 5.5 0 108 2.5z"/><path d="M5.8 8.2l1.6 1.5 3-3"/></symbol>
+<symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></symbol>
+<symbol id="i-chevdown" viewBox="0 0 16 16"><path d="M3.5 6l4.5 4.5L12.5 6"/></symbol>
+<symbol id="i-chevleft" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></symbol>
+<symbol id="i-compose" viewBox="0 0 16 16"><path d="M13 9v3.5a1.5 1.5 0 01-1.5 1.5h-8A1.5 1.5 0 012 12.5v-8A1.5 1.5 0 013.5 3H7"/><path d="M12 2l2 2-6 6H6V8z"/></symbol>
+<symbol id="i-cube" viewBox="0 0 16 16"><path d="M8 1.5l6 3.2v6.6L8 14.5l-6-3.2V4.7z"/><path d="M2 4.7l6 3.2 6-3.2M8 7.9v6.6"/></symbol>
+<symbol id="i-diam" viewBox="0 0 16 16"><path d="M8 1.5L14.5 8 8 14.5 1.5 8z"/></symbol>
+<symbol id="i-dots" viewBox="0 0 16 16"><circle cx="3" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="13" cy="8" r="1.1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-emoji" viewBox="0 0 16 16"><circle cx="7.5" cy="8.5" r="5.5"/><path d="M5.5 10.2c1.1 1.2 2.9 1.2 4 0"/><circle cx="5.8" cy="7.3" r=".6" fill="currentColor"/><circle cx="9.2" cy="7.3" r=".6" fill="currentColor"/><path d="M12 1.5v3M10.5 3h3"/></symbol>
+<symbol id="i-extlink" viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></symbol>
+<symbol id="i-gh" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3"/><path d="M6 14v-2.5c0-1 .4-1.6 1-2-2-.2-3.3-1-3.3-3 0-.7.3-1.3.7-1.8-.1-.4-.1-1 .1-1.6.8 0 1.4.4 1.9.8a6 6 0 013.2 0c.5-.4 1.1-.8 1.9-.8.2.6.2 1.2.1 1.6.4.5.7 1.1.7 1.8 0 2-1.3 2.8-3.3 3 .6.4 1 1 1 2V14"/></symbol>
+<symbol id="i-hist" viewBox="0 0 16 16"><path d="M2.8 6A5.5 5.5 0 112.5 8"/><path d="M2.5 3v3h3M8 5v3.2l2 1.3"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 16 16"><path d="M2 9l2-6h8l2 6v4H2z"/><path d="M2 9h4l1 2h2l1-2h4"/></symbol>
+<symbol id="i-issues" viewBox="0 0 16 16"><rect x="2" y="2" width="9" height="9" rx="2"/><path d="M5 14h7a2 2 0 002-2V5"/></symbol>
+<symbol id="i-layers" viewBox="0 0 16 16"><path d="M8 2l6 3.5L8 9 2 5.5z"/><path d="M2 9l6 3.5L14 9"/></symbol>
+<symbol id="i-layersplus" viewBox="0 0 16 16"><path d="M8 2l6 3.5L8 9 2 5.5z"/><path d="M2 9l6 3.5L14 9"/><path d="M8 4v3M6.5 5.5h3"/></symbol>
+<symbol id="i-lead" viewBox="0 0 16 16"><circle cx="8" cy="4.5" r="2" fill="currentColor"/><path d="M3 13l1.5-3M13 13l-1.5-3M6 9.5h4" stroke-dasharray="1.6 1.6"/></symbol>
+<symbol id="i-link" viewBox="0 0 16 16"><path d="M7 9l2-2"/><path d="M6 5l1.5-1.5a3 3 0 014.2 4.2L10 9.3M6 6.7L4.3 8.4a3 3 0 004.2 4.2L10 11"/></symbol>
+<symbol id="i-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7.5" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 015.6 0v2"/></symbol>
+<symbol id="i-myiss" viewBox="0 0 16 16"><path d="M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></symbol>
+<symbol id="i-noassign" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.4"/><path d="M3.5 13.5c.8-2 2.5-3 4.5-3s3.7 1 4.5 3" /><path d="M2 5l.01 0M14 5l.01 0M3.5 2.5l.01 0M12.5 2.5l.01 0" stroke-width="2"/></symbol>
+<symbol id="i-nopri" viewBox="0 0 16 16"><path d="M2 8h2.2M6.9 8h2.2M11.8 8H14"/></symbol>
+<symbol id="i-panel" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2"/><rect x="8.5" y="5" width="3.5" height="6" rx=".6" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-people" viewBox="0 0 16 16"><circle cx="6" cy="5" r="2.2" fill="currentColor"/><circle cx="11" cy="6" r="1.8" fill="currentColor"/><path d="M1.5 13c0-2.4 2-4 4.5-4s4.5 1.6 4.5 4zM10.5 9.2c2.2 0 4 1.3 4 3.3h-3.5" fill="currentColor"/></symbol>
+<symbol id="i-person" viewBox="0 0 16 16"><circle cx="8" cy="6.5" r="2.2"/><path d="M4 13c.7-1.8 2.2-2.6 4-2.6s3.3.8 4 2.6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 16 16"><path d="M3 10l3-3 2.5 2.5L13 5"/></symbol>
+<symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5L14 14"/></symbol>
+<symbol id="i-send" viewBox="0 0 16 16"><path d="M2.5 2.5l11 5.5-11 5.5 2-5.5z"/></symbol>
+<symbol id="i-star" viewBox="0 0 16 16"><path d="M8 1.8l1.9 3.9 4.2.6-3 3 .7 4.2L8 11.5l-3.8 2 .7-4.2-3-3 4.2-.6z"/></symbol>
+<symbol id="i-tasks" viewBox="0 0 16 16"><path d="M2 3l1.5 1.5L6 2M2 8l1.5 1.5L6 7M2 13l1.5 1.5L6 12M8.5 3.5H14M8.5 8.5H14M8.5 13.5H14"/></symbol>
+<symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2L14.5 14H1.5z"/><path d="M8 2v12"/></symbol>
+</svg>
+<!--/ICONS-->
+<div class="app">
+  <nav class="sidebar">
+    <div class="ws">
+      <span class="av">AM</span><b>AS Mobbin</b><svg class="i" style="width:12px;height:12px;stroke-width:1.6"><use href="#i-chevdown"/></svg>
+      <span class="tools"><span class="btn"><svg class="i" style="stroke-width:1.5;color:var(--ink-nav)"><use href="#i-search"/></svg></span><span class="btn compose"><svg class="i" style="stroke-width:1.5;color:#333"><use href="#i-compose"/></svg></span></span>
+    </div>
+    <div class="nav">
+      <div class="row"><svg class="i"><use href="#i-inbox"/></svg>Inbox</div>
+      <div class="row"><svg class="i"><use href="#i-myiss"/></svg>My issues</div>
+      <div class="row label">Workspace<svg class="caret"><use href="#i-caret"/></svg></div>
+      <div class="row"><svg class="i"><use href="#i-cube"/></svg>Projects</div>
+      <div class="row"><svg class="i"><use href="#i-layers"/></svg>Views</div>
+      <div class="row"><svg class="i"><use href="#i-dots"/></svg>More</div>
+      <div class="row label">Your teams<svg class="caret"><use href="#i-caret"/></svg></div>
+      <div class="row"><span class="teamdot"></span>AS Mobbin<svg class="caret"><use href="#i-caret"/></svg></div>
+      <div class="row sub"><svg class="i"><use href="#i-issues"/></svg>Issues</div>
+      <div class="row sub"><svg class="i"><use href="#i-cube"/></svg>Projects</div>
+      <div class="row sub team-end"><svg class="i"><use href="#i-layers"/></svg>Views</div>
+      <div class="row label" style="margin-top:var(--section-gap)">Try<svg class="caret"><use href="#i-caret"/></svg></div>
+      <div class="row"><svg class="i"><use href="#i-issues"/></svg>Import issues</div>
+      <div class="row"><svg class="i"><use href="#i-plus"/></svg>Invite people</div>
+      <div class="row"><svg class="i"><use href="#i-gh"/></svg>Connect GitHub</div>
+    </div>
+    <span class="help">?</span>
+  </nav>
+
+  <main class="canvas">
+    <header class="topbar">
+      <span class="teamdot"></span>AS Mobbin<svg class="i crumb-sep"><use href="#i-chev"/></svg><span class="doctile"></span>User Insight &amp; Behavior Analytics Dashboard
+      <span class="acts"><span class="btn"><svg class="i" style="stroke-width:1.4"><use href="#i-star"/></svg></span><span class="btn"><svg class="i"><use href="#i-dots"/></svg></span></span>
+      <span class="right"><span class="btn"><svg class="i" style="stroke-width:1.4;color:#555"><use href="#i-link"/></svg></span><span class="btn"><svg class="i" style="stroke-width:1.4;color:#555"><use href="#i-bell"/></svg></span></span>
+    </header>
+    <div class="tabrow">
+      <span class="tab sel">Overview</span><span class="tab">Updates</span><span class="tab">Issues</span>
+      <span class="tab"><svg class="i" style="stroke-width:1.1;color:#777"><use href="#i-tasks"/></svg>Tasks To Do!</span>
+      <svg class="i" style="color:#777"><use href="#i-layersplus"/></svg>
+      <span class="right"><span class="btn"><svg class="i" style="stroke-width:1.4;color:#333"><use href="#i-chat"/></svg></span><span class="btn"><svg class="i" style="stroke-width:1.5;color:#111"><use href="#i-panel"/></svg></span></span>
+    </div>
+
+    <div class="body">
+      <section class="doc">
+        <div class="outline"><i class="on l"></i><i class="l"></i><i class="m"></i><i></i><i></i><i></i><i></i><i class="l"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i></div>
+        <div class="ptile"></div>
+        <h1>User Insight &amp; Behavior Analytics Dashboard</h1>
+        <p class="prose desc">Create an internal dashboard to track user behavior, popular UI patterns, and engagement metrics to inform product decisions.</p>
+        <div class="props">
+          <span class="k">Properties</span>
+          <div class="v"><div class="line">
+            <span class="chip"><span class="ip"></span>In Progress</span>
+            <span class="chip"><span class="urg">!</span>Urgent</span>
+            <span class="chip"><span class="av">JM</span>jordanmoss.sample@email.co</span>
+            <span class="chip"><svg class="i" style="stroke-width:1.3"><use href="#i-calin"/></svg>Mar 30th<svg class="i" style="width:12px;height:12px;stroke-width:1.5"><use href="#i-arrow"/></svg>Apr 15th</span>
+          </div><div class="line">
+            <span class="chip"><span class="teamdot"></span>AS Mobbin</span>
+            <span class="chip"><span class="mark"></span>#new-channel</span>
+            <span class="chip"><svg class="i" style="color:#888"><use href="#i-dots"/></svg></span>
+          </div></div>
+          <span class="k res">Resources</span>
+          <div class="v res"><div class="line">
+            <span class="chip"><svg class="i" style="color:#c0392b;stroke-width:1.4"><use href="#i-chart"/></svg>Product Document - User Insight &amp; Beha...</span>
+            <span class="chip"><svg class="i" style="stroke-width:1.4;color:#555"><use href="#i-plus"/></svg></span>
+          </div></div>
+        </div>
+
+        <article class="card update">
+          <div class="card-head">Latest update<svg class="caret"><use href="#i-caret"/></svg><span class="upd"><svg class="i" style="stroke-width:1.4;color:#555"><use href="#i-compose"/></svg>Update</span></div>
+          <div class="meta"><span class="health"><i><svg class="i"><use href="#i-pulse"/></svg></i>On track</span><span class="av">JM</span>jordanmoss.sample@email.co<span class="t">3min ago</span></div>
+          <p class="prose">The start date and target date have been set, so please ensure everything is completed on time.</p>
+          <p class="prose">Additionally, we’ve made significant progress in the Discovery &amp; Alignment phase. Great work, everyone—thank you for the effort!</p>
+          <div class="diff">
+            <div class="row"><span class="k">Priority</span><svg class="i" style="color:#777"><use href="#i-nopri"/></svg>No priority<svg class="i" style="width:12px;height:12px"><use href="#i-arrow"/></svg><span class="urg">!</span>Urgent</div>
+            <div class="row"><span class="k">Lead</span><span class="av">JM</span>jordanmoss.sample@email.co<span class="note">assigned</span></div>
+            <div class="row"><span class="k">Target date</span><svg class="i"><use href="#i-cal"/></svg><span class="not">Not set</span><svg class="i" style="width:12px;height:12px"><use href="#i-arrow"/></svg>Apr 15th</div>
+            <div class="row"><span class="k">Start date</span><svg class="i"><use href="#i-calin"/></svg><span class="not">Not set</span><svg class="i" style="width:12px;height:12px"><use href="#i-arrow"/></svg>Mar 30th</div>
+            <div class="row head">Progress since Mar 30</div>
+            <div class="row ms"><svg class="i diam on"><use href="#i-diam"/></svg><span>Discovery &amp; Alignment</span><span>0% → 77%</span><span class="d">Apr 8</span></div>
+            <div class="row ms"><svg class="i diam"><use href="#i-diam"/></svg><span>Metrics &amp; Data Definition</span><span>0%</span><span class="d">Apr 9</span></div>
+            <div class="row ms"><svg class="i diam"><use href="#i-diam"/></svg><span>UX Exploration &amp; Wireframing</span><span>0%</span><span class="d">Apr 10</span></div>
+            <div class="row ms"><svg class="i diam"><use href="#i-diam"/></svg><span>UI Design &amp; Design System Integration</span><span>0%</span><span class="d">Apr 14</span></div>
+            <div class="row ms"><svg class="i diam"><use href="#i-diam"/></svg><span>Prototype &amp; Usability Testing</span><span>0%</span><span class="d">Apr 17</span></div>
+          </div>
+          <div class="actions"><span class="pill"><svg class="i" style="stroke-width:1.4;color:#333"><use href="#i-bubble"/></svg></span><svg class="i" style="stroke-width:1.3"><use href="#i-emoji"/></svg></div>
+        </article>
+      </section>
+
+      <aside class="rail">
+        <div class="rcard milestones">
+          <div class="rhead">Milestones</div>
+          <div class="mrow"><svg class="i diam on"><use href="#i-diam"/></svg><span class="n">Discovery &amp; Alignment</span><span class="f">77% of 13</span><span class="d">Apr 8</span><span class="btn"><svg class="i"><use href="#i-dots"/></svg></span></div>
+          <div class="mrow"><svg class="i diam"><use href="#i-diam"/></svg><span class="n">Metrics &amp; Data Definition</span><span class="f">0% of 0</span><span class="d">Apr 9</span><span class="btn"><svg class="i"><use href="#i-dots"/></svg></span></div>
+          <div class="mrow"><svg class="i diam"><use href="#i-diam"/></svg><span class="n">UX Exploration &amp; Wireframing</span><span class="f">0% of 0</span><span class="d">Apr 10</span><span class="btn"><svg class="i"><use href="#i-dots"/></svg></span></div>
+          <div class="mrow"><svg class="i diam"><use href="#i-diam"/></svg><span class="n">UI Design &amp; Design System Integration</span><span class="f">0% of 0</span><span class="d">Apr 14</span><span class="btn"><svg class="i"><use href="#i-dots"/></svg></span></div>
+          <div class="mrow"><svg class="i diam"><use href="#i-diam"/></svg><span class="n">Prototype &amp; Usability Testing</span><span class="f">0% of 0</span><span class="d">Apr 17</span><span class="btn"><svg class="i"><use href="#i-dots"/></svg></span></div>
+        </div>
+
+        <div class="rcard">
+          <div class="rhead">Progress<svg class="caret"><use href="#i-caret"/></svg></div>
+          <div class="legend"><span style="--c:#a3a3a3">Scope<b>16</b></span><span style="--c:#f0bf00">Started<b>2</b></span><span style="--c:var(--indigo)">Completed<b>11</b></span></div>
+          <div class="chart">
+            <svg viewBox="-2.5 0 359 148" fill="none" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="bf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e6ad2" stop-opacity=".28"/><stop offset="1" stop-color="#5e6ad2" stop-opacity=".02"/></linearGradient>
+                <linearGradient id="sf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".035"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+                <pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0v6" stroke="#f6c8c8"/></pattern>
+              </defs>
+              <path d="M-1 144C11 74 18 15 28.5 8.5H315V138.5H-1Z" fill="url(#sf)"/>
+              <rect x="315" y="8.5" width="39.5" height="130" fill="url(#hat)"/>
+              <path d="M177 8.5v134M197 8.5v134M216.5 8.5v134M295.5 8.5v134M354.5 8.5v134" stroke="#e6e6e6"/>
+              <path d="M-1 144C11 74 18 15 28.5 8.5H315" stroke="var(--scope)" stroke-width="1.9"/>
+              <path d="M315 8.5v130" stroke="var(--red)" stroke-width="1.6"/>
+              <path d="M28.5 8.5v134" stroke="var(--scope)" stroke-dasharray="3 3"/>
+              <path d="M-1 144L28.5 49V138.5Z" fill="url(#bf)"/>
+              <path d="M-1 144L28.5 33" stroke="#f0bf00" stroke-width="1.6"/>
+              <path d="M-1 144L28.5 49" stroke="var(--indigo)" stroke-width="1.6"/>
+              <rect x="26" y="101.5" width="5.5" height="38" fill="var(--indigo)" opacity=".85"/>
+              <circle cx="28.5" cy="33" r="4" fill="#f0bf00"/><circle cx="28.5" cy="49" r="4" fill="var(--indigo)"/>
+              <path d="M177 141l4 4-4 4-4-4zM197 141l4 4-4 4-4-4zM216.5 141l4 4-4 4-4-4zM295.5 141l4 4-4 4-4-4zM354.5 141l4 4-4 4-4-4z" fill="#555"/>
+            </svg>
+            <div class="axis">Apr 17</div>
+            <div class="tip">Mar 31<hr><svg class="i"><use href="#i-warn"/></svg>11</div>
+          </div>
+          <div class="seg"><span class="sel">Assignees</span><span>Labels</span></div>
+          <div class="who">
+            <div class="row"><svg class="i" style="width:20px;height:20px;stroke-width:1.4"><use href="#i-noassign"/></svg><span class="grey">No assignee</span><span class="pct"><svg class="ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.6" stroke="#e8e8e8"/><circle cx="10" cy="10" r="7.6" stroke-dasharray="32.5 47.8" transform="rotate(-90 10 10)"/></svg><b>68%</b>of 14</span></div>
+            <div class="row"><span class="av">JM</span><span style="font-weight:var(--fw-value)">jordanmoss.sample@email.co</span><span class="pct"><svg class="ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.6"/></svg><b>100%</b>of 2</span></div>
+          </div>
+        </div>
+
+        <div class="rcard">
+          <div class="rhead">Activity<svg class="caret"><use href="#i-caret"/></svg><span class="see">See all</span></div>
+          <div class="acts-list">
+            <div class="act"><span class="ic"><span class="pulse"><svg class="i"><use href="#i-pulse"/></svg></span></span><span><b>jordanmoss.sample@email.co</b> posted an<br>update · Mar 31</span></div>
+            <div class="act"><span class="ic"><svg class="i"><use href="#i-cal"/></svg></span><span><b>jordanmoss.sample@email.co</b> set target date to Apr<br>15th · Mar 30</span></div>
+            <div class="act"><span class="ic"><svg class="i"><use href="#i-people"/></svg></span><span><b>jordanmoss.sample@email.co</b> added themselves as a<br>member · Mar 30</span></div>
+            <div class="act"><span class="ic"><svg class="i"><use href="#i-lead"/></svg></span><span><b>jordanmoss.sample@email.co</b> assigned themselves as a<br>lead · Mar 30</span></div>
+            <div class="act"><span class="ic"><span class="urg">!</span></span><span><b>jordanmoss.sample@email.co</b> changed priority from No<br>priority to Urgent · Mar 30</span></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="statusbar">
+    <span><svg class="i"><use href="#i-send"/></svg>Ask Linear</span>
+    <span class="btn" style="width:var(--icon)"><svg class="i"><use href="#i-hist"/></svg></span>
+  </footer>
+</div>
+</body>
+</html>

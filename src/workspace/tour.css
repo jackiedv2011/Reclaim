@@ -20,7 +20,7 @@
   position: fixed;
   display: grid;
   gap: 10px;
-  padding: 18px 20px 16px;
+  padding: 16px 20px 16px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
@@ -31,12 +31,12 @@
   transition: top .25s var(--ease-out), left .25s var(--ease-out);
 }
 .wk-tour-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.wk-tour-count { color: var(--text-muted); font: 600 11px/1 var(--f-text); letter-spacing: .06em; text-transform: uppercase; }
+.wk-tour-count { color: var(--text-muted); font: 500 11px/1 var(--f-text); letter-spacing: 0; text-transform: none; }
 .wk-tour-skip { border: 0; background: none; padding: 4px 0; color: var(--text-muted); font: 500 13px var(--f-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .wk-tour-skip:hover { color: var(--text); }
-.wk-tour-card h2 { margin: 0; font: 600 18px/1.25 var(--f-text); letter-spacing: -.01em; }
+.wk-tour-card h2 { margin: 0; font: 500 18px/1.25 var(--f-text); letter-spacing: 0; }
 .wk-tour-card p { margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
-.wk-tour-card ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; }
+.wk-tour-card ul { margin: 0; padding-left: 16px; display: grid; gap: 8px; font-size: 14px; line-height: 1.45; }
 .wk-tour-do { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--surface-sunk); }
 .wk-tour-card .wk-tour-do { color: var(--text); }
 .wk-tour-do svg { width: 16px; height: 16px; flex: none; color: var(--accent-ink); }
@@ -51,7 +51,7 @@
   .wk-tour-spot[data-kind='nav'] { animation: none; }
 }
 
-.wk-tour-skips { display: inline-flex; gap: 14px; }
+.wk-tour-skips { display: inline-flex; gap: 12px; }
 .wk-tour-sections { margin: 0; padding: 10px 12px 10px 32px; border-radius: 10px; background: var(--surface-sunk); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; font-size: 13px; color: var(--text); }
 .wk-tour-progress i { width: 18px; height: 4px; border-radius: 2px; }
 .wk-tour-progress i[data-on] { width: 28px; }

@@ -1,0 +1,55 @@
+{
+  "reference": "04-coded-recreations/linear-36-settings/ref.png",
+  "recreation": "04-coded-recreations/linear-36-settings/render.png",
+  "size": [
+    1920,
+    1200
+  ],
+  "global": {
+    "ssim": 0.9408,
+    "mean_abs_diff": 3.55,
+    "pct_pixels_off": 3.03
+  },
+  "regions": {
+    "settings-sidebar": {
+      "ssim": 0.9153,
+      "mean_abs_diff": 6.13,
+      "pct_pixels_off": 5.95
+    },
+    "back-link": {
+      "ssim": 0.8697,
+      "mean_abs_diff": 10.37,
+      "pct_pixels_off": 9.62
+    },
+    "column": {
+      "ssim": 0.8875,
+      "mean_abs_diff": 6.46,
+      "pct_pixels_off": 5.32
+    },
+    "row-with-value": {
+      "ssim": 0.8348,
+      "mean_abs_diff": 8.79,
+      "pct_pixels_off": 7.59
+    },
+    "section-heading-ai": {
+      "ssim": 0.9412,
+      "mean_abs_diff": 5.95,
+      "pct_pixels_off": 4.25
+    },
+    "ai-group": {
+      "ssim": 0.876,
+      "mean_abs_diff": 7.82,
+      "pct_pixels_off": 6.57
+    },
+    "select-row": {
+      "ssim": 0.9662,
+      "mean_abs_diff": 2.71,
+      "pct_pixels_off": 2.1
+    },
+    "danger-zone": {
+      "ssim": 0.8542,
+      "mean_abs_diff": 8.2,
+      "pct_pixels_off": 6.75
+    }
+  }
+}

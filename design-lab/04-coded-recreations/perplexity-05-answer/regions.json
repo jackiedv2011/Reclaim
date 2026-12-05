@@ -1,0 +1,65 @@
+[
+ {
+  "name": "sidebar",
+  "x": 0,
+  "y": 0,
+  "w": 253,
+  "h": 1205
+ },
+ {
+  "name": "header",
+  "x": 253,
+  "y": 0,
+  "w": 1667,
+  "h": 70
+ },
+ {
+  "name": "answer-column",
+  "x": 400,
+  "y": 75,
+  "w": 900,
+  "h": 860
+ },
+ {
+  "name": "section-heading",
+  "x": 400,
+  "y": 160,
+  "w": 570,
+  "h": 35
+ },
+ {
+  "name": "paragraph-with-pill",
+  "x": 400,
+  "y": 200,
+  "w": 900,
+  "h": 100
+ },
+ {
+  "name": "bullets-with-pills",
+  "x": 425,
+  "y": 440,
+  "w": 870,
+  "h": 220
+ },
+ {
+  "name": "answer-actions",
+  "x": 400,
+  "y": 955,
+  "w": 910,
+  "h": 40
+ },
+ {
+  "name": "sources-rail",
+  "x": 1438,
+  "y": 112,
+  "w": 428,
+  "h": 138
+ },
+ {
+  "name": "composer",
+  "x": 400,
+  "y": 1065,
+  "w": 915,
+  "h": 120
+ }
+]

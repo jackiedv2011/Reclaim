@@ -363,11 +363,16 @@ export function vendorUpdateFor(c: ReplyClassification, ref: { messageId: string
   const who = ref.origin === 'ai' ? 'An AI reading' : "Reclaim's rules"
   const input: VendorUpdateInput = {
     status: c.status,
-    note: `${who} of the supplier reply received ${new Date(ref.receivedAt).toISOString().slice(0, 10)} (inbound message ${ref.messageId}) suggest ${CATEGORY_LABEL[c.category]}. Read the reply before approving.`,
+    note: `${who} of the supplier reply received ${new Date(ref.receivedAt).toISOString().slice(0, 10)} (inbound message ${ref.messageId}) points to ${CATEGORY_LABEL[c.category]}. Read the reply before approving.`,
     at: ref.receivedAt,
   }
   if (rule !== 'none' && c.amount !== null) input.amount = c.amount
   if (rule !== 'none' && c.method) input.method = c.method
-  if (c.status === 'promised' && c.expectedDate) input.expectedAt = Date.parse(`${c.expectedDate}T12:00:00Z`)
+  if (c.status === 'promised' && c.expectedDate) {
+    const expectedAt = Date.parse(`${c.expectedDate}T12:00:00Z`)
+    // recordVendorUpdate refuses a promised day before the reply's day; drop such a date (an AI reading can
+    // carry one) so the promise itself stays approvable.
+    if (new Date(expectedAt).setHours(0, 0, 0, 0) >= new Date(ref.receivedAt).setHours(0, 0, 0, 0)) input.expectedAt = expectedAt
+  }
   return input
 }

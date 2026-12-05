@@ -8,6 +8,9 @@ import { exposureCurrencyOf, findingMoney, otherCurrencies, totalsByCurrency } f
 import { useHeadlineMoney } from '../preferences'
 import { CountUp } from './CountUp'
 import { MiniPie } from './MiniPie'
+import { FollowUpTape, RecoveryFlow, recoveryFlow } from './RecoveryFlow'
+import { ApprovalsPanel } from '@/components/ai/ApprovalsPanel'
+import './recoveries.css'
 
 const LANES: Array<{ stage: RecoveryStage; title: string; hint: string }> = [
   { stage: 'confirmed', title: 'Prepared', hint: 'Confirmed findings waiting for approval or to be sent.' },
@@ -42,17 +45,22 @@ export function Recoveries({ env, onOpenCase, onOpenFindings }: { env: LedgerEnv
     </span>
   )
 
+  const flow = <RecoveryFlow stages={recoveryFlow(env)} money={money} />
+
   if (rows.length === 0) {
     return (
-      <div className="wk-empty">
-        <span className="wk-label">No recoveries yet</span>
-        <p style={{ maxWidth: 560 }}>
-          A money-back finding moves here once you confirm it is real. Reclaim prepares the request; nothing goes to a vendor until you approve and send it.
-          Risk and prevention findings are reviewed inside your business and stay in Findings.
-        </p>
-        <button type="button" className="wk-btn" data-variant="primary" onClick={onOpenFindings}>
-          Review findings <ArrowRight aria-hidden="true" />
-        </button>
+      <div className="rc-bento">
+        {flow}
+        <div className="wk-empty">
+          <span className="wk-label">No recoveries yet</span>
+          <p style={{ maxWidth: 560 }}>
+            A money-back finding moves here once you confirm it is real. Reclaim prepares the request; nothing goes to a vendor until you approve and send it.
+            Risk and prevention findings are reviewed inside your business and stay in Findings.
+          </p>
+          <button type="button" className="wk-btn" data-variant="primary" onClick={onOpenFindings}>
+            Review findings <ArrowRight aria-hidden="true" />
+          </button>
+        </div>
       </div>
     )
   }
@@ -90,6 +98,13 @@ export function Recoveries({ env, onOpenCase, onOpenFindings }: { env: LedgerEnv
         </div>
       </section>
 
+      <div className="rc-bento">
+        {flow}
+        <FollowUpTape rows={rows} env={env} now={now} onOpenCase={onOpenCase} />
+      </div>
+
+      <ApprovalsPanel vendorOf={(id) => rows.find((r) => r.finding.id === id)?.finding.vendor ?? null} onOpenCase={onOpenCase} />
+
       <section className="wk-panelcard" aria-labelledby="rec-needs">
         <div className="wk-panelcard-head">
           <div>
@@ -121,7 +136,7 @@ export function Recoveries({ env, onOpenCase, onOpenFindings }: { env: LedgerEnv
         ) : null}
       </section>
 
-      <div className="wk-board" aria-label="Every recovery case">
+      <div className="wk-board rc-board" aria-label="Every recovery case">
         {LANES.map(({ stage, title, hint }) => {
           const inStage = rows.filter((o) => o.state.recoveryStage === stage)
           // One figure per currency: a lane never adds dollars to euros.
@@ -130,7 +145,7 @@ export function Recoveries({ env, onOpenCase, onOpenFindings }: { env: LedgerEnv
           return (
             <section className="wk-lane" key={stage} data-stage={stage} data-has-money={totals.some((t) => t.amount > 0) || undefined} data-empty={inStage.length === 0 || undefined} aria-labelledby={`lane-${stage}`}>
               <div className="wk-lane-head">
-                <h2 id={`lane-${stage}`} style={{ font: '600 13px var(--f-text)' }}>{title}</h2>
+                <h2 id={`lane-${stage}`} style={{ font: '500 13px var(--f-text)' }}>{title}</h2>
                 <span>{inStage.length}</span>
               </div>
               <div className="wk-lane-total" data-amount={total}>{totals.length ? totals.map((t) => money(t.amount, t.currency)).join(' · ') : money(0)}</div>

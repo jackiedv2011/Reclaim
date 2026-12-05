@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reclaim Approval</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#171717}a:hover{color:#00803a}
+</style>
+</helmet>
+<div style="width: 390px; height: 1240px; box-sizing: border-box; background: #fafafa; color: #171717; font-family: Geist, Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column">
+
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: #ffffff; border-bottom: 1px solid rgba(23,23,23,.1)">
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 5px; background: #00fd74; display: inline-block"></span><span style="font-weight: 600; font-size: 15px">Reclaim</span></span>
+<span style="font-size: 13px; color: #737373">Approval 1 of 1</span>
+</header>
+
+<main style="flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: #525252">Dana asked you to approve this request · 2 days ago</span>
+<h1 style="margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.01em">Ask Harbor Dairy Co. to return a duplicate payment</h1>
+<span style="font-size: 28px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">$3,600.00</span>
+</div>
+
+<section aria-labelledby="ev-h" style="background: #ffffff; border: 1px solid rgba(23,23,23,.1); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h2 id="ev-h" style="margin: 0; font-size: 15px; font-weight: 500">Why this is a duplicate</h2><span style="font-size: 12px; color: #737373">Quick check</span></div>
+<p style="margin: 0; font-size: 14px; color: #525252">Bill HD-20931 was paid twice: Nov 3 by ACH and Nov 10 by check 1044, both $3,600.00.</p>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px">
+<li style="display: flex; gap: 8px; align-items: flex-start"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="m5 12 5 5 9-10"/></svg>Both payments cleared the bank</li>
+<li style="display: flex; gap: 8px; align-items: flex-start"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="m5 12 5 5 9-10"/></svg>No refund or credit from Harbor Dairy since</li>
+<li style="display: flex; gap: 8px; align-items: flex-start"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="m5 12 5 5 9-10"/></svg>Not one bill paid in two parts</li>
+</ul>
+<span style="font-size: 12px; color: #737373">Confirmed by Dana · Nov 26</span>
+</section>
+
+<section aria-labelledby="em-h" style="background: #ffffff; border: 1px solid rgba(23,23,23,.1); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column">
+<h2 id="em-h" style="margin: 0; padding: 12px 16px; font-size: 15px; font-weight: 500; border-bottom: 1px solid rgba(23,23,23,.06)">The email that will be sent</h2>
+<div style="padding: 12px 16px; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px 8px; font-size: 13px; border-bottom: 1px solid rgba(23,23,23,.06)">
+<span style="color: #737373">From</span><span>dana@copperkettle.cafe</span>
+<span style="color: #737373">To</span><span>Accounts, Harbor Dairy Co.</span>
+<span style="color: #737373">Subject</span><span style="font-weight: 500">Duplicate payment on invoice HD-20931</span>
+</div>
+<div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: #262626">
+<p style="margin: 0">Hi,</p>
+<p style="margin: 0">We paid invoice HD-20931 ($3,600.00) twice: by ACH on Nov 3 and by check 1044 on Nov 10. Both payment records are attached.</p>
+<p style="margin: 0">Could you refund the second payment, or credit $3,600.00 against our next invoice? Either works for us.</p>
+<p style="margin: 0">Thanks,<br>Dana<br>Copper Kettle Café</p>
+</div>
+<div style="padding: 10px 16px; border-top: 1px solid rgba(23,23,23,.06); display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+<span style="display: flex; align-items: center; gap: 8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>ACH payment Nov 3.pdf</span>
+<span style="display: flex; align-items: center; gap: 8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Check 1044 Nov 10.pdf</span>
+</div>
+</section>
+
+<p style="margin: 0; font-size: 13px; color: #525252">Approving sends this email right away from Dana's address. You can undo for 30 seconds. After 6 PM it waits until 9 AM.</p>
+
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: auto">
+<button type="button" style="height: 48px; border: 0; border-radius: 12px; background: #00fd74; font: inherit; font-size: 15px; font-weight: 500; color: #000000; cursor: pointer">Approve and send</button>
+<div style="display: flex; gap: 10px">
+<button type="button" style="flex: 1; height: 48px; border: 1px solid rgba(23,23,23,.14); border-radius: 12px; background: #ffffff; font: inherit; font-size: 15px; font-weight: 500; color: #171717; cursor: pointer">Reject</button>
+<button type="button" style="flex: 1; height: 48px; border: 1px solid rgba(23,23,23,.14); border-radius: 12px; background: #ffffff; font: inherit; font-size: 15px; font-weight: 500; color: #171717; cursor: pointer">Comment</button>
+</div>
+<span style="font-size: 12px; color: #737373; text-align: center">Rejecting asks for a reason, which Dana sees.</span>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

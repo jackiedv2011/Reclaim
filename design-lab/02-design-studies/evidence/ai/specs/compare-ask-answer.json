@@ -1,0 +1,90 @@
+{
+ "title": "Answering a question about the page: V2 vendor overlay vs Mercury inline trends vs Perplexity citations",
+ "height": 500,
+ "panels": [
+  {
+   "img": "02-design-studies/v2-renders/v2-Vendor.png",
+   "box": [
+    521,
+    0,
+    2822,
+    1008
+   ],
+   "title": "V2 vendor: Cmd+K dropdown answer",
+   "marks": [
+    {
+     "box": [
+      524,
+      20,
+      1728,
+      586
+     ],
+     "text": "overlay covers the chart"
+    }
+   ],
+   "notes": [
+    "Answer floats over the page with a 60px blurred shadow and disappears on esc",
+    "Covers the chart it talks about; links are underlined grey text, not records"
+   ]
+  },
+  {
+   "img": "01-reference-library/mercury/25-insights-cashflow-ai-trends.jpg",
+   "box": [
+    290,
+    330,
+    1900,
+    1062
+   ],
+   "title": "Mercury Insights: AI reading beside chart",
+   "marks": [
+    {
+     "box": [
+      305,
+      474,
+      798,
+      900
+     ],
+     "text": "generated, unmarked"
+    },
+    {
+     "box": [
+      305,
+      1030,
+      692,
+      1058
+     ],
+     "text": "one disclaimer"
+    }
+   ],
+   "notes": [
+    "Sentences sit where a person would write the analysis; entity chips inline",
+    "No per-item AI label; one footer line"
+   ]
+  },
+  {
+   "img": "01-reference-library/ai-products/perplexity/05-answer-inline-citations-sources-usage.jpg",
+   "box": [
+    390,
+    440,
+    1320,
+    1000
+   ],
+   "title": "Perplexity: source pill per claim",
+   "marks": [
+    {
+     "box": [
+      694,
+      552,
+      818,
+      582
+     ],
+     "text": "source pill"
+    }
+   ],
+   "notes": [
+    "Grey mono pill at the end of each claim (cap 64% of body)",
+    "Count \"20 sources\" in the action row"
+   ]
+  }
+ ]
+}

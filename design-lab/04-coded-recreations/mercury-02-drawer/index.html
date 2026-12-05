@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mercury 02 drawer recreation (internal exercise)</title>
+<style>
+@font-face { font-family: "DM Sans R"; src: url(fonts/dmsans-400.ttf) format("truetype"); font-weight: 400; }
+@font-face { font-family: "DM Sans R"; src: url(fonts/dmsans-500.ttf) format("truetype"); font-weight: 500; }
+
+/* ===== Tokens: Mercury new shell + transaction drawer, measured at 1.2698 image px per CSS px (1512 viewport). Evidence in notes.md.
+   Table tokens are the mercury-01-table set unchanged. ===== */
+:root {
+  /* type (DM Sans standing in for Mercury's face) */
+  --font: "DM Sans R", sans-serif;
+  --fs-title: 26px;  --lh-title: 32px;  --tr-title: -.03em;  --fw-title: 500;
+  --fs-body: 15px;   --lh-body: 20px;  --tr-body: -.01em;
+  --fs-label: 14px;  --lh-label: 20px;
+  --fs-fig: 20px;    --lh-fig: 28px;
+  --fs-amount: 28px; --lh-amount: 36px;                      /* drawer amount */
+  --fs-step: 15px;   --lh-step: 22px;                        /* timeline step name */
+  --fs-small: 13px;  --lh-small: 20px;                       /* timeline meta, footer count */
+  --fs-meta: 12px;   --lh-meta: 16px;  --lh-field-label: 18px;
+  --fs-mark: 10px;
+  --cents: .73em;    --cents-raise: .36em;
+  --tnum: .62em;     --tnum-fig: .58em; --minus: .66em; --tr-mask: 3px;
+  /* greys and surfaces */
+  --canvas: #ffffff; --sidebar: #fbfcfe; --fill: #f0f1f5; --nav-active: #f3f4f8; --input: #fbfcfe; --selected: #f7f7f9;
+  --line: #ececef;   --line-input: #e6e6e9; --line-check: #e3e4e7; --line-float: #ebebeb;
+  --ink: #1f1e23;    --ink-title: #18171d; --ink-name: #2a292e; --ink-2: #4c4c50; --ink-nav: #46474c;
+  --ink-label: #504f54; --ink-fig: #3d3c42; --ink-head: #78777c; --ink-icon: #55565b; --ink-muted: #6a6a6e; --ink-field: #727276; --ink-ph: #95969a;
+  --green: #266149;  --green-fig: #1a5c41; --pink: #b04a73; --pink-line: #ecdfe4; --link: #4f54ac; --accent: #4c6aee; --redact: #f3f3f5;
+  /* spacing */
+  --gutter: 24px;    --side-pad: 17px; --chip-gap: 12px; --strip-gap: 47px; --pad: 24px; --group-gap: 26px;
+  /* sizes */
+  --sidebar-w: 216px; --band: 64px; --row: 50px; --head-row: 41px; --strip-h: 76px; --foot-row: 44px;
+  --nav-item: 36px; --nav-gap: 4px; --control: 32px; --well: 40px; --field: 40px;
+  --check: 18px; --logo: 28px; --circle: 40px; --org-mark: 28px; --dot: 8px; --fab: 48px;
+  --drawer-w: 394px; --drawer-inset: 7px; --drawer-title-w: 240px; --composer-h: 139px; --pager-btn: 28px; --ink-off: #bdbdc1;
+  --cols: 21px 18px 20px 94px 28px 18px 298px 80px 34px 175px 186px 208px 1fr;
+  /* radii and elevation */
+  --r-tag: 3px; --r-key: 4px; --r-check: 4px; --r-org: 7px; --r-control: 8px; --r-drawer: 12px; --r-full: 999px;
+  --shadow-drawer: 0 1px 5px rgba(20, 20, 40, .05);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1512px; height: 945px; overflow: hidden; background: var(--canvas); }
+body { font: var(--fs-body)/var(--lh-body) var(--font); letter-spacing: var(--tr-body); color: var(--ink); -webkit-font-smoothing: antialiased;
+  display: grid; grid-template-columns: var(--sidebar-w) 1fr; }
+a { color: inherit; text-decoration: none; }
+svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
+.ic12 { width: 12px; height: 12px; } .ic14 { width: 14px; height: 14px; } .ic16 { width: 16px; height: 16px; }
+.d { display: inline-block; width: var(--tnum); text-align: center; }
+.mi { display: inline-block; width: var(--minus); text-align: center; }
+sup { font-size: var(--cents); vertical-align: var(--cents-raise); line-height: 0; }
+
+/* ===== sidebar ===== */
+.side { background: var(--sidebar); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+.org { height: var(--band); border-bottom: 1px solid var(--line); padding: 0 27px 0 var(--side-pad); display: flex; align-items: center; gap: 12px; color: var(--ink); }
+.org i { width: var(--org-mark); height: var(--org-mark); border-radius: var(--r-org); background: #cee4f3; color: #36475a; font: normal 500 var(--fs-mark)/1 var(--font); display: grid; place-items: center; }
+.org svg { margin-left: auto; width: 8px; height: 12px; color: var(--ink-icon); }
+.navs { padding: 25px var(--side-pad) 0; display: flex; flex-direction: column; gap: var(--nav-gap); }
+.nav { height: var(--nav-item); border-radius: var(--r-control); display: flex; align-items: center; gap: 17px; padding: 0 8px 0 7px; color: var(--ink-nav); }
+.nav svg { color: var(--ink-icon); }
+.nav .cv { margin-left: auto; width: 10px; height: 8px; color: #4a4b50; }
+.nav.on { background: var(--nav-active); color: #1c1d22; font-weight: 500; }
+.nav.on svg { color: #3b4ad6; }
+.group { margin-top: 12px; height: var(--nav-item); padding-left: 4px; display: flex; align-items: center; font-size: var(--fs-meta); color: #6b6c71; letter-spacing: 0; }
+
+/* ===== main ===== */
+.main { min-width: 0; display: flex; flex-direction: column; }
+.top { height: var(--band); border-bottom: 1px solid var(--line); padding: 0 var(--gutter); display: flex; align-items: center; gap: 16px; }
+.search { width: 646px; height: var(--well); border: 1px solid var(--line-input); border-radius: var(--r-control); padding: 0 20px 0 15px; display: flex; align-items: center; gap: 16px; color: #99999c; }
+.search svg { width: 13px; height: 13px; color: #4b4a50; stroke-width: 1.35; }
+.kbd { margin-left: auto; display: flex; gap: 2px; }
+.kbd span { width: 13px; height: 16px; border: 1px solid var(--line-input); border-radius: var(--r-key); background: #f6f7f9; font-size: 10px; line-height: 14px; color: #6b6b70; text-align: center; letter-spacing: 0; }
+.move { margin-left: auto; height: var(--well); border: 1px solid var(--line-input); border-radius: var(--r-full); padding: 0 34px 0 36px; display: flex; align-items: center; gap: 11px; color: var(--link); }
+.move svg { width: 10px; height: 8px; stroke-width: 1.4; }
+.circle { width: var(--circle); height: var(--circle); border-radius: 50%; background: var(--fill); display: grid; place-items: center; color: #3b3a40; }
+.bell { background: var(--fill) radial-gradient(circle at 76% 18%, #e5466e 0 3px, transparent 4px); }
+.avatar { background: #cbe7ea; color: #2f4f55; font: 500 var(--fs-mark)/1 var(--font); }
+
+.head { padding: 27px var(--gutter) 15px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 17px; }
+h1 { font: var(--fw-title) var(--fs-title)/var(--lh-title) var(--font); letter-spacing: var(--tr-title); color: var(--ink-title); }
+.toolbar { height: var(--control); display: flex; align-items: center; gap: var(--chip-gap); }
+.chip { height: var(--control); border: 1px solid var(--line-input); border-radius: var(--r-control); background: #fff; padding: 0 9px 0 10px; display: flex; align-items: center; gap: 9px; color: #36353a; }
+.chip.lead { padding-left: 8px; }
+.chip svg { width: 13px; height: 13px; color: #4a4a4f; }
+.chip .cv { margin-left: 3px; width: 10px; height: 8px; }
+.vsep { width: 1px; height: 22px; background: var(--line-input); margin: 0 -2px; }
+
+.strip { height: var(--strip-h); padding: 13px var(--gutter) 0; border-bottom: 1px solid var(--line); display: flex; gap: var(--strip-gap); }
+.stat { display: flex; flex-direction: column; }
+.stat small { font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-label); }
+.stat b { font: 400 var(--fs-fig)/var(--lh-fig) var(--font); color: var(--ink-fig); --tnum: var(--tnum-fig); }
+.stat b.in { color: var(--green-fig); }
+
+/* ===== table: the mercury-01-table build ===== */
+.thead, .row { display: grid; grid-template-columns: var(--cols); align-items: center; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.thead { height: var(--head-row); padding-bottom: 3px; font-size: var(--fs-meta); line-height: var(--lh-meta); color: var(--ink-head); letter-spacing: 0; }
+.row { height: var(--row); }
+.row.sel { background: var(--selected); }
+.row.sel .c-acct { color: var(--ink); }
+.cb { grid-column: 2; width: var(--check); height: var(--check); border: 1px solid var(--line-check); border-radius: var(--r-check); background: var(--input); }
+.c-date { grid-column: 4; }
+.c-logo { grid-column: 5; }
+.c-name { grid-column: 7; display: flex; align-items: center; gap: 26px; color: var(--ink-name); }
+.c-amt { grid-column: 8; justify-self: end; }
+.c-acct { grid-column: 10; color: var(--ink-2); }
+.c-meth { grid-column: 11; display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.thead .c-date { display: flex; align-items: center; gap: 4px; }
+.thead .c-acct, .thead .c-meth { color: inherit; }
+.row .c-date { letter-spacing: -.03em; }
+.logo { width: var(--logo); height: var(--logo); border-radius: 50%; display: grid; place-items: center; font: 500 var(--fs-mark)/1 var(--font); }
+.logo.mono { background: #d6e3f0; color: #3a4b5e; }
+.logo.teal { background: #d3ecee; color: #2f4f55; }
+.logo.grey { border: 1px solid var(--line-check); background: #fff radial-gradient(circle, #9a9aa0 0 6px, transparent 7px); }
+.logo.ring { border: 1px solid #6c6b71; background: radial-gradient(circle, #fff 0 3px, #6c6b71 3px 4px, #fff 4px 7px, #6c6b71 7px 8px, #fff 8px 11px, #6c6b71 11px 12px, #fff 12px); }
+.tag { height: 20px; padding: 0 7px; border: 1px solid var(--pink-line); border-radius: var(--r-tag); color: var(--pink); background: #fffdfe; font: 500 var(--fs-meta)/18px var(--font); letter-spacing: 0; }
+.in { color: var(--green); }
+.f { background: linear-gradient(currentColor, currentColor) 0 57% / 100% 1px no-repeat; }
+.c-meth .arr { width: 14px; height: 12px; }
+.blank { width: 44px; }
+.foot { margin-top: 48px; height: var(--foot-row); padding: 0 var(--gutter); display: flex; align-items: center; gap: 6px; font-size: var(--fs-small); color: #3a393e; letter-spacing: 0; }
+.foot svg { width: 7px; height: 11px; stroke-width: 1.3; }
+.pager { display: flex; gap: 1px; color: var(--ink-off); }
+.pager span { width: var(--pager-btn); height: var(--pager-btn); border-radius: var(--r-control); display: grid; place-items: center; }
+.bl { letter-spacing: var(--tr-mask); margin-right: calc(-1 * var(--tr-mask)); }  /* space between the bullets only */
+
+/* ===== floating layers: the drawer over the table, and the help button ===== */
+.drawer { position: fixed; top: calc(var(--band) + var(--drawer-inset)); right: var(--drawer-inset); bottom: var(--drawer-inset); width: var(--drawer-w);
+  background: #fff; border: 1px solid var(--line-float); border-radius: var(--r-drawer); box-shadow: var(--shadow-drawer); display: flex; flex-direction: column; overflow: hidden; }
+.dhead { padding: 20px 20px 20px var(--pad); display: flex; align-items: center; }
+.dtitle { max-width: var(--drawer-title-w); font-size: var(--fs-body); line-height: 24px; color: #3a393e; }
+.redact { color: transparent; }
+.dhead .sep { margin-left: auto; width: 1px; height: 24px; background: var(--line); }
+.dhead .x { width: 32px; height: 32px; margin-left: 5px; display: grid; place-items: center; color: #5b5a60; }
+.dbody { flex: 1; overflow: hidden; }
+.sect { padding: 0 var(--pad) var(--pad); }
+.sect + .sect { border-top: 1px solid var(--line); padding-top: var(--pad); }
+.amount { margin-top: 15px; font: 400 var(--fs-amount)/var(--lh-amount) var(--font); color: #1b1a20; --tnum: .58em; }
+.amount .mi { width: .6em; }
+.steps { margin-top: 22px; }
+.step { display: grid; grid-template-columns: var(--dot) 1fr; column-gap: 17px; }
+.step + .step { margin-top: 18px; }
+.rail { display: flex; flex-direction: column; align-items: center; }
+.rail i { margin-top: 7px; width: var(--dot); height: var(--dot); border-radius: 50%; background: #a09ea8; }
+.rail b { flex: 1; width: 1px; margin: 4px 0 -18px; background: #a3a2a7; }
+.rail svg { margin-top: 5px; width: 8px; height: 12px; fill: var(--accent); stroke: none; }
+.sname { font-size: var(--fs-step); line-height: var(--lh-step); color: #1e1d22; }
+.smeta { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-muted); white-space: nowrap; letter-spacing: 0; display: flex; align-items: center; gap: 6px; }
+.smeta b { font-weight: 500; color: #3e3d43; }
+.smeta .info { width: 14px; height: 14px; fill: var(--accent); stroke: #fff; stroke-width: 1.3; }
+.redact-box { display: inline-block; width: 40px; height: 17px; vertical-align: -3px; background: var(--redact); color: transparent; }
+.fgroup + .fgroup { margin-top: var(--group-gap); }
+.flabel { font-size: var(--fs-meta); line-height: var(--lh-field-label); color: var(--ink-field); letter-spacing: 0; margin-bottom: 6px; }
+.field { height: var(--field); border: 1px solid var(--line-input); border-radius: var(--r-control); background: var(--input); display: flex; align-items: center; }
+.field.notes { height: 65px; }
+.field.sel { justify-content: flex-end; padding-right: 13px; }
+.field.file { background: #fff; padding-left: 11px; gap: 9px; color: #1e1d22; }
+.field.file .div { margin-left: auto; align-self: stretch; width: 1px; background: var(--line-input); }
+.field.file .acts { width: 48px; display: flex; align-items: center; justify-content: center; gap: 4px; color: #3e3d43; }
+.field.drop { margin-top: 6px; height: 65px; padding-left: 15px; gap: 11px; }
+.drop .t1 { font-size: var(--fs-meta); line-height: var(--lh-small); color: #2b2a2f; letter-spacing: 0; }
+.drop .t2 { font-size: 11px; line-height: 16px; color: var(--ink-muted); letter-spacing: 0; }
+.help { margin-top: 5px; font-size: var(--fs-meta); line-height: var(--lh-small); color: #56555a; letter-spacing: 0; display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+.help.mail { margin-top: 4px; }
+.lnk { color: var(--link); }
+.composer { flex: none; height: var(--composer-h); border-top: 1px solid var(--line); padding: 20px var(--pad) 0; }
+.composer .field { height: 42px; padding: 0 12px; color: var(--ink-ph); }
+.composer .help { margin-top: 6px; }
+.kc { border: 1px solid var(--line-check); border-radius: var(--r-key); padding: 0 4px; line-height: 16px; color: #3e3d43; }
+.tools { margin-top: 8px; display: flex; gap: 22px; padding-left: 8px; color: #8a8a8f; }
+.fab { position: fixed; right: 28px; bottom: 19px; width: var(--fab); height: var(--fab); border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 4px 10px rgba(20,20,40,.06); display: grid; place-items: center; color: var(--accent); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 12 12"><path d="M1.5 5.5 6 1.8l4.5 3.7V10.4H7.4V7.6H4.6v2.8H1.5z"/></symbol>
+    <symbol id="i-tasks" viewBox="0 0 13 13"><rect x="1" y="2.5" width="11" height="8" rx="1.5"/><path d="M3.5 6.5l1.2 1.2 2-2.2M8.3 6.5h1.6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 13 13"><path d="M1.2 3h.6M1.2 6.5h.6M1.2 10h.6M4.2 3h7.6M4.2 6.5h7.6M4.2 10h7.6"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 12 12"><path d="M1.5 3.8h9M8.4 1.6l2.1 2.2M10.5 8.2h-9M3.6 10.4 1.5 8.2"/></symbol>
+    <symbol id="i-card" viewBox="0 0 14 11"><rect x=".8" y=".8" width="12.4" height="9.4" rx="1.3"/><path d="M.8 3.6h12.4M2.6 7.6h3"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 13 13"><path d="M1.2 1.2v10.6h10.6M3.4 9l2.8-3.4 2.2 1.8 3.2-4"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 12 12"><path d="M1.2 4 6 1.4 10.8 4zM2.2 5.4v4M4.7 5.4v4M7.3 5.4v4M9.8 5.4v4M1.2 10.6h9.6"/></symbol>
+    <symbol id="i-bill" viewBox="0 0 13 13"><rect x="1.5" y="1.5" width="10" height="10" rx="1.5"/><path d="M1.5 5h10M4 8h3"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 12 12"><path d="M2.4 1.2h5l2.2 2.2v7.4H2.4zM4.4 5.5h3.2M4.4 7.6h3.2"/></symbol>
+    <symbol id="i-reimb" viewBox="0 0 13 13"><rect x="1" y="2.5" width="11" height="8" rx="1"/><circle cx="6.5" cy="6.5" r="1.8"/><path d="M1 4.5h1.5M10.5 8.5H12"/></symbol>
+    <symbol id="i-book" viewBox="0 0 13 13"><path d="M1 2.2h4.3a1.2 1.2 0 0 1 1.2 1.2v8a1 1 0 0 0-1-1H1zM12 2.2H7.7a1.2 1.2 0 0 0-1.2 1.2v8a1 1 0 0 1 1-1H12z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 12 12"><circle cx="5.2" cy="5.2" r="3.9"/><path d="m8.1 8.1 2.7 2.7"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 14 12"><path d="M1 6s2.2-4 6-4 6 4 6 4-2.2 4-6 4-6-4-6-4z"/><circle cx="7" cy="6" r="1.8"/><path d="M2 1l10 10"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 12 12"><path d="M2.4 8.8V5.4a3.6 3.6 0 0 1 7.2 0v3.4l.9 1H1.5zM4.9 11h2.2"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 10 8"><path d="m.6 2.2 4.4 4.1 4.4-4.1"/></symbol>
+    <symbol id="i-updown" viewBox="0 0 8 12"><path d="m1 4.2 3-3 3 3M1 7.8l3 3 3-3"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 12 12"><path d="M1.5 3h9M3 6h6M4.6 9h2.8"/></symbol>
+    <symbol id="i-bm" viewBox="0 0 12 12"><path d="M3 1.2h6v9.6L6 8.3l-3 2.5z"/></symbol>
+    <symbol id="i-arrR" viewBox="0 0 14 12"><path d="M1 6h11.5M8 1.6 12.5 6 8 10.4"/></symbol>
+    <symbol id="i-arrL" viewBox="0 0 14 12"><path d="M13 6H1.5M6 1.6 1.5 6 6 10.4"/></symbol>
+    <symbol id="i-send" viewBox="0 0 12 12"><path d="M10.8 1.2 1.2 5l4 1.8 1.8 4zM5.2 6.8l5.6-5.6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 10 10"><path d="m1 1 8 8M9 1 1 9"/></symbol>
+    <symbol id="i-down" viewBox="0 0 10 10"><path d="M5 1v8M2 6l3 3 3-3"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 13 13"><path d="M5.5 2.2c.4 2.3 1.3 3.2 3.6 3.6-2.3.4-3.2 1.3-3.6 3.6-.4-2.3-1.3-3.2-3.6-3.6 2.3-.4 3.2-1.3 3.6-3.6zM10 .8v2.6M8.7 2.1h2.6M10 9.2v2.8M8.6 10.6h2.8"/></symbol>
+    <symbol id="i-info" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.2"/><path d="M6 5.3v3M6 3.6v.1"/></symbol>
+    <symbol id="i-q" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.2"/><path d="M4.6 4.7a1.5 1.5 0 1 1 2 1.4c-.4.2-.6.5-.6.9v.3M6 9v.1"/></symbol>
+    <symbol id="i-file" viewBox="0 0 12 14"><path d="M2 1h5.5L10 3.5V13H2zM7.5 1v2.5H10M4.5 6.5v4M2.8 8.6l1.7-2 1.7 2"/></symbol>
+    <symbol id="i-link" viewBox="0 0 14 12"><path d="M5.6 7.6 8.4 4.8M4.4 5.4 3 6.8a2.3 2.3 0 0 0 3.2 3.2l1.4-1.4M9.6 6.6 11 5.2A2.3 2.3 0 0 0 7.8 2L6.4 3.4"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 12 12"><path d="M2.5 11V1.5h7l-1.4 2.6 1.4 2.6h-7"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 12 4"><circle cx="2" cy="2" r=".7"/><circle cx="6" cy="2" r=".7"/><circle cx="10" cy="2" r=".7"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 12 12"><path d="M2.6 1.2h6.8v9.6l-1.1-.8-1.1.8-1.2-.8-1.2.8-1.1-.8-1.1.8zM4.4 4h3.2M4.4 6h3.2M4.4 8h2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 8 12"><path d="M4 0a4 4 0 0 1 4 4c0 2.6-4 7.5-4 7.5S0 6.6 0 4a4 4 0 0 1 4-4z"/></symbol>
+    <symbol id="i-tri" viewBox="0 0 9 6"><path d="M0 0h9L4.5 5.5z"/></symbol>
+  </defs>
+</svg>
+
+<aside class="side">
+  <div class="org"><i>M</i>Mobbin<svg><use href="#i-updown"/></svg></div>
+  <nav class="navs">
+    <a class="nav"><svg class="ic16" viewBox="0 0 12 12"><use href="#i-home"/></svg>Home</a>
+    <a class="nav"><svg class="ic16" viewBox="0 0 13 13"><use href="#i-tasks"/></svg>Tasks</a>
+    <a class="nav on"><svg class="ic16" viewBox="0 0 13 13"><use href="#i-list"/></svg>Transactions</a>
+    <a class="nav"><svg class="ic16" viewBox="0 0 12 12"><use href="#i-swap"/></svg>Payments<svg class="cv"><use href="#i-chev"/></svg></a>
+    <a class="nav"><svg class="ic16" viewBox="0 0 14 11"><use href="#i-card"/></svg>Cards</a>
+    <a class="nav"><svg class="ic16" viewBox="0 0 13 13"><use href="#i-chart"/></svg>Capital</a>
+    <a class="nav"><svg class="ic16" viewBox="0 0 12 12"><use href="#i-bank"/></svg>Accounts<svg class="cv"><use href="#i-chev"/></svg></a>
+    <div class="group">Workflows</div>
+    <a class="nav"><svg class="ic16" viewBox="0 0 13 13"><use href="#i-bill"/></svg>Bill Pay</a>
+    <a class="nav"><svg class="ic16" viewBox="0 0 12 12"><use href="#i-doc"/></svg>Invoicing<svg class="cv"><use href="#i-chev"/></svg></a>
+    <a class="nav"><svg class="ic16" viewBox="0 0 13 13"><use href="#i-reimb"/></svg>Reimbursements</a>
+    <a class="nav"><svg class="ic16" viewBox="0 0 13 13"><use href="#i-book"/></svg>Accounting</a>
+  </nav>
+</aside>
+
+<main class="main">
+  <header class="top">
+    <div class="search"><svg><use href="#i-search"/></svg>Search for anything<span class="kbd"><span>⌘</span><span>K</span></span></div>
+    <div class="move">Move Money<svg><use href="#i-chev"/></svg></div>
+    <span class="circle"><svg class="ic14" viewBox="0 0 14 12"><use href="#i-eye"/></svg></span>
+    <span class="circle bell"><svg class="ic12"><use href="#i-bell"/></svg></span>
+    <span class="circle avatar">JL</span>
+  </header>
+
+  <section class="head">
+    <h1>Transactions</h1>
+    <div class="toolbar">
+      <span class="chip lead"><svg><use href="#i-bm"/></svg>Data Views<svg class="cv"><use href="#i-chev"/></svg></span>
+      <span class="vsep"></span>
+      <span class="chip lead"><svg><use href="#i-filter"/></svg>Filters</span>
+      <span class="chip">Date<svg class="cv"><use href="#i-chev"/></svg></span>
+      <span class="chip">Keywords<svg class="cv"><use href="#i-chev"/></svg></span>
+      <span class="chip">Amount<svg class="cv"><use href="#i-chev"/></svg></span>
+    </div>
+  </section>
+
+  <section class="strip">
+    <div class="stat"><small>Net change this month</small><b data-m="−$14.15"></b></div>
+    <div class="stat"><small>Money in</small><b class="in" data-m="$20.00"></b></div>
+    <div class="stat"><small>Money out</small><b data-m="−$34.15"></b></div>
+  </section>
+
+  <div class="thead">
+    <span class="cb"></span>
+    <span class="c-date">Date<svg width="9" height="10" viewBox="0 0 10 10" style="color:#55555a;stroke-width:1.3"><use href="#i-down"/></svg></span>
+    <span style="grid-column:5/7">To/From</span>
+    <span class="c-amt">Amount</span>
+    <span class="c-acct">Account</span>
+    <span class="c-meth">Method</span>
+  </div>
+  <div id="rows"></div>
+  <div class="foot">10 Transactions<span class="pager"><span><svg viewBox="0 0 7 11"><path d="M5.5 1 1.5 5.5 5.5 10"/></svg></span><span><svg viewBox="0 0 7 11"><path d="M1.5 1l4 4.5-4 4.5"/></svg></span></span></div>
+</main>
+
+<!-- The drawer floats over the table; the table does not reflow. -->
+<section class="drawer">
+  <div class="dhead">
+    <div class="dtitle">Debit Card ••9932 “<span class="redact">Lena</span>'s Debit Card”</div>
+    <span class="sep"></span>
+    <span class="x"><svg width="9" height="9" viewBox="0 0 10 10" style="stroke-width:1.3"><use href="#i-x"/></svg></span>
+  </div>
+  <div class="dbody">
+    <div class="sect">
+      <div class="amount"></div>
+      <div class="steps">
+        <div class="step"><div class="rail"><i></i><b></b></div>
+          <div><div class="sname"><span class="redact-box">Lena</span>'s Card ••9932</div>
+          <div class="smeta">Oct 28 at 9:21AM UTC - <b>Mercury Checking ••2502</b></div></div></div>
+        <div class="step"><div class="rail"><svg viewBox="0 0 8 12"><use href="#i-pin"/></svg></div>
+          <div><div class="sname">Google Workspace</div>
+          <div class="smeta">Software<svg class="info" viewBox="0 0 12 12"><use href="#i-info"/></svg></div>
+          <div class="smeta">Oct 29 at 12:43AM UTC</div></div></div>
+      </div>
+    </div>
+    <div class="sect">
+      <div class="fgroup">
+        <div class="flabel">Xero GL Code</div>
+        <div class="field sel"><svg width="9" height="6" viewBox="0 0 9 6" style="fill:#1e1d22;stroke:none"><use href="#i-tri"/></svg></div>
+        <div class="help">Review and sync on your <span class="lnk">Accounting Page.</span><svg class="ic12" style="color:#56555a"><use href="#i-q"/></svg></div>
+      </div>
+      <div class="fgroup">
+        <div class="flabel">Notes</div>
+        <div class="field notes"></div>
+      </div>
+      <div class="fgroup">
+        <div class="flabel">Attachments</div>
+        <div class="field file"><svg class="ic14" viewBox="0 0 13 13" style="color:#1f8a5b;stroke-width:1.4"><use href="#i-spark"/></svg>Google.pdf<span class="div"></span>
+          <span class="acts"><svg width="10" height="12" viewBox="0 0 12 12"><use href="#i-receipt"/></svg><svg width="10" height="8" style="stroke-width:1.3"><use href="#i-chev"/></svg></span></div>
+        <div class="field drop"><svg width="12" height="15" viewBox="0 0 12 14" style="color:#6b6a70"><use href="#i-file"/></svg>
+          <div><div class="t1">Drag and drop here or click to upload</div><div class="t2">You may upload PDF, PNG, or JPEG files</div></div></div>
+        <div class="help mail">or email receipts to <span class="lnk">receipts@mercury.com</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="composer">
+    <div class="field">Add a comment</div>
+    <div class="help">Mention a team member with <span class="kc">@</span>, press <span class="kc">Enter</span> to send</div>
+    <div class="tools"><svg width="14" height="12"><use href="#i-link"/></svg><svg width="11" height="12" viewBox="0 0 12 12"><use href="#i-flag"/></svg><svg width="11" height="4" style="stroke-width:1.6;margin-top:4px"><use href="#i-dots"/></svg></div>
+  </div>
+</section>
+<div class="fab"><svg class="ic16" viewBox="0 0 12 12" style="stroke-width:1.2"><use href="#i-q"/></svg></div>
+
+<script>
+// Visible demo text from the reference (placeholder data). Logos replaced by neutral marks; the reference's redacted method text stays blank.
+const R = [
+  ['Oct 29','grey','','Google Workspace',0,'−$2.55','','Checking ••2502','card',1],
+  ['Oct 28','mono','M','Mobbin',0,'−$1.00','','Savings ••5679','Wire Payment'],
+  ['Oct 28','mono','M','Mobbin',0,'−$10.60','','Checking ••2502','ACH Payment'],
+  ['Oct 28','ring','','From Mercury Checking ••2502',0,'$10.00','in','Savings ••5679','in'],
+  ['Oct 28','ring','','To Mercury Savings ••5679',0,'−$10.00','','Checking ••2502','out'],
+  ['Oct 28','ring','','From Mercury Checking ••2502',0,'$10.00','in','Savings ••5679','in'],
+  ['Oct 28','ring','','To Mercury Savings ••5679',0,'−$10.00','','Checking ••2502','out'],
+  ['Oct 28','teal','G','GOOGLE *TEMPORARY …',1,'$0.00','in f','Checking ••2502','card'],
+  ['Sep 15','mono','MP','MOBBIN PTE. LTD.',0,'$1,001.00','in','Savings ••5679','Wire'],
+  ['Sep 15','mono','MP','MOBBIN PTE. LTD.',0,'$1,001.00','in','Checking ••2502','Wire'],
+];
+const num = t => t.replace(/(?<![a-z"=-])[0-9]/g, c => `<span class="d">${c}</span>`).replace('−', '<span class="mi">−</span>').replace(/••/g, '<span class="bl">••</span>');
+const money = m => { const [dol, ct] = m.split('.'); return `${num(dol)}<sup>.${num(ct)}</sup>`; };
+const use = (id, cls, attrs = '') => `<svg class="${cls}" ${attrs}><use href="#${id}"/></svg>`;
+document.querySelectorAll('.stat [data-m]').forEach(el => el.innerHTML = money(el.dataset.m));
+document.querySelector('.amount').innerHTML = money('−$2.55');
+document.getElementById('rows').innerHTML = R.map(([d, lk, lt, nm, failed, amt, ac, acct, meth, sel]) => {
+  const m = meth === 'card' ? `${use('i-card', 'ic14', 'viewBox="0 0 14 11"')}<span class="blank"></span><span>. ••9932</span>`
+    : meth === 'in' ? `${use('i-arrR', 'arr', 'viewBox="0 0 14 12"')}Transfer In` : meth === 'out' ? `${use('i-arrL', 'arr', 'viewBox="0 0 14 12"')}Transfer Out`
+    : meth === 'Wire' ? `${use('i-arrR', 'arr', 'viewBox="0 0 14 12"')}Wire` : `${use('i-send', 'ic14', 'viewBox="0 0 12 12"')}${meth}`;
+  return `<div class="row${sel ? ' sel' : ''}"><span class="cb"></span><span class="c-date">${d}</span><span class="c-logo"><span class="logo ${lk}">${lt}</span></span>
+    <span class="c-name"><span>${num(nm)}</span>${failed ? '<span class="tag">Failed</span>' : ''}</span>
+    <span class="c-amt ${ac}">${money(amt)}</span><span class="c-acct">${acct.replace("••", num("••"))}</span><span class="c-meth">${m}</span></div>`;
+}).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+/* Reclaim V4 tokens (2026-12-04). The shell is a verbatim copy of Mercury 24 (04-coded-recreations/mercury-24-home-shell,
+   scale 1.2698, viewport 1512×945). The V3 names stay so every screen keeps compiling; their values now come from Mercury.
+   The --m-* block is Mercury's own token block, ported as-is from the Phase 4 recreation. */
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter.woff2") format("woff2"); /* Phase 4's Mercury stand-in (variable, fontsource) */
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  /* ---------- Mercury 24 token block (Phase 4, 1.2698) ---------- */
+  --m-fs-title: 25px;  --m-lh-title: 34px;  --m-tr-title: .012em;
+  --m-fs-figure: 28px; --m-lh-figure: 34px; --m-fw-figure: 370;
+  --m-fs-body: 15px;   --m-lh-body: 25px;   --m-tr-body: -.021em;
+  --m-fs-name: 14px;   --m-tr-name: -.003em;
+  --m-fs-sub: 14px;    --m-lh-sub: 21px;
+  --m-fs-small: 13px;  --m-lh-small: 21px;  --m-lh-para: 20px; --m-tr-label: .002em; --m-tr-para: -.011em;
+  --m-fs-group: 13px;  --m-tr-group: -.027em;
+  --m-fs-axis: 12px;   --m-tr-axis: -.010em;
+  --m-fs-kbd: 9px;
+  --m-cents: .66em;    --m-cents-raise: .37em;
+
+  --m-ink-1: #0d0d14; --m-ink-2: #2b2b31; --m-ink-3: #3a393e; --m-ink-grey: #6f6e73; --m-ink-axis: #767577;
+  --m-ink-group: #707175; --m-ink-ph: #9c9b9e; --m-ink-icon: #6c6c72; --m-ink-chev: #55555b; --m-ink-kebab: #8b8a8f;
+  --m-indigo: #5266e6; --m-indigo-ink: #4f5bb3; --m-indigo-link: #5f62b8; --m-indigo-icon: #6067b1; --m-pink: #bd396e;
+  --m-green: #1d7048; /* money in: Mercury 48 "$15.54", darkest ink #15553d (thin text reads darker at its core) */
+  --m-canvas: #fff; --m-sidebar: #fafbfd; --m-seg-off: #f5f6f8; --m-nav-active: #f2f3f7; --m-fill: #eff0f4; --m-mask: #f1f2f4;
+  --m-line-side: #f0eff1; --m-line-rule: #edeef0; --m-line-input: #eeeeee; --m-line-card: #ebebef; --m-line-div: #f0f0f2;
+  --m-ws-mark: #cbe3f4; --m-avatar: #cce6ea; --m-dot: #d93b74;
+
+  --m-sidebar-w: 216px; --m-band-h: 63px; --m-side-pad: 12px; --m-nav-top: 24px; --m-nav-h: 36px; --m-nav-gap: 4px; --m-nav-pad: 10px;
+  --m-icon: 17px; --m-icon-gap: 17px; --m-mark: 33px; --m-mark-pad: 15px;
+  --m-column: 969px; --m-control-h: 40px; --m-band-gap: 16px; --m-mm-w: 178px; --m-gutter: 24px;
+  --m-title-top: 29px; --m-actions-top: 22px; --m-cards-top: 23px;
+  --m-pill-h: 32px; --m-pill-gap: 12px; --m-card-gap-x: 23px; --m-card-gap-y: 38px; --m-card-pad: 25px; --m-btn: 32px; --m-row-acc: 44px;
+  --m-r-kbd: 3px; --m-r-nav: 8px; --m-r-input: 9px; --m-r-mark: 8px; --m-r-card: 13px; --m-r-seg: 10px; --m-r-pill: 999px;
+  --m-card-shadow: 0 0 0 1px var(--m-line-card), 0 1px 2px rgba(20, 20, 40, .06);
+
+  /* ---------- Type (V3 names, Mercury values) ---------- */
+  --font: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --fs-meta: 13px;    --lh-meta: 20px;    --tr-meta: .002em;
+  --fs-body: 15px;    --lh-body: 25px;    --tr-body: -.021em;
+  --fs-reading: 16px; --lh-reading: 25px; --tr-reading: -.011em;
+  --lh-prose: 26px;
+  --fs-heading: 20px; --lh-heading: 28px; --tr-heading: 0;
+  --fs-title: 25px;   --lh-title: 34px;   --tr-title: .012em;
+  --fs-entity: 34px;  --lh-entity: 42px;  --tr-entity: 0;
+  --fs-mark: 12px;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+
+  --cents: .66em;     --cents-raise: .37em;
+
+  /* ---------- Neutrals (Mercury) ---------- */
+  --canvas: #ffffff;
+  --surface-sidebar: #fafbfd;
+  --surface-sunken: #eff0f4;
+  --surface-hover: #f7f7f9;
+  --surface-hover-side: #f2f3f7;
+  --surface-selected: #f2f3f7;
+  --surface-nav-active: #f2f3f7;
+
+  --ink-1: #0d0d14;
+  --ink-2: #2b2b31;
+  --ink-3: #6f6e73;
+  --ink-4: #9c9b9e;
+
+  --line-subtle: #f0f0f2;
+  --line: #eeeeee;
+  --line-float: #ebebef;
+
+  /* ---------- Accent: Mercury indigo ---------- */
+  --accent: #5266e6;
+  --accent-hover: #4a5dd9;
+  --accent-press: #4354c9;
+  --on-accent: #ffffff;
+  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px #9aa3ee;
+  --returned: #188a4c;
+  --dash-unconfirmed: var(--ink-3);
+
+  /* ---------- Status (Mercury's Failed chip: pink ink on white with a pink hairline) ---------- */
+  --risk-fill: #fdf2f6;    --risk-ink: #bd396e;    --risk-line: #f1c4d5;
+  --caution-fill: #fbf3e1; --caution-ink: #8a5a0c;
+  --info-fill: #eef0fc;    --info-ink: #4f5bb3;
+  --neutral-fill: #f2f3f7; --neutral-ink: #3a393e;
+
+  /* ---------- Charts ---------- */
+  --chart-bar: #e3e6fb;
+  --chart-bar-recent: #8091ec;
+  --chart-flag: var(--risk-ink);
+  --chart-grid: #f5f5f5;
+
+  /* ---------- Spacing ---------- */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px; --s-8: 32px; --s-12: 48px; --s-16: 64px;
+  --s-half: 2px; --s-tight: 6px; /* inside controls only */
+
+  /* ---------- Radii ---------- */
+  --r-tag: 4px;     /* tags, record chips, checkboxes, keycaps */
+  --r-control: 8px; /* nav pill, menu items, row fills (Mercury 8) */
+  --r-mono: 6px;    /* 20 px monogram (8 at 32) */
+  --r-surface: 13px;/* drawer, menus, toasts, draft card, settings group */
+  --r-modal: 16px;
+  --r-full: 999px;  /* buttons, segmented tabs, avatars, dots */
+
+  /* ---------- Elevation (shadow colour is the ink, never black) ---------- */
+  --shadow-0: none;
+  --shadow-1: 0 1px 5px rgb(18 22 19 / 0.05);                                       /* drawer, docked panel */
+  --shadow-2: 0 8px 24px -8px rgb(18 22 19 / 0.12), 0 1px 2px rgb(18 22 19 / 0.04); /* menu, toast, popover */
+  --shadow-3: 0 24px 48px -16px rgb(18 22 19 / 0.20);                               /* modal */
+  --scrim: rgb(14 20 16 / 0.24);
+  --shadow-composer: 0 2px 10px rgb(18 22 19 / 0.06);
+
+  /* ---------- Sizes ---------- */
+  --row-dense: 36px;    /* Payments ledger, answer tables */
+  --row: 44px;          /* one-line list row */
+  --row-control: 48px;  /* row carrying a 32 px button (Home work list) */
+  --row-two: 64px;      /* two-line row (Approvals list, Settings); 64 tested over 56, see tokens.md */
+  --head-row: 36px;     /* table header */
+  --foot-row: 44px;     /* list footer */
+  --fact-pitch: 28px;   /* label/value grid in drawer and rails */
+  --fact-label: 96px;
+
+  --control-sm: 28px;   /* row and toolbar buttons, icon buttons */
+  --control: 32px;      /* page and panel buttons, inputs, search */
+  --control-lg: 44px;   /* phone full-width buttons, palette input */
+  --control-xs: 24px;   /* toast Undo pill (Phase 6b) */
+  --icon: 16px;  --icon-stroke: 1.25px;
+  --glyph: 12px;        /* status glyph (Phase 6b) */
+  --tl-dot: 9px;        /* timeline dot, centred on a 1 px rule at x 4 (Phase 6b) */
+  --mark: 33px;         /* workspace mark in the switcher row (Mercury 24) */
+  --hair: 1px;          /* every rule, edge and dashed mark (Phase 6b) */
+  --mono-sm: 28px; --mono-lg: 36px; /* Mercury 48 list avatars 28 */
+  --check: 14px;
+  --tag-h: 20px;
+  --chip-h: 20px;
+
+  --sidebar-w: 216px;
+  --search-w: 480px;    /* band search field, max width (Phase 6b) */
+  --nav-item: 36px; --nav-gap: 4px;   /* 40 pitch */
+  --band: 64px;  /* Mercury band 63 + its 1 px rule */
+  --gutter: 24px;
+  --title-row: 56px; --tab-row: 40px;
+
+  --drawer-w: 400px; --drawer-inset: 8px; --drawer-head: 48px; --drawer-foot: 56px; --drawer-pad: 24px;
+  --panel-w: 360px;   /* docked Ask Reclaim */
+  --toast-h: 44px;
+  --menu-w: 240px; --palette-w: 640px;
+
+  --w-home: 960px;
+  --w-main: 720px; --w-rail: 280px; --w-rail-gap: 48px; /* detail and recovery pages */
+  --w-settings: 640px;
+  --w-ai: 720px;      /* AI workspace column and composer */
+  --w-prose: 640px;   /* any running text */
+  --w-phone: 390px;
+
+  /* ---------- Motion ---------- */
+  --dur-instant: 80ms;  /* hover, press */
+  --dur-quick: 140ms;   /* content swap, menu */
+  --dur-base: 200ms;    /* drawer, docked panel, toast enter */
+  --dur-exit: 140ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --toast-time: 7000ms;
+  --send-delay: 30s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-instant: 0ms; --dur-quick: 0ms; --dur-base: 0ms; --dur-exit: 0ms; }
+}
+
+/* Dark: Mercury 17 (home, dark mode), approximate values. System preference applies unless Settings sets data-theme. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --m-ink-1: #f2f2f5; --m-ink-2: #d9d9de; --m-ink-3: #c4c4ca; --m-ink-grey: #9a9aa2; --m-ink-axis: #8c8c94;
+    --m-ink-group: #8c8c94; --m-ink-ph: #6f6f78; --m-ink-icon: #9a9aa2; --m-ink-chev: #a6a6ae; --m-ink-kebab: #7d7d86;
+    --m-indigo: #6c7cf0; --m-indigo-ink: #9aa5f5; --m-indigo-link: #9aa5f5; --m-indigo-icon: #9aa5f5;
+    --m-canvas: #121216; --m-sidebar: #17171c; --m-seg-off: #1d1d23; --m-nav-active: #24242b; --m-fill: #24242b; --m-mask: #24242b;
+    --m-line-side: #24242b; --m-line-rule: #24242b; --m-line-input: #2c2c34; --m-line-card: #2a2a31; --m-line-div: #24242b;
+    --m-ws-mark: #2a4256; --m-avatar: #24464c;
+    --canvas: #121216; --surface-sidebar: #17171c; --surface-sunken: #24242b;
+    --surface-hover: #1a1a1f; --surface-hover-side: #202026; --surface-selected: #24242b; --surface-nav-active: #24242b;
+    --ink-1: #f2f2f5; --ink-2: #d9d9de; --ink-3: #9a9aa2; --ink-4: #6f6f78;
+    --line-subtle: #24242b; --line: #2c2c34; --line-float: #34343c;
+    --accent: #6c7cf0; --accent-hover: #7a89f2; --accent-press: #5f6fe6;
+    --risk-fill: #2a1520; --risk-ink: #f08fb5; --risk-line: #5a2a3e;
+    --caution-fill: #2a2110; --caution-ink: #e9c77f;
+    --info-fill: #1c2040; --info-ink: #a9b2f5;
+    --returned: #3ccf7a;
+    --neutral-fill: #24242b; --neutral-ink: #c4c4ca;
+    --chart-bar: #2a2f55; --chart-bar-recent: #6c7cf0; --chart-grid: #1d1d23;
+    --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px #6c7cf0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --m-ink-1: #f2f2f5; --m-ink-2: #d9d9de; --m-ink-3: #c4c4ca; --m-ink-grey: #9a9aa2; --m-ink-axis: #8c8c94;
+  --m-ink-group: #8c8c94; --m-ink-ph: #6f6f78; --m-ink-icon: #9a9aa2; --m-ink-chev: #a6a6ae; --m-ink-kebab: #7d7d86;
+  --m-indigo: #6c7cf0; --m-indigo-ink: #9aa5f5; --m-indigo-link: #9aa5f5; --m-indigo-icon: #9aa5f5;
+  --m-canvas: #121216; --m-sidebar: #17171c; --m-seg-off: #1d1d23; --m-nav-active: #24242b; --m-fill: #24242b; --m-mask: #24242b;
+  --m-line-side: #24242b; --m-line-rule: #24242b; --m-line-input: #2c2c34; --m-line-card: #2a2a31; --m-line-div: #24242b;
+  --m-ws-mark: #2a4256; --m-avatar: #24464c;
+  --canvas: #121216; --surface-sidebar: #17171c; --surface-sunken: #24242b;
+  --surface-hover: #1a1a1f; --surface-hover-side: #202026; --surface-selected: #24242b; --surface-nav-active: #24242b;
+  --ink-1: #f2f2f5; --ink-2: #d9d9de; --ink-3: #9a9aa2; --ink-4: #6f6f78;
+  --line-subtle: #24242b; --line: #2c2c34; --line-float: #34343c;
+  --accent: #6c7cf0; --accent-hover: #7a89f2; --accent-press: #5f6fe6;
+  --risk-fill: #2a1520; --risk-ink: #f08fb5; --risk-line: #5a2a3e;
+  --caution-fill: #2a2110; --caution-ink: #e9c77f;
+  --info-fill: #1c2040; --info-ink: #a9b2f5;
+  --returned: #3ccf7a;
+  --neutral-fill: #24242b; --neutral-ink: #c4c4ca;
+  --chart-bar: #2a2f55; --chart-bar-recent: #6c7cf0; --chart-grid: #1d1d23;
+  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px #6c7cf0;
+  color-scheme: dark;
+}

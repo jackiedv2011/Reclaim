@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mercury 02 drawer recreation (internal exercise)</title>
+<style>
+@font-face { font-family: "DM Sans R"; src: url(../../../04-coded-recreations/mercury-02-drawer/fonts/dmsans-400.ttf) format("truetype"); font-weight: 400; }
+@font-face { font-family: "DM Sans R"; src: url(../../../04-coded-recreations/mercury-02-drawer/fonts/dmsans-500.ttf) format("truetype"); font-weight: 500; }
+:root {
+  --sidebar: #fbfcfe; --line: #ececef; --line-side: #ebecef; --field: #e6e7ea;
+  --ink: #1f1e23; --ink-name: #2a292e; --ink-2: #4c4c50; --ink-nav: #46474c; --ink-head: #78777c; --ink-label: #504f54;
+  --green: #266149; --green-strip: #1a5c41; --pink: #b04a73; --pill: #f0f1f5; --link: #4f54ac; --muted: #6a6a6e;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1440px; height: 900px; overflow: hidden; background: #fff; }
+body { font-family: "DM Sans R", sans-serif; font-size: 14px; color: var(--ink); position: relative; -webkit-font-smoothing: antialiased; }
+.abs { position: absolute; }
+svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
+.d { display: inline-block; width: var(--tw, .62em); text-align: center; }
+.mi { display: inline-block; width: .66em; text-align: center; }
+.bul { letter-spacing: .4px; }
+
+/* ---------- shell (Mercury new shell) ---------- */
+.band { position: absolute; left: 0; top: 0; width: 1440px; height: 61px; border-bottom: 1px solid var(--line); }
+.side { position: absolute; left: 0; top: 61px; width: 205px; height: 839px; background: var(--sidebar); border-right: 1px solid var(--line-side); }
+.side-top { position: absolute; left: 0; top: 0; width: 205px; height: 60px; background: var(--sidebar); border-right: 1px solid var(--line-side); }
+.org-av { left: 15.5px; top: 15.5px; width: 28.5px; height: 28.5px; border-radius: 7px; background: #cee4f3; color: #36475a; font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; }
+.org { left: 53.5px; top: 20px; line-height: 20px; font-size: 14px; color: #1d1d22; }
+.nav { position: absolute; left: 16.5px; width: 172px; height: 34.5px; border-radius: 8px; display: flex; align-items: center; color: var(--ink-nav); font-size: 14px; }
+.nav .ic { position: absolute; left: 7.5px; width: 13px; height: 13px; color: #55565b; }
+.nav .t { position: absolute; left: 37.5px; }
+.nav .cv { position: absolute; right: 8px; width: 10px; height: 8px; color: #4a4b50; }
+.nav.on { background: #f3f4f8; color: #1c1d22; font-weight: 500; }
+.nav.on .ic { color: #3b4ad6; }
+.wf { left: 19.5px; margin-top: 2px; font-size: 12.5px; color: #6b6c71; }
+
+.search { left: 228.5px; top: 10.75px; width: 615px; height: 37.75px; border: 1px solid var(--field); border-radius: 9px; display: flex; align-items: center; padding-left: 14.5px; gap: 11px; color: #99999c; font-size: 14px; }
+.search svg { width: 12.5px; height: 12.5px; color: #4b4a50; stroke-width: 1.35; }
+.kbd { position: absolute; top: 9.5px; width: 13.5px; height: 17px; border: 1px solid #e6e7ea; border-radius: 3.5px; background: #f6f7f9; font-size: 10px; color: #6b6b70; display: flex; align-items: center; justify-content: center; }
+.move { left: 1087.5px; top: 10.75px; width: 169.5px; height: 37.75px; border: 1px solid var(--field); border-radius: 19px; color: var(--link); font-size: 15px; display: flex; align-items: center; padding-left: 33.5px; gap: 9px; }
+.move svg { width: 10px; height: 8px; stroke-width: 1.4; }
+.round { top: 10.75px; width: 38px; height: 38px; border-radius: 50%; background: var(--pill); display: flex; align-items: center; justify-content: center; color: #3b3a40; }
+.avatar { left: 1378.5px; top: 10.75px; width: 38.25px; height: 38.25px; border-radius: 50%; background: #cbe7ea; color: #2f4f55; font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; }
+
+/* ---------- page head ---------- */
+.title { left: 228px; top: 87.5px; font-size: 25.5px; line-height: 32px; color: #18171d; letter-spacing: -.5px; font-weight: 400; }
+.chip { position: absolute; top: 133.5px; height: 30px; border: 1px solid #e6e6e9; border-radius: 7px; background: #fff; display: flex; align-items: center; font-size: 14px; color: #36353a; }
+.chip svg { width: 12px; height: 12px; color: #4a4a4f; }
+.chip .chev { width: 10px; height: 8px; position: absolute; right: 7.25px; }
+.vsep { left: 371.25px; top: 138px; width: 1px; height: 21px; background: #e6e6e9; }
+.rule { position: absolute; left: 205px; width: 1235px; height: 1px; background: var(--line); }
+.slabel { position: absolute; top: 192px; font-size: 13px; line-height: 18px; color: var(--ink-label); }
+.sfig { position: absolute; top: 211.5px; font-size: 18.5px; line-height: 26px; color: #3d3c42; }
+.sfig.in { color: var(--green-strip); }
+.sfig sup, .amt sup, .damt sup { font-size: .73em; vertical-align: 0; position: relative; }
+.sfig sup { top: -4.6px; font-size: .7em; }
+
+/* ---------- table (same build as mercury-01-table, shifted to this shell) ---------- */
+.th { position: absolute; top: 261.5px; font-size: 11.5px; line-height: 16px; color: var(--ink-head); white-space: nowrap; }
+.rows { position: absolute; left: 205px; top: 289px; width: 1235px; border-top: 1px solid var(--line); }
+.row { position: relative; height: 47.625px; border-bottom: 1px solid var(--line); }
+.row.sel { background: #f7f7f9; }
+.row.sel .acct { color: var(--ink); }
+.row > * { position: absolute; top: 50%; transform: translateY(calc(-50% + .25px)); white-space: nowrap; }
+.cb { left: 20.5px; width: 17.5px; height: 17.5px; border: 1px solid #e3e4e7; border-radius: 4px; background: #fbfcfe; }
+.date { left: 56.5px; color: var(--ink); letter-spacing: -.35px; }
+.logo { left: 147px; width: 27.75px; height: 27.75px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 500; }
+.logo.mono { background: #d6e3f0; color: #3a4b5e; }
+.logo.teal { background: #d3ecee; color: #2f4f55; }
+.logo.grey { background: #fff; border: 1px solid #e3e3e6; }
+.logo.grey::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #9a9aa0; }
+.logo.ring { border: 1px solid #6c6b71; background: radial-gradient(circle, #fff 0 3px, #6c6b71 3px 4.2px, #fff 4.2px 6.5px, #6c6b71 6.5px 7.7px, #fff 7.7px 10px, #6c6b71 10px 11.2px, #fff 11.2px); }
+.name { left: 191px; color: var(--ink-name); display: flex; align-items: center; gap: 27px; }
+.failed { position: relative; top: 1px; font-weight: 500; font-size: 12px; line-height: 17.5px; padding: 0 7px; border: 1px solid #ecdfe4; border-radius: 3px; color: var(--pink); background: #fffdfe; }
+.amt { right: 684.75px; color: var(--ink); }
+.amt sup { top: -4.3px; margin-left: .5px; }
+.amt.in { color: var(--green); }
+.amt.f::after { content: ""; position: absolute; left: 0; right: 0; top: 57%; height: 1px; background: currentColor; }
+.acct { left: 582.25px; color: var(--ink-2); }
+.meth { left: 748.75px; display: flex; align-items: center; color: var(--ink-2); }
+.meth .card { width: 14px; height: 11px; color: #77777c; }
+.meth .arr { width: 14px; height: 12px; color: #4c4c50; margin-right: 6px; }
+.meth .snd { width: 13px; height: 13px; color: #4c4c50; margin-right: 6px; }
+.foot { left: 228.5px; top: 826px; font-size: 12.5px; line-height: 16px; color: #3a393e; }
+
+/* ---------- drawer ---------- */
+.drawer { position: absolute; left: 1058.25px; top: 67.5px; width: 375px; height: 825.75px; background: #fff; border: 1px solid #ebebeb; border-radius: 12.4px; box-shadow: 0 1px 4.5px rgba(20, 20, 40, .045); overflow: hidden; }
+.drawer .p { position: absolute; left: 23.25px; }
+.drawer .tl-n, .drawer .tl-m { left: 47px; }
+.redact { color: transparent; }
+.dt { top: 20px; width: 228px; font-size: 14px; line-height: 22.5px; color: #3a393e; }
+.dt .redact { display: inline-block; width: 31px; }
+.dx { position: absolute; left: 334.5px; top: 37.5px; width: 9px; height: 9px; color: #5b5a60; stroke-width: 1.3; }
+.dsep { position: absolute; left: 320px; top: 28px; width: 1px; height: 24px; background: #ececef; }
+.damt { top: 101px; left: 22px !important; font-size: 28px; line-height: 34px; color: #1b1a20; --tw: .58em; }
+.damt .mi { width: .6em; }
+.damt sup { top: -5.5px; margin-left: .5px; font-size: .7em; }
+.tl-dot { position: absolute; left: 21px; width: 7.5px; height: 7.5px; border-radius: 50%; background: #a09ea8; }
+.tl-line { position: absolute; left: 24.25px; top: 172px; width: 1px; height: 39px; background: #a3a2a7; }
+.tl-pin { position: absolute; left: 21px; top: 214px; width: 8px; height: 12px; color: #4c6aee; }
+.tl-n { left: 47px; font-size: 14px; line-height: 20px; color: #1e1d22; }
+.tl-m { left: 47px; font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; }
+.tl-m b { font-weight: 500; color: #3e3d43; }
+.drule { position: absolute; left: 0; width: 375px; height: 1px; background: #ececef; }
+.lab { left: 23.25px; font-size: 11.5px; line-height: 16px; color: #727276; }
+.field { position: absolute; left: 23.25px; width: 326px; border: 1px solid var(--field); border-radius: 7px; background: #fbfcfe; }
+.help { left: 23.25px; font-size: 12px; line-height: 16px; color: #56555a; white-space: nowrap; display: flex; align-items: center; gap: 3px; }
+.help a, .lnk { color: var(--link); text-decoration: none; }
+.file { background: #fff; display: flex; align-items: center; }
+.kc { display: inline-block; border: 1px solid #e3e4e7; border-radius: 4px; padding: 0 4px; line-height: 15px; margin: 0 1px; color: #3e3d43; }
+.fab { position: absolute; left: 1366.5px; top: 834.75px; width: 47.25px; height: 47.25px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #ececef, 0 4px 10px rgba(20, 20, 40, .06); color: #4c6aee; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 12 12"><path d="M1.5 5.5 6 1.8l4.5 3.7V10.4H7.4V7.6H4.6v2.8H1.5z"/></symbol>
+    <symbol id="i-tasks" viewBox="0 0 13 13"><rect x="1" y="2.5" width="11" height="8" rx="1.5"/><path d="M3.5 6.5l1.2 1.2 2-2.2M8.3 6.5h1.6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 13 13"><path d="M1.2 3h.6M1.2 6.5h.6M1.2 10h.6M4.2 3h7.6M4.2 6.5h7.6M4.2 10h7.6"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 12 12"><path d="M1.5 3.8h9M8.4 1.6l2.1 2.2M10.5 8.2h-9M3.6 10.4 1.5 8.2"/></symbol>
+    <symbol id="i-card" viewBox="0 0 14 11"><rect x=".8" y=".8" width="12.4" height="9.4" rx="1.3"/><path d="M.8 3.6h12.4M2.6 7.6h3"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 13 13"><path d="M1.2 1.2v10.6h10.6M3.4 9l2.8-3.4 2.2 1.8 3.2-4"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 12 12"><path d="M1.2 4 6 1.4 10.8 4zM2.2 5.4v4M4.7 5.4v4M7.3 5.4v4M9.8 5.4v4M1.2 10.6h9.6"/></symbol>
+    <symbol id="i-bill" viewBox="0 0 13 13"><rect x="1.5" y="1.5" width="10" height="10" rx="1.5"/><path d="M1.5 5h10M4 8h3"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 12 12"><path d="M2.4 1.2h5l2.2 2.2v7.4H2.4zM4.4 5.5h3.2M4.4 7.6h3.2"/></symbol>
+    <symbol id="i-reimb" viewBox="0 0 13 13"><rect x="1" y="2.5" width="11" height="8" rx="1"/><circle cx="6.5" cy="6.5" r="1.8"/><path d="M1 4.5h1.5M10.5 8.5H12"/></symbol>
+    <symbol id="i-book" viewBox="0 0 13 13"><path d="M1 2.2h4.3a1.2 1.2 0 0 1 1.2 1.2v8a1 1 0 0 0-1-1H1zM12 2.2H7.7a1.2 1.2 0 0 0-1.2 1.2v8a1 1 0 0 1 1-1H12z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 12 12"><circle cx="5.2" cy="5.2" r="3.9"/><path d="m8.1 8.1 2.7 2.7"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 14 12"><path d="M1 6s2.2-4 6-4 6 4 6 4-2.2 4-6 4-6-4-6-4z"/><circle cx="7" cy="6" r="1.8"/><path d="M2 1l10 10"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 12 12"><path d="M2.4 8.8V5.4a3.6 3.6 0 0 1 7.2 0v3.4l.9 1H1.5zM4.9 11h2.2"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 10 8"><path d="m.6 2.2 4.4 4.1 4.4-4.1"/></symbol>
+    <symbol id="i-updown" viewBox="0 0 8 12"><path d="m1 4.2 3-3 3 3M1 7.8l3 3 3-3"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 12 12"><path d="M1.5 3h9M3 6h6M4.6 9h2.8"/></symbol>
+    <symbol id="i-bm" viewBox="0 0 12 12"><path d="M3 1.2h6v9.6L6 8.3l-3 2.5z"/></symbol>
+    <symbol id="i-arrR" viewBox="0 0 14 12"><path d="M1 6h11.5M8 1.6 12.5 6 8 10.4"/></symbol>
+    <symbol id="i-arrL" viewBox="0 0 14 12"><path d="M13 6H1.5M6 1.6 1.5 6 6 10.4"/></symbol>
+    <symbol id="i-send" viewBox="0 0 12 12"><path d="M10.8 1.2 1.2 5l4 1.8 1.8 4zM5.2 6.8l5.6-5.6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 10 10"><path d="m1 1 8 8M9 1 1 9"/></symbol>
+    <symbol id="i-down" viewBox="0 0 10 10"><path d="M5 1v8M2 6l3 3 3-3"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 13 13"><path d="M5.5 2.2c.4 2.3 1.3 3.2 3.6 3.6-2.3.4-3.2 1.3-3.6 3.6-.4-2.3-1.3-3.2-3.6-3.6 2.3-.4 3.2-1.3 3.6-3.6zM10 .8v2.6M8.7 2.1h2.6M10 9.2v2.8M8.6 10.6h2.8"/></symbol>
+    <symbol id="i-info" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.2"/><path d="M6 5.3v3M6 3.6v.1"/></symbol>
+    <symbol id="i-q" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.2"/><path d="M4.6 4.7a1.5 1.5 0 1 1 2 1.4c-.4.2-.6.5-.6.9v.3M6 9v.1"/></symbol>
+    <symbol id="i-file" viewBox="0 0 12 14"><path d="M2 1h5.5L10 3.5V13H2zM7.5 1v2.5H10M4.5 6.5v4M2.8 8.6l1.7-2 1.7 2"/></symbol>
+    <symbol id="i-link" viewBox="0 0 14 12"><path d="M5.6 7.6 8.4 4.8M4.4 5.4 3 6.8a2.3 2.3 0 0 0 3.2 3.2l1.4-1.4M9.6 6.6 11 5.2A2.3 2.3 0 0 0 7.8 2L6.4 3.4"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 12 12"><path d="M2.5 11V1.5h7l-1.4 2.6 1.4 2.6h-7"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 12 4"><circle cx="2" cy="2" r=".7"/><circle cx="6" cy="2" r=".7"/><circle cx="10" cy="2" r=".7"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 12 12"><path d="M2.6 1.2h6.8v9.6l-1.1-.8-1.1.8-1.2-.8-1.2.8-1.1-.8-1.1.8zM4.4 4h3.2M4.4 6h3.2M4.4 8h2"/></symbol>
+  </defs>
+</svg>
+
+<!-- ===== shell ===== -->
+<div class="band"></div>
+<div class="side-top"></div>
+<aside class="side"></aside>
+<div class="abs org-av">M</div>
+<div class="abs org">Mobbin</div>
+<svg class="abs" style="left:172.5px;top:24px;width:8px;height:12px;color:#55565b"><use href="#i-updown"/></svg>
+<div class="nav" style="top:83.00px"><svg class="ic"><use href="#i-home"/></svg><span class="t">Home</span></div>
+<div class="nav" style="top:121.25px"><svg class="ic"><use href="#i-tasks"/></svg><span class="t">Tasks</span></div>
+<div class="nav on" style="top:158.00px"><svg class="ic"><use href="#i-list"/></svg><span class="t">Transactions</span></div>
+<div class="nav" style="top:197.75px"><svg class="ic"><use href="#i-swap"/></svg><span class="t">Payments</span><svg class="cv"><use href="#i-chev"/></svg></div>
+<div class="nav" style="top:236.00px"><svg class="ic"><use href="#i-card"/></svg><span class="t">Cards</span></div>
+<div class="nav" style="top:274.25px"><svg class="ic"><use href="#i-chart"/></svg><span class="t">Capital</span></div>
+<div class="nav" style="top:311.75px"><svg class="ic"><use href="#i-bank"/></svg><span class="t">Accounts</span><svg class="cv"><use href="#i-chev"/></svg></div>
+<div class="abs wf" style="top:369px">Workflows</div>
+<div class="nav" style="top:400.25px"><svg class="ic"><use href="#i-bill"/></svg><span class="t">Bill Pay</span></div>
+<div class="nav" style="top:438.50px"><svg class="ic"><use href="#i-doc"/></svg><span class="t">Invoicing</span><svg class="cv"><use href="#i-chev"/></svg></div>
+<div class="nav" style="top:476.75px"><svg class="ic"><use href="#i-reimb"/></svg><span class="t">Reimbursements</span></div>
+<div class="nav" style="top:515.00px"><svg class="ic"><use href="#i-book"/></svg><span class="t">Accounting</span></div>
+
+<div class="abs search"><svg><use href="#i-search"/></svg>Search for anything
+  <span class="kbd" style="left:570px">⌘</span><span class="kbd" style="left:585.5px">K</span></div>
+<div class="abs move">Move Money<svg><use href="#i-chev"/></svg></div>
+<div class="abs round" style="left:1272px"><svg width="14" height="12"><use href="#i-eye"/></svg></div>
+<div class="abs round" style="left:1326px"><svg width="12" height="12"><use href="#i-bell"/></svg></div>
+<div class="abs" style="left:1354px;top:13px;width:7.5px;height:7.5px;border-radius:50%;background:#e5466e"></div>
+<div class="abs avatar">JL</div>
+
+<!-- ===== page head ===== -->
+<h1 class="abs title">Transactions</h1>
+<div class="chip" style="left:230.25px;width:131.25px;padding-left:8px;gap:10.5px"><svg><use href="#i-bm"/></svg>Data Views<svg class="chev"><use href="#i-chev"/></svg></div>
+<div class="abs vsep"></div>
+<div class="chip" style="left:381px;width:81px;padding-left:8px;gap:10.25px"><svg><use href="#i-filter"/></svg>Filters</div>
+<div class="chip" style="left:472.5px;width:69px;padding-left:10.5px">Date<svg class="chev"><use href="#i-chev"/></svg></div>
+<div class="chip" style="left:552.75px;width:102.75px;padding-left:10.5px">Keywords<svg class="chev"><use href="#i-chev"/></svg></div>
+<div class="chip" style="left:666.75px;width:90.75px;padding-left:10.5px">Amount<svg class="chev"><use href="#i-chev"/></svg></div>
+<div class="rule" style="top:178.5px"></div>
+<div class="slabel" style="left:229.5px">Net change this month</div>
+<div class="slabel" style="left:409.5px">Money in</div>
+<div class="slabel" style="left:508.5px">Money out</div>
+<div class="sfig" id="s1" style="left:228.5px"></div>
+<div class="sfig in" id="s2" style="left:408.5px"></div>
+<div class="sfig" id="s3" style="left:507.5px"></div>
+<div class="rule" style="top:250.5px"></div>
+
+<div class="abs cb" style="left:225.75px;top:260px;width:17.5px;height:17.5px;border:1px solid #e3e4e7;border-radius:4px;background:#fbfcfe"></div>
+<div class="th" style="left:261.75px;display:flex;align-items:center;gap:4px">Date<svg width="9" height="10" viewBox="0 0 10 10" style="color:#55555a;stroke-width:1.3"><use href="#i-down"/></svg></div>
+<div class="th" style="left:352.5px">To/From</div>
+<div class="th" style="right:684.75px">Amount</div>
+<div class="th" style="left:787.5px">Account</div>
+<div class="th" style="left:955.5px">Method</div>
+
+<div class="rows" id="rows"></div>
+<div class="abs foot">10 Transactions</div>
+<svg class="abs" style="left:333px;top:829px;width:7px;height:11px;color:#9a9a9f;stroke-width:1.3" viewBox="0 0 7 11"><path d="M5.5 1 1.5 5.5 5.5 10"/></svg>
+<svg class="abs" style="left:361px;top:829px;width:7px;height:11px;color:#55555a;stroke-width:1.3" viewBox="0 0 7 11"><path d="M1.5 1l4 4.5-4 4.5"/></svg>
+
+<!-- ===== drawer (floats over the table; the table does not reflow) ===== -->
+<section class="drawer">
+  <div class="p dt">Debit Card <span class="bul">••</span><span id="dt9932"></span> “<span class="redact">Lena</span>'s Debit Card”</div>
+  <div class="dsep"></div>
+  <svg class="dx" viewBox="0 0 10 10"><use href="#i-x"/></svg>
+  <div class="p damt" id="damt"></div>
+  <div class="tl-dot" style="top:162px"></div>
+  <div class="tl-line"></div>
+  <svg class="tl-pin" viewBox="0 0 8 12" style="fill:#4c6aee;stroke:none"><path d="M4 0a4 4 0 0 1 4 4c0 2.6-4 7.5-4 7.5S0 6.6 0 4a4 4 0 0 1 4-4z"/></svg>
+  <div class="p tl-n" style="top:154px"><span class="redact" style="display:inline-block;width:40px;background:#f3f3f5;vertical-align:-3px;height:17px">Lena</span>'s Card <span class="bul">••</span>9932</div>
+  <div class="p tl-m" style="top:176.5px">Oct 28 at 9:21AM UTC - <b>Mercury Checking <span class="bul">••</span>2502</b></div>
+  <div class="p tl-n" style="top:211px">Google Workspace</div>
+  <div class="p tl-m" style="top:232px;display:flex;align-items:center;gap:6px;font-size:12px">Software<svg width="12" height="12" viewBox="0 0 12 12" style="fill:#4c6aee;stroke:#fff;stroke-width:1.3"><use href="#i-info"/></svg></div>
+  <div class="p tl-m" style="top:253px">Oct 29 at 12:43AM UTC</div>
+  <div class="drule" style="top:293px"></div>
+  <div class="p lab" style="top:318.5px">Xero GL Code</div>
+  <div class="field" style="top:338.5px;height:37px"><svg class="abs" style="right:10.5px;top:16.5px;width:9px;height:5.5px" viewBox="0 0 9 5.5"><path d="M0 0h9L4.5 5.5z" style="fill:#1e1d22;stroke:none"/></svg></div>
+  <div class="p help" style="top:383px">Review and sync on your <a>Accounting Page.</a><svg width="12" height="12" viewBox="0 0 12 12" style="color:#56555a"><use href="#i-q"/></svg></div>
+  <div class="p lab" style="top:427.5px">Notes</div>
+  <div class="field" style="top:447.25px;height:62px"></div>
+  <div class="p lab" style="top:535.5px">Attachments</div>
+  <div class="field file" style="top:555.25px;height:38px">
+    <svg class="abs" style="left:11.5px;top:11px;width:14px;height:14px;color:#1f8a5b;stroke-width:1.4" viewBox="0 0 13 13"><use href="#i-spark"/></svg>
+    <span class="abs" style="left:34px;top:8.5px;font-size:14px;line-height:20px;color:#1e1d22">Google.pdf</span>
+    <span class="abs" style="left:283.5px;top:0;width:1px;height:36px;background:#e6e7ea"></span>
+    <svg class="abs" style="left:292px;top:12px;width:10px;height:12px;color:#3e3d43" viewBox="0 0 12 12"><use href="#i-receipt"/></svg>
+    <svg class="abs" style="left:307px;top:14.5px;width:10px;height:8px;color:#3e3d43;stroke-width:1.3"><use href="#i-chev"/></svg>
+  </div>
+  <div class="field" style="top:603px;height:62.25px">
+    <svg class="abs" style="left:15px;top:23px;width:12px;height:15px;color:#6b6a70" viewBox="0 0 12 14"><use href="#i-file"/></svg>
+    <span class="abs" style="left:38px;top:12.5px;font-size:11.5px;line-height:16px;color:#2b2a2f;white-space:nowrap">Drag and drop here or click to upload</span>
+    <span class="abs" style="left:38px;top:32.5px;font-size:10.5px;line-height:15px;color:#6a6a6e;white-space:nowrap">You may upload PDF, PNG, or JPEG files</span>
+  </div>
+  <div class="p help" style="top:670.5px;font-size:11.5px">or email receipts to <span class="lnk">receipts@mercury.com</span></div>
+  <div class="drule" style="top:692px"></div>
+  <div class="field" style="top:710px;height:40px;padding:11px 12px;font-size:14px;line-height:18px;color:#95969a">Add a comment</div>
+  <div class="p help" style="top:757px;font-size:11.5px">Mention a team member with <span class="kc">@</span>, press <span class="kc">Enter</span> to send</div>
+  <svg class="abs" style="left:31px;top:784px;width:14px;height:12px;color:#8a8a8f"><use href="#i-link"/></svg>
+  <svg class="abs" style="left:67px;top:784px;width:11px;height:12px;color:#8a8a8f" viewBox="0 0 12 12"><use href="#i-flag"/></svg>
+  <svg class="abs" style="left:102px;top:789px;width:11px;height:4px;color:#8a8a8f;stroke-width:1.6"><use href="#i-dots"/></svg>
+</section>
+<div class="fab"><svg width="16" height="16" viewBox="0 0 12 12" style="stroke-width:1.2"><use href="#i-q"/></svg></div>
+
+<script>
+const num = t => t.replace(/(?<![a-z"=-])[0-9]/g, c => `<span class="d">${c}</span>`).replace('−', '<span class="mi">−</span>');
+const dots = t => t.replace('••', '<span class="bul">••</span>');
+const use = (id, cls, extra='') => `<svg class="${cls}" ${extra}><use href="#${id}"/></svg>`;
+const money = (dol, ct) => `${num(dol)}<sup>.${num(ct)}</sup>`;
+document.getElementById('s1').innerHTML = money('−$14', '15');
+document.getElementById('s2').innerHTML = money('$20', '00');
+document.getElementById('s3').innerHTML = money('−$34', '15');
+document.getElementById('damt').innerHTML = money('−$2', '55');
+document.getElementById('dt9932').innerHTML = '9932';
+// Visible demo text from the reference (placeholder data). Logos replaced by neutral marks; the reference's redacted method text stays blank.
+const R = [
+  ['Oct 29','grey','','Google Workspace',0,'−$2','55','','Checking ••2502','card9932',1],
+  ['Oct 28','mono','M','Mobbin',0,'−$1','00','','Savings ••5679','Wire Payment'],
+  ['Oct 28','mono','M','Mobbin',0,'−$10','60','','Checking ••2502','ACH Payment'],
+  ['Oct 28','ring','','From Mercury Checking ••2502',0,'$10','00','in','Savings ••5679','in'],
+  ['Oct 28','ring','','To Mercury Savings ••5679',0,'−$10','00','','Checking ••2502','out'],
+  ['Oct 28','ring','','From Mercury Checking ••2502',0,'$10','00','in','Savings ••5679','in'],
+  ['Oct 28','ring','','To Mercury Savings ••5679',0,'−$10','00','','Checking ••2502','out'],
+  ['Oct 28','teal','G','GOOGLE *TEMPORARY …',1,'$0','00','in f','Checking ••2502','card9932'],
+  ['Sep 15','mono','MP','MOBBIN PTE. LTD.',0,'$1,001','00','in','Savings ••5679','Wire'],
+  ['Sep 15','mono','MP','MOBBIN PTE. LTD.',0,'$1,001','00','in','Checking ••2502','Wire'],
+];
+document.getElementById('rows').innerHTML = R.map(r => {
+  const [d, lk, lt, nm, failed, dol, ct, ac, acct, meth, sel] = r;
+  const m = meth === 'card9932' ? `${use('i-card','card')}<span style="margin-left:50px">. <span class="bul">••</span>9932</span>`
+    : meth === 'in' ? `${use('i-arrR','arr')}Transfer In` : meth === 'out' ? `${use('i-arrL','arr')}Transfer Out`
+    : meth === 'Wire' ? `${use('i-arrR','arr')}Wire` : `${use('i-send','snd','viewBox="0 0 12 12"')}${meth}`;
+  return `<div class="row${sel ? ' sel' : ''}"><span class="cb"></span><span class="date">${d}</span>
+    <span class="logo ${lk}">${lt}</span><span class="name"><span>${num(dots(nm))}</span>${failed ? '<span class="failed">Failed</span>' : ''}</span>
+    <span class="amt ${ac}">${money(dol, ct)}</span><span class="acct">${dots(acct)}</span><span class="meth">${m}</span></div>`;
+}).join('');
+</script>
+</body>
+</html>

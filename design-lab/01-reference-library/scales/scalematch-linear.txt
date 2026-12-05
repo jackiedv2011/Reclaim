@@ -1,0 +1,11 @@
+01-issue-list-backlog-light.jpg                    best k 1.040 ncc 0.290 shift (2, 2)  | k=1: 0.238  k=1.05: 0.286  k=0.952: 0.174
+02-issue-list-multiselect-action-bar.jpg           best k 1.000 ncc 0.749 shift (0, 2)  | k=1: 0.749  k=1.05: 0.255  k=0.952: 0.148
+04-issue-list-row-hover.jpg                        best k 1.000 ncc 0.763 shift (0, 0)  | k=1: 0.763  k=1.05: 0.261  k=0.952: 0.156
+05-project-issues-grouped.jpg                      best k 1.000 ncc 0.985 shift (0, 0)  | k=1: 0.985  k=1.05: 0.269  k=0.952: 0.142
+06-custom-view-filter-menu.jpg                     best k 1.000 ncc 0.807 shift (0, 2)  | k=1: 0.807  k=1.05: 0.268  k=0.952: 0.151
+09-issue-detail-subissues.jpg                      best k 1.000 ncc 0.751 shift (0, 0)  | k=1: 0.751  k=1.05: 0.258  k=0.952: 0.150
+10-inbox-split-preview.jpg                         best k 1.000 ncc 0.729 shift (0, 2)  | k=1: 0.729  k=1.05: 0.272  k=0.952: 0.149
+14-undo-toast-chat-deleted.jpg                     best k 1.000 ncc 0.731 shift (0, 2)  | k=1: 0.731  k=1.05: 0.274  k=0.952: 0.145
+18-document-actions-menu.jpg                       best k 1.000 ncc 1.000 shift (0, 0)  | k=1: 1.000  k=1.05: 0.270  k=0.952: 0.146
+22-projects-table-health-panel.jpg                 best k 1.000 ncc 0.798 shift (0, 2)  | k=1: 0.798  k=1.05: 0.264  k=0.952: 0.147
+36-settings-team-ai-section-danger-zone.jpg        best k 1.000 ncc 0.254 shift (2, 2)  | k=1: 0.254  k=1.05: 0.168  k=0.952: 0.148

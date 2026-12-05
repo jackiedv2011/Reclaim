@@ -47,7 +47,7 @@ export default defineConfig(({ mode }) => {
     setupFiles: ['./src/test/setup.ts'],
     // Agent worktrees are other checkouts of this repo: their tests are not this branch's.
     // Keep the active repository suite serial to avoid worker OOM on Windows.
-    exclude: ['**/node_modules/**', '**/dist/**', '**/restore-backup-*/**', '**/experiments/**', '**/.claude/**'],
+    exclude: ['**/node_modules/**', '**/dist/**', '**/restore-backup-*/**', '**/experiments/**', '**/.claude/**', '**/.preview-*/**'],
     maxWorkers: 1,
     fileParallelism: false,
     // `// @vitest-environment jsdom-server` loads vitest-environment-jsdom-server: jsdom on the

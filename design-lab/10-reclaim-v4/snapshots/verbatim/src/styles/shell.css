@@ -1,0 +1,120 @@
+/* Window frame, copied from Mercury 24 (sidebar, switcher, nav, band) and Mercury 12 (the band on a full-width page).
+   Values are the Phase 4 recreation's tokens at scale 1.2698 (tokens.css, --m-*). Grid: sidebar · band · main · docked panel. */
+.app { display: grid; grid-template-columns: var(--m-sidebar-w) minmax(0, 1fr); grid-template-rows: var(--band) minmax(0, 1fr);
+  height: 100vh; background: var(--m-canvas); transition: grid-template-columns var(--dur-base) var(--ease-out); }
+.app.dock { grid-template-columns: var(--m-sidebar-w) minmax(0, 1fr) var(--panel-w); }
+
+/* ---------- sidebar ---------- */
+.side { grid-row: 1 / 3; background: var(--m-sidebar); border-right: 1px solid var(--m-line-side);
+  display: flex; flex-direction: column; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.switch { height: calc(var(--m-band-h) + 1px); flex: none; display: flex; align-items: center; gap: 7px;
+  padding: 0 19px 0 var(--m-mark-pad); border-bottom: 1px solid var(--m-line-rule); } /* Mercury 25; 19 fits "Copper Kettle Café" */
+.ws-mark { width: var(--m-mark); height: var(--m-mark); flex: none; border-radius: var(--m-r-mark); background: var(--m-ws-mark);
+  color: #1f2d3a; font-size: var(--m-fs-small); font-weight: var(--fw-medium); letter-spacing: 0; display: grid; place-items: center; }
+.switch .nm { flex: 1; min-width: 0; font-size: var(--m-fs-name); letter-spacing: var(--m-tr-name); font-weight: 450; color: #16161c;
+  margin-right: -6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.switch .ud { width: 17px; height: 17px; margin-right: -5px; color: #7a7a80; stroke-width: 1.1px; }
+
+.nav { padding: var(--m-nav-top) 12px 0 var(--m-side-pad); display: flex; flex-direction: column; gap: var(--m-nav-gap); }
+.nav-item { height: var(--m-nav-h); display: flex; align-items: center; gap: var(--m-icon-gap); padding: 0 13px 0 var(--m-nav-pad);
+  border-radius: var(--m-r-nav); color: var(--m-ink-2); white-space: nowrap; transition: background var(--dur-instant) var(--ease-out); }
+.nav-item .i { width: var(--m-icon); height: var(--m-icon); color: var(--m-ink-icon); stroke-width: 1.4px; }
+.nav-item:hover { background: var(--m-nav-active); }
+.nav-item.on { background: var(--m-nav-active); color: var(--m-ink-1); font-weight: 450; }
+.nav-item.on .i { color: var(--m-indigo-icon); }
+.nav-item .ct { margin-left: auto; color: var(--m-ink-grey); font-size: var(--m-fs-small); letter-spacing: 0; font-weight: var(--fw-regular);
+  font-variant-numeric: tabular-nums; }
+.nav-group { margin: 16px 0 4px; height: 29px; display: flex; align-items: center; padding-left: 7px;
+  font-size: var(--m-fs-group); letter-spacing: var(--m-tr-group); color: var(--m-ink-group); }
+
+/* ---------- band: Mercury 12 on full-width pages (search 646 at the gutter, rule across main) ---------- */
+.band { grid-column: 2; grid-row: 1; min-width: 0; border-bottom: 1px solid var(--m-line-rule); }
+.band-in { height: var(--m-band-h); display: flex; align-items: center; gap: var(--m-band-gap); padding: 0 var(--m-gutter); }
+.search { flex: 0 1 646px; min-width: 0; height: var(--m-control-h); display: flex; align-items: center; gap: 11px;
+  padding: 0 18px 0 14px; border: 1px solid var(--m-line-input); border-radius: var(--m-r-input); color: var(--m-ink-ph); }
+.search .i { width: 16px; height: 16px; color: var(--m-ink-chev); }
+.search-ph { white-space: nowrap; overflow: hidden; }
+.keys { margin-left: auto; display: flex; gap: 4px; }
+.key { width: 13px; height: 15px; border-radius: var(--m-r-kbd); background: #eaebef; color: #66666d;
+  font-size: var(--m-fs-kbd); line-height: 15px; text-align: center; letter-spacing: 0; }
+.mm { margin-left: auto; width: var(--m-mm-w); height: var(--m-control-h); flex: none; display: flex; align-items: center; justify-content: center;
+  gap: 9px; padding-left: 4px; border: 1px solid var(--m-line-input); border-radius: var(--m-r-pill);
+  color: var(--m-indigo-ink); font-weight: var(--fw-medium); white-space: nowrap; }
+.mm .key { width: 15px; }
+.search + .circ { margin-left: auto; } /* Ask docked: the Ask pill hides, the circles keep the right edge */
+.mm:hover, .search:hover { background: #fbfbfc; }
+.circ { width: var(--m-control-h); height: var(--m-control-h); flex: none; border-radius: 50%; background: var(--m-fill);
+  display: grid; place-items: center; color: var(--m-ink-chev); position: relative; }
+.circ .i { width: 17px; height: 17px; stroke-width: 1.2px; }
+button.circ:hover { background: #e7e8ee; }
+.circ .dot { position: absolute; top: 0; right: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--m-dot); border: 1px solid #fff; }
+.circ.avatar { background: var(--m-avatar); color: #2f5459; /* one tone lighter than #1d3a40 (review); ref darkest ink #264348 */ font-size: 12px; font-weight: var(--fw-medium); letter-spacing: 0; }
+
+/* floating Command button (Mercury 48 / 01): 57 square, 16 radius, white with a soft shadow, 34 from the right, 30 from the bottom */
+.fab { position: fixed; z-index: 20; right: 34px; bottom: 30px; width: 57px; height: 57px; border-radius: 16px; background: var(--m-canvas);
+  box-shadow: 0 0 0 1px var(--m-line-div), 0 4px 14px rgb(20 20 40 / .08); display: grid; place-items: center; color: var(--m-ink-1); }
+.fab .i { width: 18px; height: 18px; stroke-width: 1.4px; }
+.fab:hover { box-shadow: 0 0 0 1px #e4e4e8, 0 6px 18px rgb(20 20 40 / .12); }
+.fab { transition: opacity var(--dur-quick) var(--ease-out); }
+.fab.aside { opacity: 0; pointer-events: none; } /* Fab.tsx: steps aside whenever its box would cover content */
+/* It never sits over content: hidden while a drawer or record side panel is open, steps aside over any other content
+   (Fab.tsx), and every page ends with room for it (57 + 30 + 16), so it comes back once the last row scrolls clear. */
+.app:has(.v4-drawer, .drawer, .v4-sp) .fab { display: none; }
+.main > :is(.page, .v4-ins)::after { content: ""; display: block; flex: none; height: 103px; } /* block roots that scroll with main */
+
+.main { grid-column: 2; grid-row: 2; overflow: auto; min-width: 0; position: relative; scrollbar-width: thin; }
+
+/* ---------- Home: Mercury 24's centred 969 column; no rule across main; the band sits in main and scrolls (Mercury 48) ---------- */
+.app.centred .main { grid-row: 1 / 3; }
+.app.centred .band { border-bottom: 0; }
+.app.centred .main { scrollbar-width: none; } /* Mercury's overlay scrollbar never takes width, so band and column stay centred */
+.app.centred .band-in { width: var(--m-column); max-width: calc(100% - 2 * var(--m-gutter)); margin: 0 auto; padding: 0; }
+.app.centred .search { flex: 1; }
+.app.centred .mm { margin-left: 0; }
+.app.centred .page { width: var(--m-column); max-width: calc(100% - 2 * var(--m-gutter)); margin: 0 auto; }
+.app.centred .phead { padding-left: 0; padding-right: 0; }
+
+/* ---------- page head: Mercury title (25 / 34, 29 under the band), actions right ---------- */
+.page { min-height: 100%; display: flex; flex-direction: column; }
+.phead { padding: calc(var(--m-title-top) - 1px) var(--m-gutter) 0; }
+.trow { min-height: var(--m-lh-title); display: flex; align-items: center; gap: var(--s-3); }
+.trow h1 { font-size: var(--m-fs-title); line-height: var(--m-lh-title); letter-spacing: var(--m-tr-title); color: var(--m-ink-1); white-space: nowrap; }
+.trow .sub { color: var(--m-ink-grey); font-size: var(--m-fs-sub); letter-spacing: 0; padding-top: 3px; }
+.trow .acts { margin-left: auto; display: flex; gap: var(--m-pill-gap); }
+
+/* tabs: Mercury 48's chip row (Recent · My transactions · …): 32 tall, 8 radius, selected = indigo tint */
+.tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--m-actions-top); }
+.tabs a { height: var(--m-pill-h); display: inline-flex; align-items: center; gap: var(--s-tight); padding: 0 15px; border-radius: var(--m-r-nav);
+  border: 1px solid #e6e6ea; color: var(--m-ink-3); white-space: nowrap; transition: background var(--dur-instant) var(--ease-out); }
+.tabs a:hover { background: #fafafb; }
+.tabs a .ct { color: var(--m-ink-grey); font-size: var(--m-fs-small); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.tabs a.on { background: #edf0fc; border-color: #edf0fc; color: #262b5c; }
+.tabs a.on .ct { color: #4f5bb3; }
+
+/* toolbar: Mercury 01's bordered filter buttons ("Saved views", "Filters", "Date ⌄") */
+.toolbar { min-height: calc(var(--m-pill-h) + 2 * var(--s-3)); display: flex; align-items: center; gap: 10px; }
+.fchip { height: var(--m-pill-h); display: inline-flex; align-items: center; gap: var(--s-2); padding: 0 13px;
+  border: 1px solid #e6e6ea; border-radius: var(--m-r-nav); color: var(--m-ink-2); white-space: nowrap; }
+.fchip:hover { background: #fafafb; }
+.fchip .i { width: 15px; height: 15px; color: var(--m-ink-chev); }
+.fchip.dash { border-style: dashed; border-color: var(--dash-unconfirmed); }
+.fchip[aria-pressed="false"] { color: var(--m-ink-grey); }
+.menu-anchor > .fchip { padding: 0; }
+.fchip-main { height: 100%; display: inline-flex; align-items: center; gap: var(--s-2); padding: 0 13px; border-radius: var(--m-r-nav); }
+.fchip-main .i { color: var(--m-ink-chev); }
+.fchip.on { background: #edf0fc; border-color: #edf0fc; color: #262b5c; }
+.fchip.on .fchip-main { padding-right: var(--s-1); }
+.fchip-x { height: 100%; display: inline-grid; place-items: center; padding: 0 10px 0 var(--s-1); color: var(--m-ink-chev); border-radius: var(--m-r-nav); }
+.fchip-x:hover { color: var(--m-ink-1); }
+
+.empty { padding: var(--s-6) var(--m-gutter); color: var(--m-ink-grey); }
+.bare { max-width: var(--w-phone); margin: 0 auto; padding: var(--s-6); }
+.bare .phead { padding: 0; }
+.bare .empty { padding: var(--s-6) 0; }
+
+/* Settings (Linear 36): no app sidebar or band; the page owns the whole window. */
+.app.chromeless { grid-template-columns: minmax(0, 1fr); }
+.app.chromeless.dock { grid-template-columns: minmax(0, 1fr) var(--panel-w); }
+.app.chromeless .main { grid-column: 1; grid-row: 1 / 3; }
+/* The floating Ask button lifts clear of Ramp's sticky approval footer. */
+.app:has(.rp-desk .rp-foot) .fab { bottom: calc(var(--r-footer-h, 64px) + 16px); }

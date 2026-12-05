@@ -1,0 +1,32 @@
+{
+ "title": "Keyboard affordances in the UI",
+ "height": 120,
+ "panels": [
+  {
+   "img": "01-reference-library/ramp/39-ai-request-approver-recommendation.png",
+   "box": [
+    130,
+    1556,
+    1330,
+    1648
+   ],
+   "title": "Ramp footer",
+   "notes": [
+    "Comment C, Approve Cmd+Enter as kbd chips inside the buttons"
+   ]
+  },
+  {
+   "img": "01-reference-library/mercury/41-search-command-palette.jpg",
+   "box": [
+    455,
+    850,
+    1470,
+    898
+   ],
+   "title": "Mercury palette footer",
+   "notes": [
+    "Navigate / Open page / Open in new tab"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+{
+  "reference": "04-coded-recreations/attio-27-ask-panel/ref.png",
+  "recreation": "04-coded-recreations/attio-27-ask-panel/render.png",
+  "size": [
+    1920,
+    1205
+  ],
+  "global": {
+    "ssim": 0.8125,
+    "mean_abs_diff": 7.54,
+    "pct_pixels_off": 5.82
+  },
+  "regions": {
+    "sidebar": {
+      "ssim": 0.8693,
+      "mean_abs_diff": 9.01,
+      "pct_pixels_off": 6.82
+    },
+    "page-header": {
+      "ssim": 0.9434,
+      "mean_abs_diff": 6.61,
+      "pct_pixels_off": 6.94
+    },
+    "unpublished-banner": {
+      "ssim": 0.8232,
+      "mean_abs_diff": 12.79,
+      "pct_pixels_off": 10.86
+    },
+    "publish-button": {
+      "ssim": 0.8537,
+      "mean_abs_diff": 24.79,
+      "pct_pixels_off": 27.96
+    },
+    "canvas-blocks": {
+      "ssim": 0.759,
+      "mean_abs_diff": 9.06,
+      "pct_pixels_off": 8.62
+    },
+    "ai-panel": {
+      "ssim": 0.7939,
+      "mean_abs_diff": 15.75,
+      "pct_pixels_off": 12.01
+    },
+    "panel-header": {
+      "ssim": 0.7997,
+      "mean_abs_diff": 13.47,
+      "pct_pixels_off": 9.01
+    },
+    "tools-used-and-draft-card": {
+      "ssim": 0.6367,
+      "mean_abs_diff": 20.16,
+      "pct_pixels_off": 14.68
+    },
+    "answer-prose": {
+      "ssim": 0.7296,
+      "mean_abs_diff": 28.0,
+      "pct_pixels_off": 20.92
+    },
+    "follow-ups": {
+      "ssim": 0.8074,
+      "mean_abs_diff": 10.07,
+      "pct_pixels_off": 10.69
+    },
+    "composer": {
+      "ssim": 0.809,
+      "mean_abs_diff": 6.81,
+      "pct_pixels_off": 5.6
+    }
+  }
+}

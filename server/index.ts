@@ -14,7 +14,12 @@ try {
 mkdirSync(dirname(resolve(config.databasePath)), { recursive: true })
 let app: App
 try {
-  app = createApp({ config, staticDir: config.production ? resolve('dist') : null })
+  app = createApp({
+    config,
+    staticDir: config.production ? resolve('dist') : null,
+    // Vendor replies: both unset keeps reply addresses and the inbound webhook off.
+    workstream: { inboundDomain: process.env.INBOUND_DOMAIN?.trim() || null, inboundWebhookSecret: process.env.INBOUND_WEBHOOK_SECRET?.trim() || null },
+  })
 } catch (err) {
   // Usually DATA_KEY not matching the database: the message says what to do.
   console.error(err instanceof Error ? err.message : err)

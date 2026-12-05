@@ -1,0 +1,86 @@
+/* Base: reset, type helpers and shared primitives. Token variables only (06-design-principles/tokens.css). */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #root { height: 100%; }
+body {
+  font: var(--fw-regular) var(--fs-body) / var(--lh-body) var(--font);
+  color: var(--ink-1); background: var(--canvas);
+  -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 0;
+}
+button, input { font: inherit; color: inherit; background: none; border: 0; }
+button { cursor: pointer; text-align: left; }
+button:disabled { cursor: default; color: var(--ink-4); }
+a { color: inherit; text-decoration: none; }
+ul, ol { list-style: none; }
+h1, h2 { font-weight: var(--fw-regular); }
+:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.ink1 { color: var(--ink-1); } .ink2 { color: var(--ink-2); } .ink3 { color: var(--ink-3); } .ink4 { color: var(--ink-4); }
+.meta { font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amt .cents { font-size: var(--cents); vertical-align: var(--cents-raise); }
+.slabel { font-size: var(--fs-body); font-weight: var(--fw-medium); }
+.sp { flex: 1; }
+.nowrap { white-space: nowrap; }
+
+/* icons and glyphs */
+.i { width: var(--icon); height: var(--icon); flex: none; fill: none; stroke: currentColor; stroke-width: var(--icon-stroke);
+  stroke-linecap: round; stroke-linejoin: round; }
+.i * { vector-effect: non-scaling-stroke; }
+.g { width: var(--glyph); height: var(--glyph); flex: none; color: var(--ink-3); }
+.g.g-info { color: var(--caution-ink); }
+.g.g-off { color: var(--ink-4); }
+.status { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--ink-2); white-space: nowrap; }
+
+/* buttons: pills; green only on .primary */
+.btn { height: var(--control); display: inline-flex; align-items: center; gap: var(--s-tight); padding: 0 var(--s-4);
+  border-radius: var(--r-full); border: var(--hair) solid var(--line); background: var(--canvas); color: var(--ink-1);
+  font-weight: var(--fw-medium); white-space: nowrap; transition: background var(--dur-instant) var(--ease-out); }
+.btn:hover { background: var(--surface-hover); }
+.btn.sm { height: var(--control-sm); padding: 0 var(--s-3); }
+.btn.xs { height: var(--control-xs); padding: 0 var(--s-2); font-size: var(--fs-meta); }
+.btn.lg { height: var(--control-lg); justify-content: center; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.primary:active { background: var(--accent-press); }
+.btn.text { border-color: transparent; background: none; color: var(--ink-2); padding: 0 var(--s-2); }
+.btn.text:hover { background: var(--surface-hover-side); }
+.btn .i { color: var(--ink-3); }
+/* key hint: plain grey text after the label (amendment 9) */
+.khint { color: var(--ink-3); font-weight: var(--fw-regular); font-size: var(--fs-meta); }
+.btn .khint { margin-left: var(--s-half); }
+.btn.primary .khint { color: var(--on-accent); }
+
+.ibtn { width: var(--control-sm); height: var(--control-sm); display: inline-grid; place-items: center; flex: none;
+  border-radius: var(--r-full); color: var(--ink-3); transition: background var(--dur-instant) var(--ease-out); }
+.ibtn:hover:not(:disabled) { background: var(--surface-hover-side); color: var(--ink-1); }
+.ibtn:disabled { color: var(--ink-4); }
+
+/* tags (exceptions only), record chips, monograms */
+.tag { height: var(--tag-h); display: inline-flex; align-items: center; padding: 0 var(--s-tight); margin-left: var(--s-2);
+  border-radius: var(--r-tag); font-size: var(--fs-meta); font-weight: var(--fw-medium); white-space: nowrap; }
+.tag.risk { background: var(--risk-fill); color: var(--risk-ink); }
+.tag.caution { background: var(--caution-fill); color: var(--caution-ink); }
+.tag.info { background: var(--info-fill); color: var(--info-ink); }
+.tag.neutral { background: var(--neutral-fill); color: var(--neutral-ink); }
+
+.chip { display: inline-flex; align-items: center; height: var(--chip-h); padding: 0 var(--s-tight); margin-left: var(--s-1);
+  border-radius: var(--r-tag); background: var(--neutral-fill); color: var(--neutral-ink); font-size: var(--fs-meta);
+  line-height: var(--lh-meta); font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: var(--hair); }
+.chip:hover { background: var(--line); }
+.chip.missing { background: none; box-shadow: inset 0 0 0 var(--hair) var(--line); color: var(--ink-3); }
+.inline-act { margin-left: var(--s-2); color: var(--ink-2); font-weight: var(--fw-medium); }
+.inline-act:hover { color: var(--ink-1); }
+
+.mono { width: var(--mono-sm); height: var(--mono-sm); border-radius: var(--r-mono); background: var(--surface-nav-active);
+  display: inline-grid; place-items: center; flex: none; font-size: var(--fs-mark); font-weight: var(--fw-medium);
+  color: var(--ink-2); letter-spacing: 0; line-height: 1; }
+.mono.lg { width: var(--mono-lg); height: var(--mono-lg); border-radius: var(--r-control); font-size: var(--fs-meta); }
+
+/* verdict word; dashed mark only where confirmed and unconfirmed mix (amendment 10) */
+.verdict.v-doubt { color: var(--ink-2); }
+.verdict.v-cant { color: var(--caution-ink); }
+.verdict.unconfirmed { text-decoration: underline dashed var(--dash-unconfirmed) var(--hair); text-underline-offset: var(--s-1); }
+
+/* brand mark (placeholder; no final logo yet) */
+.mark { width: var(--mark); height: var(--mark); border-radius: var(--r-mono); background: var(--accent); display: grid; place-items: center; flex: none; }
+.mark svg { width: 100%; height: 100%; }

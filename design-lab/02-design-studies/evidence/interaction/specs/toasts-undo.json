@@ -1,0 +1,45 @@
+{
+ "title": "Toasts and undo",
+ "height": 130,
+ "panels": [
+  {
+   "img": "02-design-studies/v2-renders/v2-Findings.png",
+   "box": [
+    950,
+    1174,
+    1591,
+    1270
+   ],
+   "title": "V2 (green Undo)",
+   "notes": [
+    "Black pill, accent-green Undo, no close, no timer"
+   ]
+  },
+  {
+   "img": "01-reference-library/linear/14-undo-toast-chat-deleted.jpg",
+   "box": [
+    1395,
+    1100,
+    1895,
+    1180
+   ],
+   "title": "Linear",
+   "notes": [
+    "White card, icon, Undo as a bordered button, ×; bottom-right"
+   ]
+  },
+  {
+   "img": "01-reference-library/mercury/12-drawer-toast-merchant-blocked.jpg",
+   "box": [
+    800,
+    1070,
+    1120,
+    1146
+   ],
+   "title": "Mercury",
+   "notes": [
+    "Dark pill with a green check; bottom centre"
+   ]
+  }
+ ]
+}
