@@ -1,3 +1,5 @@
 # Frozen fixtures are compared byte-for-byte by tests; keep LF on Windows (core.autocrlf).
 docs/product-intelligence/fixtures/** text eol=lf
 src/lib/matcher/fixtures/*.json text eol=lf
+# The pinned SIX ISO 4217 lists are checked by sha256 (src/lib/iso4217.test.ts): store the bytes exactly as published.
+scripts/iso4217/*.xml -text
