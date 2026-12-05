@@ -980,6 +980,47 @@ export function AuditApp() {
 
   const visible = visibleFindingIds(environment, entitlements)
 
+  // The live case page's inputs: its data and every handler. V4's recovery screens use the same set (host.caseProps).
+  const caseDetailProps = (caseView: NonNullable<ReturnType<typeof findCaseView>>) => {
+    const caseDiscoveredAt = environment.imports.find((batch) => batch.findingIds?.includes(caseView.finding.id))?.importedAt ?? null
+    return {
+      finding: caseView.finding,
+      findings: environment.result.findings,
+      projectId: sampleSession ? undefined : project?.id,
+      sample: sampleSession,
+      owner: actor,
+      sampleEvidence: sampleSession ? getRecoverySampleEvidence(caseView.finding) : undefined,
+      onSaveEvidence: handleSaveEvidence,
+      state: caseView.state,
+      records: environment.records,
+      imports: environment.imports,
+      discoveredAt: caseDiscoveredAt,
+      sender: sender,
+      onDecide: handleDecide,
+      onMarkRequested: handleMarkRequested,
+      onRecordOutcome: handleRecordOutcome,
+      onReopen: handleReopen,
+      onReopenBalance: handleReopenBalance,
+      onBeginNewRequestReview: handleBeginNewRequestReview,
+      onHistoricalSettlement: handleHistoricalSettlement,
+      onApproveRecovery: handleApproveRecovery,
+      onApproveAndSend: handleApproveAndSend,
+      approval: approvalRole,
+      onSubmitForApproval: account ? handleSubmitForApproval : undefined,
+      onCancelApprovalRequest: account ? handleCancelApprovalRequest : undefined,
+      onEmailSent: handleEmailSent,
+      onFollowUpSent: handleFollowUpSent,
+      onFollowUpDays: handleFollowUpDays,
+      onContactHold: handleContactHold,
+      onVendorUpdate: handleVendorUpdate,
+      onFollowUp: handleFollowUp,
+      onVerifyRecovery: handleVerifyRecovery,
+      onReverseSettlement: handleReverseSettlement,
+      onCloseRecovery: handleCloseRecovery,
+      onReconcileRecovery: handleReconcileRecovery,
+    }
+  }
+
   return (
     <>
       <LiveWorkspace
@@ -994,6 +1035,10 @@ export function AuditApp() {
           canImport: !sampleSession && !(teamWorkspace && !teamWorkspace.can.write),
           importPayments: () => openImport('add'),
           lockedCount: environment.result.findings.length - visible.size,
+          caseProps: (findingId) => {
+            const caseView = findCaseView(environment, findingId)
+            return caseView && visible.has(findingId) ? caseDetailProps(caseView) : null
+          },
           notices: (
             <PreferencesProvider>
               <div className="wk v4-notices">
@@ -1033,7 +1078,6 @@ export function AuditApp() {
               const caseView = findingId ? findCaseView(environment, findingId) : null
               if (!caseView) return undefined
               const caseLocked = !visible.has(caseView.finding.id)
-              const caseDiscoveredAt = environment.imports.find((batch) => batch.findingIds?.includes(caseView.finding.id))?.importedAt ?? null
               return live(
                 <>
                 {caseLocked ? (
@@ -1050,42 +1094,7 @@ export function AuditApp() {
                     </section>
                   </Locked>
                 ) : (
-                    <CaseDetail
-                      finding={caseView.finding}
-                      findings={environment.result.findings}
-                      projectId={sampleSession ? undefined : project?.id}
-                      sample={sampleSession}
-                      owner={actor}
-                      sampleEvidence={sampleSession ? getRecoverySampleEvidence(caseView.finding) : undefined}
-                      onSaveEvidence={handleSaveEvidence}
-                      state={caseView.state}
-                      records={environment.records}
-                      imports={environment.imports}
-                      discoveredAt={caseDiscoveredAt}
-                      sender={sender}
-                      onDecide={handleDecide}
-                      onMarkRequested={handleMarkRequested}
-                      onRecordOutcome={handleRecordOutcome}
-                      onReopen={handleReopen}
-                      onReopenBalance={handleReopenBalance}
-                      onBeginNewRequestReview={handleBeginNewRequestReview}
-                      onHistoricalSettlement={handleHistoricalSettlement}
-                      onApproveRecovery={handleApproveRecovery}
-                      onApproveAndSend={handleApproveAndSend}
-                      approval={approvalRole}
-                      onSubmitForApproval={account ? handleSubmitForApproval : undefined}
-                      onCancelApprovalRequest={account ? handleCancelApprovalRequest : undefined}
-                      onEmailSent={handleEmailSent}
-                      onFollowUpSent={handleFollowUpSent}
-                      onFollowUpDays={handleFollowUpDays}
-                      onContactHold={handleContactHold}
-                      onVendorUpdate={handleVendorUpdate}
-                      onFollowUp={handleFollowUp}
-                      onVerifyRecovery={handleVerifyRecovery}
-                      onReverseSettlement={handleReverseSettlement}
-                      onCloseRecovery={handleCloseRecovery}
-                      onReconcileRecovery={handleReconcileRecovery}
-                    />
+                    <CaseDetail {...caseDetailProps(caseView)} />
                 )}
                 </>
               )

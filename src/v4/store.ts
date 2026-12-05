@@ -1,5 +1,6 @@
 // App-wide state shape, hash routing helpers and the Esc stack. State itself lives in App.tsx.
-import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
+import type { CaseDetail } from '@/workspace/views/CaseDetail';
 import type { Statuses } from './data/derive';
 import type { Cents, Recovery, Status, Track } from './data/sample';
 
@@ -78,6 +79,10 @@ export type Host = {
   slot: (top: string, id?: string) => ReactNode | undefined;
   /** Findings the plan hides: counted, never described. */
   lockedCount: number;
+  /** Everything the live case page takes for one finding: its case state, records, sender, approval role and every
+   *  recovery handler (approve, submit for approval, Gmail send, follow-ups, vendor replies, settlements, close).
+   *  Null for a finding the plan locks. V4's recovery screens act only through these. */
+  caseProps: (findingId: string) => ComponentProps<typeof CaseDetail> | null;
   /** Notices the live app shows above every page (imports, storage, account). */
   notices?: ReactNode;
 };
