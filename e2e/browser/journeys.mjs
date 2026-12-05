@@ -2,6 +2,7 @@
 // named checks through ctx.check(id, ok, detail). Every account, ledger and email address is synthetic.
 import { randomBytes } from 'node:crypto'
 import { sleep } from './cdp.mjs'
+import { fonts } from './fonts.mjs'
 import { confirmFinding, draftRequest, freshHome, importLedger, openSample, runImportDialog, saveEvidence, writesSince } from './flows.mjs'
 
 const nbsp = (s) => s.replace(/ /g, ' ')
@@ -326,4 +327,4 @@ export async function routes(ctx) {
   return [b]
 }
 
-export const JOURNEYS = { guest, partialReturn, team, precision, limits, routes }
+export const JOURNEYS = { guest, partialReturn, team, precision, limits, fonts, routes }

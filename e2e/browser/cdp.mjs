@@ -32,11 +32,20 @@ export function chromePath() {
   return found
 }
 
+/** E2E_VIEWPORT=390x844 runs every journey at that size unless a journey asks for one (a mobile viewport below 768 px wide, not a device test). */
+function viewportFromEnv() {
+  const m = /^(\d+)x(\d+)$/.exec(process.env.E2E_VIEWPORT ?? '')
+  return m ? { width: Number(m[1]), height: Number(m[2]) } : {}
+}
+
 /**
- * Starts headless Chrome with a fresh profile and returns a page driver.
- * `shots` is the folder screenshots go to; `name` labels them.
+ * Starts headless Chrome (or CHROME_PATH, e.g. Edge) with a fresh profile and returns a page driver.
+ * `shots` is the folder screenshots go to; `name` labels them. Below 768 px wide the page is emulated as mobile
+ * (viewport meta, touch), which is still a desktop browser at a phone's size.
  */
-export async function launch({ name = 'browser', shots, width = 1366, height = 900 } = {}) {
+export async function launch(options = {}) {
+  const { name = 'browser', shots, width = 1366, height = 900 } = { ...viewportFromEnv(), ...options }
+  const mobile = options.mobile ?? width < 768
   const port = await freePort()
   const profile = mkdtempSync(join(tmpdir(), 'reclaim-e2e-profile-'))
   const proc = spawn(chromePath(), ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run',
@@ -87,7 +96,8 @@ export async function launch({ name = 'browser', shots, width = 1366, height = 9
     ws.send(JSON.stringify({ id: i, method, params }))
   })
   for (const domain of ['Page', 'Runtime', 'Network', 'DOM']) await send(`${domain}.enable`)
-  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile })
+  if (mobile) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
 
   const evaluate = async (expression) => {
     const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })

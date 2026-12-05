@@ -180,7 +180,8 @@ describe('the workspace follows the plan', () => {
 
 describe('checkout', () => {
   async function pay() {
-    fireEvent.change(screen.getByLabelText('Name on card'), { target: { value: 'Pat Lee' } })
+    // The card form appears once the server has said billing is configured.
+    fireEvent.change(await screen.findByLabelText('Name on card'), { target: { value: 'Pat Lee' } })
     fireEvent.change(screen.getByLabelText('ZIP / postal code'), { target: { value: '94107' } })
     fireEvent.click(screen.getByRole('button', { name: 'Fill test card' }))
     fireEvent.click(screen.getByRole('checkbox'))

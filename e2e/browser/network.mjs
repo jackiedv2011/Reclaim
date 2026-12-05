@@ -58,6 +58,18 @@ export async function network(ctx) {
   await b.hashTo('#/home', 1500); await b.hashTo('#/reports', 2000); await b.hashTo('#/settings', 2000)
   steps['home, reports, settings'] = outside(b, ctx.app, from)
 
+  // Run 3 §3: this server has no Stripe key, so nothing can be bought. A pilot user who reaches checkout (Plans, the
+  // upgrade dialog, a saved link) is told so, and the page loads no card form: Stripe.js is not requested at all.
+  from = b.log.network.length
+  await b.goto(`${ctx.app}/checkout?plan=growth`, 3500)
+  const checkout = outside(b, ctx.app, from)
+  const checkoutText = await b.flat('main')
+  ctx.note('checkout with billing off', { outside: checkout, text: checkoutText.slice(0, 300) })
+  ctx.check('checkout with billing off requests nothing from Stripe or any other host', checkout.length === 0, hosts(checkout))
+  ctx.check('checkout with billing off says paid plans are off and shows no card form or Subscribe button',
+    /Paid plans aren.t switched on/.test(checkoutText) && !(await b.evaluate('!!document.querySelector("iframe[src*=stripe], .wk-checkout-pay")')), checkoutText.slice(0, 200))
+  await b.shot('checkout-billing-off')
+
   // The guest sample as well: it is the same app without an account.
   const g = await ctx.browser('guest')
   from = g.log.network.length

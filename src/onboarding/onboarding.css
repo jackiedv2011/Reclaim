@@ -21,7 +21,7 @@
 .onb-side { position: sticky; top: 0; display: flex; height: 100dvh; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 30px 48px 40px; background: var(--onb-panel); color: var(--onb-paper); }
 .onb-brand { position: relative; z-index: 1; display: inline-flex; align-self: flex-start; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
 .onb-brand svg { width: 34px; height: 32px; }
-.onb-brand b { font: 600 22px/1 'Schibsted Grotesk', 'Geist', sans-serif; letter-spacing: -.03em; }
+.onb-brand b { font: 600 22px/1 'Schibsted Grotesk Variable', 'Schibsted Grotesk', 'Geist', sans-serif; letter-spacing: -.03em; }
 .onb-promise { position: relative; z-index: 1; margin: 0; color: #a5aca8; font-size: 14px; line-height: 1.4; }
 .onb-film { position: absolute; top: 50%; left: 50%; width: min(100%, 100dvh - 120px, 720px); aspect-ratio: 1; transform: translate(-50%, -50%); }
 /* The clips are flattened on the panel's colour; fading their edges keeps any codec shift from showing a seam. */
@@ -39,7 +39,7 @@
 .onb-link:hover { color: var(--onb-ink); text-decoration: underline; text-underline-offset: 3px; }
 .onb-step { width: 100%; max-width: 640px; margin: auto 0; padding: 32px 0; animation: onb-in .4s ease both; }
 @keyframes onb-in { from { opacity: 0; transform: translateY(8px); } }
-.onb h1 { margin: 0 0 16px; font: 600 clamp(38px, 4vw, 58px)/1 'Schibsted Grotesk', 'Geist', sans-serif; letter-spacing: -.035em; outline: none; }
+.onb h1 { margin: 0 0 16px; font: 600 clamp(38px, 4vw, 58px)/1 'Schibsted Grotesk Variable', 'Schibsted Grotesk', 'Geist', sans-serif; letter-spacing: -.035em; outline: none; }
 .onb-sub { margin: 0 0 30px; color: var(--onb-muted); font-size: 18px; line-height: 1.35; }
 .onb input[type='radio'] { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 .onb-fields { display: grid; gap: 20px; }
@@ -63,7 +63,7 @@
 [data-on='true'] > .onb-dot { border: 0; background: var(--onb-ink); }
 [data-on='true'] > .onb-dot::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: #00fd74; }
 .onb-option-copy { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
-.onb-option-copy b { font: 600 20px/1.2 'Schibsted Grotesk', 'Geist', sans-serif; letter-spacing: -.02em; }
+.onb-option-copy b { font: 600 20px/1.2 'Schibsted Grotesk Variable', 'Schibsted Grotesk', 'Geist', sans-serif; letter-spacing: -.02em; }
 .onb-option-copy small { color: var(--onb-muted); font-size: 15px; line-height: 1.35; }
 .onb-note { margin: 18px 0 0; color: var(--onb-muted); font-size: 15px; }
 .onb-note a { color: var(--onb-ink); text-decoration: underline; text-underline-offset: 3px; }

@@ -1,6 +1,8 @@
 > **Run 3 in progress (checkpoint, 2026-12-05).** This file is still the Run 2 handoff; Run 3 rewrites it at the end. So far:
 > - baseline reproduced: browser 34/34, network 3/3, tsc and lint clean
 > - Q24 fixed: invite sign-up fills in the invited address and explains dead invites; team journey 19/19
+> - §2 done: blank currency stays "currency not known" in sentences, the Q31 missing-reference limit is explained, USD-only recovery is said before import and on non-USD findings; limits journey 12/12
+> - §3 done: brand fonts self-hosted from pinned @fontsource packages (fonts 48/48 on the production build, desktop and mobile); marketing pages off Google Fonts; checkout loads no Stripe.js while server billing is off (network 5/5)
 >
 > Progress and decision records: `QA.md`, section "Run 3".
 

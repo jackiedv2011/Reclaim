@@ -91,7 +91,7 @@ Before the Q20 fix, step 2 could only be reached by typing the URL.
 | Q28 | S4 | Approval details | "Entity" showed the import file name. | `ApprovalSummary.tsx` | **Fixed.** Shows the entity attested on the case evidence, or "Not confirmed on the case". |
 | Q29 | S4 | Findings, viewer | A Viewer was offered Confirm, Needs info and Dismiss. The server refused with 403. | V4 never read the role | **Fixed.** `host.canWrite`: Viewers see a read-only line, and the shortcut keys are refused with a message. The server check is unchanged. Run 2: the browser `team` journey demotes the bookkeeper, presses `i`, sees the refusal message and finds the finding unchanged after a reload. Making that message checkable needed Q33. |
 | Q14 | S4 | Home and Findings, guest | "Import payments" was disabled with no reason given. | `AuditApp.tsx:1049` | **Fixed.** In the sample it opens the new-audit import, which replaces the sample. That is the same path as Audits > Start a new audit. |
-| Q12 | S4/privacy | All pages | The app loads Google Fonts, and marketing pages load GSAP and Lenis from public CDNs. Each request sends the visitor's IP address to a third party. An outside request is not by itself a data leak: every one recorded was a GET with no body. | `index.html`, `src/v4/styles/system.css`, `landing-site` | **Signed-in app fixed (run 2); landing page deferred.** Measured with `node e2e/browser/run.mjs network` on a synthetic ledger. **Before:** the signed-in app reached fonts.googleapis.com and fonts.gstatic.com: 6 requests on page load (the Google Fonts stylesheet linked from `index.html`, then Barlow Condensed, Geist, Geist Mono, Inter and Schibsted Grotesk), 2 on import (Barlow Condensed and JetBrains Mono, used by the dialog), 0 on opening a finding. All were GET, no body, carrying the IP address, user agent and referrer origin only. **Fix:** removed the Google Fonts link and preconnects from `index.html`. Geist and Geist Mono were already self-hosted in `public/fonts` (OFL licence now copied beside them). Schibsted Grotesk, Inter, Barlow Condensed and JetBrains Mono are not bundled, so their stacks fall back to Geist or the system font; headings such as "LOG IN" now render in a wider system bold. **After:** the signed-in app contacts no outside host (3/3 checks), and guest 5/5 and routes 3/3 still pass. **Still outside:** the marketing site built from `landing-site` (Google Fonts, gsap and ScrollTrigger from cdnjs, lenis from jsdelivr). The network journey visits only `/`, but the production build shows the same outside URLs in all 19 marketing pages (`/`, `/pricing`, `/about`, `/security`, `/how-it-works`, `/what-it-checks`, `/guides/*`, `/research/*`, `/film`, `/launch`, `/together`) and in none of the app pages (`/audit`, `/login`, `/signup`, `/privacy`, `/terms`, `/checkout`, the password and email pages, `/scanner`). Also outside: Stripe.js, which `@stripe/stripe-js` injects when the lazy checkout chunk loads. Both were left deliberately. The CSP in `server/http.ts` still allows these hosts for the marketing pages, and the privacy page still says Google Fonts is used, which stays true for the marketing pages. **Follow-ups:** self-host the four missing fonts (needs `@fontsource` packages, not installed in this run), vendor gsap and lenis, and consider `@stripe/stripe-js/pure` so Stripe loads only when a card field opens. |
+| Q12 | S4/privacy | All pages | The app loads Google Fonts, and marketing pages load GSAP and Lenis from public CDNs. Each request sends the visitor's IP address to a third party. An outside request is not by itself a data leak: every one recorded was a GET with no body. | `index.html`, `src/v4/styles/system.css`, `landing-site` | **Signed-in app fixed (run 2); landing page deferred.** Measured with `node e2e/browser/run.mjs network` on a synthetic ledger. **Before:** the signed-in app reached fonts.googleapis.com and fonts.gstatic.com: 6 requests on page load (the Google Fonts stylesheet linked from `index.html`, then Barlow Condensed, Geist, Geist Mono, Inter and Schibsted Grotesk), 2 on import (Barlow Condensed and JetBrains Mono, used by the dialog), 0 on opening a finding. All were GET, no body, carrying the IP address, user agent and referrer origin only. **Fix:** removed the Google Fonts link and preconnects from `index.html`. Geist and Geist Mono were already self-hosted in `public/fonts` (OFL licence now copied beside them). Schibsted Grotesk, Inter, Barlow Condensed and JetBrains Mono are not bundled, so their stacks fall back to Geist or the system font; headings such as "LOG IN" now render in a wider system bold. **After:** the signed-in app contacts no outside host (3/3 checks), and guest 5/5 and routes 3/3 still pass. **Still outside:** the marketing site built from `landing-site` (Google Fonts, gsap and ScrollTrigger from cdnjs, lenis from jsdelivr). The network journey visits only `/`, but the production build shows the same outside URLs in all 19 marketing pages (`/`, `/pricing`, `/about`, `/security`, `/how-it-works`, `/what-it-checks`, `/guides/*`, `/research/*`, `/film`, `/launch`, `/together`) and in none of the app pages (`/audit`, `/login`, `/signup`, `/privacy`, `/terms`, `/checkout`, the password and email pages, `/scanner`). Also outside: Stripe.js, which `@stripe/stripe-js` injects when the lazy checkout chunk loads. Both were left deliberately. The CSP in `server/http.ts` still allows these hosts for the marketing pages, and the privacy page still says Google Fonts is used, which stays true for the marketing pages. **Follow-ups:** self-host the four missing fonts (needs `@fontsource` packages, not installed in this run), vendor gsap and lenis, and consider `@stripe/stripe-js/pure` so Stripe loads only when a card field opens. **Run 3:** the four missing fonts are now self-hosted from pinned `@fontsource` packages (app and marketing), the marketing pages no longer use Google Fonts (except `/film`, `/launch`, `/together`), gsap and lenis stay on their CDNs (founder decision), and Stripe.js loads only on checkout and only when the server has billing on. See Run 3, section 3. |
 | Q24 | S4 | Invite sign-up | Does not pre-fill the invited email, and asks for a company name. | sign-up form | **Fixed (run 3).** Sign-up opened from an invite fills in the invited address from the server's preview of the token, says which workspace and role it joins, and explains the company field. A used, expired or cancelled invite says so on sign-up, with a next step. See "Run 3" below. Company stays required (founder decision). |
 | Q11 | S5 | Unknown hash route | "Not found / Being built." | `screens/Stub.tsx` | **Fixed.** Explains and links Home. |
 | Q13 | S5 | `#/ask` | Duplicate id `brand-r`. | `primitives.tsx` BrandMark | **Fixed.** Mask id from `useId()`. |
@@ -229,3 +229,64 @@ The probe ran through the real import dialog, Home, Findings, each finding and t
   - The affected suites (`src/v4`, `components/audit`, `workspace/views`, `audit`, `lib`, `recovery`, `ledger`) pass: 85 files, 1,109 tests. That includes the Q16 controls in `detection.sameDaySeries.test.ts`, because `detection.ts` was touched.
   - Browser `limits` journey, 12 checks, after the change: **12/12** (`e2e/.artifacts/2026-12-05T19-07-42-449Z`). `precision` (Q8 KWD, Q16): 5/5 (`…19-05-04-200Z`).
   - `tsc`: clean. oxlint: no new warnings. `git diff --check`: clean.
+
+#### §3: fonts served by Reclaim, outside requests split three ways, Stripe off for the pilot (Q12 follow-ups)
+
+New `fonts` journey (`e2e/browser/fonts.mjs`, in the default run). On each page it lists every font family that visible text asks for first. Each must be a face the page loaded from Reclaim or a font the operating system provides. Nothing may come from another host, except the three named marketing scripts below. Pages: 6 marketing pages, `/login`, `/signup`, the sample Home, Findings, a finding page and the import dialog. Viewports: desktop 1366×900 and mobile 390×844 (a viewport, not a device). Screenshots in each run's `shots/`.
+
+- **Observation (before).**
+  - Signed-in app (dev stack, `e2e/.artifacts/2026-12-05T19-11-10-937Z`): **8/16**. Inter, Barlow Condensed and Schibsted Grotesk were asked for with no face loaded, so they silently fell back. Run 2 removed Google Fonts without bundling them.
+  - Marketing (production build, `…19-22-20-890Z`): **36/48**. All 12 "fonts come from Reclaim" checks failed: the Google Fonts stylesheet from fonts.googleapis.com, then Geist, Geist Mono, JetBrains Mono and Schibsted Grotesk from fonts.gstatic.com. The only other outside requests were gsap and ScrollTrigger (cdnjs) and lenis (jsdelivr).
+  - Billing (production build, no Stripe key, `…19-29-54-932Z`): a pilot user who opened `/checkout?plan=growth` from Plans or the upgrade dialog loaded Stripe.js from js.stripe.com (6 requests) under Stripe's public demo key. They saw a working-looking card form that said "Test mode… test card 4242". The server would then have refused with 503 `billing_unavailable`. The new network checks: **3/5**.
+- **Expected behaviour.**
+  - Every brand font is served by Reclaim under its licence, on desktop and mobile, with no font request to another host.
+  - Marketing: scripts that are not needed are removed, fonts are self-hosted, what still goes outside is named, and the privacy page says the same.
+  - Signed-in app: no outside host on page load, import or finding detail.
+  - Billing: Stripe.js loads only inside checkout, and not at all while the server has billing off. A request to another host is recorded as an inventory, not as proof of a leak.
+- **Options.**
+  1. Copy font files from Google's CDN. Rejected: it is a download, not a pinned dependency.
+  2. Pinned `@fontsource` packages from the npm registry. Chosen: covered by the brief's font approval, and the licence (OFL 1.1) allows web embedding.
+  3. For gsap and lenis: vendor them through npm, or download the CDN files. Not done: neither was approved. `landing-site/main.js` needs both for every scroll animation, so they are not unnecessary. Kept, pinned to exact versions in the URLs, and listed below.
+  4. For checkout: switch to `@stripe/stripe-js/pure` only, or also ask the server first. Both were chosen. `/pure` stops the import from loading Stripe.js. The server check stops checkout from offering a card form that cannot be used.
+- **Decision.**
+  - **Fonts.**
+    - Four packages, pinned exactly: `@fontsource-variable/inter@5.3.0`, `@fontsource-variable/schibsted-grotesk@5.3.0`, `@fontsource-variable/jetbrains-mono@5.3.0` and `@fontsource/barlow-condensed@5.3.0` (400/500/700).
+    - Lockfile review: 4 entries added, all from registry.npmjs.org with sha512 integrity, OFL-1.1, no install scripts.
+    - `src/index.css` imports them, and the app's font stacks name the variable families first.
+    - The OFL texts are in `public/fonts/OFL-*.txt` and are copied into `dist/fonts`.
+  - **Marketing.**
+    - The Google Fonts preconnects and stylesheet are removed from `landing-site/src/layout.html`. The 17 generated pages lose exactly those 3 lines each.
+    - `landing-site/styles.css` declares `@font-face` for Geist, Geist Mono, Schibsted Grotesk (normal and italic, latin and latin-ext) and JetBrains Mono. The files are served from `/fonts`, copied unchanged from the pinned packages.
+    - Still outside on marketing pages:
+      - gsap 3.13.0 and ScrollTrigger from cdnjs.cloudflare.com
+      - lenis 1.3.4 from cdn.jsdelivr.net
+      - the swiper tags only on pages that ask for them
+      - Google Fonts on the three standalone, unlinked pages `/film`, `/launch` and `/together`, which were not touched
+  - **Privacy page.** Section 9 now says:
+    - Reclaim serves its own fonts.
+    - cdnjs and jsDelivr get the usual request details (IP address, browser, page), on marketing pages only, and the signed-in app loads nothing from them.
+    - Google Fonts is still used by `/film`, `/launch` and `/together`.
+
+    The CSP in `server/http.ts` is unchanged; only its comment says which pages still need which host.
+  - **Billing.**
+    - `src/billing/stripe.ts` imports `loadStripe` from `@stripe/stripe-js/pure`, so Stripe.js is fetched only when `getStripe()` is first called.
+    - `CheckoutPage` first asks `GET /api/billing`, which already returned `configured`.
+    - It calls `getStripe()` only when `configured` is true. If billing is off, it says "Paid plans aren't switched on yet. Nothing was charged and no card is needed", with no card form, no test-mode banner and no "Due today" summary.
+    - If the check cannot reach the server, it says so and still shows no card form.
+    - Signed-out visitors no longer load Stripe.js either.
+    - Unchanged: the server, the 503, the plans, and the flow when billing is configured.
+- **Verification.**
+  - Fonts:
+    - dev stack after the change: 24/24 (`…19-14-28-741Z`)
+    - production build: 24/24 (`…19-19-41-793Z`). All four families were emitted to `dist/assets` and served 200, and the production server's outbound guard refused nothing.
+    - marketing after the change: 48/48 (`…19-25-44-518Z`). `/` loads Schibsted Grotesk, Geist, Geist Mono and JetBrains Mono from `/fonts`, all 200.
+  - `src/pages/checkoutBillingOff.test.tsx`, 5 tests:
+    - Billing off, for growth, flat and card update: the off message shows, `getStripe` is never called, and there is no card field, Subscribe or Save button, test-mode banner or "Due today".
+    - The server can't be reached: an error and no card form.
+    - Billing configured: the card form loads with exactly one `getStripe` call.
+  - Existing checkout tests still pass, 21 tests (`CheckoutPage`, `updateCard`, `planSwitch` with the fake Stripe server). Two test setups changed and no assertion changed:
+    - `updateCard` now answers `/api/billing` with `configured: true`.
+    - `planSwitch` waits for the card form to appear (`findBy` instead of `getBy`), because the form now appears after the server answers.
+  - Production build, `network` plus `fonts` (`…19-38-57-356Z`): network **5/5**. The signed-in app reaches no outside host on page load, import, finding detail, Home, Reports or Settings. Checkout with billing off requests nothing from Stripe or any other host. Fonts: **48/48**. Public site outside hosts: cdn.jsdelivr.net and cdnjs.cloudflare.com only.
+  - `npm run build` changed no tracked file (Q9). `tsc -b` is clean. oxlint shows 0 errors on the changed files.
+- **Not verified here.** Whether Stripe.js and the card form work with Reclaim's own keys: that needs a Stripe sandbox, which this run does not have (see §5).

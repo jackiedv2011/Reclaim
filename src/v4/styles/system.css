@@ -3,8 +3,8 @@
    Old names (--m-*, V3) are aliases in tokens.css; don't use them in new code. */
 
 /* Reclaim brand type, from the landing page (landing-site/styles.css): Geist for text, Geist Mono for IDs,
-   Schibsted Grotesk for titles, headings and money figures. Schibsted is not bundled yet and no font is fetched from
-   another domain (QA Q12), so --font-display falls back to Geist until it is self-hosted. */
+   Schibsted Grotesk for titles, headings and money figures. Schibsted Grotesk is self-hosted from a pinned @fontsource
+   package (src/index.css), as "Schibsted Grotesk Variable"; no font is fetched from another domain (QA Q12). */
 @font-face {
   font-family: "Geist";
   src: url("/fonts/geist-latin.woff2") format("woff2");
@@ -21,7 +21,7 @@
 .v4 {
   /* ---------- Type: Geist for text, Schibsted Grotesk for titles and figures, Geist Mono for IDs (landing page) ---------- */
   --font: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Schibsted Grotesk", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Schibsted Grotesk Variable", "Schibsted Grotesk", "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --w-regular: 400;
   --w-medium: 500;

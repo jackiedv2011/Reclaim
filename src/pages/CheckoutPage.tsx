@@ -5,7 +5,7 @@ import { ArrowLeft, BadgeCheck, Check, CreditCard, Lock, ShieldCheck } from 'luc
 import { useAuth } from '@/lib/auth/AuthContext'
 import { PLAN_LABEL, PLAN_PITCH, PLAN_PRICE_USD, PLAN_SUCCESS_FEE, FLAT_BREAK_EVEN, planOf, type Plan } from '@/lib/plans'
 import { getStripe, STRIPE_IS_TEST_MODE } from '@/billing/stripe'
-import { changePlan, confirmSubscription, subscribe, type BillingResult } from '@/billing/api'
+import { changePlan, confirmSubscription, fetchBilling, subscribe, type BillingResult, type BillingStatus } from '@/billing/api'
 import { UpdateCardForm } from '@/components/billing/UpdateCardForm'
 import { ReclaimLogo } from '@/components/ReclaimLogo'
 import { useTheme } from '@/workspace/theme'
@@ -24,8 +24,33 @@ function planFromUrl(): PaidPlan | null {
 /** `/checkout?card=update`: a subscriber replacing the card on file. */
 const isCardUpdate = () => new URLSearchParams(window.location.search).get('card') === 'update'
 
-/** Stripe.js blocked or offline leaves no card form; the page says so rather than failing. */
-const loadCardForm = () => getStripe().catch(() => null)
+/**
+ * The server has no Stripe key (a pilot or staging box): nothing can be bought, so the page says that and loads no
+ * card form. Stripe.js is only requested once the server reports billing is configured.
+ */
+function BillingOff() {
+  return (
+    <div className="wk-card" data-testid="checkout-billing-off" role="status">
+      <p style={{ fontWeight: 500 }}>Paid plans aren’t switched on yet.</p>
+      <p className="wk-dim" style={{ marginTop: 6, fontSize: 13.5 }}>
+        Nothing was charged and no card is needed. Everything on your current plan keeps working.
+      </p>
+    </div>
+  )
+}
+
+/** What the server says about billing, before any card form is shown. */
+function BillingGate({ billing, children }: { billing: BillingStatus | null | undefined; children: React.ReactNode }) {
+  if (billing === undefined) return <div className="wk-card" aria-busy="true"><p className="wk-dim">Checking whether paid plans are available…</p></div>
+  if (billing === null) {
+    return (
+      <div className="wk-alert" role="alert">
+        <p>Couldn’t check whether paid plans are available. Reload this page. Nothing was charged.</p>
+      </div>
+    )
+  }
+  return billing.configured ? <>{children}</> : <BillingOff />
+}
 
 /** Stripe's card field lives in an iframe and cannot read CSS variables, so it is handed the resolved colours. */
 function cardOptions(): StripeCardElementOptions {
@@ -321,7 +346,10 @@ export function CheckoutPage() {
   const { resolved: theme } = useTheme()
   const updating = isCardUpdate()
   const plan = planFromUrl()
-  const [stripePromise] = useState(loadCardForm)
+  const signedIn = Boolean(user && !user.isGuest)
+  // undefined while asking the server, null if it could not be asked.
+  const [billing, setBilling] = useState<BillingStatus | null | undefined>(undefined)
+  const [stripePromise, setStripePromise] = useState<Promise<Stripe | null> | null>(null)
   const [cardFormMissing, setCardFormMissing] = useState(false)
   const [receipt, setReceipt] = useState<Receipt | null>(null)
   const [switched, setSwitched] = useState(false)
@@ -331,12 +359,26 @@ export function CheckoutPage() {
   }, [plan, updating])
 
   useEffect(() => {
+    if (!signedIn) return
     let cancelled = false
-    void getStripe().catch(() => !cancelled && setCardFormMissing(true))
+    void fetchBilling().then((answer) => !cancelled && setBilling(answer))
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [signedIn])
+
+  // Stripe.js is requested only when the server can actually start a subscription.
+  const billingOn = billing?.configured === true
+  useEffect(() => {
+    if (!billingOn) return
+    let cancelled = false
+    const loading = getStripe()
+    setStripePromise(loading.catch(() => null))
+    void loading.catch(() => !cancelled && setCardFormMissing(true))
+    return () => {
+      cancelled = true
+    }
+  }, [billingOn])
 
   useEffect(() => {
     document.title = updating ? 'Update your card — Reclaim' : plan ? `Checkout — Reclaim ${PLAN_LABEL[plan]}` : 'Checkout — Reclaim'
@@ -344,8 +386,7 @@ export function CheckoutPage() {
 
   if ((!plan && !updating) || status === 'loading') return <main className="wk wk-checkout" aria-busy="true" />
 
-  const signedIn = user && !user.isGuest
-  const current = signedIn ? planOf(user.plan) : null
+  const current = signedIn && user ? planOf(user.plan) : null
 
   return (
     <main className="wk wk-checkout">
@@ -363,7 +404,7 @@ export function CheckoutPage() {
         </a>
       </header>
 
-      {STRIPE_IS_TEST_MODE ? (
+      {STRIPE_IS_TEST_MODE && !(billing && !billing.configured) ? (
         <div className="wk-checkout-test" role="note" data-testid="checkout-test-mode">
           <strong>Test mode.</strong> No real card is charged. Stripe’s test card 4242 4242 4242 4242 works with any future date and CVC.
         </div>
@@ -379,10 +420,14 @@ export function CheckoutPage() {
         <div className="wk-checkout-grid">
           <section className="wk-checkout-main">
             <h1 className="wk-display wk-h1">Update your card</h1>
-            {signedIn ? (
-              <Elements stripe={stripePromise}>
-                <UpdateCard email={user.email} name={user.name} theme={theme} />
-              </Elements>
+            {signedIn && user ? (
+              <BillingGate billing={billing}>
+                {stripePromise ? (
+                  <Elements stripe={stripePromise}>
+                    <UpdateCard email={user.email} name={user.name} theme={theme} />
+                  </Elements>
+                ) : null}
+              </BillingGate>
             ) : (
               <div className="wk-card">
                 <p style={{ fontWeight: 500 }}>Log in to change the card on your account.</p>
@@ -397,7 +442,7 @@ export function CheckoutPage() {
       <div className="wk-checkout-grid">
         <section className="wk-checkout-main">
           <h1 className="wk-display wk-h1">Start Reclaim {PLAN_LABEL[plan]}</h1>
-          {!signedIn ? (
+          {!signedIn || !user ? (
             <div className="wk-card">
               <p style={{ fontWeight: 500 }}>A subscription belongs to an account.</p>
               <p className="wk-dim" style={{ marginTop: 6, fontSize: 13.5 }}>Create one (or log in) and you’ll come straight back here.</p>
@@ -434,15 +479,19 @@ export function CheckoutPage() {
                 Back to your workspace
               </a>
             </div>
-          ) : current && current !== 'free' ? (
-            <SwitchPlan plan={plan} current={current} onDone={() => setSwitched(true)} />
           ) : (
-            <Elements stripe={stripePromise}>
-              <PaymentForm plan={plan} email={user.email} defaultName={user.name} theme={theme} onDone={setReceipt} />
-            </Elements>
+            <BillingGate billing={billing}>
+              {current && current !== 'free' ? (
+                <SwitchPlan plan={plan} current={current} onDone={() => setSwitched(true)} />
+              ) : stripePromise ? (
+                <Elements stripe={stripePromise}>
+                  <PaymentForm plan={plan} email={user.email} defaultName={user.name} theme={theme} onDone={setReceipt} />
+                </Elements>
+              ) : null}
+            </BillingGate>
           )}
         </section>
-        <Summary plan={plan} />
+        {billing && !billing.configured ? null : <Summary plan={plan} />}
       </div>
       )}
     </main>

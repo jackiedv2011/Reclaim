@@ -48,7 +48,7 @@ try {
       app: stack.app,
       mailbox: stack.mailbox,
       fixture: (file) => resolve(here, 'fixtures', file),
-      browser: async (persona) => { const b = await launch({ name: `${name}-${persona}`, shots: join(outDir, 'shots') }); browsers.push(b); return b },
+      browser: async (persona, size = {}) => { const b = await launch({ ...size, name: `${name}-${persona}`, shots: join(outDir, 'shots') }); browsers.push(b); return b },
       check: (id, ok, detail) => { checks.push({ id, ok: !!ok, detail: detail ?? null }); say(`  ${ok ? 'PASS' : 'FAIL'}  ${id}`) },
       note: (key, value) => { notes[key] = value },
       secret: (...values) => values.forEach((v) => secrets.add(v)),
@@ -72,8 +72,11 @@ try {
 } finally {
   writeFileSync(join(outDir, 'results.json'), scrub(JSON.stringify(results, null, 1)))
   writeFileSync(join(outDir, 'stack.log'), scrub(stack.output.join('\n')))
+  // What this run was: which server build, which browser binary, which viewport. Reports cite this, not memory.
+  writeFileSync(join(outDir, 'run.json'), JSON.stringify({ journeys: names, stack: stack.production ? 'production build (dist/, NODE_ENV=production)' : 'dev (Vite + API)', browser: process.env.CHROME_PATH || 'default Chrome', viewport: process.env.E2E_VIEWPORT || 'journey default', outboundRefused: stack.refused?.() ?? null }, null, 1))
   await stack.stop()
 }
+if (stack.refused?.().length) say(`OUTBOUND REQUESTS REFUSED by the production server:\n${stack.refused().join('\n')}`)
 const summary = Object.entries(results).map(([n, r]) => `${r.ok ? 'ok  ' : 'FAIL'} ${n}: ${r.checks.filter((c) => c.ok).length}/${r.checks.length} checks${r.error ? ', threw' : ''} (${r.seconds}s)`)
 say(`\n${summary.join('\n')}\nartifacts: ${outDir}`)
 process.exit(failed ? 1 : 0)
