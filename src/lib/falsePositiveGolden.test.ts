@@ -95,14 +95,11 @@ describe('discounts honoured and accounts written two ways (Rules 4–6)', () =>
   })
 })
 
-describe('known false positives (QA candidates; fix belongs in detection.ts with its own regression tests)', () => {
-  // recurringRuns groups one vendor's payments by amount and takes the median gap as the cadence. Two seats (or two
-  // meters, two licences) billed separately at one price on one day give a median gap of 0, below
-  // INVOICED_RECURRING_MIN_CADENCE_DAYS, so neither is a series, and same_vendor_amount_near_duplicate_v1 pairs each
-  // payment with the one before it: 11 "Same vendor and amount" review findings ($550) on 12 legitimate payments.
-  // The documented intent (detection.ts RECURRING_* comment): "When every payment carries its own invoice number,
-  // each one was billed separately". Expected: quiet. Remove `.fails` once fixed.
-  it.fails('two separately invoiced charges of one price, monthly (two seats)', () => {
+describe('same-day charges with their own invoice numbers (detection.ts sameDayLanes, QA Q16)', () => {
+  // Was a known false positive: 11 "Same vendor and amount" review findings ($550) on 12 legitimate payments, because
+  // the two same-day charges gave a median gap of 0. Controls for what must still be flagged:
+  // detection.sameDaySeries.test.ts.
+  it('two separately invoiced charges of one price, monthly (two seats)', () => {
     expectQuiet(['vendor,invoice_number,payment_date,amount_paid,invoice_amount', ...months(6).flatMap((m) => [`Seat Co,SC-${m}01,2025-${m}-03,50,50`, `Seat Co,SC-${m}02,2025-${m}-03,50,50`])], 12)
   })
 })

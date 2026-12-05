@@ -363,7 +363,7 @@ describe('scoped reads for analytics and evidence', () => {
     const { db, keys, alice } = setup()
     importCsv(db, keys, alice, { csv: FILE_A })
     const result = deriveFindings(db, keys, alice)
-    expect(result).toMatchObject({ algorithmVersion: 'server-ledger/1.0.0', contractVersion: '0.1.0', recordCount: 7 })
+    expect(result).toMatchObject({ algorithmVersion: 'server-ledger/1.1.0', contractVersion: '0.1.0', recordCount: 7 })
     const ids = new Set(listSourceRecords(db, keys, alice).records.map((r) => r.id))
     for (const f of result.findings) {
       expect(f).not.toHaveProperty('relatedRecords')

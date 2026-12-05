@@ -545,27 +545,61 @@ function recurringRuns(sortedByDate: APRecord[], facts: Facts): APRecord[][] {
       return true
     })
     if (series.length < 3) continue
-    const gaps: number[] = []
-    for (let i = 1; i < series.length; i++) gaps.push(daysBetween(series[i - 1].paymentDate, series[i].paymentDate))
-    const cadence = median(gaps)
     const everyRowInvoiced = series.every((r) => facts(r).strength === 'strong')
-    if (cadence < (everyRowInvoiced ? INVOICED_RECURRING_MIN_CADENCE_DAYS : RECURRING_MIN_CADENCE_DAYS)) continue
-    const tolerance = Math.min(RECURRING_MAX_TOLERANCE_DAYS, Math.max(2, Math.floor(cadence * 0.35)))
-
-    const onCadence = [series[0]]
-    for (const r of series.slice(1)) {
-      const gap = daysBetween(onCadence[onCadence.length - 1].paymentDate, r.paymentDate)
-      if (gap >= cadence - tolerance) onCadence.push(r)
+    const minCadence = everyRowInvoiced ? INVOICED_RECURRING_MIN_CADENCE_DAYS : RECURRING_MIN_CADENCE_DAYS
+    const run = onCadenceRun(series, minCadence)
+    if (run) runs.push(run)
+    else if (everyRowInvoiced) {
+      for (const lane of sameDayLanes(series, facts)) {
+        const laneRun = onCadenceRun(lane, minCadence)
+        if (laneRun) runs.push(laneRun)
+      }
     }
-    if (onCadence.length < 3 || onCadence.length < Math.ceil(series.length * 0.6)) continue
-    // Most steps must actually land on the cadence. Frequent irregular payments of one
-    // price (fuel fill-ups) clear the "not early" test above by chance, but their gaps
-    // scatter; a real schedule's gaps cluster, with only the odd skipped week.
-    const steps = onCadence.slice(1).map((r, i) => daysBetween(onCadence[i].paymentDate, r.paymentDate))
-    if (steps.filter((gap) => Math.abs(gap - cadence) <= tolerance).length < Math.ceil(steps.length * RECURRING_ON_CADENCE_SHARE)) continue
-    runs.push(onCadence)
   }
   return runs
+}
+
+/** The rows of `series` that keep its cadence, or null when it is not a recurring series (see recurringRuns). */
+function onCadenceRun(series: APRecord[], minCadence: number): APRecord[] | null {
+  if (series.length < 3) return null
+  const gaps: number[] = []
+  for (let i = 1; i < series.length; i++) gaps.push(daysBetween(series[i - 1].paymentDate, series[i].paymentDate))
+  const cadence = median(gaps)
+  if (cadence < minCadence) return null
+  const tolerance = Math.min(RECURRING_MAX_TOLERANCE_DAYS, Math.max(2, Math.floor(cadence * 0.35)))
+
+  const onCadence = [series[0]]
+  for (const r of series.slice(1)) {
+    const gap = daysBetween(onCadence[onCadence.length - 1].paymentDate, r.paymentDate)
+    if (gap >= cadence - tolerance) onCadence.push(r)
+  }
+  if (onCadence.length < 3 || onCadence.length < Math.ceil(series.length * 0.6)) return null
+  // Most steps must actually land on the cadence. Frequent irregular payments of one
+  // price (fuel fill-ups) clear the "not early" test above by chance, but their gaps
+  // scatter; a real schedule's gaps cluster, with only the odd skipped week.
+  const steps = onCadence.slice(1).map((r, i) => daysBetween(onCadence[i].paymentDate, r.paymentDate))
+  if (steps.filter((gap) => Math.abs(gap - cadence) <= tolerance).length < Math.ceil(steps.length * RECURRING_ON_CADENCE_SHARE)) return null
+  return onCadence
+}
+
+/**
+ * Two or more charges of one price billed on the same day, each under its own
+ * invoice number, every period (two seats, two meters, two licences: QA Q16).
+ * Taken together their median gap is 0, so they never look like a schedule.
+ * Split them into lanes: the first payment of each day (in reference order),
+ * the second, and so on. Each lane must then pass the ordinary cadence checks
+ * on its own, so an extra charge on one day lands in a lane of its own, is not
+ * a series, and is still assessed. Only used when every row carries a strong,
+ * distinct invoice number: without that evidence two same-day charges are not
+ * taken to be separate bills.
+ */
+function sameDayLanes(series: APRecord[], facts: Facts): APRecord[][] {
+  const lanes: APRecord[][] = []
+  for (const sameDay of groupBy(series, (r) => facts(r).day.toString()).values()) {
+    const ordered = [...sameDay].sort((a, b) => (facts(a).ref! < facts(b).ref! ? -1 : facts(a).ref! > facts(b).ref! ? 1 : 0))
+    ordered.forEach((r, i) => (lanes[i] ??= []).push(r))
+  }
+  return lanes
 }
 
 /**
