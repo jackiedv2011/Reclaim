@@ -55,7 +55,7 @@ export function FindingPage({ id }: { id: string }) {
             <div className="mf-rvcard-top">
               <p className="t-ui ink-3">{f.type} at <span className="ink-1">{v.name}</span></p>
               <StatusGlyph status={statuses[id]} />
-              <p className="mf-rvamount t-figure ink-1"><Amount cents={f.amount} /></p>
+              <p className="mf-rvamount t-figure ink-1"><Amount cents={f.amount} currency={f.currency} /></p>
             </div>
             <p className="mf-rvcard-foot t-ui ink-2"><VerdictWord word={f.verdict.word} unconfirmed={isOpen(statuses[id])} /> <WithAmounts text={f.verdict.sentence} /></p>
           </div>
@@ -126,7 +126,7 @@ function ProofDoc({ f }: { f: Finding }) {
         <div><span className="t-label ink-3">Paid to</span><span>{v.name}</span><span>{v.contact.name}, {v.contact.role}</span></div>
         <div><span className="t-label ink-3">Paid from</span><span>{account ?? 'Operating account'}</span><span>{f.importName}</span></div>
       </div>
-      <p className="mf-doc-due t-ui w-medium ink-1"><Amount cents={f.amount} /> · {f.type.toLowerCase()}</p>
+      <p className="mf-doc-due t-ui w-medium ink-1"><Amount cents={f.amount} currency={f.currency} /> · {f.type.toLowerCase()}</p>
       <table className="table dense mf-doc-table">
         <thead>
           <tr><th>Fact</th>{p.kind === 'pair' ? <><th>{p.heads[0]}</th><th>{p.heads[1]}</th></> : <th>Record</th>}</tr>

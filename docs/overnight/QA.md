@@ -1,0 +1,19 @@
+# Overnight QA log
+
+Severity: S1 = financially wrong, or lost/mis-scoped state; S2 = blocked journey; S3 = misleading evidence or action; S4 = usability/accessibility; S5 = cosmetic.
+Status: open / fixed (commit) / deferred (reason).
+
+## Issues
+
+| ID | Sev | Page / route / role | Steps | Expected | Actual | Evidence | Code path | Status |
+|---|---|---|---|---|---|---|---|---|
+| Q1 | S1 | Ask (`#/ask`), any | Import a CSV where one supplier is paid USD 100 and CAD 100, plus JPY, EUR and KWD rows. Ask "Which vendors did we pay the most this year?" | Amounts per currency, with no common-currency ranking | "Kyoto Parts was paid the most in 2025: $24,000.00, 96% of the $25,102.47 paid to 6 vendors". JPY 24,000 is shown as dollars and added to USD, CAD, EUR, KWD and XYZ | `src/v4/data/__probe__/probe.test.ts` (run-1 output) | `askEngine.ts` topVendors; `live.ts` vendor `monthly` | fixed (checkpoint 1): ranks within USD; other currencies listed apart, "not ranked against dollars". Test `askCurrency.test.ts` |
+| Q2 | S1 | Vendors, vendor page, Ask, Home | Same file. Open Northwind Supply | USD 600 and CAD 100 shown separately | "$700.00", one unqualified figure | probe | `live.ts:196-201` sums every record's cents | fixed (checkpoint 1): one vendor row per currency, "Northwind Supply (USD)" / "(CAD)"; supplier counted once. Golden `currencyGolden.test.ts` |
+| Q3 | S1 | Ask "Have we paid anything twice?" | Same file | Per-currency flagged totals | "3 duplicate payments, $12,350.00 flagged" (JPY 12,000 + USD 250 + EUR 100) | probe | `askEngine.ts` paidTwice/openByType | fixed (checkpoint 1): "$250.00 + ¥12,000 + €100.00 (separate currencies, not added together)" |
+| Q4 | S1 | Every V4 amount | KWD 1.234 | KWD 1.234 | Shown as $1.23 (third decimal lost; cents rounding) | probe | `live.ts` `cents()`; `format.ts` `money()` always prints "$" | fixed (checkpoint 1) for payments and vendor totals: ISO exponent per currency (`lib/currency.ts`). Findings stay at hundredths, see Q8 |
+| Q5 | S3 | Import | Currency cell "XYZ" | Kept, marked "not a currency code" | Accepted as currency "XYZ" with no warning | probe | `src/lib/format.ts` `canonicalCurrency` uppercases anything | fixed (checkpoint 1) without changing the parser: kept as written, shown "100.00 XYZ (not a currency code)", listed in Home's currency notes (`lib/currencyCheck.ts`) |
+| Q6 | S1 | Home headline, Findings figures, every USD total | CSV with a currency column; one supplier's rows leave it blank; two equal payments | Not counted as USD (nobody wrote USD) | Counted in "Flagged for review" as $100.00 | golden "a blank cell in a currency column is not USD" | `workspace/money.ts` `exposureCurrencyOf` read blank as USD | fixed (checkpoint 1): blank cell in a currency column → Unknown, outside USD figures; Home notes say so. Files with no currency column are still USD, and now say so. Before/after in HANDOFF |
+| Q7 | S3 | Home | Any file with XYZ, DEM, XAU, blank, excess decimals, or no currency column | Told what Reclaim cannot vouch for | Nothing said | golden "says what it could not vouch for" | none | fixed (checkpoint 1): "Currency notes" list under Home's data line |
+| Q8 | S3 | Findings in KWD/BHD/OMR/JOD/TND/LYD/IQD/CLF/UYW | Two KWD 1.234 payments | Finding 1.234 KWD | 1.230 KWD: detection works in hundredths for every currency | golden "documents the hundredths limit" | `lib/detection.ts` `toCents`/`centsToDollars` (protected file) | deferred: needs a detection change with its own regression suite. Disclosed on Home ("Findings in KWD are worked out to 2 decimal places…"). Pilot: 3- and 4-decimal currencies unsupported for findings |
+| Q9 | S4 | Tooling | `npm run build` | Tracked files unchanged | Adds a blank line to 16 tracked `landing-site/**/index.html` files | `git status` after baseline build | build pipeline (landing pages) | deferred: restored with `git checkout -- landing-site`; noted for the next person |
+

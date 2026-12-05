@@ -129,7 +129,7 @@ function List({ tab, waiting, decided, href }: ListProps) {
                 <td><VerdictWord word={f.verdict.word} unconfirmed={false} /></td>
                 <td><span className="status-line"><StatusGlyph status={a.status} />{a.days ? `waiting ${a.days} days` : 'asked today'}</span></td>
                 <td>Needs {approverName()}’s approval</td>
-                <td className="r"><Amount cents={a.rec.requested} /></td>
+                <td className="r"><Amount cents={a.rec.requested} currency={a.rec.currency} /></td>
                 <td className="ap-act"><a className="link" href={href('waiting', a.id)} onClick={(e) => e.stopPropagation()}>Review</a></td>
                 {menu(a.id, [{ label: 'Open recovery', href: `#/recoveries/${a.recoveryId}` }, { label: 'Open the approval page', href: `#/approve/${a.id}` }])}
               </tr>
@@ -142,7 +142,7 @@ function List({ tab, waiting, decided, href }: ListProps) {
               <td>{x.state === 'approved' ? <Tag tone="positive">Approved</Tag> : <Tag tone="risk">Sent back</Tag>}</td>
               <td><StatusGlyph status={x.status} /></td>
               <td className="muted">{x.decidedBy ? `${x.decidedBy} · ` : ''}{x.decidedOn ? day(x.decidedOn) : ''}</td>
-              <td className="r"><Amount cents={x.rec.requested} /></td>
+              <td className="r"><Amount cents={x.rec.requested} currency={x.rec.currency} /></td>
               <td className="ap-act"><a className="link" href={`#/recoveries/${x.recoveryId}`} onClick={(e) => e.stopPropagation()}>Open recovery</a></td>
               {menu(x.id, [{ label: 'Open recovery', href: `#/recoveries/${x.recoveryId}` }])}
             </tr>
@@ -166,7 +166,7 @@ export function DecidedDetail({ d }: { d: ApprovalRow }) {
   return (
     <div className="ap-sum">
       <Avatar initials={v.initials} size="lg" hue={vendorHue(v.id)} />
-      <p className="ap-eyebrow"><Amount cents={r.requested} /> for {v.name}</p>
+      <p className="ap-eyebrow"><Amount cents={r.requested} currency={r.currency} /> for {v.name}</p>
       <h1 className="ap-title">{r.title}</h1>
       <div className="ap-meta">
         <p className="ink-3">{d.state === 'approved' ? 'Approved' : 'Sent back'} {when}</p>

@@ -34,7 +34,7 @@ export function RecoveryPage({ id }: { id: string }) {
   const state = p.state;
   const live = liveOf(s, id, state);
   const t = turn(r, live, !!openDraft(s, r));
-  const thread = threadOf(v.name, state);
+  const thread = threadOf(v.name, state, r.currency);
   const events = r.activity;
   const latest = events[0];
   const selfApproves = !p.approval || (p.approval.canApprove && !p.approval.secondApprover);
@@ -197,8 +197,8 @@ function Progress({ r, events, thread, turnWho, approver, returnedOn }:
     <section className="card rc-prog">
       <h3 className="card-label">Progress</h3>
       <div className="legend">
-        <span className="k2">Requested<b><Amount cents={r.requested} /></b></span>
-        <span className="k1">Returned<b className={r.returned ? 'returned' : ''}>{r.returned ? <Amount cents={r.returned} /> : '—'}</b></span>
+        <span className="k2">Requested<b><Amount cents={r.requested} currency={r.currency} /></b></span>
+        <span className="k1">Returned<b className={r.returned ? 'returned' : ''}>{r.returned ? <Amount cents={r.returned} currency={r.currency} /> : '—'}</b></span>
         <span>Outstanding<b>{r.outstanding && r.requested ? `${Math.round((100 * r.outstanding) / r.requested)}%` : '—'}</b></span>
       </div>
       <div className="chart">

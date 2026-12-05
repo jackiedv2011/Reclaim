@@ -3,6 +3,7 @@
  * currencies are never added into one figure: totals are kept per currency.
  */
 import { sumMoney } from '@/lib/claims'
+import { sourceCell } from '@/lib/sourceIdentity'
 import type { APRecord, Finding } from '@/types'
 
 /** Rows of one finding that disagree on currency. Shown as a plain number: naming any currency would be a guess. */
@@ -47,15 +48,23 @@ export function currencyOf(finding: Finding): string {
 }
 
 /**
+ * Whether a row's file had a currency column. A blank cell in that column is a currency nobody wrote down, not USD.
+ * Rows without provenance (older audits, connector rows) answer false and keep the file-level rule below.
+ */
+export const hadCurrencyColumn = (r: Pick<APRecord, 'source'>) => sourceCell(r.source, 'currency') !== undefined
+
+/**
  * Currency for exposure figures (flagged, payments to verify, by check), which
- * are never money owed. Reclaim only supports USD, so a payment row with no
- * currency (a file without a currency column) is read as USD. A finding stays
- * 'Unknown' only when its rows disagree, e.g. one in EUR and one blank.
+ * are never money owed. A file with no currency column at all is read as USD
+ * (the import says so: lib/currencyCheck.ts). A row whose currency cell is blank
+ * in a file that has the column is not established, so a finding on such rows is
+ * 'Unknown' and stays out of the USD figures; so is one whose rows disagree.
+ * Before the overnight pilot run, blank cells were read as USD here (docs/overnight/HANDOFF.md).
  */
 export function exposureCurrencyOf(finding: Finding): string {
   const known = currencyOf(finding)
   if (known !== UNKNOWN_CURRENCY) return known
-  const currencies = new Set(finding.relatedRecords.map((r) => code(r.currency) ?? 'USD'))
+  const currencies = new Set(finding.relatedRecords.map((r) => code(r.currency) ?? (hadCurrencyColumn(r) ? UNKNOWN_CURRENCY : 'USD')))
   return currencies.size === 1 ? [...currencies][0] : UNKNOWN_CURRENCY
 }
 
@@ -66,7 +75,7 @@ export function findingMoney(finding: Finding, value: number, options?: { cents?
 
 /** One row's amount. A row with no currency beside rows that have one is left without a symbol. */
 export function recordMoney(record: APRecord, value: number, rows: APRecord[]): string {
-  return formatMoney(value, code(record.currency) ?? (rows.some((r) => code(r.currency)) ? UNKNOWN_CURRENCY : 'USD'))
+  return formatMoney(value, code(record.currency) ?? (hadCurrencyColumn(record) || rows.some((r) => code(r.currency)) ? UNKNOWN_CURRENCY : 'USD'))
 }
 
 /**

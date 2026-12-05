@@ -38,7 +38,7 @@ export function ApprovalSummary({ row, options, emailOpen = true }: Props) {
   return (
     <div className="ap-sum">
       <Avatar initials={v.initials} size="lg" hue={vendorHue(v.id)} />
-      <p className="ap-eyebrow"><Amount cents={r.requested} /> for {v.name}</p>
+      <p className="ap-eyebrow"><Amount cents={r.requested} currency={r.currency} /> for {v.name}</p>
       <h1 className="ap-title">{r.title}</h1>
       <div className="ap-meta">
         <p className="ink-3">Sent for approval {ago}{row.by ? ` by ${row.by}` : ''}</p>

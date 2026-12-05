@@ -63,6 +63,7 @@
 .h-label { font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .h-value { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .h-stats a:hover .h-value { color: var(--ink-1); }
+.h-other { display: block; margin-top: 2px; white-space: normal; }
 .h-foot { padding-top: 24px; display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); }
 
 /* "Money movement" pair (48): section heading, 16 above the cards; cards 25 apart, top-aligned, own heights */
@@ -100,3 +101,4 @@
 .h-who .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .h-dataline { margin-top: 40px; color: var(--ink-3); font: var(--t-small); letter-spacing: var(--tr-small); }
+.h-currency-notes { margin-top: 8px; padding-left: 1.2em; list-style: disc; }

@@ -9,10 +9,10 @@ import { useState } from 'react';
 import { SentenceText, isRecordId } from '../components/EvidenceChip';
 import { Icon, type IconName } from '../components/Icon';
 import { Amount, Button, WithAmounts, LEAK_HUE } from '../components/primitives';
-import { creep, discountCapture, leakInsights, otherVendors, paidToVendors, topVendors, type LeakInsight } from '../data/insights-extra';
+import { creep, discountCapture, leakInsights, otherCurrencyVendors, otherVendors, paidCurrency, paidToVendors, topVendors, type LeakInsight } from '../data/insights-extra';
 import { flaggedParts, type FlagPart } from '../data/vendors-extra';
 import { company, me, payments, vendorById, vendors, type Vendor } from '../data/sample';
-import { day, money, MONTH_LABELS } from '../format';
+import { day, money, moneyAxis, MONTH_LABELS } from '../format';
 import { useStore } from '../store';
 import '../styles/insights.css';
 
@@ -82,7 +82,7 @@ function Chart({ v, buckets }: { v: Vendor; buckets: Bucket[] }) {
   const bw = Math.min(45, pitch * 0.62);
   let acc = 0;
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Paid to ${v.name}, ${buckets.map((b) => `${b.label} ${money(b.total)}`).join(', ')}`}>
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Paid to ${v.name}, ${buckets.map((b) => `${b.label} ${money(b.total, v.currency)}`).join(', ')}`}>
       <defs>
         <pattern id="e-dots" x={L + 0.75} y={T} width="13.32" height="14.59" patternUnits="userSpaceOnUse"><circle r="1.35" className="dot" /></pattern>
       </defs>
@@ -90,7 +90,7 @@ function Chart({ v, buckets }: { v: Vendor; buckets: Bucket[] }) {
       {[0, 1, 2, 3].map((n) => (
         <g key={n}>
           <rect className={n ? 'grid' : 'base'} x={L} y={y(n * step) - 0.5} width={R - L} height="1" />
-          <text className="ax" x="0" y={y(n * step) + 4}>{n ? `$${(n * step) / 100000}K` : '$0'}</text>
+          <text className="ax" x="0" y={y(n * step) + 4}>{v.currency === 'USD' ? (n ? `$${(n * step) / 100000}K` : '$0') : moneyAxis(n * step, v.currency)}</text>
         </g>
       ))}
       {buckets.map((b, i) => {
@@ -103,8 +103,8 @@ function Chart({ v, buckets }: { v: Vendor; buckets: Bucket[] }) {
             {b.flags.map((f) => {
               const lo = acc; acc += f.amount;
               return (
-                <a key={f.href} href={f.href} aria-label={`${money(f.amount)}, ${f.label}`}>
-                  <title>{`${money(f.amount)} · ${f.label}`}</title>
+                <a key={f.href} href={f.href} aria-label={`${money(f.amount, v.currency)}, ${f.label}`}>
+                  <title>{`${money(f.amount, v.currency)} · ${f.label}`}</title>
                   <rect className="flag" x={x(i) - bw / 2} y={y(acc)} width={bw} height={y(lo) - y(acc)} />
                 </a>
               );
@@ -201,11 +201,11 @@ function InsightsBody({ lead }: { lead: Vendor }) {
 
       <div className="figures">
         {/* Three of the vendor's figures in Mercury's Net / in / out slots: side by side, never added up. */}
-        <div className="fig net"><span className="lbl">Paid to {v.short}, {MONTH_LABELS[focus]} {year}</span><Amount className="t-figure" cents={v.monthly[focus] ?? 0} /></div>
+        <div className="fig net"><span className="lbl">Paid to {v.short}, {MONTH_LABELS[focus]} {year}</span><Amount className="t-figure" cents={v.monthly[focus] ?? 0} currency={v.currency} /></div>
         {focusFlags.length
-          ? <div className="fig"><span className="lbl">Without the {focusFlags.length === 1 ? 'flagged item' : `${focusFlags.length} flagged items`}</span><Amount className="t-title" cents={(v.monthly[focus] ?? 0) - total(focusFlags)} /></div>
-          : <div className="fig"><span className="lbl">Average bill</span><Amount className="t-title" cents={v.averageBill} /></div>}
-        {prior.length > 0 && <div className="fig"><span className="lbl">{MONTH_LABELS[range.from]}{prior.length > 1 ? `–${MONTH_LABELS[focus - 1]}` : ''} average</span><Amount className="t-title" cents={avg(prior)} /></div>}
+          ? <div className="fig"><span className="lbl">Without the {focusFlags.length === 1 ? 'flagged item' : `${focusFlags.length} flagged items`}</span><Amount className="t-title" cents={(v.monthly[focus] ?? 0) - total(focusFlags)} currency={v.currency} /></div>
+          : <div className="fig"><span className="lbl">Average bill</span><Amount className="t-title" cents={v.averageBill} currency={v.currency} /></div>}
+        {prior.length > 0 && <div className="fig"><span className="lbl">{MONTH_LABELS[range.from]}{prior.length > 1 ? `–${MONTH_LABELS[focus - 1]}` : ''} average</span><Amount className="t-title" cents={avg(prior)} currency={v.currency} /></div>}
         <div className="fig-ctl">
           <Chip label="Group by" value={by} onChange={(x) => setBy(x as 'month' | 'quarter')} options={[['month', 'Month'], ['quarter', 'Quarter']]} />
         </div>
@@ -234,13 +234,13 @@ function InsightsBody({ lead }: { lead: Vendor }) {
           <section className="card">
             <h2 className="card-title">Price creep <a className="btn icon" href={`#/vendors/${cv.id}`} aria-label={`Open ${cv.name}`} title={`Open ${cv.name}`}><Icon name="arrowUR" /></a></h2>
             <p className="k">{cv.name}, average bill</p>
-            <Amount className="big t-figure" cents={t.recentAvg} />
+            <Amount className="big t-figure" cents={t.recentAvg} currency={t.currency} />
             <p className="d">Up {Math.round(t.pct * 100)}% since {MONTH_LABELS[t.recentFrom]} · {t.bills} bills</p>
             <div className={`readout ${readingDone ? 'ok' : ''}`}>
               {creep.flags.length
-                ? creep.flags.map((f) => <p key={f.href + f.label}>{MONTH_LABELS[creep.flagMonth]}’s <Amount cents={cm} /> includes <Amount cents={f.amount} />, {f.label}. <a className="inline-act" href={f.href}>Open</a></p>)
-                : <p>Nothing in {MONTH_LABELS[creep.flagMonth]}’s <Amount cents={cm} /> is flagged.</p>}
-              {creep.flags.length > 0 && <p>Without {creep.flags.length === 1 ? 'it' : 'them'}, {MONTH_LABELS[creep.flagMonth]} is <Amount cents={cm - cFlagged} />{cPrior.length > 0 && <>, against the {MONTH_LABELS[0]}–{MONTH_LABELS[creep.flagMonth - 1]} average of <Amount cents={avg(cPrior)} /></>}.</p>}
+                ? creep.flags.map((f) => <p key={f.href + f.label}>{MONTH_LABELS[creep.flagMonth]}’s <Amount cents={cm} currency={cv.currency} /> includes <Amount cents={f.amount} currency={cv.currency} />, {f.label}. <a className="inline-act" href={f.href}>Open</a></p>)
+                : <p>Nothing in {MONTH_LABELS[creep.flagMonth]}’s <Amount cents={cm} currency={cv.currency} /> is flagged.</p>}
+              {creep.flags.length > 0 && <p>Without {creep.flags.length === 1 ? 'it' : 'them'}, {MONTH_LABELS[creep.flagMonth]} is <Amount cents={cm - cFlagged} currency={cv.currency} />{cPrior.length > 0 && <>, against the {MONTH_LABELS[0]}–{MONTH_LABELS[creep.flagMonth - 1]} average of <Amount cents={avg(cPrior)} currency={cv.currency} /></>}.</p>}
               <p className="by">From your {company.source.short} bills{readingDone ? ` · reviewed by ${me.name}` : ''}
                 {!readingDone && <Button kind="ghost" onClick={() => {
                   setReadingDone(true);
@@ -272,22 +272,26 @@ function InsightsBody({ lead }: { lead: Vendor }) {
         <section className="card">
           <h2 className="card-title">Paid to vendors</h2>
           <p className="k">{year}, {company.source.vendors} vendors</p>
-          <Amount className="big t-figure" cents={paidToVendors} />
+          <Amount className="big t-figure" cents={paidToVendors} currency={paidCurrency} />
           <ul className="bars">
             {topVendors.map((tv) => (
               <li key={tv.id}>
                 <a href={`#/vendors/${tv.id}`}>
-                  <span className="nm">{tv.name}</span><Amount className="v" cents={tv.paidThisYear} /><span className="p">{pct(tv.paidThisYear, paidToVendors)}</span>
+                  <span className="nm">{tv.name}</span><Amount className="v" cents={tv.paidThisYear} currency={tv.currency} /><span className="p">{pct(tv.paidThisYear, paidToVendors)}</span>
                   <span className="bar"><b style={{ width: pct(tv.paidThisYear, topVendors[0].paidThisYear) }} /></span>
                 </a>
               </li>
             ))}
             {otherVendors.count > 0 && <li className="rest">
               <span>
-                <span className="nm">{otherVendors.count} other vendors</span><Amount className="v" cents={otherVendors.paid} /><span className="p">{pct(otherVendors.paid, paidToVendors)}</span>
+                <span className="nm">{otherVendors.count} other vendors</span><Amount className="v" cents={otherVendors.paid} currency={paidCurrency} /><span className="p">{pct(otherVendors.paid, paidToVendors)}</span>
               </span>
             </li>}
           </ul>
+          {/* Shares are of one currency's total; vendors paid in other currencies are named here, never added in. */}
+          {otherCurrencyVendors.length > 0 && <p className="d">
+            {paidCurrency === 'USD' ? 'US dollars only' : `${paidCurrency} only`}. Not counted: {otherCurrencyVendors.map((o) => `${o.name}${o.supplierId ? '' : ` (${o.currency})`} ${money(o.paidThisYear, o.currency)}`).join('; ')}. Amounts in different currencies are not added together.
+          </p>}
         </section>
       </div>
     </div>

@@ -79,8 +79,9 @@ export function Findings() {
     if (view.grouped) setFindingsView({ ...view, grouped: false });
   }, [view, setFindingsView]);
 
+  // Headline figures are USD only (derive.ts figures, selectors.ts ladder).
   const fig = (name: 'Flagged for review' | 'Payments to verify' | 'Prevention') => (
-    <div className="mf-stat" key={name}><span className="t-ui">{name}</span><Amount className="t-heading ink-1" cents={figures[name]} /></div>
+    <div className="mf-stat" key={name}><span className="t-ui">{name}</span><Amount className="t-heading ink-1" cents={figures[name]} currency="USD" /></div>
   );
 
   return (

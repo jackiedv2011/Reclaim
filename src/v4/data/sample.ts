@@ -1,9 +1,14 @@
 // V4's single data source. Types are V4's; the values are filled from the live ledger by live.ts (setLive).
-// Amounts are integer cents, dates ISO. Screens read these bindings at render, so a setLive() shows everywhere.
+// Amounts are integers in the minor units of their own currency (cents for USD, yen for JPY, fils for KWD); every
+// money-carrying type names its `currency` (ISO 4217, or 'Unknown'). Amounts in different currencies are never added.
+// Dates ISO. Screens read these bindings at render, so a setLive() shows everywhere.
 
 /* ---------------------------------------------------------------- types */
 
+/** Integer minor units of the currency named beside it (the name is historical: not always cents). */
 export type Cents = number;
+/** ISO 4217 code, or 'Unknown' (src/lib/currency.ts). */
+export type CurrencyCode = string;
 export type Track = 'Recoverable' | 'Risk' | 'Prevention';
 /** D2 statuses. Recoverable: Needs review → Ready to request (moves to Recoveries) → … → Returned.
  *  Risk and Prevention: Needs review → Investigating → Resolved. Any finding can be Dismissed. No "Confirmed". */
@@ -19,6 +24,10 @@ export type Sentence = { text: string; chips?: string[]; missing?: string[]; act
 export type Person = { id: string; name: string; full: string; initials: string; email: string; role: string };
 
 export type Vendor = {
+  /** One currency per vendor row (as QuickBooks keeps one per supplier): a supplier paid in two currencies is two rows. */
+  currency: CurrencyCode;
+  /** The supplier this row belongs to, when it was split by currency. */
+  supplierId?: string;
   id: string; name: string; short: string; initials: string; category: string; since: number;
   paidThisYear: Cents; bills: number; payments: number; averageBill: Cents; lastPaid: string;
   /** Paid this year beyond what was billed (a second payment or an overpayment); left out of the average bill. */
@@ -31,7 +40,7 @@ export type Vendor = {
 
 export type Payment = {
   id: string; // QuickBooks txn id (Geist Mono)
-  date: string; vendorId: string; method: string; bill: string; amount: Cents; account: string;
+  date: string; vendorId: string; method: string; bill: string; amount: Cents; currency: CurrencyCode; account: string;
   findingId?: string;
   /** Every finding that uses this payment (findingId is the first). */
   findingIds?: string[];
@@ -49,7 +58,7 @@ export type Proof = ProofPair | ProofFacts;
 export type Event = { date: string; who: string; verb: string; quote?: string };
 
 export type Finding = {
-  id: string; vendorId: string; type: string; track: Track; amount: Cents; date: string; status: Status;
+  id: string; vendorId: string; type: string; track: Track; amount: Cents; currency: CurrencyCode; date: string; status: Status;
   importName: string; recoveryId?: string;
   verdict: { word: VerdictWord; sentence: string; reasons: Sentence[]; checksPassed: number; checks: string[] };
   /** Bank details changed: the one bordered risk box; its decision is "Call to confirm". */
@@ -57,7 +66,8 @@ export type Finding = {
   proof: Proof;
   quickCheck: { tier: 'Quick check' | 'Standard' | 'Full'; items: { text: string; prefilled: boolean; source?: string; note?: boolean }[] };
   activity: Event[];
-  /** What this finding adds to each live headline figure (selectors.ts figuresOf), in cents; absent = not counted. */
+  /** What this finding adds to each live headline figure (selectors.ts figuresOf), in USD cents; absent = not counted
+   *  (the headline figures are USD; a finding in any other currency counts nowhere here). */
   counts?: { flagged?: Cents; atRisk?: Cents; verified?: Cents; inRecovery?: Cents; returned?: Cents };
 };
 
@@ -69,7 +79,7 @@ export type Draft = {
 
 export type Recovery = {
   id: string; vendorId: string; findingId: string; status: Status; title: string; sub: string;
-  requested: Cents; returned: Cents; outstanding: Cents;
+  requested: Cents; returned: Cents; outstanding: Cents; currency: CurrencyCode;
   steps: { label: string; amount: Cents; note: string; done: boolean }[];
   draftId?: string; activity: Event[]; nextStep: string;
   /** Day of the latest return still counted (not reversed), ISO. */
@@ -98,7 +108,9 @@ export type Answer = {
 
 export type Company = {
   name: string; todayLabel: string;
-  source: { name: string; short: string; synced: string; covers: string; payments: number; vendors: number };
+  source: { name: string; short: string; synced: string; covers: string; payments: number; vendors: number;
+    /** What the import says about currencies Reclaim cannot vouch for (lib/currencyCheck.ts); empty when nothing. */
+    currencyNotes?: string[] };
   account: string; businessHours: string; plan: string;
   /** Findings the plan hides: counted, never described. */
   locked: number;
@@ -108,7 +120,7 @@ export type LiveData = {
   today: string; company: Company; me: Person; people: Record<string, Person>;
   vendors: Vendor[]; payments: Payment[]; findings: Finding[]; drafts: Draft[]; recoveries: Recovery[];
   approvals: Approval[]; insights: Insight[]; answers: Answer[];
-  /** The live dashboard's headline figures (selectors.ts ladder), in cents, over every finding the plan counts. */
+  /** The live dashboard's headline figures (selectors.ts ladder), in USD cents, over every finding the plan counts. */
   totals: Totals;
   readings: Record<string, { figure: string; sentences: Sentence[]; by: string; flag?: { month: number; amount: Cents; label: string } }>;
 };
@@ -126,8 +138,13 @@ export let approvals: Approval[] = [];
 export let insights: Insight[] = [];
 export let readings: LiveData['readings'] = {};
 export let answers: Answer[] = [];
-export type Totals = { flagged: Cents; atRisk: Cents; verified: Cents; inRecovery: Cents; returned: Cents };
-export let totals: Totals = { flagged: 0, atRisk: 0, verified: 0, inRecovery: 0, returned: 0 };
+export type CurrencyAmount = { currency: CurrencyCode; amount: Cents };
+/** Headline figures in USD cents, plus what other currencies hold, each in its own currency and never added in. */
+export type Totals = {
+  flagged: Cents; atRisk: Cents; verified: Cents; inRecovery: Cents; returned: Cents;
+  others: { flagged: CurrencyAmount[]; atRisk: CurrencyAmount[]; returned: CurrencyAmount[] };
+};
+export let totals: Totals = { flagged: 0, atRisk: 0, verified: 0, inRecovery: 0, returned: 0, others: { flagged: [], atRisk: [], returned: [] } };
 
 const hooks: (() => void)[] = [];
 /** Modules that derive lists from these values register here, and recompute after every setLive. */

@@ -125,21 +125,21 @@ export const trackHue = (f: { track: string; risk?: unknown }): Hue => f.risk ||
 export const LEAK_HUE: Record<string, Hue> = { 'Price creep': 'plum', 'Missed discounts': 'ochre', 'Unusual amount': 'clay', 'Changed vendor': 'risk', 'Bank details changed': 'risk', Concentration: 'slate', 'Duplicate risk': 'clay', 'Discount window missed': 'ochre', 'Discounts not taken': 'ochre' };
 export const vendorHue = (id: string): Hue => VENDOR_HUES[[...id].reduce((a, c) => (a * 46 + c.charCodeAt(0)) % 1000003, 0) % VENDOR_HUES.length];
 
-/** Money. Cents are raised (--cents, --cents-raise); `raised` is kept for callers and changes nothing. */
-export function Amount({ cents, className = '' }: { cents: number; raised?: boolean; className?: string }) {
-  const s = money(cents);
-  const dot = s.lastIndexOf('.');
+/** Money, in its own currency (required: there is no default). The minor units are raised (--cents, --cents-raise);
+ *  `raised` is kept for callers and changes nothing. A zero-decimal currency (JPY) has nothing to raise. */
+export function Amount({ cents, currency, className = '' }: { cents: number; currency: string; raised?: boolean; className?: string }) {
+  const s = money(cents, currency);
+  const m = /^(.*?\d)(\.\d+)(.*)$/.exec(s);
   return (
     <span className={`amt ${className}`}>
-      {s.slice(0, dot)}
-      <span className="cents">{s.slice(dot)}</span>
+      {m ? <>{m[1]}<span className="cents">{m[2]}</span>{m[3]}</> : s}
     </span>
   );
 }
 
 /** Amount that counts up to its value on arrival and to any new value after (Apple's counters: expo-out, ~1.1 s).
  *  Home's headline figures only; tables keep plain <Amount>. */
-export function CountAmount({ cents, className }: { cents: number; className?: string }) {
+export function CountAmount({ cents, currency, className }: { cents: number; currency: string; className?: string }) {
   const [shown, setShown] = useState(() => (matchMedia('(prefers-reduced-motion: reduce)').matches ? cents : 0));
   useEffect(() => {
     const from = shown, t0 = performance.now() + 180, dur = 1100;
@@ -153,13 +153,14 @@ export function CountAmount({ cents, className }: { cents: number; className?: s
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [cents]); // eslint-disable-line react-hooks/exhaustive-deps -- counts from wherever it is now
-  return <Amount cents={shown} className={className} />;
+  return <Amount cents={shown} currency={currency} className={className} />;
 }
 
-/** A money string from the data ("$2,180.00", "−$40.00") drawn as <Amount>; any other text as it is. */
+/** A USD money string from the data ("$2,180.00", "−$40.00") drawn as <Amount>; any other text (other currencies
+ *  included, already formatted in their own currency) as it is. */
 export function MoneyText({ text }: { text: string }) {
   const cents = parseMoney(text);
-  return cents === undefined ? <>{text}</> : <Amount cents={cents} />;
+  return cents === undefined ? <>{text}</> : <Amount cents={cents} currency="USD" />;
 }
 
 /** "$2,180.00" → 218000, "−$40.05" → −4005; anything else → undefined. */
@@ -170,7 +171,7 @@ export function parseMoney(text: string): number | undefined {
   return m[1] ? -cents : cents;
 }
 console.assert(parseMoney('$2,180.00') === 218000 && parseMoney('−$40.05') === -4005 && parseMoney('43 of 44') === undefined
-  && money(parseMoney('$9,950.00')!) === '$9,950.00', 'parseMoney');
+  && money(parseMoney('$9,950.00')!, 'USD') === '$9,950.00', 'parseMoney');
 
 /** Prose with money in it ("…paid $6,800.00 twice"): each amount drawn as <Amount>, the words as they are. */
 export const WithAmounts = ({ text }: { text: string }) => (

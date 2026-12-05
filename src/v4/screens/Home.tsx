@@ -7,7 +7,8 @@ import { creep, leakInsights } from '../data/insights-extra';
 import { Amount, Button, CountAmount, Monogram, WithAmounts, vendorHue, type Hue, LEAK_HUE } from '../components/primitives';
 import { VerdictWord } from '../components/VerdictWord';
 import { RECOVERING, describeTypes, figureFindings, isOpen, queue, type FigureName } from '../data/derive';
-import { company, findings, me, payments, people, today, vendorById, type Vendor } from '../data/sample';
+import { company, findings, me, payments, people, today, totals, vendorById, type CurrencyAmount, type Vendor } from '../data/sample';
+import { formatTotals } from '@/lib/currency';
 import { MONTH_LABELS, day } from '../format';
 import { navigate, useHost, useStore } from '../store';
 import { turn } from '../data/recoveries-extra';
@@ -23,6 +24,12 @@ const last3 = () => {
   const [y, m] = (payments[0]?.date ?? today).split('-').map(Number) as [number, number];
   return [2, 1, 0].map((back) => { const d = new Date(y, m - 1 - back, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; });
 };
+
+/** Other-currency money behind a USD headline, shown beside it and never added to it. */
+function OtherCurrencies({ list }: { list: CurrencyAmount[] }) {
+  if (!list.length) return null;
+  return <span className="h-other t-small ink-3">Also {formatTotals(list.map((x) => ({ currency: x.currency, amount: x.amount })))}</span>;
+}
 
 const count = (k: number, word: string) => `${k.toLocaleString('en-US')} ${word}${k === 1 ? '' : 's'}`;
 
@@ -45,15 +52,15 @@ export function Home() {
   const bank = findings.find((f) => f.risk && isOpen(statuses[f.id]));
 
   const waiting = [
-    ...waitingApprovals.map((a) => ({ v: vendorById(a.rec.vendorId), who: 'approver' as Who, amount: a.rec.requested,
+    ...waitingApprovals.map((a) => ({ v: vendorById(a.rec.vendorId), who: 'approver' as Who, amount: a.rec.requested, currency: a.rec.currency,
       text: `Request waiting on ${people.approver.name} · ${a.days ? `${a.days} days` : 'asked today'}`, since: a.askedOn, href: `#/approvals?tab=waiting&id=${a.id}` })),
-    ...yourTurn.map(({ r, t }) => ({ v: vendorById(r.vendorId), who: 'you' as Who, amount: r.requested, text: t.line,
+    ...yourTurn.map(({ r, t }) => ({ v: vendorById(r.vendorId), who: 'you' as Who, amount: r.requested, currency: r.currency, text: t.line,
       since: r.activity[0]?.date ?? findings.find((f) => f.id === r.findingId)!.date, href: `#/recoveries/${r.id}` })),
-    needsInfo && { v: vendorById(needsInfo.vendorId), who: 'vendor' as Who, amount: needsInfo.amount, text: `${needsInfo.type} · needs information`,
+    needsInfo && { v: vendorById(needsInfo.vendorId), who: 'vendor' as Who, amount: needsInfo.amount, currency: needsInfo.currency, text: `${needsInfo.type} · needs information`,
       since: needsInfo.date, href: `#/findings?tab=info&open=${needsInfo.id}` },
-    bank && { v: vendorById(bank.vendorId), who: 'you' as Who, amount: bank.amount, text: <>Bank details changed, then <Amount cents={bank.amount} /> went to the new account</>,
+    bank && { v: vendorById(bank.vendorId), who: 'you' as Who, amount: bank.amount, currency: bank.currency, text: <>Bank details changed, then <Amount cents={bank.amount} currency={bank.currency} /> went to the new account</>,
       since: bank.date, href: `#/findings?tab=risk&open=${bank.id}` },
-  ].filter(Boolean) as { v: Vendor; who: Who; amount: number; text: ReactNode; since: string; href: string }[];
+  ].filter(Boolean) as { v: Vendor; who: Who; amount: number; currency: string; text: ReactNode; since: string; href: string }[];
   waiting.sort((a, b) => b.since.localeCompare(a.since)); // Since ↓, as 48's Date ↓
   const shown = waiting.filter((w) => chip === 'all' || w.who === chip);
 
@@ -76,7 +83,8 @@ export function Home() {
   const span = n ? `${MONTH_LABELS[0]} – ${MONTH_LABELS[n - 1]} ${year}` : year;
 
   // 48's "Last 3 months" bars: Returned by the month its credit was matched; Ready to request by the month the finding was paid.
-  const returnedByMonth = LAST3.map((m) => recoveries.filter((r) => r.returned > 0)
+  // USD only, like the Returned figure above it; other currencies are listed beside it, never added in.
+  const returnedByMonth = LAST3.map((m) => recoveries.filter((r) => r.returned > 0 && r.currency === 'USD')
     .filter((r) => r.returnedOn?.startsWith(m)).reduce((a, r) => a + r.returned, 0));
   // The same findings the Ready to request figure counts (figuresOf verified), by the month they were paid.
   const readyByMonth = LAST3.map((m) => findings.filter((f) => f.counts?.verified && f.date.startsWith(m)).reduce((a, f) => a + f.counts!.verified!, 0));
@@ -108,7 +116,7 @@ export function Home() {
           <div className="h-bal-head">
             <div>
               <p className="h-bal-name">Paid to {creep.vendor.name}</p>
-              <p className="h-bal-fig"><CountAmount cents={creep.vendor.paidThisYear} /></p>
+              <p className="h-bal-fig"><CountAmount cents={creep.vendor.paidThisYear} currency={creep.vendor.currency} /></p>
             </div>
             <div className="h-seg" role="group" aria-label="View">
               <button type="button" className="btn icon" aria-pressed={view === 'chart'} onClick={() => setView('chart')} aria-label="Chart"><Icon name="insights" /></button>
@@ -117,13 +125,13 @@ export function Home() {
           </div>
           <div className="h-bal-period">
             <span>{span}</span>
-            {n > 1 && <span className="h-delta" title={`${MONTH_LABELS[n - 1]} against ${MONTH_LABELS[n - 2]}`}><Icon name="arrowUR" /><Amount cents={lastVsPrev} /></span>}
+            {n > 1 && <span className="h-delta" title={`${MONTH_LABELS[n - 1]} against ${MONTH_LABELS[n - 2]}`}><Icon name="arrowUR" /><Amount cents={lastVsPrev} currency={creep.vendor.currency} /></span>}
           </div>
           {view === 'chart'
             ? <AreaChart values={months} labels={MONTH_LABELS.slice(0, n).map((m, i) => (n > 6 && i % 2 ? '' : m))} title={`Paid to ${creep.vendor.name} each month, ${span}`} />
             : (
               <ul className="h-months">
-                {months.map((c, i) => <li key={i}><span>{MONTH_LABELS[i]}</span><Amount cents={c} /></li>)}
+                {months.map((c, i) => <li key={i}><span>{MONTH_LABELS[i]}</span><Amount cents={c} currency={creep.vendor!.currency} /></li>)}
               </ul>
             )}
         </article>
@@ -150,7 +158,7 @@ export function Home() {
           {lead && (
             <a className="h-auto" href={`#/findings?open=${lead.id}`}>
               <div>
-                <p className="h-auto-t">{leadVendor.name} · {lead.type} · <Amount cents={lead.amount} /></p>
+                <p className="h-auto-t">{leadVendor.name} · {lead.type} · <Amount cents={lead.amount} currency={lead.currency} /></p>
                 <p className="h-auto-p"><VerdictWord word={lead.verdict.word} unconfirmed={false} /> <WithAmounts text={lead.verdict.sentence} /></p>
               </div>
               <span className="h-btn-circ"><Icon name="chev" /></span>
@@ -168,7 +176,9 @@ export function Home() {
             {found.map((r) => (
               <a key={r.name} href={r.href}>
                 <span className={`h-label hue-${FIGURE_HUE[r.name]}`}><span className="dot" />{r.name}</span>
-                <span className="h-value"><CountAmount cents={figures[r.name]} /></span>
+                <span className="h-value"><CountAmount cents={figures[r.name]} currency="USD" /></span>
+                {r.name === 'Flagged for review' && <OtherCurrencies list={totals.others.flagged} />}
+                {r.name === 'Payments to verify' && <OtherCurrencies list={totals.others.atRisk} />}
               </a>
             ))}
           </div>
@@ -214,7 +224,8 @@ export function Home() {
         <article className="h-card hue-green">
           <div className="h-top">
             <span className="h-label2">Returned</span>
-            <span className={`h-fig${figures.Returned > 0 ? ' returned-ink' : ''}`}><CountAmount cents={figures.Returned} /></span>
+            <span className={`h-fig${figures.Returned > 0 ? ' returned-ink' : ''}`}><CountAmount cents={figures.Returned} currency="USD" /></span>
+            <OtherCurrencies list={totals.others.returned} />
           </div>
           <div className="h-list">
             <p className="h-listhead">Returned by</p>
@@ -222,7 +233,7 @@ export function Home() {
               <a key={r.id} className="h-row" href={`#/recoveries/${r.id}`}>
                 <Monogram initials={vendorById(r.vendorId).initials} hue={vendorHue(r.vendorId)} />
                 <span className="nm">{vendorById(r.vendorId).name}</span>
-                <Amount cents={r.returned} />
+                <Amount cents={r.returned} currency={r.currency} />
               </a>
             ))}
             <a className="h-row" href="#/recoveries"><span className="h-arrow"><Icon name="arrowUR" /></span><span className="nm">View all</span></a>
@@ -230,15 +241,15 @@ export function Home() {
           <div className="h-bottom">
             <div>
               <p className="h-label2">Last 3 months</p>
-              <p className="h-sm"><Amount cents={returnedByMonth.reduce((x, y) => x + y, 0)} /></p>
+              <p className="h-sm"><Amount cents={returnedByMonth.reduce((x, y) => x + y, 0)} currency="USD" /></p>
             </div>
-            <MiniBars values={returnedByMonth} labels={last3Labels} title="Returned by month" />
+            <MiniBars values={returnedByMonth} labels={last3Labels} title="Returned by month" currency="USD" />
           </div>
         </article>
         <article className="h-card hue-clay">
           <div className="h-top">
             <span className="h-label2">Outstanding</span>
-            <span className="h-fig"><CountAmount cents={figures.Outstanding} /></span>
+            <span className="h-fig"><CountAmount cents={figures.Outstanding} currency="USD" /></span>
           </div>
           <div className="h-list">
             <p className="h-listhead">With vendors</p>
@@ -246,7 +257,7 @@ export function Home() {
               <a key={r.id} className="h-row" href={`#/recoveries/${r.id}`}>
                 <Monogram initials={vendorById(r.vendorId).initials} hue={vendorHue(r.vendorId)} />
                 <span className="nm">{vendorById(r.vendorId).name}</span>
-                <Amount cents={r.outstanding} />
+                <Amount cents={r.outstanding} currency={r.currency} />
               </a>
             ))}
             <a className="h-row" href="#/recoveries"><span className="h-arrow"><Icon name="arrowUR" /></span><span className="nm">View all</span></a>
@@ -254,9 +265,9 @@ export function Home() {
           <div className="h-bottom">
             <div>
               <p className="h-label2">Ready to request</p>
-              <p className="h-sm"><Amount cents={figures['Ready to request']} /></p>
+              <p className="h-sm"><Amount cents={figures['Ready to request']} currency="USD" /></p>
             </div>
-            <MiniBars values={readyByMonth} labels={last3Labels} title="Ready to request by month paid" />
+            <MiniBars values={readyByMonth} labels={last3Labels} title="Ready to request by month paid" currency="USD" />
           </div>
         </article>
       </section>
@@ -283,7 +294,7 @@ export function Home() {
           <a key={w.href} className="h-tr" href={w.href}>
             <span>{day(w.since)}</span>
             <span className="h-who"><Monogram initials={w.v.initials} hue={vendorHue(w.v.id)} /><span className="nm">{w.v.name}</span></span>
-            <span className="r"><Amount cents={w.amount} /></span>
+            <span className="r"><Amount cents={w.amount} currency={w.currency} /></span>
             <span className="tx" title={typeof w.text === 'string' ? w.text : undefined}>{w.text}</span>
             <span className="tx">{WHO_LABEL()[w.who]}</span>
           </a>
@@ -293,6 +304,11 @@ export function Home() {
       <p className="h-dataline">
         {company.source.name} · synced {company.source.synced} · covers {company.source.covers} · {count(company.source.payments, 'payment')} · {count(company.source.vendors, 'vendor')}
       </p>
+      {!!company.source.currencyNotes?.length && (
+        <ul className="h-dataline h-currency-notes" aria-label="Currency notes">
+          {company.source.currencyNotes.map((t) => <li key={t}>{t}</li>)}
+        </ul>
+      )}
     </div>
   );
 }

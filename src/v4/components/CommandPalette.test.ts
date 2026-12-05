@@ -8,18 +8,18 @@ const EMPTY = { today: '2026-12-01', company: { name: '', todayLabel: '', source
 
 setLive({
   ...EMPTY,
-  vendors: [{ id: 'acme', name: 'Acme Supply', payments: 2, monthly: [] }, { id: 'zed', name: 'Zed Freight', payments: 1, monthly: [] }],
+  vendors: [{ id: 'acme', name: 'Acme Supply', payments: 2, monthly: [], currency: 'USD' }, { id: 'zed', name: 'Zed Freight', payments: 1, monthly: [], currency: 'USD' }],
   payments: [
-    { id: 'TX-1', date: '2026-10-02', vendorId: 'acme', method: 'ACH', bill: 'INV-100', amount: 12000, account: '' },
-    { id: 'TX-2', date: '2026-10-09', vendorId: 'zed', method: 'Check', bill: 'Z-7', amount: 5000, account: '' },
+    { id: 'TX-1', date: '2026-10-02', vendorId: 'acme', method: 'ACH', bill: 'INV-100', amount: 12000, account: '', currency: 'USD' },
+    { id: 'TX-2', date: '2026-10-09', vendorId: 'zed', method: 'Check', bill: 'Z-7', amount: 5000, account: '', currency: 'USD' },
   ],
   findings: [
-    { id: 'f1', vendorId: 'acme', type: 'Duplicate payment', amount: 12000 },
-    { id: 'f2', vendorId: 'zed', type: 'Overpayment', amount: 900 },
+    { id: 'f1', vendorId: 'acme', type: 'Duplicate payment', amount: 12000, currency: 'USD' },
+    { id: 'f2', vendorId: 'zed', type: 'Overpayment', amount: 900, currency: 'USD' },
   ],
 } as unknown as LiveData);
 
-const recs = [{ id: 'r-f1', findingId: 'f1', vendorId: 'acme', title: 'Paid twice', requested: 12000 }] as Recovery[];
+const recs = [{ id: 'r-f1', findingId: 'f1', vendorId: 'acme', title: 'Paid twice', requested: 12000, currency: 'USD' }] as Recovery[];
 
 describe('paletteResults', () => {
   it('with no query lists open findings and every page, not recoveries or payments', () => {

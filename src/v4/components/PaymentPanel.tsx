@@ -35,7 +35,7 @@ export function PaymentPanel({ id, list, onMove, onClose }: Props) {
         { icon: 'link', label: 'Copy link', onClick: () => { void navigator.clipboard?.writeText(location.href); showToast({ message: 'Link to this payment copied.' }); } },
       ]}
     >
-      <p className="rec-figure t-figure ink-1"><Amount cents={p.amount} /><Tag>{p.method}</Tag></p>
+      <p className="rec-figure t-figure ink-1"><Amount cents={p.amount} currency={p.currency} /><Tag>{p.method}</Tag></p>
       <PanelTabs tabs={[{ id: 'payment', label: 'Payment' }, { id: 'findings', label: 'Findings', count: fs.length || undefined }]} current={tab} onPick={setTab} />
 
       {tab === 'payment' ? (
@@ -54,7 +54,7 @@ export function PaymentPanel({ id, list, onMove, onClose }: Props) {
             {fs.map((f) => (
               <a className="rec-mr" role="row" key={f.id} href={findingHref(f)}>
                 <span role="cell" className={`ell ${f.risk ? 'risk-words' : ''}`}>{f.type}</span>
-                <span role="cell" className="r"><Amount cents={f.amount} /></span>
+                <span role="cell" className="r"><Amount cents={f.amount} currency={f.currency} /></span>
                 <span role="cell"><StatusGlyph status={statuses[f.id]} /></span>
               </a>
             ))}
@@ -81,7 +81,7 @@ export function PaymentPanel({ id, list, onMove, onClose }: Props) {
               <section className="rec-f" key={f.id}>
                 <a className="rec-f-head card-label" href={findingHref(f)}>
                   <span className={f.risk ? 'risk-words' : ''}>{f.type}</span>
-                  <Amount cents={f.amount} />
+                  <Amount cents={f.amount} currency={f.currency} />
                 </a>
                 <p className="rec-f-verdict"><VerdictWord word={f.verdict.word} unconfirmed={false} /> <WithAmounts text={f.verdict.sentence} /></p>
                 <p className="rec-f-meta status-line">
@@ -95,7 +95,7 @@ export function PaymentPanel({ id, list, onMove, onClose }: Props) {
                         onKeyDown={(e) => { if (e.key === 'Enter') onMove(t.id); }}>
                         <span role="cell" className="muted">{t.vendorId === p.vendorId ? 'Also paid' : `${vendorById(t.vendorId).short} paid`}</span>
                         <span role="cell">{day(t.date)} · {t.method}</span>
-                        <span role="cell" className="r"><Amount cents={t.amount} /></span>
+                        <span role="cell" className="r"><Amount cents={t.amount} currency={t.currency} /></span>
                         <span role="cell" className="ink-3"><Icon name="chevR" /></span>
                       </div>
                     ))}

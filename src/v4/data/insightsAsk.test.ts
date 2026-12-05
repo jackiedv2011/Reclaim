@@ -4,14 +4,14 @@ import { creep, discountCapture, leakInsights, priceTrend, vendorReadings } from
 import { answer, starters } from './askEngine';
 
 const vendor = (id: string, name: string, monthly: number[], extra: Partial<Vendor> = {}): Vendor => ({
-  id, name, short: name.split(' ')[0], initials: 'X', category: 'Supplies', since: 2025,
+  id, currency: 'USD', name, short: name.split(' ')[0], initials: 'X', category: 'Supplies', since: 2025,
   paidThisYear: monthly.reduce((a, b) => a + b, 0), bills: monthly.filter((m) => m > 0).length, payments: monthly.filter((m) => m > 0).length,
   averageBill: 0, lastPaid: '2025-06-10', terms: 'Net 30', contact: { name: '', role: '', email: '' }, monthly, ...extra,
 });
 const pay = (id: string, vendorId: string, date: string, amount: number, bill: string, findingIds?: string[]): Payment =>
-  ({ id, date, vendorId, method: 'Check', bill, amount, account: '', findingId: findingIds?.[0], findingIds });
+  ({ id, date, vendorId, method: 'Check', bill, amount, currency: 'USD', account: '', findingId: findingIds?.[0], findingIds });
 const finding = (id: string, vendorId: string, type: string, amount: number, date: string, status: Finding['status'] = 'Needs review'): Finding => ({
-  id, vendorId, type, track: 'Recoverable', amount, date, status, importName: 'import',
+  id, vendorId, type, track: 'Recoverable', amount, currency: 'USD', date, status, importName: 'import',
   verdict: { word: 'Holds up', sentence: '', reasons: [], checksPassed: 0, checks: [] },
   proof: { kind: 'facts', rows: [], sentence: '' }, quickCheck: { tier: 'Quick check', items: [] }, activity: [],
 });
@@ -43,11 +43,11 @@ const findings = [
 ];
 const recovery: Recovery = {
   id: 'r-1', vendorId: 'acme', findingId: 'f-dup', status: 'With vendor', title: 'Second payment of INV-6', sub: '',
-  requested: 130000, returned: 30000, outstanding: 100000, steps: [], activity: [], nextStep: '',
+  requested: 130000, returned: 30000, outstanding: 100000, currency: 'USD', steps: [], activity: [], nextStep: '',
 };
 const person = { id: 'approver', name: 'Pat', full: 'Pat Lee', initials: 'PL', email: '', role: 'Approver' };
 const data: LiveData = {
-  totals: { flagged: 0, atRisk: 0, verified: 0, inRecovery: 100000, returned: 30000 },
+  totals: { flagged: 0, atRisk: 0, verified: 0, inRecovery: 100000, returned: 30000, others: { flagged: [], atRisk: [], returned: [] } },
   today: '2025-06-30',
   company: { name: 'Test Co', todayLabel: '', locked: 0, source: { name: 'QuickBooks Online', short: 'QuickBooks', synced: '', covers: 'Jan 10, 2025 – Jun 20, 2025', payments: payments.length, vendors: 3 }, account: '', businessHours: '', plan: '' },
   me: { ...person, id: 'me', name: 'Sam' }, people: { approver: person }, vendors, payments, findings, drafts: [], recoveries: [recovery],

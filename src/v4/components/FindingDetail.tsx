@@ -21,7 +21,7 @@ export function FindingDetail({ id, titleTag: Title = 'p' }: { id: string; title
       <div className="mf-sect">
         <p className="t-ui ink-3">{f.type}</p>
         <div className="mf-amountrow">
-          <Title className="t-figure ink-1"><Amount cents={f.amount} /></Title>
+          <Title className="t-figure ink-1"><Amount cents={f.amount} currency={f.currency} /></Title>
           <StatusGlyph status={statuses[id]} />
         </div>
         <Timeline events={f.activity} variant="mercury" />

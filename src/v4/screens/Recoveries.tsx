@@ -121,7 +121,7 @@ export function Recoveries() {
                     <span role="cell" className="rc-id t-mono" title={billOf(r)}>{billOf(r)}</span>
                     <span role="cell" className="rc-title"><b>{v.name}</b><Icon name="chevR" /><span className="par">{t.line}</span></span>
                     <span role="cell"><StatusGlyph status={r.status} /></span>
-                    <span role="cell" className="rc-amt"><Amount cents={r.requested} /></span>
+                    <span role="cell" className="rc-amt"><Amount cents={r.requested} currency={r.currency} /></span>
                     <span role="cell">{whoAvatar(t, r)}</span>
                     <span role="cell" className="rc-date">{r.activity[0] ? day(r.activity[0].date) : ''}</span>
                   </div>

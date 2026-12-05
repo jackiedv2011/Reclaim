@@ -8,7 +8,7 @@ import { Icon } from './Icon';
 import { Amount } from './primitives';
 import { PAGES } from './Sidebar';
 
-export type Result = { group: string; label: string; href?: string; cents?: Cents; date?: string; meta?: string };
+export type Result = { group: string; label: string; href?: string; cents?: Cents; currency?: string; date?: string; meta?: string };
 
 /** What the palette lists for a query, from the live bindings: findings (a finding in recovery is listed as its
  *  recovery), then recoveries, vendors and payments while typing, then pages. Empty query: a few findings and every page. */
@@ -20,17 +20,17 @@ export function paletteResults(query: string, recoveries: Recovery[]): Result[] 
   const take = (group: string, list: Omit<Result, 'group'>[], n: number) => out.push(...list.slice(0, n).map((i) => ({ ...i, group })));
   const inRecovery = new Set(recoveries.map((r) => r.findingId));
   take('Findings', findings.filter((f) => !inRecovery.has(f.id) && has(vendorName(f.vendorId), f.type, f.id)).map((f) => ({
-    label: `${vendorName(f.vendorId)} · ${f.type}`, cents: f.amount, href: `#/findings?open=${f.id}`,
+    label: `${vendorName(f.vendorId)} · ${f.type}`, cents: f.amount, currency: f.currency, href: `#/findings?open=${f.id}`,
   })), t ? 4 : 3);
   if (t) {
     take('Recoveries', recoveries.filter((r) => has(vendorName(r.vendorId), r.title)).map((r) => ({
-      label: `${vendorName(r.vendorId)} · ${r.title}`, cents: r.requested, href: `#/recoveries/${r.id}`,
+      label: `${vendorName(r.vendorId)} · ${r.title}`, cents: r.requested, currency: r.currency, href: `#/recoveries/${r.id}`,
     })), 3);
     take('Vendors', vendors.filter((v) => has(v.name)).map((v) => ({
       label: v.name, meta: `${v.payments} ${v.payments === 1 ? 'payment' : 'payments'}`, href: `#/vendors/${v.id}`,
     })), 3);
     take('Payments', payments.filter((p) => has(p.bill, p.id, vendorName(p.vendorId), p.method)).map((p) => ({
-      label: `${vendorName(p.vendorId)} · ${p.bill}`, date: p.date, cents: p.amount, href: `#/payments?open=${encodeURIComponent(p.id)}`,
+      label: `${vendorName(p.vendorId)} · ${p.bill}`, date: p.date, cents: p.amount, currency: p.currency, href: `#/payments?open=${encodeURIComponent(p.id)}`,
     })), 4);
   }
   take('Pages', PAGES.filter((n) => has(n.label)).map((n) => ({ label: n.label, href: `#/${n.id}` })), t ? 3 : PAGES.length);
@@ -78,7 +78,7 @@ export function CommandPalette({ leaving = false }: { leaving?: boolean }) {
                 onMouseEnter={() => setSel(i)} onClick={() => run(it)}>
                 <span className="lb">{it.label}</span>
                 {(it.meta || it.date || it.cents !== undefined) && (
-                  <span className="mt">{it.meta}{it.date && `${day(it.date)} · `}{it.cents !== undefined && <Amount cents={it.cents} />}</span>
+                  <span className="mt">{it.meta}{it.date && `${day(it.date)} · `}{it.cents !== undefined && it.currency && <Amount cents={it.cents} currency={it.currency} />}</span>
                 )}
                 <Icon name="chev" />
               </button>

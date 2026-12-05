@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { vendorReadings } from '../data/insights-extra';
 import { flaggedParts } from '../data/vendors-extra';
 import { company, me, payments, today, type Sentence, type Vendor } from '../data/sample';
-import { MONTH_LABELS, money } from '../format';
+import { MONTH_LABELS, money, moneyAxis } from '../format';
 
 const chartYear = () => (payments[0]?.date ?? today).slice(0, 4);
 import { SentenceText } from './EvidenceChip';
@@ -18,7 +18,6 @@ function niceStep(max: number) {
   const k = 10 ** Math.floor(Math.log10(raw));
   return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map((m) => m * k).find((s) => s >= raw)!;
 }
-const short = (cents: number) => (cents >= 100000 ? `$${cents / 100000}k` : `$${cents / 100}`);
 
 /** The reading for a vendor: its price trend and open findings, computed from the live data (insights-extra).
  *  The chart itself is always labelled for what it draws, paid each month (m8). */
@@ -32,6 +31,7 @@ export function SpendChart({ vendor }: { vendor: Vendor }) {
   const [hover, setHover] = useState<number | null>(null);
   const [reviewed, setReviewed] = useState(false);
   const months = vendor.monthly;
+  const cur = vendor.currency; // one currency per vendor row (live.ts splits suppliers paid in two)
   const step = niceStep(Math.max(1, ...months));
   const top = step * 3;
   const flags = months.map((_, m) => flaggedParts(vendor.id, m));
@@ -45,9 +45,9 @@ export function SpendChart({ vendor }: { vendor: Vendor }) {
       <div className="sc-chart">
         <p className="sc-q t-small ink-3">Paid each month, {company.source.covers}</p>
         <div className="sc-bars" role="img"
-          aria-label={`Paid each month: ${months.map((c, m) => `${MONTH_LABELS[m]} ${money(c)}`).join(', ')}`}>
+          aria-label={`Paid each month: ${months.map((c, m) => `${MONTH_LABELS[m]} ${money(c, cur)}`).join(', ')}`}>
           {[1, 2, 3].map((g) => (
-            <span key={g} className="sc-gl" style={{ bottom: pct(step * g) }}><span>{short(step * g)}</span></span>
+            <span key={g} className="sc-gl" style={{ bottom: pct(step * g) }}><span>{moneyAxis(step * g, cur)}</span></span>
           ))}
           {months.map((c, m) => {
             const parts = flags[m];
@@ -55,7 +55,7 @@ export function SpendChart({ vendor }: { vendor: Vendor }) {
             return (
               <div key={m} className={`sc-col ${hover === m ? 'hot' : ''}`} onMouseEnter={() => setHover(m)} onMouseLeave={() => setHover(null)}>
                 {parts.map((p) => (
-                  <a key={p.label} className="sc-seg flag" href={p.href} style={{ height: pct(p.amount) }} title={`${money(p.amount)} · ${p.label}`} />
+                  <a key={p.label} className="sc-seg flag" href={p.href} style={{ height: pct(p.amount) }} title={`${money(p.amount, cur)} · ${p.label}`} />
                 ))}
                 {rest > 0 && <span className={`sc-seg ${m >= last - 2 ? 'recent' : ''}`} style={{ height: pct(rest) }} />}
               </div>
@@ -66,18 +66,18 @@ export function SpendChart({ vendor }: { vendor: Vendor }) {
 
         <div className="sc-cap">
           {hover !== null ? (
-            <p><span className="ink-2">{MONTH_LABELS[hover]} {year}</span> <Amount cents={months[hover]} />
+            <p><span className="ink-2">{MONTH_LABELS[hover]} {year}</span> <Amount cents={months[hover]} currency={cur} />
               {flags[hover].length > 0 && <span className="ink-3"> · {flags[hover].length} flagged {flags[hover].length === 1 ? 'part' : 'parts'}</span>}</p>
           ) : flagMonth !== undefined ? (
             <>
-              <p><span className="ink-2">{MONTH_LABELS[flagMonth]} {year}</span> <Amount cents={months[flagMonth]} /> <span className="ink-3">includes</span></p>
+              <p><span className="ink-2">{MONTH_LABELS[flagMonth]} {year}</span> <Amount cents={months[flagMonth]} currency={cur} /> <span className="ink-3">includes</span></p>
               <ul>
                 {flags[flagMonth].map((p) => (
-                  <li key={p.label}><a className="risk-words" href={p.href}><Amount cents={p.amount} /> · {p.label}</a></li>
+                  <li key={p.label}><a className="risk-words" href={p.href}><Amount cents={p.amount} currency={cur} /> · {p.label}</a></li>
                 ))}
               </ul>
               <p className="ink-3">
-                <Amount cents={months[flagMonth] - flags[flagMonth].reduce((a, p) => a + p.amount, 0)} /> without {flags[flagMonth].length === 1 ? 'it' : 'them'}
+                <Amount cents={months[flagMonth] - flags[flagMonth].reduce((a, p) => a + p.amount, 0)} currency={cur} /> without {flags[flagMonth].length === 1 ? 'it' : 'them'}
               </p>
             </>
           ) : (

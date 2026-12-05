@@ -46,7 +46,8 @@ export function figureFindings(statuses: Statuses): Record<FigureName, Finding[]
     // Live: the same findings the live dashboard counts (selectors.ts figuresOf).
     'Flagged for review': findings.filter((f) => f.counts?.flagged !== undefined),
     'Payments to verify': findings.filter((f) => f.counts?.atRisk !== undefined),
-    Prevention: findings.filter((f) => f.track === 'Prevention' && OPEN_TRACK.includes(statuses[f.id])),
+    // USD only, as every headline figure is: an open discount in another currency is shown on its finding, not added here.
+    Prevention: findings.filter((f) => f.track === 'Prevention' && f.currency === 'USD' && OPEN_TRACK.includes(statuses[f.id])),
   };
 }
 

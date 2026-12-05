@@ -63,7 +63,7 @@ export function FindingsTable({ list, statuses, current, onOpen, grouped = true,
                 <span role="cell" className="c-who"><Avatar initials={v.initials} hue={vendorHue(v.id)} /><span className="nm ink-1">{v.name}</span>
                   {f.risk && riskTag && <Tag tone="risk">Risk</Tag>}
                   {!hideStatus && <StatusGlyph status={st} />}</span>
-                <span role="cell" className="c-amt ink-1"><Amount cents={f.amount} /></span>
+                <span role="cell" className="c-amt ink-1"><Amount cents={f.amount} currency={f.currency} /></span>
                 <span role="cell"><span className={`nm hue-${trackHue(f)}`}><span className="dot" />{f.type}</span></span>
                 <span role="cell"><Method f={f} /></span>
                 <span role="cell"><VerdictWord word={f.verdict.word} unconfirmed={mixed && isOpen(st)} /></span>
