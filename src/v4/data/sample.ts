@@ -72,6 +72,8 @@ export type Recovery = {
   requested: Cents; returned: Cents; outstanding: Cents;
   steps: { label: string; amount: Cents; note: string; done: boolean }[];
   draftId?: string; activity: Event[]; nextStep: string;
+  /** Day of the latest return still counted (not reversed), ISO. */
+  returnedOn?: string;
 };
 
 export type Approval = {
@@ -98,6 +100,8 @@ export type Company = {
   name: string; todayLabel: string;
   source: { name: string; short: string; synced: string; covers: string; payments: number; vendors: number };
   account: string; businessHours: string; plan: string;
+  /** Findings the plan hides: counted, never described. */
+  locked: number;
 };
 
 export type LiveData = {
@@ -110,7 +114,7 @@ export type LiveData = {
 };
 
 export let today = '';
-export let company: Company = { name: '', todayLabel: '', source: { name: '', short: '', synced: '', covers: '', payments: 0, vendors: 0 }, account: '', businessHours: 'Mon–Fri, 9 AM–5 PM', plan: '' };
+export let company: Company = { name: '', todayLabel: '', source: { name: '', short: '', synced: '', covers: '', payments: 0, vendors: 0 }, account: '', businessHours: 'Mon–Fri, 9 AM–5 PM', plan: '', locked: 0 };
 export let people: Record<string, Person> = {};
 export let me: Person = { id: 'me', name: '', full: '', initials: '', email: '', role: '' };
 export let vendors: Vendor[] = [];

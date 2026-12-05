@@ -160,7 +160,9 @@ export function DecidedDetail({ d }: { d: ApprovalRow }) {
   const r = d.rec;
   const v = vendorById(r.vendorId);
   const when = `${d.decidedOn ? day(d.decidedOn) : ''}${d.decidedBy ? ` by ${d.decidedBy}` : ''}`;
-  const went = d.status === 'Approved' ? 'It has not been sent yet: send it from the recovery page.' : 'The request has gone to the vendor.';
+  const simulated = useHost().caseProps(d.findingId)?.state.recoverySimulated;
+  const went = d.status === 'Approved' ? 'It has not been sent yet: send it from the recovery page.'
+    : simulated ? 'Sample data: the send was simulated, nothing reached the vendor.' : 'The request has gone to the vendor.';
   return (
     <div className="ap-sum">
       <Avatar initials={v.initials} size="lg" hue={vendorHue(v.id)} />

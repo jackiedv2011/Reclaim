@@ -1,5 +1,5 @@
 // #/vendors  (?open=<vendor id> opens the quick preview; ?items=1 and ?bank=1 filter, ?sort=name sorts by name)
-// V4 keeps Mercury 01's table layout: title with its action, chips with a divider and right-hand tools, the summary
+// V4 keeps Mercury 01's table layout: title, chips with a divider and right-hand tools, the summary
 // strip, then rows of checkbox, date, avatar, name with its risk tag, amount on one right edge, category, payments,
 // the open-items picker and the round profile button. Drawn with system components; rows at --row-table.
 // Strip slots carry counts, never a sum of spend (D2, D12).
@@ -9,16 +9,16 @@ import { Amount, Avatar, Button, Chip, IconButton, Tag, vendorHue } from '../com
 import { VendorPreview } from '../components/VendorPreview';
 import { openFindings, bankOf, vendorOrder, vendorRecoveries } from '../data/vendors-extra';
 import { company } from '../data/sample';
-import { day } from '../format';
+import { day, downloadCsv } from '../format';
 import { navigate, useStore } from '../store';
 import '../styles/records.css';
 
-// Mercury 01 fills the window: 15 rows a page. shortcut: sample.ts holds 10 vendor records, so one page shows 10 until it holds more.
+// Mercury 01 fills the window: 15 rows a page.
 const PAGE = 15;
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export function Vendors() {
-  const { route, statuses, showToast } = useStore();
+  const { route, statuses } = useStore();
   const q = route.query;
   const open = q.get('open');
   const items = q.get('items') === '1';
@@ -43,29 +43,26 @@ export function Vendors() {
       {label}{on && <Icon name="x" />}
     </Chip>
   );
-  const toast = (message: string) => () => showToast({ message });
+  const exportCsv = () => downloadCsv('vendors.csv', [['Vendor', 'Category', 'Last paid', 'Paid this year', 'Payments', 'Open findings', 'Open recoveries', 'Bank changed'],
+    ...list.map((v) => [v.name, v.category, v.lastPaid, (v.paidThisYear / 100).toFixed(2), v.payments,
+      openFindings(v.id, (f) => statuses[f]).length, vendorRecoveries(v.id).length, bankOf(v.id).change?.on ?? ''])]);
+  const toPage = (n: number) => navigate(href({ page: n > 1 ? String(n) : null, open: null }), true);
 
   return (
     <div className={`page rec v4-ven ${open ? 'split' : ''}`}>
       <section className="rec-vhead">
         <div className="rec-titlerow">
           <h1 className="t-title ink-1">Vendors</h1>
-          <Button onClick={toast(`Open would leave Reclaim and show your vendor list in ${company.source.name}, in a new tab.`)}>
-            <Icon name="ext" />Open in {company.source.short}
-          </Button>
         </div>
         <div className="rec-toolbar">
           <Chip icon="bookmark" onClick={() => navigate(href({ sort: byName ? null : 'name' }))}>Sort: {byName ? 'Name' : 'Paid this year'}</Chip>
           <span className="rec-vsep" />
-          <Chip icon="filter" caret={false} onClick={toast('More filters are not in this preview. Open items and Bank changed filter the list.')}>Filters</Chip>
           {toggle('items', items, 'Open items')}
           {toggle('bank', bankOnly, 'Bank changed')}
           {filtered && <Button kind="ghost" onClick={() => navigate(href({ items: null, bank: null, open: null }))}>Clear filters</Button>}
           <div className="rec-tools">
-            <IconButton icon="grid" label="Group rows" onClick={toast('Grouping vendors is not in this preview.')} />
             <IconButton icon="sort" label="Sort" onClick={() => navigate(href({ sort: byName ? null : 'name' }), true)} />
-            <IconButton icon="sliders" label="Display options" onClick={toast('Column choice is not in this preview.')} />
-            <Button kind="ghost" onClick={toast(`Export would download the ${list.length} vendors in this view as a CSV file.`)}><Icon name="download" />Export all</Button>
+            <Button kind="ghost" onClick={exportCsv}><Icon name="download" />Export all</Button>
           </div>
         </div>
       </section>
@@ -120,10 +117,10 @@ export function Vendors() {
       </div>
 
       <ListFooter>
-        {filtered ? `${list.length} ${list.length === 1 ? 'vendor' : 'vendors'} in this view` : <>{(page - 1) * PAGE + 1}–{(page - 1) * PAGE + rows.length} of {company.source.vendors} vendors
-          <span className="rec-pager"><IconButton icon="chevL" label="Previous page" disabled />
-            {/* shortcut: the preview holds the vendors paid most; the product pages through all of them */}
-            <IconButton icon="chevR" label="Next page" onClick={toast(`This preview holds the ${vendorOrder.length} vendors paid most this year. The product loads the other ${company.source.vendors - vendorOrder.length} on the next page.`)} /></span></>}
+        {filtered ? `${list.length} ${list.length === 1 ? 'vendor' : 'vendors'} in this view` : <>{(page - 1) * PAGE + 1}–{(page - 1) * PAGE + rows.length} of {list.length} vendors</>}
+        {list.length > PAGE && <span className="rec-pager">
+          <IconButton icon="chevL" label="Previous page" disabled={page <= 1} onClick={() => toPage(page - 1)} />
+          <IconButton icon="chevR" label="Next page" disabled={page * PAGE >= list.length} onClick={() => toPage(page + 1)} /></span>}
       </ListFooter>
 
       {open && (

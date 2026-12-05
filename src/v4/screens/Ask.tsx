@@ -99,8 +99,7 @@ export function Ask() {
 
   const title = adhoc?.question ?? t?.question ?? 'Question not found';
   const compose = (placeholder: string) => (
-    <Composer inputRef={inputRef} value={draft} set={setDraft} submit={() => ask_(draft)} placeholder={placeholder}
-      attach={() => showToast({ message: 'Attaching a file would let Reclaim read an invoice or statement you upload. Not in this preview.' })} />
+    <Composer inputRef={inputRef} value={draft} set={setDraft} submit={() => ask_(draft)} placeholder={placeholder} />
   );
 
   if (tid === 'new') {
@@ -152,8 +151,8 @@ export function Ask() {
 }
 
 /** Claude's composer: a white box, the question on top, tools along the bottom, the send button at the right. */
-function Composer({ inputRef, value, set, submit, placeholder, attach }: {
-  inputRef: React.RefObject<HTMLTextAreaElement | null>; value: string; set: (v: string) => void; submit: () => void; placeholder: string; attach: () => void;
+function Composer({ inputRef, value, set, submit, placeholder }: {
+  inputRef: React.RefObject<HTMLTextAreaElement | null>; value: string; set: (v: string) => void; submit: () => void; placeholder: string;
 }) {
   return (
     <form className="cmp" onSubmit={(e) => { e.preventDefault(); submit(); }}>
@@ -161,7 +160,6 @@ function Composer({ inputRef, value, set, submit, placeholder, attach }: {
         onChange={(e) => set(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} />
       <div className="cmp-tools">
-        <IconButton icon="plus" label="Attach a file" onClick={attach} />
         {/* Claude's model picker slot: what Reclaim reads, and that it only reads */}
         <span className="cmp-src" title="Reclaim prepares; you send. It never dismisses findings, marks money returned or changes bank details.">
           <Icon name="database" />{company.source.name}<span className="ink-4">· reads only</span>

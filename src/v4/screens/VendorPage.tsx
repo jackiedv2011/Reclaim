@@ -20,7 +20,7 @@ import { navigate, useStore } from '../store';
 import '../styles/records.css';
 
 export function VendorPage({ id }: { id: string }) {
-  const { route, statuses, ask, openAsk, showToast } = useStore();
+  const { route, statuses, ask, openAsk } = useStore();
   const v = vendorOrder.find((x) => x.id === id);
   const tab = route.query.get('tab') ?? 'overview';
   const pay = route.query.get('pay');
@@ -48,7 +48,6 @@ export function VendorPage({ id }: { id: string }) {
     const s = next.toString();
     return `#/vendors/${id}${s ? `?${s}` : ''}`;
   };
-  const qb = () => showToast({ message: `Open would leave Reclaim and show ${v.name} in ${company.source.name}, in a new tab.` });
 
   const fs = openFindings(id, (fid) => statuses[fid]);
   const rs = vendorRecoveries(id);
@@ -105,7 +104,6 @@ export function VendorPage({ id }: { id: string }) {
           <div className="rec-name">
             <Avatar initials={v.initials} size="lg" hue={vendorHue(v.id)} />
             <h1 className="t-heading ink-1 ell">{v.name}</h1>
-            <IconButton icon="ext" label={`Open in ${company.source.short}`} onClick={qb} />
           </div>
           <div className="rec-acts">
             <Button kind="primary" className="rec-wide" onClick={() => openAsk({ scopeVendorId: v.id })}><Icon name="chat" />Ask about {v.short}</Button>
@@ -128,7 +126,7 @@ export function VendorPage({ id }: { id: string }) {
             {more(href({ tab: 'contacts', pay: null }), 'View all values')}
           </section>
           <section className="rec-sec">
-            <p className="rec-sec-h t-small ink-3">Bank account<Icon name="chevD" /><Button kind="ghost" className="act" onClick={qb}>Open in {company.source.short}</Button></p>
+            <p className="rec-sec-h t-small ink-3">Bank account<Icon name="chevD" /></p>
             <p className={`t-ui ${bank.change ? 'risk-words' : 'ink-2'}`}>{bank.account}</p>
             {bank.change
               ? <p className="t-small ink-3">Changed {day(bank.change.on)} from {bank.change.from}. {bank.change.by}.</p>
@@ -206,7 +204,7 @@ function Highlights({ vendor: v, findings: fs, recoveries: rs, payments: ps }: {
 }
 
 function PayList({ list, hrefOf, who, split = false }: { list: Payment[]; hrefOf: (id: string) => string; who: Vendor; split?: boolean }) {
-  if (!list.length) return <p className="rec-empty">No payments in this preview.</p>;
+  if (!list.length) return <p className="rec-empty">No payments for this vendor.</p>;
   // Attio puts the next item in its own box above the rest; the latest payment takes that slot.
   const groups = split && list.length > 1 ? [list.slice(0, 1), list.slice(1)] : [list];
   return (

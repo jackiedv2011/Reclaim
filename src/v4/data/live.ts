@@ -3,7 +3,7 @@
 import type { APRecord, Finding as LiveFinding, FindingType } from '@/types';
 import type { LedgerEnvironment } from '@/ledger/store';
 import type { CaseState } from '@/ledger/caseState';
-import { activeReturned } from '@/recovery/financials';
+import { activeReturned, settlementsOf } from '@/recovery/financials';
 import { claimContext } from '@/recovery/claimLinks';
 import { isAtRisk } from '@/lib/claims';
 import { figuresOf, ladder } from '@/workspace/selectors';
@@ -187,7 +187,8 @@ export function buildLive(input: LiveInput): LiveData {
   const byVendor = new Map<string, APRecord[]>();
   records.forEach((r) => { const k = vendorKey(r); byVendor.set(k, [...(byVendor.get(k) ?? []), r]); });
   const extraByVendor = new Map<string, Cents>();
-  findings.filter((f) => f.type === 'exact_duplicate' || f.type === 'overpayment').forEach((f) => {
+  // Only this year's extra payments, since they come out of this year's total for the average bill.
+  findings.filter((f) => (f.type === 'exact_duplicate' || f.type === 'overpayment') && f.relatedRecords.some((r) => toDate(r.paymentDate).getFullYear() === year)).forEach((f) => {
     const k = vendorKey(f.relatedRecords[0] ?? { vendor: f.vendor }); extraByVendor.set(k, (extraByVendor.get(k) ?? 0) + cents(f.dollarImpact));
   });
   const vendors: Vendor[] = [...byVendor].map(([id, rs]) => {
@@ -202,7 +203,7 @@ export function buildLive(input: LiveInput): LiveData {
       id, name, short: name.split(/\s+/)[0]!, initials: initialsOf(name), category: mostCommon(rs.map((r) => r.category)) ?? 'Vendor',
       since: Math.min(...rs.map((r) => toDate(r.paymentDate).getFullYear())),
       paidThisYear, bills, payments: thisYear.length,
-      averageBill: bills ? Math.round((paidThisYear - (paidExtra ?? 0)) / bills) : 0,
+      averageBill: bills ? Math.max(0, Math.round((paidThisYear - (paidExtra ?? 0)) / bills)) : 0,
       lastPaid: iso(rs.reduce((m, r) => (toDate(r.paymentDate) > m ? toDate(r.paymentDate) : m), toDate(rs[0]!.paymentDate))),
       paidExtra, terms: mostCommon(rs.map((r) => r.terms)) ?? '—',
       contact: { name: '', role: '', email: '' }, monthly,
@@ -259,10 +260,11 @@ export function buildLive(input: LiveInput): LiveData {
         sentAt: s.recoveryRequestedAt ? iso(s.recoveryRequestedAt) : undefined,
       });
     }
+    const lastReturn = settlementsOf(s).filter((x) => !x.reversal).reduce((m, x) => Math.max(m, x.settledAt), 0);
     const steps = [
       { label: 'Ready to request', amount: requested, note: s.decidedAt ? shortDay(iso(s.decidedAt)) : '', done: true },
       { label: 'Requested', amount: requested, note: s.recoveryRequestedAt ? shortDay(iso(s.recoveryRequestedAt)) : '', done: s.recoveryStage !== 'confirmed' },
-      { label: 'Returned', amount: returned, note: '', done: returned > 0 },
+      { label: 'Returned', amount: returned, note: lastReturn ? shortDay(iso(lastReturn)) : '', done: returned > 0 },
       ...(outstanding > 0 && returned > 0 ? [{ label: 'Outstanding', amount: outstanding, note: '', done: false }] : []),
     ];
     const nextStep = status === 'Ready to request' ? (s.approvalRequest ? `Waiting on ${approver.name}` : 'Prepare the request')
@@ -271,7 +273,7 @@ export function buildLive(input: LiveInput): LiveData {
     recoveries.push({
       id: recoveryId!, vendorId: vendorIdOf(f), findingId: f.id, status, title: f.title,
       sub: `${TYPE_LABEL[f.type]} · ${vendor}`, requested, returned, outstanding, steps, draftId,
-      activity: activityOf(f, s, importName, d?.at ?? null), nextStep,
+      activity: activityOf(f, s, importName, d?.at ?? null), nextStep, returnedOn: lastReturn ? iso(lastReturn) : undefined,
     });
     if (s.approvalRequest && draftId) {
       const at = s.approvalRequest.preparedAt;
@@ -305,6 +307,7 @@ export function buildLive(input: LiveInput): LiveData {
       account: mostCommon(records.map((r) => r.sourceAccount)) ?? '',
       businessHours: 'Mon–Fri, 9 AM–5 PM',
       plan: input.planLabel,
+      locked: env.result.findings.length - findings.length,
     },
     me, people: { preparer: me, approver },
     vendors, payments, findings: v4Findings, drafts, recoveries, approvals, insights, answers, readings: {},

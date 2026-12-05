@@ -4,7 +4,6 @@
 import { findingById } from '../data/sample';
 import { isOpen } from '../data/derive';
 import { useStore } from '../store';
-import { useDecisionEvents } from '../useTriage';
 import { Checklist } from '../v4/findings/Checklist';
 import { Amount } from './primitives';
 import { ProofComparison } from './ProofComparison';
@@ -16,7 +15,6 @@ import { VerdictSection } from './VerdictSection';
 export function FindingDetail({ id, titleTag: Title = 'p' }: { id: string; titleTag?: 'h1' | 'p' }) {
   const f = findingById(id)!;
   const { statuses } = useStore();
-  const live = useDecisionEvents(id);
 
   return (
     <div className="mf-detail">
@@ -26,7 +24,7 @@ export function FindingDetail({ id, titleTag: Title = 'p' }: { id: string; title
           <Title className="t-figure ink-1"><Amount cents={f.amount} /></Title>
           <StatusGlyph status={statuses[id]} />
         </div>
-        <Timeline events={[...live, ...f.activity]} variant="mercury" />
+        <Timeline events={f.activity} variant="mercury" />
       </div>
 
       <div className="mf-sect">

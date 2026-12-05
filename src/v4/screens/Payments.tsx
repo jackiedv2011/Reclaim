@@ -13,6 +13,7 @@ import { PaymentsTable } from '../components/PaymentsTable';
 import { Button, IconButton, Tabs, Tag } from '../components/primitives';
 import { findingsForPayment, ledger } from '../data/vendors-extra';
 import { company, vendorById } from '../data/sample';
+import { downloadCsv } from '../format';
 import { navigate, useHost, useStore } from '../store';
 import '../styles/records.css';
 
@@ -20,7 +21,6 @@ const PAGE = 18;
 const over = (dollars: string) => `Over $${Number(dollars).toLocaleString('en-US')}`;
 const AMOUNTS = ['1000', '5000'].map((id) => ({ id, label: over(id) }));
 const MONTH = (ym: string) => new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
-const csvCell = (v: string | number) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
 
 export function Payments() {
   const { route } = useStore();
@@ -60,14 +60,8 @@ export function Payments() {
   const more = page * PAGE < list.length;
   const onMove = (id: string | null) => navigate(href({ open: id, page: null }), true);
   const toPage = (n: number) => navigate(href({ page: n > 1 ? String(n) : null, open: null }), true);
-  const exportCsv = () => {
-    const rowsCsv = [['Date', 'Vendor', 'Method', 'Bill', 'Amount', 'Account', 'Payment id'],
-      ...list.map((p) => [p.date, vendorById(p.vendorId)?.name ?? p.vendorId, p.method, p.bill, (p.amount / 100).toFixed(2), p.account, p.id])];
-    const url = URL.createObjectURL(new Blob([rowsCsv.map((r) => r.map(csvCell).join(',')).join('\n')],{ type: 'text/csv' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: 'payments.csv' });
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  const exportCsv = () => downloadCsv('payments.csv', [['Date', 'Vendor', 'Method', 'Bill', 'Amount', 'Account', 'Payment id'],
+    ...list.map((p) => [p.date, vendorById(p.vendorId)?.name ?? p.vendorId, p.method, p.bill, (p.amount / 100).toFixed(2), p.account, p.id])]);
 
   return (
     <div className={`page rec v4-pay ${open ? 'split' : ''}`}>

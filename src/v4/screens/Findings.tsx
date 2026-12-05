@@ -130,6 +130,7 @@ export function Findings() {
       <div className="mf-foot t-ui">
         {left} {left === 1 ? 'finding' : 'findings'} · {company.source.short}
         {hidden > 0 && list.length > 0 && <span className="ink-3">&nbsp;· {hidden} hidden by filters · <button type="button" className="mf-link" onClick={clear}>Clear filters</button></span>}
+        {host.lockedCount > 0 && <span className="ink-3">&nbsp;· {host.lockedCount} more locked on your plan · <a className="mf-link" href="#/plans">See plans</a></span>}
         <span className="mf-pager"><IconButton icon="chevL" label="Previous page" disabled /><IconButton icon="chevR" label="Next page" disabled /></span>
       </div>
 

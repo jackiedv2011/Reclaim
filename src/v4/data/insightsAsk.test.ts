@@ -49,7 +49,7 @@ const person = { id: 'approver', name: 'Pat', full: 'Pat Lee', initials: 'PL', e
 const data: LiveData = {
   totals: { flagged: 0, atRisk: 0, verified: 0, inRecovery: 100000, returned: 30000 },
   today: '2025-06-30',
-  company: { name: 'Test Co', todayLabel: '', source: { name: 'QuickBooks Online', short: 'QuickBooks', synced: '', covers: 'Jan 10, 2025 – Jun 20, 2025', payments: payments.length, vendors: 3 }, account: '', businessHours: '', plan: '' },
+  company: { name: 'Test Co', todayLabel: '', locked: 0, source: { name: 'QuickBooks Online', short: 'QuickBooks', synced: '', covers: 'Jan 10, 2025 – Jun 20, 2025', payments: payments.length, vendors: 3 }, account: '', businessHours: '', plan: '' },
   me: { ...person, id: 'me', name: 'Sam' }, people: { approver: person }, vendors, payments, findings, drafts: [], recoveries: [recovery],
   approvals: [], insights: [], answers: [], readings: {},
 };

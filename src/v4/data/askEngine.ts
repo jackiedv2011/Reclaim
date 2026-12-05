@@ -166,7 +166,7 @@ export function answer(question: string, scopeVendorId?: string): Thread | null 
       { text: `Read ${company.source.name}`, read: `${plural(payments.length, 'payment')} · ${plural(vendors.length, 'vendor')}` },
       { text: 'Read findings and recoveries', read: `${open} open · ${plural(recoveries.length, 'recovery', 'recoveries')}` },
     ],
-    worked: `Checked ${plural(payments.length, 'payment')} · ${plural(findings.length, 'finding')}`,
+    worked: `Checked ${plural(payments.length, 'payment')} · ${plural(findings.length, 'finding')}${company.locked ? ` · ${company.locked} more locked on your plan, not read` : ''}`,
     ...body,
     followUps: starters(scopeVendorId).filter((s) => s.toLowerCase() !== q).slice(0, 3),
   };

@@ -20,9 +20,11 @@ export type { Host } from './store';
 
 export function LiveWorkspace({ host, ...input }: LiveInput & { host: Host }) {
   // V4 screens read module bindings (data/sample.ts), so they are set before this render's children read them.
-  // shortcut: rebuilds on every AuditApp render (visible is a new Set each time); key on env alone if large ledgers lag.
+  // AuditApp hands over a new Set and new person objects every render, so rebuild only when their contents change.
   const { env, visible, workspaceName, planLabel, user, approver } = input;
-  useMemo(() => applyLive({ env, visible, workspaceName, planLabel, user, approver }), [env, visible, workspaceName, planLabel, user, approver]);
+  const key = [...visible].join(',') + '|' + JSON.stringify([user, approver]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useMemo(() => applyLive({ env, visible, workspaceName, planLabel, user, approver }), [env, key, workspaceName, planLabel]);
   return (
     <HostContext.Provider value={host}>
       <App key={workspaceName} />

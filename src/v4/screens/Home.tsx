@@ -19,10 +19,10 @@ const CHIPS = (): Record<'all' | Who, string> => ({ all: 'All', you: 'On you', a
 /** Each figure and leak kind keeps one hue (system.css): clay to review, risk to verify, ochre prevention, plum patterns. */
 const FIGURE_HUE: Partial<Record<FigureName, Hue>> = { 'Flagged for review': 'clay', 'Payments to verify': 'risk', Prevention: 'ochre' };
 /** The last three months up to the newest payment (month index). */
-const last3 = () => { const m = Number((payments[0]?.date ?? today).slice(5, 7)) - 1; return [m - 2, m - 1, m].map((x) => (x + 12) % 12); };
-const monthOf = (iso: string) => Number(iso.slice(5, 7)) - 1;
-/** Month of a written date such as "CM-1182 matched Nov 25". */
-const monthIn = (text: string) => MONTH_LABELS.indexOf(/\b([A-Z][a-z]{2}) \d/.exec(text)?.[1] ?? '');
+const last3 = () => {
+  const [y, m] = (payments[0]?.date ?? today).split('-').map(Number) as [number, number];
+  return [2, 1, 0].map((back) => { const d = new Date(y, m - 1 - back, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; });
+};
 
 export function Home() {
   const { statuses, figures, counts, recoveries } = useStore();
@@ -75,10 +75,10 @@ export function Home() {
 
   // 48's "Last 3 months" bars: Returned by the month its credit was matched; Ready to request by the month the finding was paid.
   const returnedByMonth = LAST3.map((m) => recoveries.filter((r) => r.returned > 0)
-    .filter((r) => monthIn(r.steps.find((x) => x.label === 'Returned')?.note ?? '') === m).reduce((a, r) => a + r.returned, 0));
-  const readyByMonth = LAST3.map((m) => recoveries.filter((r) => r.status === 'Ready to request')
-    .filter((r) => monthOf(findings.find((f) => f.id === r.findingId)?.date ?? '') === m).reduce((a, r) => a + r.requested, 0));
-  const last3Labels = LAST3.map((m) => MONTH_LABELS[m]);
+    .filter((r) => r.returnedOn?.startsWith(m)).reduce((a, r) => a + r.returned, 0));
+  // The same findings the Ready to request figure counts (figuresOf verified), by the month they were paid.
+  const readyByMonth = LAST3.map((m) => findings.filter((f) => f.counts?.verified && f.date.startsWith(m)).reduce((a, f) => a + f.counts!.verified!, 0));
+  const last3Labels = LAST3.map((m) => MONTH_LABELS[Number(m.slice(5, 7)) - 1]);
 
   const returnedBy = recoveries.filter((r) => r.returned > 0);
   const withVendors = recoveries.filter((r) => RECOVERING.includes(r.status));
@@ -244,7 +244,7 @@ export function Home() {
               <a key={r.id} className="h-row" href={`#/recoveries/${r.id}`}>
                 <Monogram initials={vendorById(r.vendorId).initials} hue={vendorHue(r.vendorId)} />
                 <span className="nm">{vendorById(r.vendorId).name}</span>
-                <Amount cents={r.requested - r.returned} />
+                <Amount cents={r.outstanding} />
               </a>
             ))}
             <a className="h-row" href="#/recoveries"><span className="h-arrow"><Icon name="arrowUR" /></span><span className="nm">View all</span></a>

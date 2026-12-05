@@ -11,7 +11,6 @@ import { StatusGlyph } from '../components/StatusGlyph';
 import { Timeline } from '../components/Timeline';
 import { VerdictWord } from '../components/VerdictWord';
 import { isOpen } from '../data/derive';
-import { useDecisionEvents } from '../useTriage';
 import { Checklist } from '../v4/findings/Checklist';
 import { methodOf } from '../v4/findings/method';
 import '../styles/v4-findings.css';
@@ -23,7 +22,6 @@ import { findingsHref, tabOf, useFindingsList } from './Findings';
 
 export function FindingPage({ id }: { id: string }) {
   const { route, statuses, openAsk, recoveries } = useStore();
-  const live = useDecisionEvents(id);
   // A direct link with no tab opens in the tab the finding's status puts it in (m13).
   const found = findingById(id);
   const tabId = route.query.get('tab') ?? (found ? tabOf(statuses[id], found) : 'review');
@@ -81,7 +79,7 @@ export function FindingPage({ id }: { id: string }) {
           <div className="mf-rvgroup"><Checklist f={f} /></div>
           <div className="mf-rvgroup">
             <p className="mf-label t-label ink-3">Activity</p>
-            <Timeline events={[...live, ...f.activity]} variant="mercury" />
+            <Timeline events={f.activity} variant="mercury" />
           </div>
         </div>
 

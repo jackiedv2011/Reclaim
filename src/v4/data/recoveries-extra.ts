@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import type { CaseDetail } from '@/workspace/views/CaseDetail';
 import type { RequestPackage } from '@/workspace/views/RecoveryPanels';
 import { REVERSAL_REASON_LABEL, type CaseState } from '@/ledger/caseState';
-import { settlementsOf } from '@/recovery/financials';
+import { settlementsOf, validSettlements } from '@/recovery/financials';
 import { VENDOR_STATUS } from '@/recovery/vendorStatus';
 import { evaluateEligibility } from '@/recovery/eligibility';
 import { money } from '../format';
@@ -47,6 +47,11 @@ export function threadOf(vendor: string, s: CaseState): Message[] {
   }));
   (s.vendorUpdates ?? []).forEach((u) => {
     const info = VENDOR_STATUS[u.status];
+    // Our own reminders ("I sent a follow-up", "No response yet") are notes on the case, not emails.
+    if (!info.progress && (u.status === 'followed_up' || u.status === 'no_response')) {
+      out.push({ ...stamp(u.at), dir: 'out', from: 'You', to: 'the case', subject: info.label, body: paras(u.note), note: 'Note on the case, nothing was sent' });
+      return;
+    }
     out.push({
       ...stamp(u.at), dir: info.progress ? 'in' : 'out', from: info.progress ? vendor : 'You', to: info.progress ? 'You' : vendor,
       subject: info.label + (u.amount ? ` · ${money(cents(u.amount))}` : ''), body: paras(u.note), note: 'Recorded on the case',
@@ -120,11 +125,15 @@ export function decisionFor(p: CaseProps | null): Decision | null {
   const role = p.approval ?? { canApprove: true, secondApprover: false, userId: null, team: false };
   const mine = !!role.userId && req.preparedById === role.userId;
   const canApprove = role.canApprove && (!role.secondApprover || !mine);
-  // The same gates the case page's request panel applies before it offers Approve.
+  // The same gates the case page's request panel applies before it offers Approve, the amount cap included.
+  const gate = evaluateEligibility(p.finding, p.finding.evidence, p.findings ?? []);
+  const earlier = validSettlements(p.state).filter((x) => (x.requestGeneration ?? 1) !== (p.state.activeRequestGeneration ?? 1)).reduce((a, x) => a + x.amount, 0);
+  const supported = Math.max(0, (gate.potentialAmountMinor ?? 0) - Math.round(earlier * 100));
   const blocked = p.state.recoveryStage !== 'confirmed' ? 'This request is no longer waiting.'
-    : p.state.requiresRevalidation || !evaluateEligibility(p.finding, p.finding.evidence, p.findings ?? []).eligible ? 'The evidence needs another review before it can be approved.'
-      : p.state.contactHold ? `Vendor contact is on hold: ${p.state.contactHold}`
-        : null;
+    : p.state.requiresRevalidation || !gate.eligible ? 'The evidence needs another review before it can be approved.'
+      : Math.round(req.requestedAmount * 100) > supported ? `It asks for ${money(Math.round(req.requestedAmount * 100))} but the records only support ${money(supported)}. Send it back to change the amount.`
+        : p.state.contactHold ? `Vendor contact is on hold: ${p.state.contactHold}`
+          : null;
   const pkg: RequestPackage = {
     subject: req.subject, body: req.body, requestedAmount: req.requestedAmount, method: req.method,
     recipientEmail: req.recipientEmail, recipientConfirmed: true, evidenceAttachment: req.evidenceAttachment,
