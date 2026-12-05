@@ -121,12 +121,27 @@ export async function team(ctx) {
   // Bookkeeper: open the invite, create an account, confirm, join.
   await K.goto(invite.link, 2500)
   await K.click('^Create an account$')
-  await sleep(1500)
+  // Q24: the form takes the invited address from the server's preview of the token (never from the URL).
+  const prefilled = await K.waitFor(`document.querySelector('#signup-email')?.value === ${JSON.stringify(keeper.email)}`, 8000).catch(() => false)
+  ctx.check('Q24: sign-up from the invite fills in the invited address', prefilled, await K.evaluate("document.querySelector('#signup-email')?.value === '' ? 'empty' : 'other value'"))
+  const joining = await K.flat('body').catch(() => '')
+  ctx.check('Q24: sign-up says which workspace and role it joins', joining.includes(`join ${company} on Reclaim as a bookkeeper`), joining.slice(0, 160))
   await signUp(K, keeper, 'Book', 'Keeper')
   await K.click(`^Join ${company}$`)
   await sleep(4000)
   const keeperHome = await K.flat('main')
   ctx.check('bookkeeper joins and sees the same ledger', /Northwind/.test(keeperHome), keeperHome.slice(0, 120))
+
+  // Q24: the same link, once used, opened signed out: it says so on both pages and nothing claims success.
+  const late = await ctx.browser('late')
+  const inviteUrl = new URL(invite.link)
+  await late.goto(`${ctx.app}/signup?next=${encodeURIComponent(inviteUrl.pathname + inviteUrl.search)}`, 1500)
+  const usedSignup = await late.waitForText(/already used/, { timeout: 8000 }).then((t) => t.replace(/\s+/g, ' ')).catch(() => late.flat('body'))
+  const usedEmail = await late.evaluate("document.querySelector('#signup-email')?.value ?? null")
+  ctx.check('Q24: a used invite says so on sign-up and fills nothing in', /already used/.test(usedSignup) && usedEmail === '' && !usedSignup.includes(`join ${company}`), usedSignup.slice(0, 200))
+  await late.goto(invite.link, 1500)
+  const usedInvite = await late.waitForText(/already used/, { timeout: 8000 }).then((t) => t.replace(/\s+/g, ' ')).catch(() => late.flat('body'))
+  ctx.check('Q24: the used invite link says so and offers Log in, not Join', /not available/i.test(usedInvite) && /already used/.test(usedInvite) && /Log in/.test(usedInvite) && !/Join /.test(usedInvite), usedInvite.slice(0, 200))
 
   // Owner turns on "a second person approves".
   await O.reload(3000)

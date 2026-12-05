@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '@/lib/auth/AuthContext'
 import { acceptInvite, previewInvite, type InvitePreview } from '@/lib/teamApi'
-import { forgetInvite, rememberInvite, ROLE_LABEL } from '@/lib/workspace'
+import { forgetInvite, rememberInvite, ROLE_LABEL, ROLE_PHRASE } from '@/lib/workspace'
 import { AuthSplit } from '@/pages/AuthSplit'
 import { redirectTo } from '@/pages/authRedirect'
-
-const ROLE_PHRASE = { admin: 'an admin', member: 'a bookkeeper', viewer: 'a viewer' } as const
 
 /**
  * `/invite?token=…` — the link in a team invitation. Shows who is inviting,

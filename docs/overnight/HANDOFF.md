@@ -1,3 +1,9 @@
+> **Run 3 in progress (checkpoint, 2026-12-05).** This file is still the Run 2 handoff; Run 3 rewrites it at the end. So far:
+> - baseline reproduced: browser 34/34, network 3/3, tsc and lint clean
+> - Q24 fixed: invite sign-up fills in the invited address and explains dead invites; team journey 19/19
+>
+> Progress and decision records: `QA.md`, section "Run 3".
+
 # Pilot run 2 handoff: precision, recurring charges, browser suite, outside requests
 
 Status: **run 2 complete. Not pilot-ready.** The evidence below supports the fixes made in this run. It does not support calling the product ready for a pilot: the blockers and founder decisions are at the end. Nothing was pushed or deployed.

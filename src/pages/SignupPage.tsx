@@ -1,11 +1,24 @@
-import { useState, type FormEvent } from 'react'
-import { nextAfterAuth } from '@/pages/authRedirect'
+import { useEffect, useState, type FormEvent } from 'react'
+import { nextAfterAuth, safeNextPath } from '@/pages/authRedirect'
 import { useAuth } from '@/lib/auth/AuthContext'
 import { messageOf } from '@/lib/auth/apiAuthService'
 import { validateSignUp } from '@/lib/auth/localAuthService'
+import { previewInvite, type InvitePreview } from '@/lib/teamApi'
+import { ROLE_PHRASE } from '@/lib/workspace'
 import { AuthSplit, leavePage, SplitField } from '@/pages/AuthSplit'
 import { DevInbox } from '@/pages/DevInbox'
 import { GoogleButton } from '@/pages/GoogleButton'
+
+/**
+ * The invitation token, when sign-up was opened from an invite link (`/signup?next=/invite?token=…`).
+ * Only the token travels in the URL; the address it was sent to comes from the server (QA Q24).
+ */
+function inviteTokenFromNext(): string | null {
+  const next = safeNextPath(new URLSearchParams(window.location.search).get('next'))
+  if (!next) return null
+  const url = new URL(next, window.location.origin)
+  return url.pathname === '/invite' ? url.searchParams.get('token') || null : null
+}
 
 export function SignupPage() {
   const { signUp, providers } = useAuth()
@@ -20,6 +33,26 @@ export function SignupPage() {
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [pendingEmail, setPendingEmail] = useState<string | null>(null)
+  const [inviteToken] = useState(inviteTokenFromNext)
+  const [invite, setInvite] = useState<InvitePreview | null>(null)
+  const [inviteProblem, setInviteProblem] = useState<string | null>(null)
+
+  // The invited address is filled in only if nothing has been typed; the account rules are unchanged
+  // (the server still checks, on accepting, that the account's address is the invited one).
+  useEffect(() => {
+    if (!inviteToken) return
+    let cancelled = false
+    void previewInvite(inviteToken).then((result) => {
+      if (cancelled) return
+      if (result.ok) {
+        setInvite(result.value)
+        setEmail((typed) => typed || result.value.email)
+      } else setInviteProblem(result.message)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [inviteToken])
 
   const input = { firstName, lastName, email, password, confirmPassword, company, acceptedTerms }
 
@@ -78,12 +111,19 @@ export function SignupPage() {
   }
 
   const invalid = (name: string) => (fieldErrors[name] ? 'true' : undefined)
-  const describedBy = (id: string, name: string) => (fieldErrors[name] ? `${id}-error` : undefined)
+  const describedBy = (id: string, name: string, hint?: string) => (fieldErrors[name] ? `${id}-error` : hint ? `${id}-hint` : undefined)
+  const otherAddress = invite && email.trim() && email.trim().toLowerCase() !== invite.email.toLowerCase()
+  const emailHint = otherAddress ? `The invitation was sent to ${invite.email}. Joining ${invite.workspaceName} needs that address.` : undefined
+  const companyHint = invite ? `This names your own workspace. You join ${invite.workspaceName} after confirming your email.` : undefined
 
   return (
     <AuthSplit
       title={['Sign up']}
-      lede="Create your account. Keep every audit behind a log-in and pick up where you left off."
+      lede={
+        invite
+          ? `${invite.invitedBy ?? 'Someone'} invited ${invite.email} to join ${invite.workspaceName} on Reclaim as ${ROLE_PHRASE[invite.role]}. Create your account with that address, then confirm it from your email to join.`
+          : 'Create your account. Keep every audit behind a log-in and pick up where you left off.'
+      }
       alternate={
         <>
           Already have an account? <a href="/login">Log in</a>
@@ -91,6 +131,14 @@ export function SignupPage() {
       }
     >
       <form className="rc-login-form" onSubmit={handleSubmit} noValidate>
+        {inviteProblem ? (
+          <div className="rc-alert" role="alert">
+            <p>
+              {inviteProblem} You can still create an account; to join a team, ask whoever invited you for a new invitation. Already have an
+              account? <a href="/login">Log in</a>
+            </p>
+          </div>
+        ) : null}
         {formError ? (
           <div className="rc-alert" role="alert">
             <p>{formError}</p>
@@ -127,7 +175,7 @@ export function SignupPage() {
         </div>
 
         <div className="rc-pair">
-          <SplitField id="signup-email" label="Work email" error={fieldErrors.email}>
+          <SplitField id="signup-email" label="Work email" error={fieldErrors.email} hint={emailHint}>
             <input
               id="signup-email"
               className="rc-input"
@@ -138,10 +186,10 @@ export function SignupPage() {
               onChange={(event) => setEmail(event.target.value)}
               placeholder="you@company.com"
               aria-invalid={invalid('email')}
-              aria-describedby={describedBy('signup-email', 'email')}
+              aria-describedby={describedBy('signup-email', 'email', emailHint)}
             />
           </SplitField>
-          <SplitField id="signup-company" label="Company name" error={fieldErrors.company}>
+          <SplitField id="signup-company" label="Company name" error={fieldErrors.company} hint={companyHint}>
             <input
               id="signup-company"
               className="rc-input"
@@ -151,7 +199,7 @@ export function SignupPage() {
               value={company}
               onChange={(event) => setCompany(event.target.value)}
               aria-invalid={invalid('company')}
-              aria-describedby={describedBy('signup-company', 'company')}
+              aria-describedby={describedBy('signup-company', 'company', companyHint)}
             />
           </SplitField>
         </div>

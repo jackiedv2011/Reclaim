@@ -92,7 +92,7 @@ Before the Q20 fix, step 2 could only be reached by typing the URL.
 | Q29 | S4 | Findings, viewer | A Viewer was offered Confirm, Needs info and Dismiss. The server refused with 403. | V4 never read the role | **Fixed.** `host.canWrite`: Viewers see a read-only line, and the shortcut keys are refused with a message. The server check is unchanged. Run 2: the browser `team` journey demotes the bookkeeper, presses `i`, sees the refusal message and finds the finding unchanged after a reload. Making that message checkable needed Q33. |
 | Q14 | S4 | Home and Findings, guest | "Import payments" was disabled with no reason given. | `AuditApp.tsx:1049` | **Fixed.** In the sample it opens the new-audit import, which replaces the sample. That is the same path as Audits > Start a new audit. |
 | Q12 | S4/privacy | All pages | The app loads Google Fonts, and marketing pages load GSAP and Lenis from public CDNs. Each request sends the visitor's IP address to a third party. An outside request is not by itself a data leak: every one recorded was a GET with no body. | `index.html`, `src/v4/styles/system.css`, `landing-site` | **Signed-in app fixed (run 2); landing page deferred.** Measured with `node e2e/browser/run.mjs network` on a synthetic ledger. **Before:** the signed-in app reached fonts.googleapis.com and fonts.gstatic.com: 6 requests on page load (the Google Fonts stylesheet linked from `index.html`, then Barlow Condensed, Geist, Geist Mono, Inter and Schibsted Grotesk), 2 on import (Barlow Condensed and JetBrains Mono, used by the dialog), 0 on opening a finding. All were GET, no body, carrying the IP address, user agent and referrer origin only. **Fix:** removed the Google Fonts link and preconnects from `index.html`. Geist and Geist Mono were already self-hosted in `public/fonts` (OFL licence now copied beside them). Schibsted Grotesk, Inter, Barlow Condensed and JetBrains Mono are not bundled, so their stacks fall back to Geist or the system font; headings such as "LOG IN" now render in a wider system bold. **After:** the signed-in app contacts no outside host (3/3 checks), and guest 5/5 and routes 3/3 still pass. **Still outside:** the marketing site built from `landing-site` (Google Fonts, gsap and ScrollTrigger from cdnjs, lenis from jsdelivr). The network journey visits only `/`, but the production build shows the same outside URLs in all 19 marketing pages (`/`, `/pricing`, `/about`, `/security`, `/how-it-works`, `/what-it-checks`, `/guides/*`, `/research/*`, `/film`, `/launch`, `/together`) and in none of the app pages (`/audit`, `/login`, `/signup`, `/privacy`, `/terms`, `/checkout`, the password and email pages, `/scanner`). Also outside: Stripe.js, which `@stripe/stripe-js` injects when the lazy checkout chunk loads. Both were left deliberately. The CSP in `server/http.ts` still allows these hosts for the marketing pages, and the privacy page still says Google Fonts is used, which stays true for the marketing pages. **Follow-ups:** self-host the four missing fonts (needs `@fontsource` packages, not installed in this run), vendor gsap and lenis, and consider `@stripe/stripe-js/pure` so Stripe loads only when a card field opens. |
-| Q24 | S4 | Invite sign-up | Does not pre-fill the invited email, and asks for a company name. | sign-up form | **Open.** |
+| Q24 | S4 | Invite sign-up | Does not pre-fill the invited email, and asks for a company name. | sign-up form | **Fixed (run 3).** Sign-up opened from an invite fills in the invited address from the server's preview of the token, says which workspace and role it joins, and explains the company field. A used, expired or cancelled invite says so on sign-up, with a next step. See "Run 3" below. Company stays required (founder decision). |
 | Q11 | S5 | Unknown hash route | "Not found / Being built." | `screens/Stub.tsx` | **Fixed.** Explains and links Home. |
 | Q13 | S5 | `#/ask` | Duplicate id `brand-r`. | `primitives.tsx` BrandMark | **Fixed.** Mask id from `useId()`. |
 | Q15 | S5 | Home currency notes | "1 row leave the currency blank". | `lib/currencyCheck.ts` | **Fixed.** Singular verbs. Test: `currencyCheck.test.ts`. |
@@ -112,3 +112,59 @@ Every run below used a new Chrome profile (deleted afterwards), the disposable d
 | Guest (`rerun-guest.mjs`) | Sample → own file → confirm → next step | 12/12 checks passed: Q10, Q11, Q13, Q14 (two checks), Q15, Q17, Q18, Q19, Q20 (two checks), Q27. No console errors, page exceptions or failed requests. |
 | Guest, recovery (`rerun-B.mjs`) | Evidence → approve → mark sent → partial $500 return | Q22: "On vendors 1". Q21: bars "Oct $0.00, Nov $0.00, Dec $500.00". No console errors, page exceptions or failed requests. Found Q30. |
 | Team: owner and bookkeeper (Journey C replay, c1–c31) | Sign up, invite, join, policy, request, edit while waiting, approve, edit after approval, demote to Viewer | Q25: owner Home "Request waiting on your approval". Q26: the stale approve returned 409 with "The request changed after it was sent for approval. Review the current version before approving it." Q28: Entity shows the attested entity, not the file name. Edit after approval sends it back: "The request changed after approval. Review and approve this version." Q29: as a Viewer, the finding page and drawer show "You can view this finding. Only an owner or bookkeeper can decide it." with no decision buttons. The `i` key shows "You can view this workspace but not change findings. Ask an owner or bookkeeper." No case-command requests were sent, and Import payments is disabled. Expected failures only: the 401s on `/api/auth/me` while signed out, the 409 on `/api/team/policy` before anyone joined, and the 409s from the stale approve. |
+
+## Run 3: verifying the USD pilot (2026-12-05, branch `sid/reclaim-pilot`)
+
+### Baseline (13:39 EST, HEAD `2e94900`, clean tree)
+
+- Remote `origin` (GitHub), branch `sid/reclaim-pilot`, nothing ahead of what Run 2 left.
+- Runtime: Node 24.14.1, npm 11.11.0, Windows 11. Browsers: Chrome; Microsoft Edge 158 (second browser).
+- All the Run 2 fixes (Q8, Q9, Q12, Q16, Q32, Q33) are present at HEAD.
+- Reran before any change:
+  - browser suite: 34/34 checks (guest 5, partialReturn 5, team 15, precision 5, routes 4)
+  - network: 3/3 checks; the signed-in app reaches no outside host; public site reaches cdn.jsdelivr.net, cdnjs.cloudflare.com, fonts.googleapis.com, fonts.gstatic.com
+  - `tsc -b`: clean. `oxlint`: 0 errors (warnings only)
+  - full unit suite: Run 2's 2,392 is historical; the Run 3 count is in the final checks below
+
+### Decision records
+
+#### Q24: sign-up from an invitation
+
+- **Observation.** The invite page sends a signed-out person to `/signup?next=/invite?token=…`. The sign-up page never read the token. Work email was empty, the page did not say what was being joined, and a used, expired or cancelled invitation was only reported after sign-up and email confirmation. Captured before the change in the `team` journey (`e2e/.artifacts/2026-12-05T18-46-13-775Z`), 16/19:
+  - FAIL "sign-up from the invite fills in the invited address" (field empty)
+  - FAIL "sign-up says which workspace and role it joins"
+  - FAIL "a used invite says so on sign-up and fills nothing in"
+  - PASS (control) "the used invite link says so and offers Log in, not Join": the invite page itself was already right.
+
+  The unit tests `src/pages/inviteSignup.test.tsx` failed 5 of 7 on the old page; both ordinary sign-up controls passed.
+- **Expected behaviour.**
+  - A valid invite opens sign-up with the invited address filled in.
+  - The address comes from the server's validated preview, never from the URL.
+  - The person lands in the inviting workspace with the invited role.
+  - Ordinary sign-up is unchanged.
+  - A dead invite says why, gives a next step, and claims no success.
+- **Options.**
+  1. Put the email in the invite link. Rejected: an address in a URL, and it would be trusted without the server.
+  2. Read the token from `next` and ask the existing preview endpoint. Chosen.
+  3. Also drop the company field for invitees. Not done: the company is an account rule (`server/auth.ts`, `localAuthService.ts`). It names the invitee's own personal workspace (`tenancy.ts`). Dropping it changes account creation. Left as a founder decision.
+- **Decision.**
+  - `SignupPage` reads a token only from a same-origin `next` whose path is `/invite` (`safeNextPath`), then calls `previewInvite`.
+  - On success:
+    - The address is filled in only if nothing has been typed.
+    - The lede says who invited which address to which workspace and role.
+    - The company field explains that it names the person's own workspace.
+    - Typing a different address shows that joining needs the invited one. This only informs: the server still refuses a different account (`invite_wrong_account`).
+  - On failure:
+    - An alert shows the server's own message ("already used", "expired", "no longer valid"), then "You can still create an account; to join a team, ask whoever invited you for a new invitation", with Log in.
+    - Nothing is filled in and no workspace is named.
+  - Unchanged: the invite token handling, the server rules, `rememberInvite`, the join step, and the company requirement. `ROLE_PHRASE` moved to `lib/workspace.ts` so both pages word the role the same way.
+- **Verification.**
+  - `src/pages/inviteSignup.test.tsx`, 8 tests:
+    - prefill and context
+    - company hint, still required
+    - another address
+    - 410, 409 and 404 refusals
+    - ordinary sign-up makes no invite request
+    - a non-invite `next` is ignored
+  - `server/team.test.ts` new test: expired (410 `invite_expired`) and cancelled (404 `invite_invalid`) invitations are refused on preview and on accept, without naming the workspace; signing up anyway leaves the person in their own workspace.
+  - `team` journey after the change: 19/19 (`e2e/.artifacts/2026-12-05T18-50-08-488Z`). The owner's ordinary sign-up, the bookkeeper's prefilled sign-up and join, and the used-link checks on both pages all pass. The rest of the journey still passes: approval, the stale-approval 409, and the Viewer refusal.
