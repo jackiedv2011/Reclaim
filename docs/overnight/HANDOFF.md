@@ -1,151 +1,279 @@
-# Overnight run handoff: pilot financial correctness
+# Pilot run 2 handoff: precision, recurring charges, browser suite, outside requests
 
-Status: **complete for this run. Not a ready product**: the pilot blockers are listed below. Nothing was pushed or deployed.
+Status: **run 2 complete. Not pilot-ready.** The evidence below supports the fixes made in this run. It does not support calling the product ready for a pilot: the blockers and founder decisions are at the end. Nothing was pushed or deployed.
 
 | | |
 |---|---|
-| Repository | `jackiedv2011/AP-Leak-Finder` (the brief calls it `jackiedv2011/Reclaim`) |
+| Repository | `jackiedv2011/AP-Leak-Finder` |
 | Branch | `sid/reclaim-pilot` (worktree `D:/Reclaim/reclaim-pilot`), never `main` |
-| Start SHA | `daa5a3d74fa111d167854283492dfaa20579357a`. Fast-forwarded from `a7f80a9`; the worktree was clean. This equals REVIEW_REFERENCE and `origin/main` at start |
-| End SHA | The commit that adds this file. Its parent is `fa39337`; see `git log daa5a3d..sid/reclaim-pilot` |
-| Time | Started 2026-12-05 00:25 EST and finished about 01:50 EST: roughly 1 h 25 min of the 6 h budget |
-| Runtime | Node v24.14.1, `npm ci` from the unchanged lockfile |
-| Ledger test pack | Not found on disk. Synthetic fixtures only |
-| Live activity | None: no push, deploy, real mail, billing, provider or external AI calls. Mail went only to the dev mailbox |
+| Start commit | `a538122` (run 1's final handoff). The working tree was clean at start |
+| End commit | The commit that adds this file. See `git log a538122..sid/reclaim-pilot` |
+| Time | Started 2026-12-05 11:39 EST. Finished 13:10 EST, inside the 6 h budget |
+| Runtime | Node v24.14.1, Windows 11, and Chrome for the browser suite. No package was installed or upgraded |
+| Data | Synthetic ledgers only (`e2e/browser/fixtures/` and inline test fixtures). Accounts use `@example.test` |
+| Live activity | None: no push, deploy, production access, real mail, billing, provider or external AI call. Mail went only to the dev mailbox of a disposable local API |
 
-Reports: [QA.md](QA.md) (every issue, Q1–Q30, with status and the browser reruns), [RULES.md](RULES.md) (detection rule inventory and gaps) and [AI_EVALUATION.md](AI_EVALUATION.md).
+These reports were kept up to date in this run: [QA.md](QA.md) (every issue, now Q1–Q33) and [RULES.md](RULES.md) (detection rules, with the Q8 and Q16 entries updated). [AI_EVALUATION.md](AI_EVALUATION.md) is unchanged. The run 1 handoff is in git history at `a538122`.
+
+## Authorisation and the protected-file rule
+
+The brief authorised a narrow edit to `src/lib/detection.ts` for Q16 and Q8. The repository's own rule does not forbid that edit. It requires a regression test:
+
+- Root `HANDOFF.md`: "change a rule only with a test that states the new expectation".
+- RULES.md: "change only with a regression test".
+
+Both changes come with regression tests, so there was **no conflict** to report. Run 1 had deferred both because it lacked this authorisation.
 
 ## Commits
 
 | Commit | What |
 |---|---|
-| `4d2d093` | Currency-aware V4: ISO 4217 minor units, per-currency vendors and totals, currency notes (Q1–Q7) |
-| `73e2906` | `.gitattributes` keeps the pinned ISO 4217 XML byte-exact so its sha256 pins hold |
-| `6bf65ca` | Browser audit fixes Q10–Q29, plus RULES.md and the false-positive and idempotency goldens |
-| `fa39337` | Fresh-context reruns, Q30 fix, Q21/Q22 regression assertions, AI evaluation |
-| this one | Final handoff |
+| `0ed8cdd` | **Q16**: same-day charges that each carry their own invoice number form recurring series. Logs Q31 |
+| `ba00675` | **Q8**: three- and four-decimal amounts keep their places from import to export |
+| `4240d87` | **Q32**: a discarded StrictMode auth start-up can no longer sign the guest out. Found by the browser suite |
+| `6a4d174` | **Q33**: V4 toasts stay open for `--toast-time`, so Undo can be reached. Found by the browser suite |
+| `a60ad4d` | **Q9**: rebuilding the landing pages no longer dirties 16 tracked files on Windows |
+| `b82d930` | Repeatable browser journeys (`e2e/`), run with `npm run test:browser` |
+| `7aeea5d` | **Q12**: the signed-in app loads no font from another domain |
+| `701eb30` | The routes sweep opens real detail pages, and RULES.md is brought up to date for Q8 and Q16 |
+| this one | This handoff |
 
-## Changed files and why (67 files, against `daa5a3d`)
+## Files changed and why (against `a538122`)
 
 | Area | Files | Why |
 |---|---|---|
-| Currency model | `src/lib/currency.ts`, `src/lib/iso4217.generated.ts`, `scripts/iso4217/*` (generator plus pinned SIX lists), `.gitattributes` | Each currency's own number of decimals, its name and whether it is withdrawn or not cash. Generated from pinned ISO 4217 files (Q4, Q5) |
-| Import notes | `src/lib/currencyCheck.ts` | Says what Reclaim cannot vouch for (invalid, withdrawn or non-cash codes, blank cells, excess decimals, an assumed USD file) without changing any amount (Q5, Q7, Q15) |
-| Blank currency | `src/workspace/money.ts` (`exposureCurrencyOf`, `recordExposureCurrency`) | A blank cell in a file that has a currency column is Unknown, not USD (Q6) |
-| V4 data | `src/v4/data/live.ts`, `sample.ts`, `derive.ts`, `askEngine.ts`, `insights-extra.ts`, `vendors-extra.ts`, `recoveries-extra.ts`, `src/v4/format.ts` | Amounts carry their currency. One vendor row per currency. Ask ranks within a currency and never adds currencies. The sample is labelled as the sample (Q1–Q4, Q10, Q17) |
-| V4 screens and components | `Home`, `Approvals`, `FindingPage`, `Findings`, `Insights`, `Payments`, `Recoveries`, `RecoveryPage`, `Stub`, `VendorPage`, `Vendors`, `live/Reports`; `ApprovalSummary`, `CaseNextStep` (new), `CommandPalette`, `DecisionBar`, `FindingDetail`, `FindingsTable`, `PaymentPanel`, `PaymentsTable`, `SpendChart`, `VendorPreview`, `primitives`, `HomeCharts`, `StyleGuide`, `store.ts`, `App.tsx`, `home.css` | Q11, Q13, Q17–Q22, Q25, Q27–Q30: see QA.md |
-| Workspace reports | `src/workspace/views/AuditCharts.tsx`, `ReportVisuals.tsx`, `Reports.tsx`, `reclaim.css` | Monthly bars and vendor sparkline are USD only, with a note of what was left out. Vendor share follows the blank-currency rule (Q18) |
-| Host | `src/AuditApp.tsx` | `canWrite` for Viewers (Q29). In the sample, Import opens the new-audit import (Q14) |
-| Server | `server/caseCommands.ts` (one message) | Stale-approval wording for the approver. The 409 code is unchanged (Q26) |
-| Tests | `currencyGolden`, `falsePositiveGolden`, `idempotencyGolden`, `askCurrency`, `currency`, `iso4217`, `currencyCheck`, `AuditCharts` (all new); `ReportVisuals`, `AuditApp`, `CommandPalette`, `insightsAsk`, `recoveries-extra` (extended or updated) | See coverage below |
-| Docs | `docs/overnight/*` | This report, QA.md, RULES.md, AI_EVALUATION.md |
+| Detection (Q16, Q8) | `src/lib/detection.ts` | **Q16:** `recurringRuns` tests same-day lanes (`sameDayLanes`) when every row has a strong invoice number and the whole set is not one schedule. **Q8:** amounts are held in ten-thousandths (`toUnits`) and rounded to each row's currency places, never fewer than 2, so USD and JPY are unchanged. Thresholds scale to the currency's minor unit |
+| Money totals and export (Q8) | `src/lib/claims.ts` (`sumMoney` now takes the currency), `src/workspace/findingsExport.ts`, `src/workspace/money.ts`, `src/workspace/selectors.ts` | Per-currency sums and the findings CSV keep the currency's decimal places instead of `toFixed(2)` |
+| Import notes (Q8) | `src/lib/currencyCheck.ts` | The "worked out to 2 decimal places" note is removed, because it is no longer true |
+| Server ledger | `server/ledger.ts`, `server/ledger.test.ts` | `LEDGER_ALGORITHM_VERSION` goes from 1.0.0 to 1.1.0 (Q16) and then 1.2.0 (Q8), so a stored result shows which rules produced it |
+| Auth start-up (Q32) | `src/lib/auth/AuthContext.tsx` | Each StrictMode run of the start-up effect has its own `live` flag |
+| Toast (Q33) | `src/v4/components/Toast.tsx` | Reads `--toast-time` from `.v4`, where it is declared, and falls back to 7000 ms |
+| Landing build (Q9) | `landing-site/build.cjs` | The tag-removal pattern now matches `\r?\n?`, so a CRLF source leaves no blank line |
+| Outside requests (Q12) | `index.html`, `src/v4/styles/system.css`, `public/fonts/OFL-Geist.txt` (new) | Removes the Google Fonts link and preconnects. Geist and Geist Mono were already self-hosted, and their OFL licence is now copied beside them |
+| Tests (new) | `src/lib/detection.sameDaySeries.test.ts`, `src/v4/data/currencyPrecision.test.ts`, `src/lib/auth/authStartup.test.tsx`, `src/v4/components/Toast.test.tsx` | Regression and control tests for Q16, Q8, Q32 and Q33 |
+| Tests (changed) | `src/lib/falsePositiveGolden.test.ts` (Q16 `it.fails` becomes `it`), `src/v4/data/currencyGolden.test.ts` (KWD expects 1.234, not 1.23) | Expected values changed only where the defect was fixed. See "Changed expectations" |
+| Browser suite (new) | `e2e/README.md`, `e2e/browser/{cdp,stack,flows,journeys,network,run}.mjs`, `e2e/browser/fixtures/{owner,precision}-ledger.csv`, `.gitignore` (`e2e/.artifacts/`), `package.json` (`test:browser`) | Repeatable journeys from a clean checkout, with no new dependency |
+| Docs | `docs/overnight/QA.md`, `RULES.md`, this file | Q8, Q9, Q12 and Q16 updated; Q31–Q33 added |
 
-Protected files are unchanged: `src/lib/detection.ts`, `vendorResolution.ts`, `claims.ts`, `src/recovery/model.ts`, `server/plans.ts`, `server/uploads.ts` and `server/auth.ts`. No stored record, migration or schema changed.
+### Changed expectations
 
-## Behaviour before and after
+Two existing expectations changed. In each case the old value pinned the defect this run fixed:
 
-| Situation | Before | After |
+- **`falsePositiveGolden.test.ts`:** the two-seat case was marked `it.fails`, pinning Q16 as a known false positive. It is now a normal `it` and expects no finding.
+- **`currencyGolden.test.ts`:** "documents the hundredths limit" expected a KWD 1.234 duplicate to come out as 1.23. It now expects 1.234.
+
+No other expected value changed. The controls added with each fix (below) pin what must stay the same.
+
+## Before and after
+
+### Q16: two seats billed on the same day each month
+
+Tested in `src/lib/detection.sameDaySeries.test.ts` (8 tests) and `falsePositiveGolden.test.ts`:
+
+| Ledger (USD, 6 months) | Before | After |
 |---|---|---|
-| Ask "who did we pay most" with JPY, USD, CAD, EUR and KWD | JPY 24,000 ranked as $24,000 and added to the other currencies | Ranked within USD; other currencies listed apart, "not ranked against dollars" |
-| A supplier paid USD 600 and CAD 100 | "$700.00" | Two rows: "Northwind Supply (USD)" $600.00 and "(CAD)" CA$100.00 |
-| KWD 1.234 payment | $1.23 | 1.234 KWD (payments and vendor totals). Findings stay at hundredths (Q8, disclosed on Home) |
-| Currency cell "XYZ" | Accepted silently | Kept as written, shown "100.00 XYZ (not a currency code)" and listed in the currency notes |
-| **Blank cell in a file with a currency column (Q6)** | Counted as USD in "Flagged for review" and every USD total | Unknown: outside every USD figure, and Home says so. **This reinterprets how existing imports are displayed.** No stored record changes; only the reading of a blank cell does. Files with no currency column are still read as USD, and Home now says so |
-| Reports "Paid each month" with CAD rows | CAD added into USD bars ($2,700 for USD 2,500 + CAD 200) | USD only, with "Not included: N payments in CAD…" |
-| Confirmed finding in V4 | No way to reach the evidence form | "Add evidence to start a recovery" |
-| Viewer on a finding | Offered Confirm, Needs info and Dismiss (the server then answered 403) | Read-only line; shortcut keys refused with a message; the server check is unchanged |
-| Home "Money coming back" | Headed with the ledger's year over all-time figures | "All time" |
+| Two $50 seats on the same day, each with its own invoice number | 11 findings, $550 flagged | 0 findings, $0 (two series, 31-day cadence) |
+| Control: plus a third same-day $50 charge | 12 findings, $600 | 1 finding, $50 (the third charge is still flagged) |
+| Control: one seat reuses another seat's invoice number | 11 findings, $550 | 1 exact duplicate, $50 |
+| Control: one stream with no invoice numbers | 11 findings, $550 | Unchanged: review, low severity; never cleared or "confirmed" |
+| Control: only two months of history | 3 findings, $150 | Unchanged |
 
-## Commands and results (final, at `fa39337` plus this file)
+Different invoice numbers alone still never clear a payment.
 
-| Check | Command | Result |
+In the browser, the `precision` journey check "Q16: the two-seat subscription raises no finding" passes on `precision-ledger.csv`.
+
+**New and not fixed: Q31.**
+- The same pattern with no reference at all stays quiet, because of the routine-price guard (meant for fuel and card washes).
+- A real double charge in such a ledger would also stay quiet.
+- It is pinned by a characterisation test and needs a product decision.
+
+### Q8: KWD, BHD, CLF and other three- and four-decimal currencies
+
+Tested in `src/v4/data/currencyPrecision.test.ts`. Of its 17 tests, 9 failed on the old code; all pass now.
+
+| Case | Before | After |
 |---|---|---|
-| Types | `npx tsc -b` | pass |
-| Tests | `npx vitest run` | 167 files: 2,361 passed + 1 expected failure (`it.fails`, Q16). Baseline was 159 files, 2,290 tests |
-| AI paths with keys unset | `npx vitest run server/aiGateway server/documents server/inbound server/intelligence.test.ts` | 9 files, 135 passed (mock provider only) |
-| Lint | `npx oxlint` | 0 errors, 254 warnings (baseline 249). The 5 new ones: two `only-export-components` in `AuditCharts.tsx` and one in `CaseNextStep.tsx` (dev fast-refresh only), and two `jsx-key` on rows passed to `Fields`, which already keys each row (the same pattern as the existing rows) |
-| Build | `npm run build` | pass. It re-adds blank lines to 16 `landing-site` files (Q9); restore them with `git checkout -- landing-site` |
-| Whitespace | `git diff --check` | clean |
-| Route smoke | Headless Chrome, fresh profile, 28 routes signed out and as guest | 0 page exceptions, 0 console errors, 0 failed requests other than 401s, no duplicate ids, no horizontal overflow. Two known checker false positives: the animated CTA text on `/` and the decorative checkboxes on findings |
-| Browser reruns | Fresh profiles: guest, guest recovery, owner + bookkeeper team replay | All checks passed; details in QA.md "Rerun in fresh browser contexts" |
+| Two KWD 1.234 payments | Finding KWD 1.230; CSV "1.23" | KWD 1.234; CSV "1.234" |
+| Two CLF 1.2345 payments | 1.23 | 1.2345 |
+| KWD 10.000 invoice paid 10.002 | No finding | Overpayment 0.002 (2 fils, the same threshold as 2 cents in USD) |
+| 2% of KWD 10.125 | 0.20 | 0.203 |
+| Controls: USD (including 10.005 rounded to the cent), JPY, mixed-currency totals, blank currency read as Unknown | — | Unchanged |
 
-The browser driver is a small DevTools-protocol script kept in the session scratch folder. It is not committed; see next action 3.
+What did **not** change, as the brief required:
 
-## Coverage and fixtures
+- **The request path stays gated.** Recovery is still USD-only (`RECOVERY_CURRENCIES`). No KWD request, approval or settlement path is open.
+- **This is not a display-only fix.** The change is in how detection computes, sums and exports amounts.
+- **No file-level currency override was added, and no saved data was rewritten.**
+  - A finding already decided keeps the amount it was decided at.
+  - An undecided finding takes the new amount the next time a different file reruns detection. Re-importing the same file changes nothing.
+  - The ledger algorithm version (1.2.0) marks results produced by the new rules.
 
-| Golden or test | Tests | What it pins |
+In the browser, the `precision` journey checks four things:
+- The KWD duplicate is listed as KWD 1.234.
+- It never appears as 1.23.
+- The USD control shows $100.25.
+- The Home headline holds only USD and lists KWD beside it.
+
+Two things still work in hundredths; both are documented in QA Q8:
+- the 0.01 "paid in full" tolerance (`EPSILON`)
+- the intelligence envelope, used only by AI, which is off by default
+
+### Q12: outside requests
+
+Measured with `node e2e/browser/run.mjs network` on the synthetic `owner-ledger.csv`.
+
+- Every outside request recorded, before and after, was a GET with no body.
+- Each carried only what any browser request carries: IP address, user agent and referrer origin. None carried ledger data.
+- An outside request is not by itself a data leak, and no leak was found.
+
+**Signed-in app (dashboard):**
+
+| Step | Before | After |
 |---|---|---|
-| `src/v4/data/currencyGolden.test.ts` | 15 | Per-currency vendors and totals, never-added currencies, blank cells as Unknown, the hundredths limit for 3- and 4-decimal currencies |
-| `src/lib/falsePositiveGolden.test.ts` | 19 (18 pass, 1 `it.fails` = Q16) | Legitimate patterns (rent, payroll-like runs, partial payments, true-ups…) produce no findings and zero totals |
-| `src/ledger/idempotencyGolden.test.ts` | 12 | Re-imports with CRLF, BOM, reversed rows, reordered columns or overlapping pieces give the same records, finding ids and totals |
-| `src/v4/data/askCurrency.test.ts` | 5 | Ask answers rank within a currency |
-| `src/lib/currency.test.ts`, `iso4217.test.ts`, `currencyCheck.test.ts` | 9, 5, 2 | Minor units, pinned list integrity, import notes and grammar |
-| `src/workspace/views/AuditCharts.test.ts`, `ReportVisuals.test.ts` | 4, 4 | USD-only charts and the left-out note |
-| `src/AuditApp.test.tsx` (extended) | +3 assertions | Q21, Q22 and Q30 on Home after a partial recovery. Each fails against the old code |
+| Page load | 6 requests. The cause is the Google Fonts stylesheet linked from `index.html`; it then pulls Barlow Condensed, Geist, Geist Mono, Inter and Schibsted Grotesk from fonts.gstatic.com | 0 |
+| Import a ledger | 2 requests: Barlow Condensed and JetBrains Mono, used in the import dialog | 0 |
+| Open a finding | 0 | 0 |
+| Home, reports, settings | 0 | 0 |
+| Guest sample and its import | 7 requests (Google Fonts) | 0 |
+| Hosts contacted | fonts.googleapis.com, fonts.gstatic.com | **None** |
+| Journey result | 2 of 3 checks, exit 1 ("the signed-in app contacts no outside host" failed) | 3 of 3 checks, exit 0 |
 
-Fixtures are all synthetic and inline in the tests: invented vendors, `example.test` addresses, and amounts in USD, CAD, EUR, JPY, KWD, the invalid code XYZ, withdrawn DEM, non-cash XAU, blank cells and excess decimals. The browser runs used a scratch `owner-ledger.csv` (8 rows: a USD duplicate, a CAD duplicate, EUR, a blank-currency row and USD rows). It is not committed.
+**Public site:**
+- **Before:** `/login`, `/signup`, `/privacy` and `/terms` each made 7 Google Fonts requests: 1 stylesheet and 6 font files.
+- **After:** of the pages the journey visits, only the marketing landing page `/` contacts outside hosts, with 9 requests:
+  - Google Fonts
+  - gsap 3.13.0 and ScrollTrigger from cdnjs.cloudflare.com
+  - lenis 1.3.4 from cdn.jsdelivr.net
+- **Wider than `/`:** the journey visits only `/` among the marketing pages. A scan of the production build (`dist/**/*.html`) finds the same outside URLs in all 19 marketing pages built from `landing-site`: `/`, `/pricing`, `/about`, `/security`, `/how-it-works`, `/what-it-checks`, `/guides/*`, `/research/*`, `/film`, `/launch` and `/together`.
+- **None in the app pages:** the same scan finds no outside URL in `/audit`, `/login`, `/signup`, `/privacy`, `/terms`, `/checkout`, the password and email pages, or `/scanner`.
+- The marketing-site URLs were left on purpose; see the founder decisions.
 
-## Remaining defects
+**Deliberate integration, left in place: Stripe.js.**
+- `src/billing/stripe.ts` imports `@stripe/stripe-js`, which adds `js.stripe.com` when the lazy checkout chunk loads.
+- It did not load on any signed-in page in the network journey.
+- Importing `@stripe/stripe-js/pure` instead would delay it until a card field opens. That is a follow-up and was not done here.
 
-| ID | Sev | What | Why not fixed |
-|---|---|---|---|
-| Q16 | S3 | Two same-day $50 monthly seats with distinct invoices produce 11 findings ($550 flagged) | Needs a change in protected `detection.ts` with its own regression suite. Pinned as `it.fails` |
-| Q8 | S3 | Findings in 3- and 4-decimal currencies are rounded to hundredths | Protected `detection.ts`. Disclosed on Home |
-| Q12 | S4 / privacy | Google Fonts in the app, and GSAP and Lenis from public CDNs on the marketing pages, send visitor IP addresses to third parties | Needs self-hosted assets |
-| Q24 | S4 | Invite sign-up does not pre-fill the invited email and asks for a company name | Not reached in this run |
-| Q23 | S5 | Expected 401s from the case page clutter the console | No user impact |
-| Q9 | tooling | `npm run build` modifies 16 tracked landing pages | Build-pipeline change |
+**Fonts:**
+- **Self-hosted already:** Geist and Geist Mono are in `public/fonts` under the OFL. The woff2 files match `design-lab` byte for byte, and the licence is now copied beside them.
+- **Not bundled:** Schibsted Grotesk, Inter, Barlow Condensed and JetBrains Mono are also OFL and could be self-hosted. That needs the `npm i @fontsource…` packages, and installing packages was outside this run's permission. Their font stacks now fall back to Geist or the system font.
+- **Visual check:** screenshots of login, sign-up and the import dialog show no broken layout.
+- **Visible change:** the large headings ("LOG IN", "SIGN UP") render in a wider system bold instead of Barlow Condensed.
 
-## Not supported (say so to pilots)
+**Not changed; flag for review:**
+- The CSP in `server/http.ts` still allows fonts.googleapis.com, fonts.gstatic.com, cdnjs, jsdelivr and js.stripe.com, because the landing page and checkout need them.
+- The privacy page (`src/pages/PrivacyPage.tsx`) still says Reclaim loads web fonts from Google Fonts. That is now true only for the marketing pages.
 
-- **Currencies.** Findings in 3- and 4-decimal currencies (KWD, BHD, OMR, JOD, TND, LYD, IQD, CLF, UYW) are worked out in hundredths. There is no currency conversion: headline totals are USD only, and other currencies are listed beside them, never added. "$" in a file is read as USD.
-- **Files without a currency column** are read as USD (Home says so).
-- **Recovery** is in USD only: requests, approvals and returns for non-USD findings are not supported.
-- **Countries.** Not assessed. No country-specific logic (tax, bank formats, languages) was tested; treat it as US-style AP only.
-- **Providers.** Gmail sending, Google sign-in, QuickBooks, Stripe billing and external AI were all unconfigured and untested in this run. Mail went to the dev mailbox only.
-- **Actions.** No automatic sends. A vendor is contacted only after approval, from the user's own email.
+### Q32, Q33 and Q9 (found or fixed while building the browser suite)
 
-## AI decision
+| Issue | Before | After |
+|---|---|---|
+| Q32: in development, `/audit?sample=1` sometimes stuck on "Loading Reclaim…" (a StrictMode race) | `authStartup.test.tsx`: 2 of 3 failed ("ready:nobody"). About 1 in 4 cold browser runs got stuck | 3 of 3 pass. No run has got stuck since |
+| Q33: every V4 toast closed at 0 ms, so Undo and the Viewer refusal could not be read | `Toast.test.tsx`: 2 of 2 failed | 2 of 2 pass. The `team` journey sees the refusal toast, and the guest screenshot shows Undo |
+| Q9: `npm run build` and every dev-server start dirtied 16 `landing-site` pages | 16 files changed after a build | 0 files changed (see the build check below) |
 
-No model was called. The recommendation (details in [AI_EVALUATION.md](AI_EVALUATION.md)):
+## Commands and results
 
-- Offer only the existing **evidence second look**: on demand, off by default, under consent, and output that can only cite what is in the packet.
-- It stays out of the pilot until pilot-checklist items 3 and 13 are closed and the provider's terms are checked.
-- Do not build an import-mapping helper; add aliases instead.
-- Do not build ML ranking until there are decided outcomes to learn from.
+Run between 12:44 and 13:02 EST on 2026-12-05. The working tree then matched commit `701eb30` exactly. This handoff commit changes only this file.
 
-Rule-only mode is complete and is the default.
+Every command ran from the repository root on Windows 11 with Node 24.14.1. Logs are in the session scratchpad, not the repository.
 
-## Pilot blockers
+| Command | Result |
+|---|---|
+| `npx tsc -b` | Exit 0, no errors |
+| `npx oxlint` | Exit 0. 0 errors, 254 warnings, the same count as before this run. The `only-export-components` warnings in `AuthContext.tsx` were already there |
+| `npx vitest run` | Exit 0. 171 test files and 2,392 tests passed, 0 failed, no `it.fails` left. 599 s, slow because `tsc` and `oxlint` ran at the same time. Run 1 ended at 167 files and 2,361 tests plus 1 `it.fails` |
+| `git status --porcelain`, then `npm run build`, then `git status --porcelain` again | Build exit 0. The status was the same before and after, listing only the files edited in this run, so the build generated no `landing-site` diffs (Q9). The only warnings were Vite's chunk-size notice and its `configLoader` notice about `__dirname` in `vite.config.ts` |
+| Scan of `dist/**/*.html` for `http(s)://` URLs that load scripts, styles or fonts | All 19 marketing pages load from outside hosts (16 pages with 8 URLs, `/launch` and `/film` with 6, `/together` with 5). App pages (`/audit`, `/login`, `/signup`, `/privacy`, `/terms`, `/checkout`, the password and email pages, `/scanner`): 0 |
+| `git diff --check` | Clean. Git printed only its LF/CRLF notices |
+| `npm run test:browser` (`node e2e/browser/run.mjs`) | Exit 0. 34 of 34 checks: `guest` 5/5 (24 s), `partialReturn` 5/5 (44 s), `team` 15/15 (111 s), `precision` 5/5 (16 s), `routes` 4/4 (57 s). In `routes`, 28 pages rendered with 0 page exceptions, 0 console errors and 0 failed requests. The finding page (`#/findings/same_amount-rec_30-rec_31`) and a vendor page opened. **Skipped:** the recovery page, because the sample has no recovery (`partialReturn` covers one) |
+| `node e2e/browser/run.mjs network` | Exit 0, 3 of 3 checks. Signed-in app and guest sample: no outside host. Public pages (the journey visits only `/`): `cdn.jsdelivr.net`, `cdnjs.cloudflare.com`, `fonts.googleapis.com` and `fonts.gstatic.com` |
 
-1. Q16 false positives on recurring same-day charges (inflates "Flagged for review").
-2. Q8 rounding for 3- and 4-decimal currencies, or restrict pilots to 2-decimal currencies.
-3. The Q6 reinterpretation needs a human decision. A pilot that imported files with blank currency cells will see lower USD figures than before, which is correct but needs to be explained.
-4. Third-party fonts and CDNs (Q12) before any privacy review.
-5. External AI decision (pilot checklist item 3) and provider terms, if AI is to be offered.
-6. No committed browser end-to-end suite.
+**Expected noise, not failures:**
+- Git's "LF will be replaced by CRLF" notices.
+- Vite's chunk-size and `configLoader` warnings.
+- In the Vitest log: "Not implemented: HTMLMediaElement play()/pause()" from jsdom, Node's SQLite `ExperimentalWarning`, and Vitest's notice that `vitest/environments` is deprecated.
+
+**Earlier failed browser runs (artifacts in `e2e/.artifacts/`, which is git-ignored):**
+- `17-15` and `17-18` (UTC): `team` was 14/15 while the suite was still being written. The failing check was "the shortcut is refused with a message": the refusal toast closed at 0 ms, which is how Q33 was found.
+- `17-33`: `network` was 2/3 because the signed-in app still loaded fonts from another domain. This was the Q12 "before", fixed in `7aeea5d`.
+- `17-26`: in the first full run, `guest` was 4/5. The check "a sample finding opens as a page" failed on `#/findings/same_amount-rec_30-rec_31`, yet that run's screenshot shows the page fully rendered, with the proof table, "Reclaim checked" and Confirm. The cause was not confirmed. The likeliest explanation is that the check read the page before it finished rendering. The same check passed in all three later `guest` runs (`17-30`, `17-35` and `17-56`). **Treat it as a possible flake to watch, not a fixed bug.**
+
+The final runs in the table above passed on the first attempt, with no retries.
+
+## Browser suite: how a teammate reproduces it
+
+Full instructions are in [`e2e/README.md`](../../e2e/README.md). In short, from a clean checkout:
+
+```sh
+npm ci
+npm run test:browser                    # guest, partialReturn, team, precision, routes (about 4 minutes)
+node e2e/browser/run.mjs network        # Q12 outside-request inventory, run separately
+node e2e/browser/run.mjs guest team     # any subset
+```
+
+- **Requirements:** Chrome or Chromium. Set `CHROME_PATH` if it is in an unusual location. No Playwright or other dependency is needed.
+- **Disposable stack:** `e2e/browser/stack.mjs` starts the API on a new SQLite file in a temp folder, plus a Vite dev server on free ports.
+  - Every provider variable is removed: email, Google, Stripe, QuickBooks, AI, database and origin.
+  - Each journey gets a fresh browser profile in a temp folder.
+  - Everything is deleted at the end.
+- **Passwords** are generated per run, never printed, and scrubbed from everything written.
+- **Results** go to `e2e/.artifacts/<timestamp>/`, which is git-ignored: `results.json`, screenshots, and console and request logs.
+- **Exit code** is 0 only if every check passed.
+- **Caveat:** Vite still reads `VITE_*` values from a local `.env`. With a real Stripe publishable key there, `/checkout` would load Stripe.js with it, though no card is ever typed. Run without `.env` to avoid that.
+
+What each journey proves:
+
+| Journey | Proves |
+|---|---|
+| `guest` | The sample opens as a guest. A finding opens as a page with its proof and a Confirm action. An imported synthetic ledger replaces the sample, and confirming offers the next step |
+| `partialReturn` | A $500.00 partial return on a $1,250.00 case shows Returned $500.00 and Outstanding $750.00, labelled "All time", and the same after a reload |
+| `team` | Owner and invited bookkeeper with second-person approval. Editing a request makes the old approval stale (409), and the approver is told. The confirmed company name is shown. Demoted to Viewer, the bookkeeper sees a read-only view, the decide shortcut is refused with a message, nothing is sent to the server, and the case is unchanged after a reload |
+| `precision` | Q8 and Q16 as a user sees them (above) |
+| `routes` | Every public path and V4 route renders without a page exception, and a finding and its vendor open as pages through their links. The sample has no recovery, so that detail page is recorded as skipped here; `partialReturn` opens one |
+| `network` | Q12: outside hosts by area, with each request's cause and whether it sent a body. Fails if the signed-in app contacts any outside host |
+
+## What still blocks the pilot
+
+1. **The founder decisions below are unmade.** Q6 changes how existing imports read, and Q31 is a known case where a real double charge stays quiet.
+2. **Recovery is USD-only.** Non-USD findings, now correctly sized, cannot become requests. Either pilots are limited to customers who recover in USD, or non-USD recovery must be built and tested.
+3. **Q12 is only half done for a privacy review.** The signed-in app is clean, but the 19 marketing pages still contact three outside hosts. The privacy page and the CSP still describe that state.
+4. **Not tested in this run:**
+   - real providers: Gmail sending, Google sign-in, QuickBooks and Stripe billing
+   - a production build served by the real server behind its CSP (the browser suite runs against the Vite dev server)
+   - browsers other than Chrome, and mobile layouts
+   - any country-specific logic
+5. **Open defects:**
+   - Q24: the invite sign-up does not pre-fill the invited email, and it asks for a company name.
+   - Q23: expected 401s appear in the console on the case page. No user impact.
+   - Q31: see blocker 1.
+6. **AI:** still off by default, and no new AI feature was added. If AI is to be offered, the external-AI decision and the provider terms (pilot checklist item 3) are still open.
+
+## Needs a founder decision
+
+| Decision | Options | Notes |
+|---|---|---|
+| Q6: a blank currency cell in a file that has a currency column is read as Unknown, not USD (run 1) | Keep it (correct, but existing pilots see lower USD figures) or revert it | Changes only how imports are read and displayed. No stored data changed |
+| Q31: same-day, same-price charges with no reference at all are never paired | Accept it as a documented trade-off, or narrow the routine-price guard | Narrowing the guard brings back false alarms on fuel and card washes |
+| Fonts: Schibsted Grotesk, Inter, Barlow Condensed and JetBrains Mono | Self-host them (approve installing the `@fontsource` packages), or accept the Geist or system fallback | The fallback is live now, and headings look different |
+| Marketing-site outside scripts and fonts (19 pages) | Vendor gsap, lenis and the fonts into `landing-site`, or keep the CDNs and say so | If kept, the privacy page wording stays accurate. If removed, update that wording and tighten the CSP |
+| Stripe.js loading | Keep `@stripe/stripe-js`, or switch to `@stripe/stripe-js/pure` so Stripe loads only when a card field opens | Billing was not exercised in this run |
+| Non-USD recovery | Build and test it, or restrict pilots to USD | See blocker 2 |
 
 ## Starting it locally
 
 ```sh
 cd D:/Reclaim/reclaim-pilot
 npm ci
-# Terminal 1: the API on a disposable database. Leave every provider key unset.
-DATABASE_PATH=<scratch>/reclaim.db BACKUP_DIR=<scratch>/backups APP_ORIGIN=http://localhost:5174 NODE_ENV=development npm run dev:server
-# Terminal 2: the app
-npm run dev            # http://localhost:5174/audit?sample=1 for the guest sample
-# Checks
-npx tsc -b && npx vitest run && npx oxlint && npm run build && git checkout -- landing-site
+npx tsc -b && npx vitest run && npx oxlint && npm run build && git diff --check
+npm run test:browser && node e2e/browser/run.mjs network
 ```
 
-## Next three actions
-
-1. Fix Q16 in `detection.ts` behind its own regression suite: flip the `it.fails` in `falsePositiveGolden.test.ts` to `it`, and run the detection adversarial, ledger and defect suites.
-2. Decide Q6 with the founders (blank cell = Unknown), then give per-currency minor units to findings (Q8) in `detection.ts`, again with its own suite.
-3. Commit the three browser journeys (guest, guest recovery, owner with bookkeeper and viewer) as a Playwright suite run in CI, using the fresh-profile, disposable-database setup described in QA.md.
+`npm run build` no longer changes tracked files (Q9), so the old `git checkout -- landing-site` step is no longer needed. Do not run a blanket checkout; check `git status` instead.
 
 ## How to undo
 
-- Everything: `git -C D:/Reclaim/reclaim-pilot reset --hard daa5a3d`, or keep history with `git revert --no-edit daa5a3d..HEAD`. Nothing was pushed, so `main` and `origin` are untouched. To drop the branch: `git worktree remove D:/Reclaim/reclaim-pilot` then `git branch -D sid/reclaim-pilot`.
-- Only the Q6 reinterpretation: revert the `exposureCurrencyOf` and `recordExposureCurrency` change in `src/workspace/money.ts` together with its goldens. No stored data needs restoring, because none was rewritten.
-- One commit: `git revert <sha>` for any commit in the table above. Only the final state was re-verified end to end in this run; run the checks after a partial revert.
+- **All of run 2:** `git -C D:/Reclaim/reclaim-pilot revert --no-edit a538122..HEAD`, or `git reset --hard a538122` if nothing else is on the branch. Nothing was pushed.
+- **One fix:** `git revert <sha>` with a commit from the table above.
+  - Q16 and Q8 both touch `detection.ts` and `server/ledger.ts`. Revert Q8 (`ba00675`) before Q16 (`0ed8cdd`), or resolve the version line by hand.
+  - Run the checks above after any partial revert.
+- **Stored data:** no stored data, migration or schema changed, so nothing needs restoring.
