@@ -4,7 +4,7 @@
  * two people sharing a browser, log-out/log-in round trips, and the legacy
  * (pre-account) audit import.
  */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { AuditApp } from '@/AuditApp'
 import { AuthProvider, useAuth } from '@/lib/auth/AuthContext'
@@ -17,8 +17,26 @@ import { startLiveServer, type LiveServer } from '@/test/liveServer'
 import type { AuthUser } from '@/lib/auth/types'
 import { detectFindings } from '@/lib/detection'
 import { formatCurrency } from '@/lib/format'
+import { findingRows, go, openFindingId, setupV4Dom, settle } from '@/test/v4'
 
 let live: LiveServer
+
+/** V4 Home, the first page an open audit shows. */
+const findHome = () => screen.findByRole('heading', { level: 1, name: /^Welcome/ })
+const homeHeading = () => screen.queryByRole('heading', { level: 1, name: /^Welcome/ })
+
+/** Opens a V4 Findings row (the first, or the one for this vendor) on the live case page. */
+async function openCase(vendor?: string) {
+  await go('findings')
+  const row = await waitFor(() => {
+    const found = vendor ? findingRows().find((node) => node.querySelector('.c-who .nm')?.textContent?.includes(vendor)) : findingRows()[0]
+    expect(found).toBeTruthy()
+    return found!
+  })
+  fireEvent.click(row)
+  await settle()
+  await go(`case/${openFindingId()}`)
+}
 
 const alice = { firstName: 'Alice', lastName: 'Ng', email: 'alice@example.com', company: 'Ng Co', password: 'correct-horse-battery', confirmPassword: 'correct-horse-battery', acceptedTerms: true, termsVersion: 't', keepTour: false }
 const bob = { ...alice, firstName: 'Bob', lastName: 'Ray', email: 'bob@example.com', company: 'Ray LLC' }
@@ -80,12 +98,13 @@ async function uploadSampleLedger() {
   fireEvent.change(input, { target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] } })
   await screen.findByText('ledger.csv')
   fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
-  await screen.findByRole('heading', { name: 'Up next' })
+  await findHome()
   await waitFor(() => expect(projectSync.pending).toBe(0))
 }
 
 const accountKeys = () => Object.keys(window.localStorage).filter((k) => k.startsWith('reclaim.u.'))
 
+beforeAll(setupV4Dom)
 beforeEach(async () => {
   live = await startLiveServer()
   await registerViaApi(alice)
@@ -105,8 +124,9 @@ describe('accounts, data isolation and persistence', () => {
     mountWorkspace('/audit?sample=recovery')
     await screen.findByText('ready:nobody')
     await logIn(alice)
-    // The Overview lists the case in Up next and in the flag tape; both open it.
-    fireEvent.click((await screen.findAllByRole('button', { name: /Example Supply Co\./i }))[0])
+    // Findings lists the case; its row opens it.
+    await findHome()
+    await openCase('Example Supply Co.')
     expect(await screen.findByText(/Possible issue\. Supplier outreach/)).toBeInTheDocument()
     expect(screen.queryByTestId('recovery-request')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Save evidence' }))
@@ -170,12 +190,12 @@ describe('accounts, data isolation and persistence', () => {
     await logIn(bob)
     expect((await live.api('/api/projects')).body.projects).toHaveLength(0)
     expect(await screen.findByRole('button', { name: /upload a ledger/i })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Up next' })).not.toBeInTheDocument()
+    expect(homeHeading()).not.toBeInTheDocument()
     await logOut()
 
     // Alice again: her audit comes back from the server with its findings and is shown
     await logIn(alice)
-    expect(await screen.findByRole('heading', { name: 'Up next' })).toBeInTheDocument()
+    expect(await findHome()).toBeInTheDocument()
     expect((await live.api('/api/projects')).body.projects[0].environment.result.findings.length).toBeGreaterThan(0)
   })
 
@@ -184,7 +204,7 @@ describe('accounts, data isolation and persistence', () => {
     await screen.findByText('ready:nobody')
     await logIn(alice)
     await uploadSampleLedger()
-    fireEvent.click(document.querySelectorAll('.wk-queue-row:not([data-locked])')[0])
+    await openCase()
     fireEvent.click(await screen.findByRole('button', { name: /^I reviewed this check/ }))
     const dialog = await screen.findByTestId('decision-dialog')
     // A ledger-only signal opens an internal review; only an evidenced candidate prepares an authorization.
@@ -210,13 +230,7 @@ describe('what the screen saves, the account keeps', () => {
     'Twice Co,T-100,2025-01-10,70,70,4444', 'Twice Co,T-100,2025-01-20,70,70,4444',
   ].join('\n')
   async function openFinding(vendor: string) {
-    fireEvent.click(within(screen.getByRole('navigation', { name: /workspace/i })).getByRole('button', { name: /^Findings/ }))
-    const row = await waitFor(() => {
-      const found = [...document.querySelectorAll('.wk-finding-row')].find((node) => node.textContent?.includes(vendor))
-      expect(found).toBeTruthy()
-      return found!
-    })
-    fireEvent.click(row)
+    await openCase(vendor)
     await screen.findByRole('heading', { level: 1, name: vendor })
   }
   const saved = () => waitFor(() => { expect(projectSync.syncIssue).toBeNull(); expect(projectSync.pending).toBe(0) })
@@ -234,7 +248,7 @@ describe('what the screen saves, the account keeps', () => {
     fireEvent.change(await screen.findByLabelText(/upload a csv ledger/i), { target: { files: [new File([CSV], 'small.csv', { type: 'text/csv' })] } })
     await screen.findByText('small.csv')
     fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
-    await screen.findByRole('heading', { name: 'Up next' })
+    await findHome()
     await saved()
 
     // A bank-account change is filed and closed inside the business: no supplier, no amount.
@@ -291,7 +305,7 @@ describe('legacy (pre-account) audits', () => {
     const { body } = await live.api('/api/projects')
     expect(body.projects.map((p: { id: string }) => p.id)).toEqual([legacy.id])
     expect(listLegacyProjects()).toHaveLength(0)
-    expect(await screen.findByRole('heading', { name: 'Up next' })).toBeInTheDocument()
+    expect(await findHome()).toBeInTheDocument()
 
     await logOut()
     await logIn(bob)
@@ -346,7 +360,7 @@ describe('session bootstrap', () => {
     })
     mountWorkspace()
     await screen.findByText(`ready:${alice.email}`)
-    expect(await screen.findByRole('heading', { name: 'Up next' })).toBeInTheDocument()
+    expect(await findHome()).toBeInTheDocument()
     const user = auth!.user as AuthUser
     expect(user.isGuest).toBe(false)
   })
@@ -415,13 +429,13 @@ describe('onboarding and plans', () => {
     await screen.findByText('ready:nobody')
     await logIn(finn)
     fireEvent.click(await screen.findByRole('button', { name: /run the sample/i }))
-    await screen.findByRole('heading', { name: 'Up next' })
+    await findHome()
     expect(screen.queryByTestId('onboarding')).not.toBeInTheDocument()
 
     // A reload keeps the sample, and onboarding still stays out of the way.
     cleanup()
     mountWorkspace()
-    await screen.findByRole('heading', { name: 'Up next' })
+    await findHome()
     expect(screen.queryByTestId('onboarding')).not.toBeInTheDocument()
 
     // A new tab with nothing to look at: now it is the way in.
@@ -456,7 +470,7 @@ describe('onboarding and plans', () => {
     const flow = await screen.findByTestId('onboarding')
     for (let step = 0; step < 3; step++) fireEvent.click(within(flow).getByRole('button', { name: /^continue/i }))
     fireEvent.click(within(flow).getByRole('button', { name: /run the sample/i }))
-    await screen.findByRole('heading', { name: 'Up next' })
+    await findHome()
   })
 
   it('a Free account sees the three lowest-value findings in full and the rest locked; Pro sees everything', async () => {
@@ -464,41 +478,37 @@ describe('onboarding and plans', () => {
     await screen.findByText('ready:nobody')
     await logIn(alice)
     await uploadSampleLedger()
-    // Overview: the rows Free can open are the cheapest ones; bigger ones are marked Pro
-    const rows = () => [...document.querySelectorAll<HTMLElement>('.wk-queue-row, .wk-grid-row')]
-    const unlocked = () => rows().filter((r) => !r.hasAttribute('data-locked'))
-    const lockedRows = () => rows().filter((r) => r.hasAttribute('data-locked'))
-    const amounts = (list: HTMLElement[]) => list.map((r) => Number(r.dataset.amount ?? r.querySelector('.wk-cell-money')!.textContent!.replace(/[$,]/g, '')))
-    expect(unlocked().length).toBeLessThanOrEqual(3)
-    expect(lockedRows().length).toBeGreaterThan(0)
-    const nav = screen.getByRole('navigation', { name: /workspace/i })
-    fireEvent.click(within(nav).getByRole('button', { name: /^Findings/ }))
+    // Findings: Free lists only the rows it can open, the cheapest ones, and counts the rest as locked.
+    const amounts = (list: HTMLElement[]) => list.map((r) => Number(r.querySelector('.c-amt')!.textContent!.replace(/[$,]/g, '')))
+    const lockedNote = () => document.querySelector('.mf-foot')?.textContent ?? ''
+    await go('findings')
     await screen.findByRole('heading', { name: 'Findings', level: 1 })
-    expect(unlocked()).toHaveLength(3)
+    expect(findingRows()).toHaveLength(3)
     // The three shown are exactly the three cheapest findings the engine produced.
     const all = detectFindings(getSampleLedger().records).findings.toSorted((a, b) => a.dollarImpact - b.dollarImpact)
-    expect(amounts(unlocked()).sort((a, b) => a - b)).toEqual(all.slice(0, 3).map((f) => f.dollarImpact))
-    // Locked rows are not in the page at all: no vendor, no amount, no invoice — hiding them with CSS is not access control.
-    const lockedText = lockedRows().map((n) => `${n.textContent} ${n.getAttribute('aria-label')} ${n.dataset.amount ?? ''}`).join(' ')
+    expect(amounts(findingRows()).sort((a, b) => a - b)).toEqual(all.slice(0, 3).map((f) => f.dollarImpact))
+    expect(lockedNote()).toContain(`${all.length - 3} more locked on your plan`)
+    // Locked findings are not in the page at all: no vendor, no amount, no invoice — hiding them with CSS is not access control.
+    const listText = document.querySelector('[role="table"][aria-label="Findings"]')!.textContent ?? ''
     for (const f of all.slice(3)) {
-      if (!all.slice(0, 3).some((v) => v.vendor === f.vendor)) expect(lockedText).not.toContain(f.vendor)
-      expect(lockedText).not.toContain(formatCurrency(f.dollarImpact))
-      for (const r of f.relatedRecords) if (r.invoiceNumber) expect(lockedText).not.toContain(r.invoiceNumber)
+      if (!all.slice(0, 3).some((v) => v.vendor === f.vendor)) expect(listText).not.toContain(f.vendor)
+      expect(listText).not.toContain(formatCurrency(f.dollarImpact))
+      for (const r of f.relatedRecords) if (r.invoiceNumber) expect(listText).not.toContain(r.invoiceNumber)
     }
-    fireEvent.click(within(nav).getByRole('button', { name: /^Audits/ }))
+    await go('audits')
     expect(await screen.findByTestId('audit-usage')).toHaveTextContent('one audit per ledger')
     expect(screen.getByTestId('audits-explainer')).toHaveTextContent('What an audit is')
     // Settings shows the plan and the dev switch; flipping to Pro unlocks everything
-    fireEvent.click(within(nav).getByRole('button', { name: /^Settings/ }))
+    await go('settings?tab=plan')
     expect(await screen.findByTestId('plan-panel')).toHaveTextContent('Free')
     expect(screen.getByTestId('plan-panel')).toHaveTextContent('three smallest findings')
     fireEvent.click(screen.getByRole('button', { name: 'Dev: switch to Growth' }))
     await waitFor(() => expect(screen.getByTestId('plan-panel')).toHaveTextContent('Growth · $15 / month + 10% of what’s recovered'))
-    fireEvent.click(within(nav).getByRole('button', { name: /^Findings/ }))
+    await go('findings')
     await screen.findByRole('heading', { name: 'Findings', level: 1 })
     // The plan label and the entitlements that unlock findings arrive separately; wait for the unlock itself.
-    await waitFor(() => expect(lockedRows()).toHaveLength(0))
-    expect(unlocked().length).toBeGreaterThan(3)
+    await waitFor(() => expect(lockedNote()).not.toContain('locked on your plan'))
+    expect(findingRows().length).toBeGreaterThan(3)
   })
 
   it('on Free, uploading a ledger again is flagged before it runs, and paid plans lead to checkout', async () => {
@@ -507,7 +517,8 @@ describe('onboarding and plans', () => {
     await logIn(alice)
     await uploadSampleLedger()
     // the same file again, under a new name
-    fireEvent.click(screen.getByRole('button', { name: /^Start an audit/ }))
+    await go('audits')
+    fireEvent.click(screen.getByRole('button', { name: /^Start a new audit/ }))
     const input = await screen.findByLabelText(/upload a csv ledger/i)
     fireEvent.change(input, { target: { files: [new File([sampleLedgerCsv], 'ledger-final-v2.csv', { type: 'text/csv' })] } })
     await screen.findByText('ledger-final-v2.csv')
@@ -516,8 +527,7 @@ describe('onboarding and plans', () => {
     expect((await live.api('/api/projects')).body.projects).toHaveLength(1)
     // the plans say what they cost, and choosing one is "coming soon"
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
-    const nav = screen.getByRole('navigation', { name: /workspace/i })
-    fireEvent.click(within(nav).getByRole('button', { name: /^Settings/ }))
+    await go('settings?tab=plan')
     fireEvent.click(await screen.findByRole('button', { name: 'See Growth and Flat' }))
     const dialog = await screen.findByTestId('upgrade-dialog')
     expect(within(dialog).getByTestId('plan-growth')).toHaveTextContent('$15 / month + 10% of what’s recovered')

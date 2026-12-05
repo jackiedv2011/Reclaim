@@ -2,8 +2,11 @@
 import { act, screen, waitFor } from '@testing-library/react'
 import { expect } from 'vitest'
 
-/** Home's headline figures count up from $0 unless motion is reduced; tests read the settled value. */
-export function reduceMotion() {
+/** jsdom gaps V4 touches, and reduced motion: Home's headline figures count up from $0 unless motion is reduced,
+ *  and tests read the settled value. */
+export function setupV4Dom() {
+  Element.prototype.scrollIntoView ??= () => {}
+  document.elementsFromPoint ??= () => []
   const base = window.matchMedia
   window.matchMedia = (query: string) => (query.includes('prefers-reduced-motion') ? { ...base(query), matches: true } : base(query))
 }
@@ -13,6 +16,13 @@ export async function go(path: string) {
   await act(async () => {
     window.location.hash = `#/${path}`
     // jsdom fires hashchange as a task, not synchronously.
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  })
+}
+
+/** Lets a click's hash navigation land (jsdom fires hashchange as a task). */
+export async function settle() {
+  await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 0))
   })
 }

@@ -214,7 +214,7 @@ export function Home() {
         <article className="h-card hue-green">
           <div className="h-top">
             <span className="h-label2">Returned</span>
-            <span className="h-fig returned-ink"><CountAmount cents={figures.Returned} /></span>
+            <span className={`h-fig${figures.Returned > 0 ? ' returned-ink' : ''}`}><CountAmount cents={figures.Returned} /></span>
           </div>
           <div className="h-list">
             <p className="h-listhead">Returned by</p>

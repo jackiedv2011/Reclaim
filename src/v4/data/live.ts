@@ -251,7 +251,7 @@ export function buildLive(input: LiveInput): LiveData {
     const vendor = f.vendor;
     // Row amounts as the live Recoveries view shows them (caseAmount): what the records support until a request names an amount.
     const amt = caseAmount({ finding: cf, state: s }, env.result.findings);
-    const requested = cents(s.requestedAmount ?? (amt.label === 'to request' ? amt.amount : f.dollarImpact));
+    const requested = cents(s.requestedAmount ?? (amt.label === 'to request' || amt.label === 'under review' ? amt.amount : 0));
     const returned = cents(fig.returned);
     const outstanding = amt.label === 'outstanding' || amt.label === 'approved, not sent' ? cents(amt.amount) : 0;
     const draftId = s.recoverySubject || s.recoveryDraft || s.approvalRequest ? `d-${f.id}` : undefined;

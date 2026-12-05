@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import App from '@/App'
 import { continueAsGuest, logOut } from '@/lib/auth/localAuthService'
 import { redirectTo } from '@/pages/authRedirect'
+import { setupV4Dom } from '@/test/v4'
 
 vi.mock('@/pages/authRedirect', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/pages/authRedirect')>()),
@@ -14,6 +15,7 @@ function setLocation(path: string) {
 }
 
 describe('App routes', () => {
+  beforeAll(setupV4Dom)
   afterEach(() => {
     cleanup()
     logOut()
@@ -35,9 +37,10 @@ describe('App routes', () => {
     setLocation('/audit?entry=sample')
     render(<App />)
 
-    expect(await screen.findByText(/80 payments/i, undefined, { timeout: 8000 })).toBeInTheDocument()
+    // The first visit loads the whole workspace (AuditApp and V4) on demand, which takes a while in jsdom.
+    expect(await screen.findByText(/80 payments/i, undefined, { timeout: 12_000 })).toBeInTheDocument()
     expect(redirectTo).not.toHaveBeenCalled()
-  })
+  }, 15_000)
 
   it('opens the scanner upload screen from /scanner for a logged-in session', async () => {
     continueAsGuest()

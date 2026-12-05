@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { AuditApp } from '@/AuditApp'
 import { getSampleLedger, sampleLedgerCsv } from '@/data/sampleLedger'
@@ -10,8 +10,8 @@ import { clearEnvironment, mergeImport, recordEvidence, setCaseState } from '@/l
 import { attestDuplicate } from '@/recovery/testEvidence'
 import { confirmCase, markRecoveryRequested } from '@/ledger/caseState'
 import { createProject, listProjects } from '@/ledger/projects'
-import type { RouteMode } from '@/audit/useAuditRoute'
 import type { Finding } from '@/types'
+import { findHome, findingRows, go, homeFigure, homeHeading, navLabels, openFindingId, setupV4Dom, reviewCount, settle } from '@/test/v4'
 
 function setLocation(path: string) {
   window.history.pushState({}, '', path)
@@ -61,8 +61,9 @@ function attestedEnvironment(pick: (f: Finding) => boolean = () => true) {
   return { environment, finding, amount: finding.potentialAmountMinor! / 100 }
 }
 
+/** The live case page, at its V4 route. */
 async function openCase(findingId: string) {
-  setLocation(`/audit?case=${encodeURIComponent(findingId)}`)
+  setLocation(`/audit#/case/${findingId}`)
   render(<AuditApp />)
   await waitFor(() => expect(screen.getByRole('heading', { name: 'Evidence' })).toBeInTheDocument())
 }
@@ -82,77 +83,60 @@ function sumFlagged(findings: Finding[]): number {
     .reduce((total, f) => total + Math.round((f.flaggedAmount ?? f.dollarImpact) * 100), 0) / 100
 }
 
-function workspace() {
-  return screen.queryByRole('navigation', { name: /workspace/i })
+/** The audit the sidebar's switcher says is open. */
+function openAuditName(): string {
+  return document.querySelector('.side .switch .nm')?.textContent ?? ''
 }
 
-function goToMode(label: string) {
-  const nav = screen.getByRole('navigation', { name: /workspace/i })
-  fireEvent.click(within(nav).getByRole('button', { name: new RegExp(`^${label}`) }))
+/** A Findings row's vendor and amount, as drawn. */
+function rowFacts(row: HTMLElement) {
+  return {
+    vendor: row.querySelector('.c-who .nm')?.textContent ?? '',
+    money: row.querySelector('.c-amt')?.textContent ?? '',
+  }
 }
 
-function navLabels(): string[] {
-  const nav = screen.getByRole('navigation', { name: /workspace/i })
-  return within(nav)
-    .getAllByRole('button')
-    .map((button) => button.querySelector('span')?.textContent ?? '')
-}
-
-/** A headline total (Overview or Recoveries), by its label. */
-const TOTAL_KEY: Record<string, string> = { Verified: 'ready', 'In recovery': 'inRecovery', Recovered: 'recovered' }
-function stage(label: string): HTMLElement {
-  const found = document.querySelector<HTMLElement>(`[data-total="${TOTAL_KEY[label]}"]`)
-  if (!found) throw new Error(`No total labelled "${label}"`)
+/** The engine's finding behind a Findings row. */
+function findingOfRow(row: HTMLElement): Finding {
+  const { vendor, money } = rowFacts(row)
+  const found = sampleFindings().find((f) => f.vendor === vendor && formatCurrency(f.dollarImpact) === money)
+  if (!found) throw new Error(`No sample finding for ${vendor} ${money}`)
   return found
 }
 
-/** Headline figures round to whole dollars on screen, so compare the exact amount they carry. */
-function stageValue(label: string): string {
-  return formatCurrency(Number(stage(label).dataset.amount))
+/** Opens a Findings row in the drawer and returns the finding's id. */
+async function openRow(row: HTMLElement): Promise<string> {
+  fireEvent.click(row)
+  await settle()
+  return openFindingId()
 }
 
-function overviewRoot(): HTMLElement {
-  const root = document.querySelector<HTMLElement>('.wk-ov')
-  if (!root) throw new Error('Not on the Overview')
-  return root
+/** From Findings, opens the top row's live case page. */
+async function openTopCase() {
+  await go('findings')
+  const [top] = findingRows()
+  const finding = findingOfRow(top)
+  const id = await openRow(top)
+  await go(`case/${id}`)
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Evidence' })).toBeInTheDocument())
+  return { id, finding }
 }
 
-function potentialValue(): string {
-  return formatCurrency(Number(overviewRoot().dataset.potential))
-}
-
-function flaggedValue(): string {
-  return formatCurrency(Number(overviewRoot().dataset.flagged))
-}
-
-function findingsFact(): { findings: string; audits: string } {
-  const nav = screen.getByRole('navigation', { name: /workspace/i })
-  const audits = within(nav).getByRole('button', { name: /^Audits/ }).querySelector('.wk-nav-count')?.textContent ?? ''
-  return { findings: overviewRoot().dataset.openFindings ?? '', audits }
-}
-
-/** The Overview's "Up next" queue: the rows this plan can open. */
-function dashboardRows(): HTMLElement[] {
-  return Array.from(document.querySelectorAll<HTMLElement>('.wk-queue-row:not([data-locked])'))
-}
-
-function rowVendor(row: HTMLElement): string {
-  return row.querySelector('.wk-queue-main strong')?.textContent ?? ''
-}
-
-function rowMoney(row: HTMLElement): string {
-  return formatCurrency(Number(row.dataset.amount))
+/** A recovery's row on V4's Recoveries list, by vendor. */
+function recoveryRows(vendor: string): HTMLElement[] {
+  const escaped = vendor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return screen.getAllByRole('row', { name: new RegExp(`^${escaped}, `) })
 }
 
 function tableRows(table: HTMLElement | Document = document): HTMLElement[] {
   return Array.from(table.querySelectorAll<HTMLElement>('.wk-table tbody tr'))
 }
 
-function lastTable(): HTMLElement {
-  const tables = document.querySelectorAll<HTMLElement>('.wk-table')
-  return tables[tables.length - 1]
+/** A V4 live page's table (Audits, Reports) by the heading of its section. */
+function sectionTableRows(heading: string): HTMLElement[] {
+  const section = screen.getByRole('heading', { level: 2, name: new RegExp(`^${heading}`) }).closest('section')!
+  return Array.from(section.querySelectorAll<HTMLElement>('table tbody tr'))
 }
-
 
 /** Make a decision through the review dialog. */
 async function decide(option: 'I reviewed this check' | 'I need more detail' | 'Not an issue') {
@@ -199,20 +183,21 @@ async function closeRequest(reason: string) {
   fireEvent.click(within(panel).getByRole('button', { name: 'Close case' }))
 }
 
-const DASHBOARD_READY = () => expect(screen.getByRole('heading', { name: 'Up next' })).toBeInTheDocument()
-
-/** Read one figure out of a `<dl>` fact block (Audits / Reports / Settings). */
+/** Read one figure out of a `<dl>` fact block (Audits / Reports / the case page). */
 function fact(label: string): string {
   const term = Array.from(document.querySelectorAll('dt')).find((node) => node.textContent === label)
   return term?.nextElementSibling?.textContent ?? ''
 }
+
+/** Reports' headline figures are whole dollars. */
+const headline = (value: number) => formatMoney(value, 'USD', { cents: false })
 
 /** The sample CTA — a real threshold, so the workspace only appears after it. */
 async function runSampleFromLaunch() {
   setLocation('/audit?entry=sample')
   render(<AuditApp />)
   fireEvent.click(screen.getByRole('button', { name: /run the sample/i }))
-  await waitFor(DASHBOARD_READY)
+  await findHome()
 }
 
 /** The other entry: a real CSV through the import dialog, which persists a project. */
@@ -226,8 +211,10 @@ async function importLedgerFromLaunch() {
   })
   await screen.findByText('ledger.csv')
   fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
-  await waitFor(DASHBOARD_READY)
+  await findHome()
 }
+
+beforeAll(setupV4Dom)
 
 describe('AuditApp', () => {
   afterEach(() => {
@@ -241,7 +228,7 @@ describe('AuditApp', () => {
     setLocation('/audit')
     render(<AuditApp />)
 
-    expect(workspace()).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: /workspace/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Overview')
     expect(screen.getByRole('button', { name: /run the sample/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /upload a ledger/i })).toBeInTheDocument()
@@ -260,18 +247,19 @@ describe('AuditApp', () => {
 
   it('keeps the sample through a reload of the tab, and lets it go once a real ledger is uploaded', async () => {
     await runSampleFromLaunch()
-    expect(screen.getByText('Sample data')).toBeInTheDocument()
+    expect(openAuditName()).toBe('Sample payment ledger')
 
     // A reload: the same tab, a bare /audit.
     cleanup()
     setLocation('/audit')
     render(<AuditApp />)
-    await waitFor(DASHBOARD_READY)
-    expect(screen.getByText('Sample data')).toBeInTheDocument()
-    expect(findingsFact().findings).toBe(String(sampleFindings().length))
+    await findHome()
+    expect(openAuditName()).toBe('Sample payment ledger')
+    expect(reviewCount()).toBe(sampleFindings().length)
 
     // Starting a real audit replaces it, and a reload then shows the real one.
-    fireEvent.click(screen.getByRole('button', { name: /^start an audit$/i }))
+    await go('audits')
+    fireEvent.click(screen.getByRole('button', { name: /^start a new audit$/i }))
     const dialog = await screen.findByRole('dialog', { name: 'Start an audit' })
     fireEvent.change(within(dialog).getByLabelText(/upload a csv ledger/i), {
       target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] },
@@ -279,102 +267,118 @@ describe('AuditApp', () => {
     await screen.findByText('ledger.csv')
     fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
     // Wait for the new audit itself (the running screen also hides the sample for a moment).
-    await waitFor(() => expect(document.querySelector('.wk-head-meta')?.textContent).toContain('ledger.csv'))
+    await waitFor(() => expect(openAuditName()).toBe('ledger'))
     cleanup()
     setLocation('/audit')
     render(<AuditApp />)
-    await waitFor(DASHBOARD_READY)
-    expect(screen.queryByText('Sample data')).not.toBeInTheDocument()
-    expect(document.querySelector('.wk-head-meta')?.textContent).toContain('ledger.csv')
+    await findHome()
+    expect(openAuditName()).toBe('ledger')
   })
 
-  it('?entry=sample builds the ledger on its CTA and lands on the Dashboard with the engine’s real totals', async () => {
+  it('?entry=sample builds the ledger on its CTA and lands on Home with the engine’s real totals', async () => {
     setLocation('/audit?entry=sample')
     render(<AuditApp />)
 
     // The entry route is a threshold, not a redirect: nothing runs until asked.
-    expect(screen.queryByRole('heading', { name: 'Up next' })).not.toBeInTheDocument()
+    expect(homeHeading()).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /run the sample/i }))
-    await waitFor(DASHBOARD_READY)
+    await findHome()
 
     const findings = sampleFindings()
     expect(findings.length).toBeGreaterThan(0)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Overview')
-    // Ledger rows alone are review signals: flagged, never potential recovery.
+    // Ledger rows alone are review signals: flagged, never money to request or already out with a vendor.
     expect(findings.some((f) => f.classification === 'recovery_candidate')).toBe(false)
-    expect(potentialValue()).toBe(formatCurrency(0))
-    expect(flaggedValue()).toBe(formatCurrency(sumFlagged(findings)))
-    expect(findingsFact().findings).toBe(String(findings.length))
-    expect(findingsFact().audits).toBe('1')
+    expect(homeFigure('Ready to request')).toBe(formatCurrency(0))
+    expect(homeFigure('Outstanding')).toBe(formatCurrency(0))
+    expect(homeFigure('Flagged for review')).toBe(formatCurrency(sumFlagged(findings)))
+    expect(reviewCount()).toBe(findings.length)
+    await go('audits')
+    expect(sectionTableRows('Your audits')).toHaveLength(1)
   })
 
-  it('Overview, Findings and Reports show the same flagged-for-review total for the sample', async () => {
+  it('Home, Findings and Reports show the same flagged-for-review total for the sample', async () => {
     await runSampleFromLaunch()
     const expected = formatCurrency(sumFlagged(sampleFindings()))
     expect(expected).not.toBe(formatCurrency(0))
-    const tile = document.querySelector<HTMLElement>('.wk-total[data-total="review"]')!
-    expect(formatCurrency(Number(tile.dataset.amount))).toBe(expected)
-    expect(flaggedValue()).toBe(expected)
+    expect(homeFigure('Flagged for review')).toBe(expected)
 
-    goToMode('Findings')
-    await waitFor(() => expect(document.querySelector('.wk-grid-foot')).toBeInTheDocument())
-    expect(document.querySelector('.wk-grid-foot')!.textContent).toContain(`${expected} flagged for review`)
+    await go('findings')
+    const stat = Array.from(document.querySelectorAll('.mf-stat')).find((node) => node.firstElementChild?.textContent === 'Flagged for review')
+    expect(stat?.lastElementChild?.textContent).toBe(expected)
 
-    goToMode('Reports')
+    await go('reports')
     // Reports' summary is a headline figure: whole dollars.
-    await waitFor(() => expect(fact('Open flagged value (USD)')).toBe(formatMoney(sumFlagged(sampleFindings()), 'USD', { cents: false })))
+    await waitFor(() => expect(fact('Open flagged value (USD)')).toBe(headline(sumFlagged(sampleFindings()))))
     expect(fact('Flagged exposure · Unknown')).toBe('')
   })
 
-  it('offers exactly the seven sections, in order', async () => {
+  it('offers the workspace’s pages in the sidebar, in order', async () => {
     await runSampleFromLaunch()
-    expect(navLabels()).toEqual(['Overview', 'Findings', 'Recoveries', 'Reports', 'Audits', 'Plans', 'Settings'])
+    expect(navLabels()).toEqual(['Home', 'Findings', 'Recoveries', 'Approvals', 'Vendors', 'Payments', 'Insights', 'Ask Reclaim', 'Audits', 'Reports', 'Settings'])
   })
 
   // Found money and returned money are different numbers. The stages are
   // reported side by side and adding them would double-count the same
   // dollars, so their sum must never appear on the screen as a figure.
-  it('reports potential, verified, in-recovery and recovered separately and never as one summed total', async () => {
+  it('reports ready to request, outstanding and returned separately and never as one summed total', async () => {
     const { amount } = await openAttestedCase()
-    goToMode('Overview')
-    const potential = amount
-    const verified = amount
-    expect(verified).toBeGreaterThan(0)
+    await go('home')
+    expect(amount).toBeGreaterThan(0)
 
-    expect(potentialValue()).toBe(formatCurrency(potential))
-    expect(stageValue('Verified')).toBe(formatCurrency(verified))
-    expect(stageValue('In recovery')).toBe(formatCurrency(0))
-    expect(stageValue('Recovered')).toBe(formatCurrency(0))
-    expect(stageValue('Recovered')).toBe(formatCurrency(0))
-    expect(screen.queryByText(formatCurrency(potential + verified))).not.toBeInTheDocument()
+    expect(homeFigure('Ready to request')).toBe(formatCurrency(amount))
+    expect(homeFigure('Outstanding')).toBe(formatCurrency(0))
+    expect(homeFigure('Returned')).toBe(formatCurrency(0))
+    expect(document.querySelector('main')!.textContent).not.toContain(formatCurrency(amount * 2))
 
-    // $0.00 recovered is not an achievement, so it must not wear the accent
-    // that belongs to money which actually came back.
-    expect(stage('Recovered')).not.toHaveAttribute('data-accent')
+    await go('reports')
+    expect(fact('Potential recovery (USD)')).toBe(headline(amount))
+    expect(fact('Recovered')).toBe(headline(0))
   })
 
-  it('"Start an audit" opens the import dialog for a new audit, not a merge into the open one', async () => {
+  // $0.00 recovered is not an achievement, so it must not wear the accent
+  // that belongs to money which actually came back.
+  it('$0.00 returned does not wear the returned accent', async () => {
+    await openAttestedCase()
+    await go('home')
+    expect(homeFigure('Returned')).toBe(formatCurrency(0))
+    const term = Array.from(document.querySelectorAll('.home .h-label2')).find((node) => node.textContent === 'Returned')!
+    expect(term.nextElementSibling).not.toHaveClass('returned-ink')
+  })
+
+  it('"Start a new audit" opens the import dialog for a new audit, not a merge into the open one', async () => {
     await runSampleFromLaunch()
-    fireEvent.click(screen.getByRole('button', { name: /^start an audit$/i }))
+    await go('audits')
+    fireEvent.click(screen.getByRole('button', { name: /^start a new audit$/i }))
     expect(await screen.findByRole('dialog', { name: 'Start an audit' })).toBeInTheDocument()
   })
 
-  it('opening a case from the Dashboard table routes to ?case= and shows its records as evidence', async () => {
-    await runSampleFromLaunch()
+  it('an old ?case= link opens that case on its V4 route', async () => {
+    const { environment, finding } = attestedEnvironment()
+    createProject({ name: 'Ledger review', sourceLabel: 'ledger.csv', mode: 'upload', environment })
+    setLocation(`/audit?case=${encodeURIComponent(finding.id)}`)
+    render(<AuditApp />)
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Evidence' })).toBeInTheDocument())
+    expect(window.location.hash).toBe(`#/case/${finding.id}`)
+    expect(new URLSearchParams(window.location.search).get('case')).toBeNull()
+  })
 
-    const [topRow] = dashboardRows()
-    const vendor = rowVendor(topRow)
-    const money = rowMoney(topRow)
-    const recordCount = sampleFindings().find((f) => f.vendor === vendor && formatCurrency(f.dollarImpact) === money)?.relatedRecords.length ?? 0
+  it('opening a finding from the Findings list leads to its case, with its records as evidence', async () => {
+    await runSampleFromLaunch()
+    await go('findings')
+
+    const [topRow] = findingRows()
+    const { vendor } = rowFacts(topRow)
+    const recordCount = findingOfRow(topRow).relatedRecords.length
     expect(vendor).not.toBe('')
     expect(recordCount).toBeGreaterThan(0)
 
-    fireEvent.click(topRow)
+    const id = await openRow(topRow)
+    expect(screen.getByRole('complementary', { name: 'Finding' })).toHaveTextContent(vendor)
 
-    await waitFor(() => expect(new URLSearchParams(window.location.search).get('case')).toBeTruthy())
+    await go(`case/${id}`)
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Evidence' })).toBeInTheDocument())
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(vendor)
-    expect(screen.getByRole('heading', { name: 'Evidence' })).toBeInTheDocument()
     // Every related record on the finding is shown, one evidence row each.
     expect(tableRows()).toHaveLength(recordCount)
   })
@@ -383,8 +387,7 @@ describe('AuditApp', () => {
   // is one of three words, and nothing on a case may read as a confidence score.
   it('states evidence strength as a word and never as a confidence percentage', async () => {
     await runSampleFromLaunch()
-    fireEvent.click(dashboardRows()[0])
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Evidence' })).toBeInTheDocument())
+    await openTopCase()
 
     const strength = document.querySelector('.wk-strength')
     expect(strength?.textContent).toMatch(/^(Strong|Moderate|Needs review)$/)
@@ -406,61 +409,66 @@ describe('AuditApp', () => {
     await waitFor(() => expect(screen.getAllByText('Confirmed').length).toBeGreaterThan(0))
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(vendor)
 
-    goToMode('Recoveries')
-    expect(screen.getByRole('heading', { name: 'Prepared' })).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: `Open ${vendor} recovery case` }).length).toBeGreaterThan(0)
+    await go('recoveries')
+    expect(screen.getByRole('rowheader', { name: /^Ready to request/ })).toBeInTheDocument()
+    expect(recoveryRows(vendor).length).toBeGreaterThan(0)
   })
 
-  it('walks a case through the whole recovery ladder and moves the money onto the Recovered rung', async () => {
+  it('walks a case through the whole recovery ladder and moves the money onto Returned', async () => {
     const { value } = await openAttestedCase()
 
     await decide('I reviewed this check')
     await approveAndSend()
     await recordSettled()
 
-    goToMode('Overview')
-    expect(stageValue('Recovered')).toBe(value)
-    expect(stage('Recovered')).toHaveAttribute('data-accent')
-    // A settled case has left the "in recovery" stage rather than counting twice.
-    expect(stageValue('In recovery')).toBe(formatCurrency(0))
+    await go('home')
+    expect(homeFigure('Returned')).toBe(value)
+    // A settled case has left Outstanding rather than counting twice.
+    expect(homeFigure('Outstanding')).toBe(formatCurrency(0))
   })
 
-  it('a recovered case leaves open flagged value and Verified, so returned money is not still shown as open', async () => {
+  it('a recovered case leaves Ready to request and potential recovery, so returned money is not still shown as open', async () => {
     const { value, amount, finding } = await openAttestedCase()
-    goToMode('Overview')
-    const potentialBefore = potentialValue()
-    const verifiedBefore = stageValue('Verified')
+    await go('home')
+    const readyBefore = homeFigure('Ready to request')
+    await go('reports')
+    const potentialBefore = fact('Potential recovery (USD)')
     cleanup()
     await openCase(finding.id)
     await decide('I reviewed this check')
     await approveAndSend()
     await recordSettled()
 
-    goToMode('Overview')
-    expect(potentialBefore).toBe(formatCurrency(amount))
-    expect(potentialValue()).toBe(formatCurrency(0))
-    expect(stageValue('Verified')).toBe(formatCurrency(0))
-    expect(verifiedBefore).not.toBe(stageValue('Verified'))
-    expect(stageValue('Recovered')).toBe(value)
+    await go('home')
+    expect(readyBefore).toBe(formatCurrency(amount))
+    expect(homeFigure('Ready to request')).toBe(formatCurrency(0))
+    expect(homeFigure('Outstanding')).toBe(formatCurrency(0))
+    expect(homeFigure('Returned')).toBe(value)
+    await go('reports')
+    expect(potentialBefore).toBe(headline(amount))
+    expect(fact('Potential recovery (USD)')).toBe(headline(0))
   })
 
-  it('dismissing a finding removes it from Potential recovery and from "Where the money went"', async () => {
+  it('dismissing a finding removes it from Flagged for review and from Reports’ findings by check', async () => {
     await runSampleFromLaunch()
-    const [topRow] = dashboardRows()
-    const value = rowMoney(topRow)
-    const dismissed = sampleFindings().find((f) => formatCurrency(f.dollarImpact) === value)!
-    const impact = dismissed.dollarImpact
-    fireEvent.click(topRow)
-    await decide('Not an issue')
-    await waitFor(() => expect(screen.getAllByText('Expected').length).toBeGreaterThan(0))
+    await go('findings')
+    const row = findingRows().find((r) => r.getAttribute('aria-label')?.endsWith(', Duplicate payment'))!
+    const dismissed = findingOfRow(row)
+    expect(dismissed.type).toBe('exact_duplicate')
+    await openRow(row)
+    const drawer = screen.getByRole('complementary', { name: 'Finding' })
+    fireEvent.click(within(drawer).getByRole('button', { name: /^Dismiss/ }))
+    fireEvent.click(within(drawer).getAllByRole('menuitem')[0])
+    await settle()
 
-    goToMode('Overview')
-    expect(potentialValue()).toBe(formatCurrency(0))
-    expect(flaggedValue()).toBe(formatCurrency(sumFlagged(sampleFindings().filter((f) => f.id !== dismissed.id))))
-    expect(findingsFact().findings).toBe(String(sampleFindings().length - 1))
-    const causes = Array.from(document.querySelectorAll<HTMLElement>('.wk-bars-row[data-amount]')).map((n) => Number(n.dataset.amount))
-    const dupTotal = sumImpact(sampleFindings().filter((f) => f.type === 'exact_duplicate')) - impact
-    expect(causes).toContainEqual(dupTotal)
+    await go('home')
+    expect(homeFigure('Flagged for review')).toBe(formatCurrency(sumFlagged(sampleFindings().filter((f) => f.id !== dismissed.id))))
+    expect(reviewCount()).toBe(sampleFindings().length - 1)
+    await go('reports')
+    expect(fact('Potential recovery (USD)')).toBe(headline(0))
+    const values = sectionTableRows('By check').map((r) => r.querySelector('td:last-child')?.textContent)
+    const dupTotal = sumImpact(sampleFindings().filter((f) => f.type === 'exact_duplicate')) - dismissed.dollarImpact
+    expect(values).toContain(formatCurrency(dupTotal))
   })
 
   it('a decision can be changed until a request is sent, and an outcome can be reopened after', async () => {
@@ -478,19 +486,22 @@ describe('AuditApp', () => {
     // wrong outcome: closed without recovery → reopen → money came back
     await closeRequest('Vendor disputed the claim')
     await waitFor(() => expect(screen.getAllByText('Closed, no money back').length).toBeGreaterThan(0))
-    goToMode('Overview')
-    expect(stageValue('Recovered')).toBe(formatCurrency(0))
-    goToMode('Recoveries')
-    fireEvent.click(screen.getAllByRole('button', { name: `Open ${vendor} recovery case` })[0])
+    await go('home')
+    expect(homeFigure('Returned')).toBe(formatCurrency(0))
+    await go('recoveries')
+    fireEvent.click(recoveryRows(vendor)[0])
+    await settle()
     fireEvent.click(await screen.findByRole('button', { name: 'Reopen case' }))
+    // The money is recorded on the full case, which the recovery links to.
+    await go(screen.getByRole('link', { name: 'Open the full case' }).getAttribute('href')!.replace(/^#\//, ''))
     await recordSettled()
-    goToMode('Overview')
-    expect(stageValue('Recovered')).not.toBe(formatCurrency(0))
-    expect(stageValue('In recovery')).toBe(formatCurrency(0))
+    await go('home')
+    expect(homeFigure('Returned')).not.toBe(formatCurrency(0))
+    expect(homeFigure('Outstanding')).toBe(formatCurrency(0))
   })
 
-  it('records a partial recovery: dashboard, reports, recoveries and the case summary all show what actually came back', async () => {
-    const { value, amount: impact } = await openAttestedCase()
+  it('records a partial recovery: Home, Reports, Recoveries and the case summary all show what actually came back', async () => {
+    const { value, vendor, amount: impact } = await openAttestedCase()
     await decide('I reviewed this check')
 
     // the request panel drafts a letter from the case and lets us pick the method
@@ -525,20 +536,20 @@ describe('AuditApp', () => {
     expect(history).toHaveTextContent('Guest session')
 
     // Part came back; the rest is still out with the vendor. Neither is counted twice.
-    goToMode('Overview')
-    expect(stageValue('Recovered')).toBe(formatCurrency(partial))
-    expect(stageValue('In recovery')).toBe(formatCurrency(impact - partial))
-    expect(potentialValue()).toBe(formatCurrency(impact - partial))
-    const returns = screen.getByRole('heading', { name: 'Latest money back' }).parentElement!
-    expect(within(returns).getAllByRole('button')).toHaveLength(1)
-    expect(returns).toHaveTextContent('part of the claim')
-    goToMode('Reports')
-    expect(fact('Recovered')).toBe(formatMoney(partial, 'USD', { cents: false }))
-    goToMode('Recoveries')
-    expect(stageValue('Recovered')).toBe(formatCurrency(partial))
-    const lane = document.querySelector('[data-stage="requested"] .wk-ticket-money')
-    expect(lane).toHaveTextContent(formatCurrency(impact - partial))
-    expect(lane).toHaveAttribute('data-label', 'outstanding')
+    await go('home')
+    expect(homeFigure('Returned')).toBe(formatCurrency(partial))
+    expect(homeFigure('Outstanding')).toBe(formatCurrency(impact - partial))
+    expect(homeFigure('Ready to request')).toBe(formatCurrency(0))
+    const returnedBy = Array.from(document.querySelectorAll<HTMLElement>('.home .h-row[href^="#/recoveries/"]'))
+      .filter((row) => row.closest('.h-card')?.querySelector('.h-label2')?.textContent === 'Returned')
+    expect(returnedBy).toHaveLength(1)
+    expect(returnedBy[0]).toHaveTextContent(formatCurrency(partial))
+    await go('reports')
+    expect(fact('Recovered')).toBe(headline(partial))
+    expect(fact('Potential recovery (USD)')).toBe(headline(impact - partial))
+    await go('recoveries')
+    const [row] = recoveryRows(vendor)
+    expect(row).toHaveTextContent('Partly returned')
   })
 
   it('rejects an invalid recovered amount and records nothing', async () => {
@@ -556,8 +567,8 @@ describe('AuditApp', () => {
     }
     // Nothing arrived, so the case shows no recorded-return row rather than a dash.
     expect(fact('Return recorded by customer')).toBe('')
-    goToMode('Overview')
-    expect(stageValue('Recovered')).toBe(formatCurrency(0))
+    await go('home')
+    expect(homeFigure('Returned')).toBe(formatCurrency(0))
   })
 
   it('a partial recovery survives a full reload and re-login', async () => {
@@ -570,8 +581,8 @@ describe('AuditApp', () => {
     render(<AuditApp />)
     await waitFor(() => expect(fact('Return recorded by customer')).toBe(formatCurrency(12.34)))
     expect(screen.getByTestId('case-history')).toHaveTextContent('Money received recorded')
-    goToMode('Overview')
-    expect(stageValue('Recovered')).toBe(formatCurrency(12.34))
+    await go('home')
+    expect(homeFigure('Returned')).toBe(formatCurrency(12.34))
   })
 
   it('requires an explicit prior-knowledge disclosure before approving vendor outreach', async () => {
@@ -609,7 +620,7 @@ describe('AuditApp', () => {
     expect(fact('Status')).toBe('Waiting on vendor')
   })
 
-  it('reopens a closed remainder without removing its settled return from the dashboard', async () => {
+  it('reopens a closed remainder without removing its settled return from Home', async () => {
     const { amount: impact } = await openAttestedCase()
     await decide('I reviewed this check')
     await approveAndSend()
@@ -620,9 +631,9 @@ describe('AuditApp', () => {
     expect(fact('Return recorded by customer')).toBe(formatCurrency(20))
     expect(fact('Still outstanding')).toBe(formatCurrency(impact - 20))
     expect(screen.getByTestId('case-history')).toHaveTextContent('Remaining balance reopened')
-    goToMode('Overview')
-    expect(stageValue('Recovered')).toBe(formatCurrency(20))
-    expect(stageValue('In recovery')).toBe(formatCurrency(impact - 20))
+    await go('home')
+    expect(homeFigure('Returned')).toBe(formatCurrency(20))
+    expect(homeFigure('Outstanding')).toBe(formatCurrency(impact - 20))
   })
 
   it('does not invent an amount or record a settlement on an older request with no saved amount', async () => {
@@ -631,10 +642,13 @@ describe('AuditApp', () => {
     createProject({ name: 'Legacy ledger', sourceLabel: 'ledger.csv', mode: 'upload', environment: legacy })
     setLocation('/audit')
     render(<AuditApp />)
-    await waitFor(DASHBOARD_READY)
-    goToMode('Recoveries')
-    fireEvent.click(screen.getAllByRole('button', { name: `Open ${finding.vendor} recovery case` })[0])
-    expect(fact('Requested amount')).toMatch(/Missing from legacy case/)
+    await findHome()
+    await go('recoveries')
+    fireEvent.click(recoveryRows(finding.vendor)[0])
+    await settle()
+    const full = await screen.findByRole('link', { name: 'Open the full case' })
+    await go(full.getAttribute('href')!.replace(/^#\//, ''))
+    await waitFor(() => expect(fact('Requested amount')).toMatch(/Missing from legacy case/))
     expect(fact('Return recorded by customer')).toBe('')
   })
 
@@ -730,8 +744,8 @@ describe('AuditApp', () => {
     seedPersistedLedger()
     setLocation('/audit')
     render(<AuditApp />)
-    await waitFor(DASHBOARD_READY)
-    fireEvent.click(dashboardRows()[0])
+    await findHome()
+    await openTopCase()
     fireEvent.click(await screen.findByRole('button', { name: /^Not an issue/ }))
     const dialog = await screen.findByTestId('decision-dialog')
     fireEvent.click(within(dialog).getByLabelText(/^Not an issue/))
@@ -745,60 +759,41 @@ describe('AuditApp', () => {
     expect(state.history[0].note).toBe('Agreed split with vendor')
   })
 
-  it('F opens Find from anywhere in the workspace, but not while typing in a field', async () => {
+  it('⌘K opens search from anywhere, and / opens Ask Reclaim but not while typing in a field', async () => {
     await runSampleFromLaunch()
-    fireEvent.keyDown(window, { key: 'f' })
-    const find = await screen.findByRole('dialog', { name: 'Find in workspace' })
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
+    const search = await screen.findByRole('dialog', { name: 'Search' })
+    // Typing "/" into the search field is text, not a shortcut.
+    fireEvent.keyDown(within(search).getByRole('textbox'), { key: '/' })
+    expect(screen.queryByRole('complementary', { name: 'Ask Reclaim' })).not.toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'Escape' })
-    await waitFor(() => expect(find).not.toBeInTheDocument())
+    await waitFor(() => expect(search).not.toBeInTheDocument())
 
-    goToMode('Findings')
-    const search = screen.getByLabelText('Search findings')
-    fireEvent.keyDown(search, { key: 'f' })
-    expect(screen.queryByRole('dialog', { name: 'Find in workspace' })).not.toBeInTheDocument()
+    fireEvent.keyDown(window, { key: '/' })
+    expect(await screen.findByRole('complementary', { name: 'Ask Reclaim' })).toBeInTheDocument()
   })
 
-  it('Customize changes theme, accent, density and Overview sections, and remembers them', async () => {
-    await runSampleFromLaunch()
-    fireEvent.click(screen.getAllByRole('button', { name: 'Customize' })[0])
-    const sheet = await screen.findByRole('dialog', { name: 'Customize' })
-
-    fireEvent.click(within(sheet).getByRole('button', { name: /^Dark/ }))
-    fireEvent.click(within(sheet).getByRole('button', { name: 'Purple' }))
-    fireEvent.click(within(sheet).getByRole('button', { name: 'Compact' }))
-    fireEvent.click(within(sheet).getByLabelText(/^Up next/))
-    fireEvent.click(within(sheet).getByRole('button', { name: 'Move Recent activity up' }))
-
-    const root = document.documentElement
-    await waitFor(() => expect(root.dataset.theme).toBe('dark'))
-    expect(root.dataset.accent).toBe('purple')
-    expect(root.dataset.density).toBe('compact')
-    expect(screen.queryByRole('heading', { name: 'Up next' })).not.toBeInTheDocument()
-
-    const saved = JSON.parse(window.localStorage.getItem('reclaim.preferences.v1')!)
-    expect(saved).toMatchObject({ accent: 'purple', density: 'compact' })
-    expect(saved.sections.find((section: { id: string }) => section.id === 'next').visible).toBe(false)
-    // Moved up one, past Top vendors.
-    expect(saved.sections.map((section: { id: string }) => section.id).slice(-2)).toEqual(['activity', 'vendors'])
-    expect(window.localStorage.getItem('reclaim.theme.v1')).toBe('dark')
-  })
-
-  it('renders each of the six workspace sections without crashing', async () => {
+  it('renders each workspace page without crashing', async () => {
     await runSampleFromLaunch()
 
-    const modes: Array<[RouteMode, string]> = [
-      ['dashboard', 'Overview'],
-      ['audits', 'Audits'],
-      ['findings', 'Findings'],
-      ['recoveries', 'Recoveries'],
-      ['reports', 'Reports'],
-      ['settings', 'Settings'],
+    const pages: Array<[string, RegExp]> = [
+      ['home', /^Welcome/],
+      ['findings', /^Findings$/],
+      ['recoveries', /^Recoveries$/],
+      ['approvals', /^Approvals$/],
+      ['vendors', /^Vendors$/],
+      ['payments', /^Payments$/],
+      ['insights', /^Insights$/],
+      ['audits', /^Audits$/],
+      ['reports', /^Reports$/],
+      ['plans', /^Plans$/],
+      ['settings', /^Account$/],
     ]
 
-    for (const [mode, label] of modes) {
-      goToMode(label)
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(label)
-      expect(new URLSearchParams(window.location.search).get('mode')).toBe(mode === 'dashboard' ? null : mode)
+    for (const [path, heading] of pages) {
+      await go(path)
+      expect(screen.getAllByRole('heading', { level: 1 }).some((h) => heading.test(h.textContent ?? ''))).toBe(true)
+      expect(window.location.hash).toBe(`#/${path}`)
     }
   })
 
@@ -809,17 +804,17 @@ describe('AuditApp', () => {
     setLocation('/audit')
     render(<AuditApp />)
 
-    await waitFor(DASHBOARD_READY)
+    await findHome()
     expect(screen.queryByRole('button', { name: /run the sample/i })).not.toBeInTheDocument()
   })
 
   it('a persisted audit is listed on the Audits page as the open one', async () => {
     await importLedgerFromLaunch()
-    goToMode('Audits')
+    await go('audits')
 
-    const [row] = tableRows()
+    const [row] = sectionTableRows('Your audits')
     expect(row).toHaveAttribute('aria-current', 'true')
-    expect(row.querySelector('.wk-table-vendor')?.textContent).toContain('ledger')
+    expect(row.querySelector('.lv-name')?.textContent).toContain('ledger')
     expect(within(row).getByText('Open')).toBeInTheDocument()
     expect(fact('Payment records')).toBe(String(getSampleLedger().records.length))
   })
@@ -830,7 +825,7 @@ describe('AuditApp', () => {
     render(<AuditApp />)
 
     await waitFor(() => expect(window.location.search).not.toContain('case='))
-    DASHBOARD_READY()
+    await findHome()
   })
 
   it('rapid repeated clicks on "Run the sample" do not duplicate or corrupt the ledger', async () => {
@@ -842,15 +837,15 @@ describe('AuditApp', () => {
     fireEvent.click(cta)
     fireEvent.click(cta)
 
-    await waitFor(DASHBOARD_READY)
+    await findHome()
 
     const findings = sampleFindings()
-    expect(potentialValue()).toBe(formatCurrency(0))
-    expect(flaggedValue()).toBe(formatCurrency(sumFlagged(findings)))
-    expect(findingsFact().findings).toBe(String(findings.length))
+    expect(homeFigure('Ready to request')).toBe(formatCurrency(0))
+    expect(homeFigure('Flagged for review')).toBe(formatCurrency(sumFlagged(findings)))
+    expect(reviewCount()).toBe(findings.length)
 
     // One import, not three: the record count is the sample's, not a multiple.
-    goToMode('Audits')
+    await go('audits')
     expect(fact('Payment records')).toBe(String(getSampleLedger().records.length))
     // The sample is a demo session and must not leave a project behind.
     expect(window.localStorage.getItem('reclaim.projects.index.v1')).toBeNull()
@@ -863,8 +858,8 @@ describe('AuditApp', () => {
 
     const vendorsInLedger = new Set(getSampleLedger().records.map((record) => record.vendor)).size
 
-    goToMode('Reports')
-    const rows = tableRows(lastTable())
+    await go('reports')
+    const rows = sectionTableRows('Every vendor checked')
     expect(rows).toHaveLength(vendorsInLedger)
     expect(fact('Vendors')).toBe(String(vendorsInLedger))
 
@@ -878,7 +873,7 @@ describe('AuditApp', () => {
   // it is stated as "N of 8" rather than implying a full audit ran regardless.
   it('the Audits page reports how many of the eight checks the loaded columns support', async () => {
     await runSampleFromLaunch()
-    goToMode('Audits')
+    await go('audits')
 
     const parsed = getSampleLedger()
     const readiness = assessRecordReadiness(parsed.records, parsed.skippedCount, parsed.detectedColumns)
@@ -892,12 +887,13 @@ describe('AuditApp', () => {
 describe('appearance', () => {
   it('Settings offers Light / System / Dark, applies the choice to the page, and remembers it', async () => {
     await runSampleFromLaunch()
-    goToMode('Settings')
-    const group = await screen.findByRole('radiogroup', { name: 'Appearance' })
-    fireEvent.click(within(group).getByLabelText('Light'))
+    await go('settings')
+    const theme = await screen.findByLabelText('Theme')
+    expect(within(theme).getAllByRole('option').map((o) => o.textContent)).toEqual(['System', 'Light', 'Dark'])
+    fireEvent.change(theme, { target: { value: 'light' } })
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe('light'))
     expect(window.localStorage.getItem('reclaim.theme.v1')).toBe('light')
-    fireEvent.click(within(group).getByLabelText('Dark'))
+    fireEvent.change(screen.getByLabelText('Theme'), { target: { value: 'dark' } })
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe('dark'))
     expect(window.localStorage.getItem('reclaim.theme.v1')).toBe('dark')
   })
@@ -906,16 +902,17 @@ describe('appearance', () => {
 describe('non-claim findings in the recovery flow', () => {
   it('a bank-account change can be confirmed and closed, but never recorded as money coming back', async () => {
     await runSampleFromLaunch()
-    goToMode('Findings')
-    const row = [...document.querySelectorAll('.wk-finding-row')].find((r) => r.textContent?.includes('Vendor bank-account change'))!
-    fireEvent.click(row)
+    await go('findings')
+    const row = findingRows().find((r) => r.getAttribute('aria-label')?.endsWith(', Bank details changed'))!
+    const id = await openRow(row)
+    await go(`case/${id}`)
     await decide('I reviewed this check')
     fireEvent.click(await screen.findByRole('button', { name: 'Mark as filed' }))
     expect(await screen.findByRole('button', { name: 'Close internal review' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Money came back' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Close internal review' }))
-    goToMode('Overview')
-    expect(stageValue('Recovered')).toBe(formatCurrency(0))
+    await go('home')
+    expect(homeFigure('Returned')).toBe(formatCurrency(0))
   })
 })
 
@@ -931,12 +928,12 @@ describe('correcting an upload', () => {
     await upload('first.csv', `${header}\nAcme,INV-1,2025-01-10,500\nSolo,S-1,2025-01-11,5`)
     fireEvent.click(await screen.findByRole('button', { name: 'Run the audit' }))
     await screen.findAllByText(/2 payments/)
-    fireEvent.click(screen.getAllByRole('button', { name: /^Audits/ })[0])
+    await go('audits')
     fireEvent.click(await screen.findByRole('button', { name: 'Add records to this audit' }))
     await upload('second.csv', `${header}\nAcme,INV-1,2025-01-10,500\nAcme,INV-1,2025-01-20,500`)
     fireEvent.click(await screen.findByRole('button', { name: 'Add to audit' }))
     expect(await screen.findByText(/1 row was already in this audit and not added again/)).toBeInTheDocument()
-    fireEvent.click(screen.getAllByRole('button', { name: /^Audits/ })[0])
+    await go('audits')
     fireEvent.click(await screen.findByRole('button', { name: 'Remove second.csv from this audit' }))
     fireEvent.click(screen.getByRole('button', { name: 'Remove this file' }))
     expect(await screen.findByText('Removed “second.csv”: 1 of its payments are out of this audit.')).toBeInTheDocument()
@@ -951,14 +948,11 @@ describe('correcting an upload', () => {
     await upload('only.csv', `${header}\nAcme,INV-1,2025-01-10,500`)
     fireEvent.click(await screen.findByRole('button', { name: 'Run the audit' }))
     await screen.findAllByText(/1 payments?/)
-    fireEvent.click(screen.getAllByRole('button', { name: /^Audits/ })[0])
+    await go('audits')
     fireEvent.click(await screen.findByRole('button', { name: 'Remove only.csv from this audit' }))
     fireEvent.click(screen.getByRole('button', { name: 'Remove this file' }))
     await screen.findByText(/Removed “only.csv”/)
-    fireEvent.click(screen.getAllByRole('button', { name: /^(Overview|Dashboard)/ })[0])
-    fireEvent.click(screen.getAllByRole('button', { name: /^Findings/ })[0])
-    fireEvent.click(screen.getAllByRole('button', { name: /^Reports/ })[0])
-    fireEvent.click(screen.getAllByRole('button', { name: /^Audits/ })[0])
+    for (const page of ['home', 'findings', 'recoveries', 'vendors', 'payments', 'reports', 'audits']) await go(page)
     fireEvent.click(await screen.findByRole('button', { name: 'Add records to this audit' }))
     await upload('only.csv', `${header}\nAcme,INV-1,2025-01-10,500`)
     fireEvent.click(await screen.findByRole('button', { name: 'Add to audit' }))

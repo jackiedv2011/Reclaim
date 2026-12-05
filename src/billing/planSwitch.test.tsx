@@ -5,7 +5,7 @@
  * cancelled period ends — without remounting or reloading — and checkout
  * starts, confirms, switches or refuses a plan the way a person would see it.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { AuditApp } from '@/AuditApp'
@@ -14,6 +14,7 @@ import { sampleLedgerCsv } from '@/data/sampleLedger'
 import { projectSync } from '@/ledger/projectSync'
 import { setStorageScope } from '@/lib/storageScope'
 import { startLiveServer, type LiveServer } from '@/test/liveServer'
+import { go, setupV4Dom } from '@/test/v4'
 import { FakeStripe } from '../../server/fakeStripe.ts'
 import { subscribe } from '@/billing/api'
 import { CheckoutPage } from '@/pages/CheckoutPage'
@@ -67,15 +68,19 @@ async function signedInAt(path: string, page: (id: string) => ReactNode) {
   await screen.findByText(`ready:${pat.email}`)
 }
 
-const rows = () => [...document.querySelectorAll<HTMLElement>('.wk-queue-row, .wk-grid-row')]
-const lockedRows = () => rows().filter((r) => r.hasAttribute('data-locked'))
-const nav = () => screen.getByRole('navigation', { name: /workspace/i })
+/** V4 Findings lists only what the plan opens and counts the rest in its footer. */
+const locked = () => /more locked on your plan/.test(document.querySelector('.mf-foot')?.textContent ?? '')
+const findHome = () => screen.findByRole('heading', { level: 1, name: /^Welcome/ })
 async function openFindings() {
-  fireEvent.click(within(nav()).getByRole('button', { name: /^Findings/ }))
+  await go('findings')
   await screen.findByRole('heading', { name: 'Findings', level: 1 })
+}
+async function openPlanSettings() {
+  await go('settings?tab=plan')
 }
 const serverPlan = async () => (await live.api('/api/auth/me')).body.user.plan
 
+beforeAll(setupV4Dom)
 beforeEach(async () => {
   stripe = new FakeStripe()
   live = await startLiveServer({ stripe })
@@ -104,21 +109,21 @@ describe('the workspace follows the plan', () => {
     fireEvent.change(await screen.findByLabelText(/upload a csv ledger/i), { target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] } })
     await screen.findByText('ledger.csv')
     fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
-    await screen.findByRole('heading', { name: 'Up next' })
+    await findHome()
     await openFindings()
-    expect(lockedRows().length).toBeGreaterThan(0)
-    const workspace = document.querySelector('.wk')
+    expect(locked()).toBe(true)
+    const workspace = document.querySelector('.v4')
 
     // What checkout does once Stripe.js has a payment method: subscribe, then re-read the account.
     await act(async () => {
       expect((await subscribe('growth', 'pm_card_visa')).ok).toBe(true)
       await auth!.refreshAccount()
     })
-    await waitFor(() => expect(lockedRows()).toHaveLength(0))
-    expect(document.querySelector('.wk')).toBe(workspace)
+    await waitFor(() => expect(locked()).toBe(false))
+    expect(document.querySelector('.v4')).toBe(workspace)
 
     // Settings: plan, next bill date, and cancel.
-    fireEvent.click(within(nav()).getByRole('button', { name: /^Settings/ }))
+    await openPlanSettings()
     const panel = await screen.findByTestId('plan-panel')
     expect(panel).toHaveTextContent('Growth · $15 / month')
     await waitFor(() => expect(screen.getByTestId('plan-renewal')).toHaveTextContent(/^Next subscription bill: \w{3} \d{1,2}, \d{4}\. Automated success-fee billing is disabled\.$/))
@@ -130,7 +135,7 @@ describe('the workspace follows the plan', () => {
 
     // Still paid until the period ends.
     await openFindings()
-    expect(lockedRows()).toHaveLength(0)
+    expect(locked()).toBe(false)
 
     // The period ends at Stripe; the webhook moves the account to Free; the tab notices on focus.
     await act(async () => {
@@ -141,18 +146,18 @@ describe('the workspace follows the plan', () => {
     await act(async () => {
       window.dispatchEvent(new Event('focus'))
     })
-    await waitFor(() => expect(lockedRows().length).toBeGreaterThan(0))
-    fireEvent.click(within(nav()).getByRole('button', { name: /^Settings/ }))
+    await waitFor(() => expect(locked()).toBe(true))
+    await openPlanSettings()
     expect(await screen.findByTestId('plan-panel')).toHaveTextContent('Free')
-    expect(document.querySelector('.wk')).toBe(workspace)
+    expect(document.querySelector('.v4')).toBe(workspace)
   })
 
   it('Change plan in Settings switches Growth to Flat at once; a failed payment keeps Growth with a plain message', async () => {
     await live.api('/api/billing/subscribe', { method: 'POST', json: { plan: 'growth', paymentMethodId: 'pm_card_visa' } })
     await signedInAt('/audit', (id) => <AuditApp key={id} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Run the sample' }))
-    await screen.findByRole('heading', { name: 'Up next' })
-    fireEvent.click(within(nav()).getByRole('button', { name: /^Settings/ }))
+    await findHome()
+    await openPlanSettings()
     const panel = await screen.findByTestId('plan-panel')
     await within(panel).findByRole('button', { name: 'Change plan' })
 

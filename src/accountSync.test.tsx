@@ -3,7 +3,7 @@
  * Front end + real server: what happens to an account's audits when a save is
  * large, refused, raced by another tab or device, or the account can't be read.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { AuditApp } from '@/AuditApp'
 import { AuthProvider, useAuth } from '@/lib/auth/AuthContext'
@@ -20,8 +20,27 @@ import { checkRepeatUpload } from '@/ledger/uploadRegistry'
 import { setStorageScope } from '@/lib/storageScope'
 import { setFetch as setAuthFetch } from '@/lib/auth/apiAuthService'
 import { startLiveServer, type LiveServer } from '@/test/liveServer'
+import { findingRows, go, openFindingId, setupV4Dom, settle } from '@/test/v4'
 
 let live: LiveServer
+
+/** V4 Home, the first page an open audit shows. */
+const findHome = () => screen.findByRole('heading', { level: 1, name: /^Welcome/ })
+
+/** Opens a V4 Findings row on the live case page: the first one unless `pick` chooses. */
+async function openCase(pick: (rows: HTMLElement[]) => HTMLElement = (rows) => rows[0]) {
+  await go('findings')
+  const row = await waitFor(() => {
+    const found = pick(findingRows())
+    expect(found).toBeTruthy()
+    return found
+  })
+  fireEvent.click(row)
+  await settle()
+  const id = openFindingId()
+  await go(`case/${id}`)
+  return id
+}
 const alice = { firstName: 'Alice', lastName: 'Ng', email: 'alice@example.com', company: 'Ng Co', password: 'correct-horse-battery', confirmPassword: 'correct-horse-battery', acceptedTerms: true, termsVersion: 't' }
 
 let auth: ReturnType<typeof useAuth> | null = null
@@ -86,6 +105,7 @@ function memoryStore(): OverflowStore & { map: Map<string, string> } {
   }
 }
 
+beforeAll(setupV4Dom)
 beforeEach(async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   live = await startLiveServer()
@@ -167,7 +187,7 @@ describe('an audit larger than browser storage', () => {
 
 describe('decisions', () => {
   async function decideFirst() {
-    fireEvent.click(document.querySelectorAll('.wk-queue-row:not([data-locked])')[0])
+    await openCase()
     fireEvent.click(await screen.findByRole('button', { name: /^I reviewed this check/ }))
     const dialog = await screen.findByTestId('decision-dialog')
     fireEvent.click(within(dialog).getByLabelText(/^(Prepare authorization|Open internal review)/))
@@ -181,7 +201,7 @@ describe('decisions', () => {
     fireEvent.change(await screen.findByLabelText(/upload a csv ledger/i), { target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] } })
     await screen.findByText('ledger.csv')
     fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
-    await screen.findByRole('heading', { name: 'Up next' })
+    await findHome()
     await waitFor(() => expect(projectSync.pending).toBe(0))
     const puts: string[] = []
     let release = () => {}
@@ -192,8 +212,7 @@ describe('decisions', () => {
       return undefined
     })
     await decideFirst()
-    const nav = screen.getByRole('navigation', { name: /workspace/i })
-    fireEvent.click(within(nav).getByRole('button', { name: /^Findings/ }))
+    await go('findings')
     await screen.findByRole('heading', { name: 'Findings', level: 1 })
     release()
     await waitFor(() => expect(projectSync.unsent).toBe(0))
@@ -208,7 +227,7 @@ describe('decisions', () => {
     const project = create('shared')
     await projectSync.flush()
     act(() => void window.dispatchEvent(new CustomEvent('reclaim:projects-changed', { detail: { id: null } })))
-    await screen.findByRole('heading', { name: 'Up next' })
+    await findHome()
     const [first] = project.environment.result.findings
     const target = listProjects()[0].id
     // The other tab writes storage; no event has reached this tab yet.
@@ -221,8 +240,8 @@ describe('decisions', () => {
     const index = JSON.parse(window.localStorage.getItem(indexKey)!)
     index[0].updatedAt += 5
     window.localStorage.setItem(indexKey, JSON.stringify(index))
-    const row = [...document.querySelectorAll<HTMLElement>('.wk-queue-row:not([data-locked])')].at(-1)!
-    fireEvent.click(row)
+    // A finding the other tab did not decide.
+    expect(await openCase((rows) => rows.at(-1)!)).not.toBe(first.id)
     fireEvent.click(await screen.findByRole('button', { name: /^I reviewed this check/ }))
     const dialog = await screen.findByTestId('decision-dialog')
     fireEvent.click(within(dialog).getByLabelText(/^(Prepare authorization|Open internal review)/))
@@ -237,7 +256,7 @@ describe('decisions', () => {
     const project = create('shared')
     await projectSync.flush()
     act(() => void window.dispatchEvent(new CustomEvent('reclaim:projects-changed', { detail: { id: null } })))
-    await screen.findByRole('heading', { name: 'Up next' })
+    await findHome()
     const key = `reclaim.u.${auth!.user!.id}.reclaim.project.v1.${project.id}`
     const theirs = JSON.parse(window.localStorage.getItem(key)!)
     theirs.name = 'renamed in the other tab'
@@ -254,7 +273,7 @@ describe('a refused save', () => {
     const project = create('march')
     await projectSync.flush()
     act(() => void window.dispatchEvent(new CustomEvent('reclaim:projects-changed', { detail: { id: null } })))
-    await screen.findByRole('heading', { name: 'Up next' })
+    await findHome()
     intercept((_url, init) => (init?.method === 'PUT' ? new Response(JSON.stringify({ message: 'This file repeats a ledger you already uploaded.', code: 'repeat_upload' }), { status: 409 }) : undefined))
     await act(async () => {
       saveProject({ ...loadProject(project.id)!, name: 'march with extra rows' })
@@ -302,7 +321,7 @@ describe('when the account can’t be read', () => {
     await act(async () => {
       fireEvent.click(within(problem).getByRole('button', { name: 'Try again' }))
     })
-    expect(await screen.findByRole('heading', { name: 'Up next' })).toBeInTheDocument()
+    expect(await findHome()).toBeInTheDocument()
     expect(screen.queryByTestId('audits-problem')).not.toBeInTheDocument()
   })
 
@@ -314,7 +333,7 @@ describe('when the account can’t be read', () => {
     const bad = { ...good, id: 'bad', name: 'Bad', environment: { ...good.environment, records: [], result: { findings: [null] } } }
     live.app.db.prepare("INSERT INTO projects (user_id, id, name, source_label, mode, created_at, updated_at, payload, revision) SELECT user_id, 'bad', '', '', 'upload', 1, 1, ?, 1 FROM projects WHERE id = 'good'").run(JSON.stringify(bad))
     mountWorkspace()
-    expect(await screen.findByRole('heading', { name: 'Up next' })).toBeInTheDocument()
+    expect(await findHome()).toBeInTheDocument()
     expect(screen.getByTestId('audits-problem')).toHaveTextContent('One of your audits couldn’t be opened')
     expect(listProjects().map((p) => p.id)).toEqual(['good'])
   })

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { loadConfig } from './config.ts'
 import { GmailMailer } from './mailer.ts'
