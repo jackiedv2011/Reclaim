@@ -20,7 +20,7 @@ const CHIPS = (): Record<'all' | Who, string> => ({ all: 'All', you: 'On you', a
 /** Each figure and leak kind keeps one hue (system.css): clay to review, risk to verify, ochre prevention, plum patterns. */
 const FIGURE_HUE: Partial<Record<FigureName, Hue>> = { 'Flagged for review': 'clay', 'Payments to verify': 'risk', Prevention: 'ochre' };
 /** The three months ending at `anchor` (an ISO date; the newest payment by default) as 'YYYY-MM'. */
-export const last3 = (anchor: string = payments[0]?.date ?? today) => {
+const last3 = (anchor: string = payments[0]?.date ?? today) => {
   const [y, m] = anchor.split('-').map(Number) as [number, number];
   return [2, 1, 0].map((back) => { const d = new Date(y, m - 1 - back, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; });
 };
@@ -226,12 +226,9 @@ export function Home() {
       </section>
 
       <h2 className="h-sec">Money coming back
-        {/* Mercury's month stepper; the preview holds one year, so both arrows are off */}
-        <span className="h-period">
-          <button type="button" className="ibtn" aria-label="Previous year" disabled><Icon name="back" /></button>
-          {year}
-          <button type="button" className="ibtn" aria-label="Next year" disabled><Icon name="chev" /></button>
-        </span>
+        {/* The figures below are every recovery to date, not one year's: a ledger year here put money returned this
+            month under last year's label. No stepper until the figures can be filtered by year. */}
+        <span className="h-period">All time</span>
       </h2>
       <section className="h-move">
         <article className="h-card hue-green">

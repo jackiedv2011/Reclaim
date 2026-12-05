@@ -544,6 +544,14 @@ describe('AuditApp', () => {
       .filter((row) => row.closest('.h-card')?.querySelector('.h-label2')?.textContent === 'Returned')
     expect(returnedBy).toHaveLength(1)
     expect(returnedBy[0]).toHaveTextContent(formatCurrency(partial))
+    // The figures are every recovery to date, so the heading does not name the ledger's year.
+    expect(document.querySelector('.home .h-period')).toHaveTextContent('All time')
+    // Q21: the returned bars end at the month the money came back, not at the ledger's newest payment month.
+    const returnedBars = document.querySelector('svg[aria-label^="Returned by month"]')!.getAttribute('aria-label')!
+    expect(returnedBars.split(', ').at(-1)).toContain(formatCurrency(partial))
+    // Q22: the rest of the request is with the vendor, so it waits on them.
+    const onVendors = Array.from(document.querySelectorAll<HTMLElement>('.home .h-chips a')).find((a) => a.textContent?.startsWith('On vendors'))!
+    expect(onVendors.querySelector('.ct')).toHaveTextContent('1')
     await go('reports')
     expect(fact('Recovered')).toBe(headline(partial))
     expect(fact('Potential recovery (USD)')).toBe(headline(impact - partial))
