@@ -24,6 +24,7 @@
 .switch .nm { flex: 1; min-width: 0; font: var(--t-ui); font-weight: var(--w-medium); letter-spacing: var(--tr-ui); color: inherit;
   margin-right: -6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .switch .ud { margin-right: -5px; color: var(--side-ink-dim); }
+.switch .side-plan { flex: none; margin-left: var(--s-2); font: var(--t-label); letter-spacing: var(--tr-label); color: var(--side-ink-dim); } /* the plan, beside the audit's name */
 
 .nav { padding: var(--m-nav-top) 12px 0 var(--m-side-pad); display: flex; flex-direction: column; gap: var(--m-nav-gap); }
 .nav-item { height: var(--m-nav-h); display: flex; align-items: center; gap: var(--m-icon-gap); padding: 0 13px 0 var(--m-nav-pad);
@@ -135,3 +136,5 @@ button.circ:hover { background: color-mix(in srgb, var(--fill), var(--ink-1) 5%)
 .v4 .wk.v4-notices:empty { display: none; }
 .v4 .wk.v4-notices > * { max-width: 969px; margin: 16px auto 0; }
 .v4 .wk.v4-live > .wk-body { padding: 24px var(--m-gutter, 32px) 48px; }
+/* A live component reused inside a V4 page (screens/live): the old workspace's styles, without its window frame. */
+.v4 .wk.v4-embed { display: block; min-height: 0; height: auto; background: transparent; grid-template-columns: none; }

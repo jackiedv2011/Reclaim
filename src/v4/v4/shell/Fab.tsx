@@ -40,7 +40,7 @@ export function Fab({ onClick }: { onClick: () => void }) {
     const check = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => ref.current && setAside(overlapsContent(ref.current))); };
     check();
     const mo = new MutationObserver(check);
-    mo.observe(document.getElementById('root')!, { subtree: true, childList: true, attributes: true, characterData: true });
+    mo.observe(document.getElementById('root') ?? document.body, { subtree: true, childList: true, attributes: true, characterData: true });
     document.addEventListener('scroll', check, true);
     window.addEventListener('resize', check);
     return () => { cancelAnimationFrame(raf); mo.disconnect(); document.removeEventListener('scroll', check, true); window.removeEventListener('resize', check); };

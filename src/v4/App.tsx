@@ -16,6 +16,8 @@ import { liveRecoveries, useRecoveryState } from './screens/recoveryStore';
 import { decisionLabel } from './useTriage';
 import { parseHash, runEscape, StoreContext, isTyping, useEscape, useHost, type AskState, type Decision, type FindingsView, type Store, type Toast } from './store';
 
+const SENT: Status[] = ['With vendor', 'Vendor agreed', 'Partly returned', 'Returned', 'Closed (nothing returned)'];
+
 /** Keeps something mounted for `ms` after it closes, so it can play its exit (motion.css `.leaving`). */
 function useLeaving(open: boolean, ms: number) {
   const [mounted, setMounted] = useState(open);
@@ -64,6 +66,11 @@ export function App() {
   const seqRef = useRef(0);
   const decide = useCallback((findingId: string, to: Status, reason?: string) => {
     const { statuses: s, log: l } = ref.current;
+    // A request that went to the vendor changes on its recovery, not in triage (the server refuses it too).
+    if (SENT.includes(s[findingId]!)) {
+      setToast({ id: Date.now(), message: 'This request has gone to the vendor. Change it from its recovery.' });
+      return -1;
+    }
     const seq = seqRef.current++;
     const next = [...l, { findingId, from: s[findingId], to, reason, seq }];
     ref.current = { statuses: { ...s, [findingId]: to }, log: next };

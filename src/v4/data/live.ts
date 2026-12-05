@@ -2,9 +2,11 @@
 // Only findings the plan shows in full are passed in full; the rest are counted, never described (planGates.ts).
 import type { APRecord, Finding as LiveFinding, FindingType } from '@/types';
 import type { LedgerEnvironment } from '@/ledger/store';
-import { getCaseState } from '@/ledger/store';
 import type { CaseState } from '@/ledger/caseState';
-import { activeReturned, authorizedOutstanding } from '@/recovery/financials';
+import { activeReturned } from '@/recovery/financials';
+import { claimContext } from '@/recovery/claimLinks';
+import { isAtRisk } from '@/lib/claims';
+import { figuresOf, ladder } from '@/workspace/selectors';
 import { buildRuleChecklist, evidenceStrength } from '@/audit/ruleChecklist';
 import { buildEvidenceGaps } from '@/audit/evidenceGaps';
 import { money } from '../format';
@@ -56,8 +58,9 @@ const mostCommon = (xs: (string | null | undefined)[]) => {
   return [...n].sort((a, b) => b[1] - a[1])[0]?.[0];
 };
 
+/** Risk is money to verify before paying again (selectors' atRisk); discounts are Prevention; the rest could come back. */
 export function trackOf(f: LiveFinding): Track {
-  return f.class === 'recoverable' ? 'Recoverable' : f.class === 'review' ? 'Risk' : 'Prevention';
+  return isAtRisk(f) ? 'Risk' : f.type === 'unclaimed_discount' || f.type === 'missed_discount' || f.class === 'opportunity' ? 'Prevention' : 'Recoverable';
 }
 
 /** V4's one status, from the live decision, recovery stage, approvals, vendor replies and settlements. */
@@ -68,11 +71,14 @@ export function statusOf(f: LiveFinding, s: CaseState): Status {
   if (trackOf(f) !== 'Recoverable') return s.recoveryStage === 'recovered' || s.recoveryStage === 'not_recovered' ? 'Resolved' : 'Investigating';
   const returned = activeReturned(s);
   switch (s.recoveryStage) {
-    case 'recovered': return returned > 0 && returned < (s.requestedAmount ?? f.dollarImpact) - 0.005 ? 'Partly returned' : 'Returned';
+    case 'recovered': return 'Returned';
     case 'not_recovered': return 'Closed (nothing returned)';
     case 'requested':
       if (returned > 0) return 'Partly returned';
-      return s.vendorUpdates?.some((u) => u.status === 'accepted' || u.status === 'partial_acceptance') ? 'Vendor agreed' : 'With vendor';
+      { // the vendor's latest position, not whether they ever agreed
+        const last = s.vendorUpdates?.[s.vendorUpdates.length - 1]?.status;
+        return last === 'accepted' || last === 'partial_acceptance' ? 'Vendor agreed' : 'With vendor';
+      }
     default: return s.approvedAt ? 'Approved' : 'Ready to request';
   }
 }
@@ -147,7 +153,9 @@ export function buildLive(input: LiveInput): LiveData {
   const findings = env.result.findings.filter((f) => visible.has(f.id));
 
   const me = person('preparer', input.user, 'Preparer');
-  const approver = input.approver ? person('approver', input.approver, 'Approver') : { ...me, id: 'approver', role: 'Approver' };
+  // With no named approver, say "your approver" rather than the signed-in person's own name.
+  const approver = input.approver ? person('approver', input.approver, 'Approver')
+    : { id: 'approver', name: 'your approver', full: 'Your approver', initials: 'AP', email: '', role: 'Approver' };
 
   // Year shown in charts: the year of the newest payment.
   const latest = records.reduce<Date | null>((m, r) => { const d = toDate(r.paymentDate); return !m || d > m ? d : m; }, null) ?? now;
@@ -165,10 +173,12 @@ export function buildLive(input: LiveInput): LiveData {
   const findingsOfRecord = new Map<string, string[]>();
   findings.forEach((f) => f.relatedRecords.forEach((r) => findingsOfRecord.set(r.id, [...(findingsOfRecord.get(r.id) ?? []), f.id])));
 
-  /* payments */
+  /* payments: the source's id when it names one payment, else the record's own (ids must be unique) */
+  const extSeen = new Map<string, number>();
+  records.forEach((r) => { if (r.externalTransactionId) extSeen.set(r.externalTransactionId, (extSeen.get(r.externalTransactionId) ?? 0) + 1); });
   const payments: Payment[] = records
     .map((r) => ({
-      id: r.externalTransactionId || r.id, date: iso(r.paymentDate), vendorId: vendorKey(r), method: methodOf(r),
+      id: r.externalTransactionId && extSeen.get(r.externalTransactionId) === 1 ? r.externalTransactionId : r.id, date: iso(r.paymentDate), vendorId: vendorKey(r), method: methodOf(r),
       bill: r.invoiceNumber ?? '—', amount: cents(r.amountPaid), account: r.sourceAccount ?? '', findingId: findingsOfRecord.get(r.id)?.[0], findingIds: findingsOfRecord.get(r.id),
     }))
     .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
@@ -205,8 +215,11 @@ export function buildLive(input: LiveInput): LiveData {
   const recoveries: Recovery[] = [];
   const drafts: Draft[] = [];
   const approvals: Approval[] = [];
+  // Carried state: a finding re-raised by a later import keeps what its earlier case decided, sent and got back.
+  const context = claimContext(env.result.findings, env.caseStates);
   for (const f of findings) {
-    const s = getCaseState(env, f.id);
+    const s = context.state(f);
+    const fig = figuresOf({ finding: context.finding(f), state: s }, env.result.findings);
     const status = statusOf(f, s);
     const track = trackOf(f);
     const d = discovered.get(f.id);
@@ -219,22 +232,29 @@ export function buildLive(input: LiveInput): LiveData {
       importName, recoveryId, verdict: verdictOf(f), proof: proofOf(f), quickCheck: quickCheckOf(f),
       risk: f.type === 'bank_account_change' ? { headline: f.title, lines: [{ text: f.explanation }] } : undefined,
       activity: activityOf(f, s, importName, d?.at ?? null),
+      counts: {
+        flagged: fig.flagged === null ? undefined : cents(fig.flagged), atRisk: fig.atRisk === null ? undefined : cents(fig.atRisk),
+        verified: fig.verified === null ? undefined : cents(fig.verified), inRecovery: fig.inRecovery === null ? undefined : cents(fig.inRecovery),
+        returned: fig.returned ? cents(fig.returned) : undefined,
+      },
     });
 
     if (!inRecovery) continue;
     const vendor = f.vendor;
     const requested = cents(s.requestedAmount ?? f.dollarImpact);
     const returned = cents(activeReturned(s));
-    const outstanding = cents(authorizedOutstanding(s));
+    // Approved and still open; a recovery closed short owes nothing more (figuresOf).
+    const outstanding = cents(fig.inRecovery ?? 0);
     const draftId = s.recoverySubject || s.recoveryDraft || s.approvalRequest ? `d-${f.id}` : undefined;
     if (draftId) {
       const req = s.approvalRequest;
       drafts.push({
-        id: draftId, recoveryId: recoveryId!, kind: 'Request', from: me.email,
+        id: draftId, recoveryId: recoveryId!, kind: 'Request', from: req?.preparedBy ?? me.email,
         to: { label: vendor, email: req?.recipientEmail ?? s.recoveryRecipientEmail ?? '' },
         subject: req?.subject ?? s.recoverySubject ?? `Payment to ${vendor}`,
         body: (req?.body ?? s.recoveryDraft ?? '').split(/\n{2,}/).filter(Boolean),
-        attachments: (req?.evidenceAttachment ?? s.recoveryEvidenceAttachment) ? [req?.evidenceAttachment ?? s.recoveryEvidenceAttachment!] : [],
+        // The attachment holds the evidence text itself; the request sends it as this file, as the case page names it.
+        attachments: (req?.evidenceAttachment ?? s.recoveryEvidenceAttachment) ? ['payment-evidence.txt'] : [],
         state: s.recoverySentEmail || s.recoveryStage === 'requested' ? 'sent' : 'draft',
         sentAt: s.recoveryRequestedAt ? iso(s.recoveryRequestedAt) : undefined,
       });
@@ -270,6 +290,7 @@ export function buildLive(input: LiveInput): LiveData {
   const insights: Insight[] = [];
   const answers: Answer[] = [];
   const todayIso = iso(now);
+  const l = ladder(env);
   return {
     today: todayIso,
     company: {
@@ -287,6 +308,7 @@ export function buildLive(input: LiveInput): LiveData {
     },
     me, people: { preparer: me, approver },
     vendors, payments, findings: v4Findings, drafts, recoveries, approvals, insights, answers, readings: {},
+    totals: { flagged: cents(l.flagged), atRisk: cents(l.atRisk), verified: cents(l.verified), inRecovery: cents(l.inRecovery), returned: cents(l.recovered) },
   };
 }
 

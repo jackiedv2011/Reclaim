@@ -13,7 +13,6 @@ import { Home } from './screens/Home';
 import { Stub } from './screens/Stub';
 import { Ask } from './screens/Ask';
 import { Insights } from './screens/Insights';
-import { Settings } from './screens/Settings';
 import { StyleGuide } from './system/StyleGuide';
 import type { Route } from './store';
 
@@ -30,7 +29,6 @@ export function resolve(route: Route): { node: ReactNode; shell?: false } {
     case 'vendors': return { node: id ? <VendorPage id={id} /> : <Vendors /> };
     case 'insights': return { node: <Insights /> };
     case 'ask': return { node: <Ask /> };
-    case 'settings': return { node: <Settings /> };
     case 'system': return { node: <StyleGuide /> }; // the living style guide (SYSTEM.md)
     default: return { node: <Stub title="Not found" /> };
   }

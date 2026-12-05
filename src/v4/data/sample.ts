@@ -57,6 +57,8 @@ export type Finding = {
   proof: Proof;
   quickCheck: { tier: 'Quick check' | 'Standard' | 'Full'; items: { text: string; prefilled: boolean; source?: string; note?: boolean }[] };
   activity: Event[];
+  /** What this finding adds to each live headline figure (selectors.ts figuresOf), in cents; absent = not counted. */
+  counts?: { flagged?: Cents; atRisk?: Cents; verified?: Cents; inRecovery?: Cents; returned?: Cents };
 };
 
 export type Draft = {
@@ -102,6 +104,8 @@ export type LiveData = {
   today: string; company: Company; me: Person; people: Record<string, Person>;
   vendors: Vendor[]; payments: Payment[]; findings: Finding[]; drafts: Draft[]; recoveries: Recovery[];
   approvals: Approval[]; insights: Insight[]; answers: Answer[];
+  /** The live dashboard's headline figures (selectors.ts ladder), in cents, over every finding the plan counts. */
+  totals: Totals;
   readings: Record<string, { figure: string; sentences: Sentence[]; by: string; flag?: { month: number; amount: Cents; label: string } }>;
 };
 
@@ -118,13 +122,15 @@ export let approvals: Approval[] = [];
 export let insights: Insight[] = [];
 export let readings: LiveData['readings'] = {};
 export let answers: Answer[] = [];
+export type Totals = { flagged: Cents; atRisk: Cents; verified: Cents; inRecovery: Cents; returned: Cents };
+export let totals: Totals = { flagged: 0, atRisk: 0, verified: 0, inRecovery: 0, returned: 0 };
 
 const hooks: (() => void)[] = [];
 /** Modules that derive lists from these values register here, and recompute after every setLive. */
 export const onLive = (fn: () => void) => { hooks.push(fn); };
 
 export function setLive(d: LiveData) {
-  ({ today, company, me, people, vendors, payments, findings, drafts, recoveries, approvals, insights, readings, answers } = d);
+  ({ today, company, me, people, vendors, payments, findings, drafts, recoveries, approvals, insights, readings, answers, totals } = d);
   hooks.forEach((fn) => fn());
 }
 

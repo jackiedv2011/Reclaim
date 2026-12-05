@@ -13,9 +13,9 @@ import { navigate, useHost, useStore } from '../store';
 import { turn } from '../data/recoveries-extra';
 import { approvalRows, isOpenRecovery, liveOf, openDraft, useRecoveryState } from './recoveryStore';
 
-type Who = 'you' | 'marco' | 'vendor';
-const WHO_LABEL = (): Record<Who, string> => ({ you: 'You', marco: people.approver.name, vendor: 'Vendor' });
-const CHIPS = (): Record<'all' | Who, string> => ({ all: 'All', you: 'On you', marco: `On ${people.approver.name}`, vendor: 'On vendors' });
+type Who = 'you' | 'approver' | 'vendor';
+const WHO_LABEL = (): Record<Who, string> => ({ you: 'You', approver: 'Approver', vendor: 'Vendor' });
+const CHIPS = (): Record<'all' | Who, string> => ({ all: 'All', you: 'On you', approver: `On ${people.approver.name}`, vendor: 'On vendors' });
 /** Each figure and leak kind keeps one hue (system.css): clay to review, risk to verify, ochre prevention, plum patterns. */
 const FIGURE_HUE: Partial<Record<FigureName, Hue>> = { 'Flagged for review': 'clay', 'Payments to verify': 'risk', Prevention: 'ochre' };
 /** The last three months up to the newest payment (month index). */
@@ -43,7 +43,7 @@ export function Home() {
   const bank = findings.find((f) => f.risk && isOpen(statuses[f.id]));
 
   const waiting = [
-    ...waitingApprovals.map((a) => ({ v: vendorById(a.rec.vendorId), who: 'marco' as Who, amount: a.rec.requested,
+    ...waitingApprovals.map((a) => ({ v: vendorById(a.rec.vendorId), who: 'approver' as Who, amount: a.rec.requested,
       text: `Request waiting on ${people.approver.name} · ${a.days ? `${a.days} days` : 'asked today'}`, since: a.askedOn, href: `#/approvals?tab=waiting&id=${a.id}` })),
     ...yourTurn.map(({ r, t }) => ({ v: vendorById(r.vendorId), who: 'you' as Who, amount: r.requested, text: t.line,
       since: r.activity[0]?.date ?? findings.find((f) => f.id === r.findingId)!.date, href: `#/recoveries/${r.id}` })),
@@ -261,7 +261,7 @@ export function Home() {
 
       <h2 className="h-sec h-sec-t">Waiting <a className="h-link" href="#/approvals">View all <Icon name="chev" /></a></h2>
       <nav className="tabs h-chips">
-        {(['all', 'you', 'marco', 'vendor'] as const).filter((c) => c !== 'marco' || people.approver.email !== people.preparer.email).map((c) => {
+        {(['all', 'you', 'approver', 'vendor'] as const).filter((c) => c !== 'approver' || people.approver.email !== people.preparer.email).map((c) => {
           const n = c === 'all' ? waiting.length : waiting.filter((w) => w.who === c).length;
           return (
             <a key={c} href="#/home" className={chip === c ? 'on' : ''} aria-current={chip === c ? 'true' : undefined}

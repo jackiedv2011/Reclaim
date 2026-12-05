@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { LiveWorkspace } from '@/v4/LiveWorkspace'
+import { AccountSettings } from '@/v4/screens/live/AccountSettings'
+import { Audits as V4Audits } from '@/v4/screens/live/Audits'
+import { Reports as V4Reports } from '@/v4/screens/live/Reports'
+import { Plans as V4Plans } from '@/v4/screens/live/Plans'
 import type { Status as V4Status } from '@/v4/data/sample'
 import { PreferencesProvider } from '@/workspace/preferences'
 import { PLAN_LABEL } from '@/lib/plans'
@@ -17,8 +21,6 @@ import { WorkspaceShell } from '@/workspace/WorkspaceShell'
 import { Launch } from '@/workspace/views/Launch'
 import { Onboarding, type OnboardingNext } from '@/onboarding/Onboarding'
 import { emptyProfile, type OnboardingProfile } from '../server/onboarding.ts'
-import { Audits } from '@/workspace/views/Audits'
-import { Reports } from '@/workspace/views/Reports'
 import { Plans } from '@/workspace/views/Plans'
 import { SettingsView } from '@/workspace/views/Settings'
 import { CaseDetail } from '@/workspace/views/CaseDetail'
@@ -679,14 +681,23 @@ export function AuditApp() {
 
   // V4's triage statuses, written as live case decisions. Its Dismiss reasons map onto the dismissal tags.
   const v4Decide = useCallback((findingId: string, to: V4Status, reason?: string) => {
-    const current = environmentRef.current ? getCaseState(environmentRef.current, findingId) : null
-    const closed = current?.recoveryStage === 'recovered' || current?.recoveryStage === 'not_recovered'
-    if (to === 'Needs review') return handleReopen(findingId)
+    const env = environmentRef.current
+    const current = env ? getCaseState(env, findingId) : null
+    const finding = env?.result.findings.find((f) => f.id === findingId)
+    const claim = finding ? isClaim(finding) : false
+    const stage = current?.recoveryStage ?? null
+    // As on the server (caseCommands 'decision') and the case page: once a claim's request has gone out, triage
+    // can't change it; that happens on its recovery. A closed internal review can still be reopened.
+    if (claim && (stage === 'requested' || stage === 'recovered' || stage === 'not_recovered')) return
+    const closedReview = stage === 'recovered' || stage === 'not_recovered'
+    if (to === 'Needs review' || ((to === 'Investigating' || to === 'Ready to request') && closedReview)) return handleReopen(findingId)
     if (to === 'Needs info') return handleDecide(findingId, 'needs_info', reason ?? null)
     if (to === 'Dismissed') return handleDecide(findingId, 'expected', reason ?? null, V4_DISMISSAL_TAG[reason ?? ''] ?? 'other')
-    if (to === 'Resolved') return handleRecordOutcome(findingId, 'not_recovered', null, reason ?? 'Resolved', null)
-    // Ready to request / Investigating: confirm it (undoing a Resolved first reopens the closed review).
-    if (closed) return handleReopen(findingId)
+    if (to === 'Resolved') {
+      // Undoing a Dismiss on a resolved review: confirm it again, then close it.
+      if (current?.decision !== 'confirmed') handleDecide(findingId, 'confirmed', null)
+      return handleRecordOutcome(findingId, 'not_recovered', null, reason ?? 'Resolved', null)
+    }
     handleDecide(findingId, 'confirmed', reason ?? null)
   }, [handleDecide, handleReopen, handleRecordOutcome])
 
@@ -1097,8 +1108,9 @@ export function AuditApp() {
                 </>
               )
             }
-            if (top === 'audits') return live(
-                <Audits
+            const v4 = (node: ReactNode) => <PreferencesProvider>{node}</PreferencesProvider>
+            if (top === 'audits') return v4(
+                <V4Audits
                   env={environment}
                   projects={projects}
                   activeProjectId={project?.id ?? null}
@@ -1110,10 +1122,10 @@ export function AuditApp() {
                   onRemoveImport={handleRemoveImport}
                 />
             )
-            if (top === 'reports') return live(<Reports env={environment} />)
-            if (top === 'plans') return live(<Plans onStartAudit={() => openImport('new')} />)
-            if (top === 'settings') return live(
-                <SettingsView
+            if (top === 'reports') return v4(<V4Reports env={environment} />)
+            if (top === 'plans') return v4(<V4Plans onStartAudit={() => openImport('new')} />)
+            if (top === 'settings') return v4(
+                <AccountSettings
                   onEditOnboarding={() => setOnboardingRequested(true)}
                   env={environment}
                   onClear={() => setClearDialogOpen(true)}

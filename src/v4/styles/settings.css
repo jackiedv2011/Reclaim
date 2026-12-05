@@ -59,59 +59,8 @@
 .v4-set .tgl[aria-checked="true"] span { background: var(--accent); }
 .v4-set .tgl[aria-checked="true"] span::after { transform: translateX(12px); }
 
-/* unsaved changes: a floating panel at the bottom of the page, Save the view's primary */
-.v4-set .savebar { position: sticky; bottom: var(--s-4); margin-top: var(--s-6); height: var(--row); display: flex; align-items: center; gap: var(--s-2);
-  padding: 0 6px 0 var(--s-4); background: var(--canvas); border-radius: var(--r-card); box-shadow: var(--float); }
-.v4-set .savebar > span { flex: 1; color: var(--ink-1); }
-
-/* Linear's bottom status strip: 36 tall on the frame, under both the nav and the page */
-.v4-set .sstrip { position: absolute; left: 0; width: 244px; bottom: 0; height: var(--strip-h); display: flex; align-items: center; justify-content: space-between;
-  padding: 0 var(--s-1) 0 var(--s-2); } /* at the foot of the black nav */
-
-.v4-set .sstrip .btn { color: var(--side-ink); }
-.v4-set .sstrip .btn:hover { background: var(--side-hover); color: var(--side-ink-hi); }
-
-/* ---------- Profile (Linear 41): the name field sits where the value would. ---------- */
-.v4-set .sinput { flex: none; width: 240px; }
 .v4-set .txt b .tag { display: inline-flex; margin-left: var(--s-2); vertical-align: 1px; font-weight: var(--w-medium); color: var(--neutral-ink); } /* .txt span would make it a block */
-.v4-set .bill-title + .expl + .expl { margin-top: var(--s-2); }
-
-/* ---------- Plan & billing (Linear 39): title with "All plans →", the plan card, the checklist card, invoices. ---------- */
-.v4-set .bill-title { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); }
-.v4-set .bill-all { display: inline-flex; align-items: center; gap: var(--s-1); padding-right: var(--s-4); color: var(--ink-2); }
-.v4-set .bill-all:hover { color: var(--ink-1); }
-.v4-set .bill-title ~ section:first-of-type { margin-top: var(--s-8); }
-.v4-set .bill-title ~ section:first-of-type .group { margin-top: 0; }
-.v4-set section + section > .bill-feat { margin-top: var(--s-4); }
-.v4-set .bill-feat { padding: var(--s-4); }
-.v4-set .bill-feat-head { display: flex; align-items: center; gap: var(--s-3); }
-.v4-set .bill-feat-head .acts { display: flex; gap: var(--s-2); }
-.v4-set .bill-checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2) var(--s-4); margin-top: var(--s-4);
-  font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-2); }
-.v4-set .bill-checks li { display: flex; align-items: flex-start; gap: 6px; }
-.v4-set .bill-checks .i { flex: none; margin-top: 2px; color: var(--accent-ink); }
-.v4-set .bill-note { display: flex; align-items: flex-start; gap: var(--s-2); margin-top: var(--s-4); padding: var(--s-2) var(--s-3);
-  border-radius: var(--r-control); background: var(--fill); font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-2); }
-.v4-set .bill-note .i { flex: none; margin-top: 2px; color: var(--ink-3); }
-
-/* ---------- Plans (Linear 40): plan columns over Usage / feature rows, 44 tall, hairlines between. ---------- */
-.v4-set .column.wide { width: 760px; }
-.v4-set .plans { display: block; width: 100%; }
-.v4-set .plans th, .v4-set .plans td { text-align: left; font: var(--t-ui); letter-spacing: var(--tr-ui); }
-.v4-set .plans-cols, .v4-set .plans tr:not(.plans-grp) { display: grid; grid-template-columns: 40% 30% 30%; }
-.v4-set .plans-cols { margin-top: var(--s-8); }
-.v4-set .plans-cols > div { padding: 0 var(--s-4); }
-.v4-set .plans-cols b { display: block; font-weight: var(--w-medium); color: var(--ink-1); }
-.v4-set .plans-cols .price { display: block; margin-top: var(--s-1); font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1); }
-.v4-set .plans-cols .sub { display: block; margin: var(--s-1) 0 var(--s-4); font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
-.v4-set .plans-cols .btn { width: 100%; }
-.v4-set .plans { margin-top: var(--s-4); }
-.v4-set .plans tbody, .v4-set .plans tr { display: block; }
-.v4-set .plans tr:not(.plans-grp) > * { display: flex; align-items: center; }
-.v4-set .plans-grp th { display: block; height: 44px; padding: var(--s-6) var(--s-4) 0; font-weight: var(--w-medium); color: var(--ink-1); vertical-align: bottom; }
-.v4-set .plans tbody tr:not(.plans-grp) { height: 44px; box-shadow: inset 0 -1px var(--line-1); }
-.v4-set .plans tbody tr:not(.plans-grp) th { padding: 0 var(--s-4); font-weight: 400; color: var(--ink-2); }
-.v4-set .plans tbody td { padding: 0 var(--s-4); color: var(--ink-1); }
-.v4-set .plans .yes { color: var(--accent-ink); }
-.v4-set .plans .no { color: var(--ink-4); }
-.v4-set .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.v4-set .srow > .btn, .v4-set .srow > .link { flex: none; }
+/* Live settings parts (team, billing, connections, your data) keep the old workspace styles in a .wk frame (AccountSettings). */
+.v4-set .v4-embed { margin-top: var(--s-8); }
+.v4-set .v4-embed h2 { margin-top: 0; padding-inline: 0; }

@@ -1,13 +1,13 @@
 // The band's two popovers.
-// Bell: Attio 10's notifications popover (title, two count tabs, rows of avatar + "who did what" + time, a quoted reply
-// indented under its row). Reclaim's tabs are Unread / All; a row opens its record and counts as read.
-// Avatar: Mercury 23's profile menu (avatar, name and email, then Profile, Notifications, Security, the external links,
-// Appearance with its current value, Log out), opening Reclaim's own settings tabs.
+// Bell: Attio 10's notifications popover (title, two count tabs, rows of avatar + "who did what" + time). The rows are
+// the live cases' activity (data/notifications.ts); a row opens its record and counts as read.
+// Avatar: Mercury 23's profile menu: the signed-in person, then Settings, Plans, Appearance and Log out.
 import { useState } from 'react';
+import { useOptionalAuth } from '@/lib/auth/AuthContext';
 import { markRead, notes, useRead, type Note } from '../data/notifications';
 import { me } from '../data/sample';
-import { navigate, useStore } from '../store';
-import { readTheme } from '../theme';
+import { navigate } from '../store';
+import { applyTheme, readTheme, THEMES } from '../theme';
 import { Icon } from './Icon';
 import { Avatar, Button } from './primitives';
 import { useMenu } from './useMenu';
@@ -53,8 +53,7 @@ export function NotificationsMenu() {
           </nav>
           {list.length
             ? <ul className="notes">{list.map((n) => <NoteRow key={n.id} n={n} unread={!read.has(n.id)} open={() => { markRead(n.id); setOpen(false); }} />)}</ul>
-            : <p className="pop-empty"><Icon name="checkCircle" />You’re all caught up. Older notifications are under All.</p>}
-          <a className="pop-foot" href="#/settings?tab=notifications" onClick={() => setOpen(false)}><Icon name="gear" />Notification settings</a>
+            : <p className="pop-empty"><Icon name="checkCircle" />{notes.length ? 'You’re all caught up. Older notifications are under All.' : 'Nothing has happened on your findings yet.'}</p>}
         </div>
       )}
     </div>
@@ -63,34 +62,36 @@ export function NotificationsMenu() {
 
 export function AccountMenu() {
   const { open, setOpen, ref, toggle } = useMenu();
-  const { showToast } = useStore();
+  const auth = useOptionalAuth();
+  const user = auth?.user ?? null;
+  const [theme, setTheme] = useState(readTheme);
   const go = (h: string) => () => { setOpen(false); navigate(h); };
+  const name = user && !user.isGuest ? me.full : 'Guest session';
+  const nextTheme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+  // Same as the old workspace shell: end the session, then the sign-in page.
+  const logOut = async () => { setOpen(false); await auth?.logOut(); window.location.href = '/login'; };
   return (
     <div className="menu-anchor" ref={ref}>
-      <button type="button" className="circ avatar" aria-label={`Account: ${me.full}`} title={me.full} {...toggle}>{me.initials}</button>
+      <button type="button" className="circ avatar" aria-label={`Account: ${name}`} title={name} {...toggle}>{me.initials}</button>
       {open && (
         <div className="pop acct" role="menu" aria-label="Account">
           <div className="acct-who">
             <Avatar initials={me.initials} size="lg" />
-            <b>{me.full}</b>
-            <span>{me.email}</span>
+            <b>{name}</b>
+            {me.email && <span>{me.email}</span>}
           </div>
           <div className="acct-grp">
-            <button type="button" role="menuitem" onClick={go('#/settings?tab=profile')}>Profile</button>
-            <button type="button" role="menuitem" onClick={go('#/settings?tab=notifications')}>Notifications</button>
-            <button type="button" role="menuitem" onClick={go('#/settings?tab=security')}>Security</button>
-            <button type="button" role="menuitem" onClick={go('#/settings?tab=plan')}>Plan &amp; billing</button>
+            <button type="button" role="menuitem" onClick={go('#/settings')}>Settings</button>
+            <button type="button" role="menuitem" onClick={go('#/settings?tab=team')}>Team</button>
+            <button type="button" role="menuitem" onClick={go('#/plans')}>Plans</button>
           </div>
           <div className="acct-grp">
-            <button type="button" role="menuitem" onClick={() => { setOpen(false); showToast({ message: 'Help would open Reclaim’s guide in a new tab. Press / anywhere to ask a question.' }); }}>
-              Help &amp; guides<Icon name="arrowUR" className="kn" />
+            <button type="button" role="menuitem" className="two" onClick={() => { applyTheme(nextTheme); setTheme(nextTheme); }}>
+              <span>Appearance<small>{theme === 'System' ? 'System default' : theme} · switch to {nextTheme}</small></span><Icon name="sun" className="kn" />
             </button>
-          </div>
-          <div className="acct-grp">
-            <button type="button" role="menuitem" className="two" onClick={go('#/settings?tab=appearance')}>
-              <span>Appearance<small>{readTheme() === 'System' ? 'System default' : readTheme()}</small></span><Icon name="chevR" className="kn" />
-            </button>
-            <button type="button" role="menuitem" onClick={() => { setOpen(false); showToast({ message: 'Log out would end this session and return to sign in. The preview keeps you signed in.' }); }}>Log out</button>
+            {auth && user && (
+              <button type="button" role="menuitem" onClick={() => void logOut()}>{user.isGuest ? 'Exit guest session' : 'Log out'}</button>
+            )}
           </div>
         </div>
       )}

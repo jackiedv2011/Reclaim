@@ -2,7 +2,7 @@
 // J/K (and ↓/↑) move, Enter opens, C confirms, I needs info, D opens the Dismiss reasons; auto-advance; undo toast.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { needsProof, proofLeft } from './data/derive';
-import { findingById, me, vendorById, type Finding, type Status } from './data/sample';
+import { findingById, me, today, vendorById, type Finding, type Status } from './data/sample';
 import { isTyping, useStore, type Decision } from './store';
 
 export type TriageKind = 'confirm' | 'info' | 'dismiss';
@@ -87,7 +87,7 @@ export function useDecisionEvents(findingId: string) {
     .filter((d) => d.findingId === findingId)
     .reverse()
     .map((d) => ({
-      date: '2026-11-27',
+      date: today,
       who: me.name,
       verb: d.to === 'Ready to request' ? 'confirmed it · moved to Recoveries' : d.to === 'Investigating' ? 'confirmed it · investigating' : d.to === 'Needs info' ? 'marked it needs info' : `dismissed it${d.reason ? ` · ${d.reason}` : ''}`,
     }));

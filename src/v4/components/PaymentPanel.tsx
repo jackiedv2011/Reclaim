@@ -26,16 +26,14 @@ export function PaymentPanel({ id, list, onMove, onClose }: Props) {
   const fs = findingsForPayment(id);
   const to = paidTo(p);
   const step = (d: number) => { const next = list[pos - 1 + d]; if (pos && next) onMove(next.id); };
-  const qb = () => showToast({ message: `Open would leave Reclaim and show payment ${p.id} in ${company.source.name}, in a new tab.` });
 
   return (
     <SidePanel
       label="Payment" itemKey={id} position={pos} total={list.length} onStep={step} onClose={onClose}
       actions={[
         { icon: 'chat', label: `Ask about ${v.short}`, onClick: () => openAsk({ scopeVendorId: v.id }) },
-        { icon: 'link', label: 'Copy link', onClick: () => showToast({ message: 'Link to this payment copied.' }) },
+        { icon: 'link', label: 'Copy link', onClick: () => { void navigator.clipboard?.writeText(location.href); showToast({ message: 'Link to this payment copied.' }); } },
       ]}
-      endActions={[{ icon: 'ext', label: `Open in ${company.source.short}`, onClick: qb }]}
     >
       <p className="rec-figure t-figure ink-1"><Amount cents={p.amount} /><Tag>{p.method}</Tag></p>
       <PanelTabs tabs={[{ id: 'payment', label: 'Payment' }, { id: 'findings', label: 'Findings', count: fs.length || undefined }]} current={tab} onPick={setTab} />
@@ -70,7 +68,7 @@ export function PaymentPanel({ id, list, onMove, onClose }: Props) {
                 ? <span className={to.changedOn ? 'risk-words' : ''}>{to.text}{to.changedOn && `, new since ${day(to.changedOn)}`}</span>
                 : <span className="muted">{p.method}, no bank account</span>],
               ['Import', importOf(p)],
-              [`${company.source.short} id`, <><span className="t-mono">{p.id}</span><button type="button" className="inline-act" onClick={qb}>Open</button></>],
+              [`${company.source.short} id`, <span className="t-mono">{p.id}</span>],
             ]} />
           </section>
         </>

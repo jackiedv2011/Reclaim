@@ -13,18 +13,22 @@ import { PaymentsTable } from '../components/PaymentsTable';
 import { Button, IconButton, Tabs, Tag } from '../components/primitives';
 import { findingsForPayment, ledger } from '../data/vendors-extra';
 import { company, vendorById } from '../data/sample';
-import { navigate, useStore } from '../store';
+import { navigate, useHost, useStore } from '../store';
 import '../styles/records.css';
 
 const PAGE = 18;
-const MONTHS = [{ id: '2026-11', label: 'November' }, { id: '2026-10', label: 'October' }];
-const METHODS = [{ id: 'ACH', label: 'ACH' }, { id: 'Check', label: 'Check' }, { id: 'Card', label: 'Card' }];
 const over = (dollars: string) => `Over $${Number(dollars).toLocaleString('en-US')}`;
 const AMOUNTS = ['1000', '5000'].map((id) => ({ id, label: over(id) }));
-const VENDORS = [...new Set(ledger.map((p) => p.vendorId))].map((id) => ({ id, label: vendorById(id).name }));
+const MONTH = (ym: string) => new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+const csvCell = (v: string | number) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
 
 export function Payments() {
-  const { route, showToast } = useStore();
+  const { route } = useStore();
+  const host = useHost();
+  // Filter choices come from the ledger itself: its vendors, its months (newest first) and its payment methods.
+  const VENDORS = [...new Set(ledger.map((p) => p.vendorId))].map((id) => ({ id, label: vendorById(id)?.name ?? id }));
+  const MONTHS = [...new Set(ledger.map((p) => p.date.slice(0, 7)))].sort().reverse().map((id) => ({ id, label: MONTH(id) }));
+  const METHODS = [...new Set(ledger.map((p) => p.method))].sort().map((id) => ({ id, label: id }));
   const [intro, setIntro] = useState(true);
   const q = route.query;
   const open = q.get('open');
@@ -45,7 +49,7 @@ export function Payments() {
 
   const list = ledger.filter((p) =>
     (!vendor || p.vendorId === vendor) && (!date || p.date.startsWith(date)) && (!min || p.amount > Number(min) * 100)
-    && (!method || p.method.startsWith(method)) && (!inFinding || findingsForPayment(p.id).length > 0));
+    && (!method || p.method === method) && (!inFinding || findingsForPayment(p.id).length > 0));
   const filtered = !!(vendor || date || min || method || inFinding);
   // A deep link to one payment (?open=) without ?page= lands on the page that holds it.
   const at = open ? list.findIndex((p) => p.id === open) : -1;
@@ -56,10 +60,14 @@ export function Payments() {
   const more = page * PAGE < list.length;
   const onMove = (id: string | null) => navigate(href({ open: id, page: null }), true);
   const toPage = (n: number) => navigate(href({ page: n > 1 ? String(n) : null, open: null }), true);
-  const next = () => (more ? toPage(page + 1)
-    // shortcut: the preview holds the 36 newest payments; the product pages through all of them.
-    : showToast({ message: `This preview holds the ${ledger.length} newest payments. The product loads older pages from ${company.source.short}.` }));
-  const exportCsv = () => showToast({ message: `Export would download the ${list.length} payments in this view as a CSV file.` });
+  const exportCsv = () => {
+    const rowsCsv = [['Date', 'Vendor', 'Method', 'Bill', 'Amount', 'Account', 'Payment id'],
+      ...list.map((p) => [p.date, vendorById(p.vendorId)?.name ?? p.vendorId, p.method, p.bill, (p.amount / 100).toFixed(2), p.account, p.id])];
+    const url = URL.createObjectURL(new Blob([rowsCsv.map((r) => r.map(csvCell).join(',')).join('\n')],{ type: 'text/csv' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'payments.csv' });
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className={`page rec v4-pay ${open ? 'split' : ''}`}>
@@ -68,12 +76,8 @@ export function Payments() {
           <h1 className="t-title ink-1">Payments</h1>
           <Tag>{company.source.short} · synced {company.source.synced}</Tag>
           <span className="sp" />
-          <Button onClick={() => showToast({ message: `Import would open ${company.source.name} to pull new payments. Last synced ${company.source.synced}.` })}>
-            <Icon name="inbox" />Import payments
-          </Button>
-          <IconButton icon="download" label="Export" onClick={exportCsv} />
-          <IconButton icon="columns" label="Edit columns"
-            onClick={() => showToast({ message: 'Column choice is not in this preview. The ledger shows its fixed columns.' })} />
+          {host.canImport && <Button onClick={host.importPayments}><Icon name="inbox" />Import payments</Button>}
+          <IconButton icon="download" label="Export this view as CSV" onClick={exportCsv} />
         </div>
 
         <Tabs className="rec-tabs" label="Payments" current={inFinding ? 'finding' : 'all'} items={[
@@ -113,7 +117,7 @@ export function Payments() {
             : <>{rows.length ? `${from}–${to}` : '0'} of {filtered ? `${list.length} payments in this view` : `${company.source.payments.toLocaleString('en-US')} payments`}
                 <span className="rec-pager">
                   <IconButton icon="chevL" label="Previous page" disabled={page === 1} onClick={() => toPage(page - 1)} />
-                  <IconButton icon="chevR" label="Next page" disabled={filtered && !more} onClick={next} />
+                  <IconButton icon="chevR" label="Next page" disabled={!more} onClick={() => toPage(page + 1)} />
                 </span></>}
         </ListFooter>
       </div>

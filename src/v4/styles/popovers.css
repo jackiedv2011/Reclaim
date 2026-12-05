@@ -43,10 +43,9 @@
 .acct-grp small { font: var(--t-label); letter-spacing: var(--tr-label); color: var(--ink-3); }
 .acct-grp .kn { margin-left: auto; color: var(--ink-3); }
 
-/* The company menu (Sidebar.tsx, Linear 17): hangs under the switcher, on the page sheet's colours. */
+/* The workspace menu (Sidebar.tsx, Linear 17): hangs under the switcher, on the page sheet's colours. */
 .side .menu-anchor { position: relative; }
 .pop.ws { top: calc(100% + var(--s-1)); left: var(--s-2); right: auto; width: 260px; padding: var(--s-1); transform-origin: top left; }
 .pop.ws .acct-grp:first-child { border-top: 0; }
-.ws-co { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-3); font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-1); }
-.ws-co .kn { margin-left: auto; color: var(--accent-ink); }
+.pop.ws .acct-grp button[aria-current] .kn { color: var(--accent-ink); }
 .pop .menu-label { padding: var(--s-2) var(--s-3) var(--s-1); font: var(--t-label); letter-spacing: var(--tr-label); color: var(--ink-3); }

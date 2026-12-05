@@ -1,0 +1,66 @@
+/* V4 pages on live data (screens/live: Audits, Reports, Plans), laid out with the system's cards and tables. */
+.lv-body { display: flex; flex-direction: column; gap: var(--s-8); padding: var(--s-6) var(--m-gutter) var(--s-12); }
+.lv-sec > h2 { display: flex; align-items: center; gap: var(--s-2); font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1); }
+.lv-sec > .expl { margin-top: var(--s-1); max-width: 720px; font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-3); }
+.lv-sec > .card, .lv-sec > .lv-steps, .lv-sec > .lv-plans, .lv-sec > .wk { margin-top: var(--s-4); }
+.lv-sec > .card + .card { margin-top: var(--s-3); }
+.lv-note { margin-top: var(--s-3); font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
+.lv-sub { display: block; font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
+.lv-name { display: flex; align-items: center; gap: var(--s-2); color: var(--ink-1); font-weight: var(--w-medium); }
+.lv-empty { display: flex; flex-direction: column; gap: var(--s-1); color: var(--ink-3); }
+.lv-empty b { color: var(--ink-1); font-weight: var(--w-medium); }
+
+/* tables sit in a card with no padding; rows that open something show a pointer */
+.lv-table { padding: 0; overflow-x: auto; }
+.lv-table .table tr:last-child td { border-bottom: 0; }
+.lv-table .table td { padding-block: var(--s-2); }
+.lv-click { cursor: pointer; }
+.lv-open { color: inherit; font: inherit; text-align: left; }
+.lv-open:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lv-code { display: inline-block; min-width: 40px; margin-right: var(--s-2); font: 400 12px/16px var(--font-mono); color: var(--ink-3); }
+.lv-barcell { width: 30%; }
+.lv-bar { display: block; height: 6px; border-radius: var(--r-pill); background: var(--fill); overflow: hidden; }
+.lv-bar i { display: block; height: 100%; background: var(--chart-1); }
+.lv .wk-spark { width: 80px; height: 24px; fill: none; stroke: var(--chart-1); stroke-width: 1.5; }
+
+/* facts: big figures with a label over each */
+.lv-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--s-4) var(--s-6); }
+.lv-facts dt { font: var(--t-label); letter-spacing: var(--tr-label); color: var(--ink-3); }
+.lv-facts dd { margin-top: var(--s-1); font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* Audits: the three steps, the source rows */
+.lv-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
+.lv-steps li { display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-4); }
+.lv-steps .i { color: var(--ink-3); margin-bottom: var(--s-1); }
+.lv-steps b { color: var(--ink-1); font-weight: var(--w-medium); }
+.lv-steps span { font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
+.lv-notes { margin-top: var(--s-3); padding-left: var(--s-4); list-style: disc; font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-2); }
+.lv-rows { padding: 0; }
+.lv-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-4); padding: var(--s-3) var(--s-4); }
+.lv-row + .lv-row { border-top: 1px solid var(--line-1); }
+.lv-row-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lv-row-main > b { color: var(--ink-1); font-weight: var(--w-medium); }
+.lv-linkbtn { align-self: flex-start; margin-top: var(--s-1); font: var(--t-small); }
+.lv-confirm { margin-top: var(--s-2); padding: var(--s-3); border-radius: var(--r-control); background: var(--caution-fill); color: var(--ink-2); font: var(--t-small); letter-spacing: var(--tr-small); }
+.lv-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-3); }
+.lv-confirm .lv-acts { justify-content: flex-start; }
+.lv-details { margin-top: var(--s-1); font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
+.lv-details summary { cursor: pointer; }
+
+/* Plans: three plan cards, the comparison table, the Free dialog */
+.lv-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s-4); }
+.lv-plan { display: flex; flex-direction: column; gap: var(--s-2); }
+.lv-plan.cur { box-shadow: var(--ring), 0 0 0 2px var(--accent-ink); }
+.lv-plan-head { display: flex; align-items: center; justify-content: space-between; color: var(--ink-1); }
+.lv-plan h3 { font: var(--t-body); letter-spacing: var(--tr-body); color: var(--ink-2); }
+.lv-price { font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1); }
+.lv-plan > .btn { margin-top: auto; align-self: stretch; }
+.lv-checks { display: flex; flex-direction: column; gap: var(--s-1); margin: var(--s-2) 0; font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-2); }
+.lv-checks li { display: flex; align-items: flex-start; gap: 6px; }
+.lv-checks .i, .lv-yes { flex: none; margin-top: 2px; color: var(--accent-ink); }
+.lv-no { color: var(--ink-4); }
+.v4.lv-scrim { position: fixed; inset: 0; z-index: 40; min-height: 0; background: rgb(8 16 12 / .32); } /* .v4 carries the tokens out of the portal */
+.v4.lv-dialog { min-height: 0; position: fixed; z-index: 41; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100vw - 32px));
+  display: flex; flex-direction: column; gap: var(--s-2); box-shadow: var(--modal); font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); }
+
+@media (max-width: 760px) { .lv-steps { grid-template-columns: minmax(0, 1fr); } }

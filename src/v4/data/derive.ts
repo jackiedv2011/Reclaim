@@ -1,5 +1,5 @@
 // Figures and lists derived from the live data (sample.ts bindings) plus session state, so every screen agrees after triage and recovery actions.
-import { findings, type Cents, type Finding, type Status, type Track } from './sample';
+import { findings, totals, type Cents, type Finding, type Status, type Track } from './sample';
 
 export type Statuses = Record<string, Status>;
 
@@ -43,8 +43,9 @@ export const RECOVERING: Status[] = ['Approved', 'With vendor', 'Vendor agreed',
  *  - Payments to verify and Prevention count "open" findings. Needs info is still open, so it stays in. */
 export function figureFindings(statuses: Statuses): Record<FigureName, Finding[]> {
   return {
-    'Flagged for review': findings.filter((f) => f.track === 'Recoverable' && statuses[f.id] === 'Needs review'),
-    'Payments to verify': findings.filter((f) => f.track === 'Risk' && OPEN_TRACK.includes(statuses[f.id])),
+    // Live: the same findings the live dashboard counts (selectors.ts figuresOf).
+    'Flagged for review': findings.filter((f) => f.counts?.flagged !== undefined),
+    'Payments to verify': findings.filter((f) => f.counts?.atRisk !== undefined),
     Prevention: findings.filter((f) => f.track === 'Prevention' && OPEN_TRACK.includes(statuses[f.id])),
   };
 }
@@ -54,17 +55,16 @@ const sum = <T,>(list: T[], of: (x: T) => Cents) => list.reduce((a, x) => a + of
 
 /** D2's money figures. Each is shown alone with its exact name and never added to another.
  *  `recoveries` is the live list (sample recoveries + findings confirmed this session, with recoveryStore statuses). */
-export function figures(statuses: Statuses, recoveries: RecoveryMoney[]): Record<string, Cents> {
+export function figures(statuses: Statuses, _recoveries: RecoveryMoney[]): Record<string, Cents> {
   const ff = figureFindings(statuses);
+  // The live dashboard's own totals (selectors.ts ladder), so both always show the same money.
   return {
-    'Flagged for review': sum(ff['Flagged for review'], (f) => f.amount),
-    'Payments to verify': sum(ff['Payments to verify'], (f) => f.amount),
+    'Flagged for review': totals.flagged,
+    'Payments to verify': totals.atRisk,
     Prevention: sum(ff.Prevention, (f) => f.amount),
-    // Evidence passed, no approved request yet.
-    'Ready to request': sum(recoveries.filter((r) => r.status === 'Ready to request'), (r) => r.requested),
-    // Approved requests not yet covered by a recorded return.
-    Outstanding: sum(recoveries.filter((r) => RECOVERING.includes(r.status)), (r) => r.requested - r.returned),
-    Returned: sum(recoveries, (r) => r.returned),
+    'Ready to request': totals.verified,
+    Outstanding: totals.inRecovery,
+    Returned: totals.returned,
   };
 }
 

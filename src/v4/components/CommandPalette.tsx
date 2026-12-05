@@ -1,14 +1,42 @@
 // ⌘K palette, copied from Mercury 41 (800 wide, 48 input row with the AI shortcut on the right, 44 rows, keycap footer):
-// payments, vendors, findings and pages; the last row hands the query to Ask Reclaim.
-import { useMemo, useState, type ReactNode } from 'react';
-import { findings, payments, vendorById, vendors } from '../data/sample';
+// the live findings, recoveries, vendors, payments and pages; the last row hands the query to Ask Reclaim.
+import { useMemo, useState } from 'react';
+import { findings, payments, vendors, type Cents, type Recovery } from '../data/sample';
 import { day } from '../format';
 import { navigate, useEscape, useStore } from '../store';
 import { Icon } from './Icon';
 import { Amount } from './primitives';
-import { NAV } from './Sidebar';
+import { PAGES } from './Sidebar';
 
-type Item = { group: string; label: string; meta?: ReactNode; run: () => void };
+export type Result = { group: string; label: string; href?: string; cents?: Cents; date?: string; meta?: string };
+
+/** What the palette lists for a query, from the live bindings: findings (a finding in recovery is listed as its
+ *  recovery), then recoveries, vendors and payments while typing, then pages. Empty query: a few findings and every page. */
+export function paletteResults(query: string, recoveries: Recovery[]): Result[] {
+  const t = query.trim().toLowerCase();
+  const has = (...s: (string | undefined)[]) => !t || s.some((x) => x?.toLowerCase().includes(t));
+  const vendorName = (id: string) => vendors.find((v) => v.id === id)?.name ?? '';
+  const out: Result[] = [];
+  const take = (group: string, list: Omit<Result, 'group'>[], n: number) => out.push(...list.slice(0, n).map((i) => ({ ...i, group })));
+  const inRecovery = new Set(recoveries.map((r) => r.findingId));
+  take('Findings', findings.filter((f) => !inRecovery.has(f.id) && has(vendorName(f.vendorId), f.type, f.id)).map((f) => ({
+    label: `${vendorName(f.vendorId)} · ${f.type}`, cents: f.amount, href: `#/findings?open=${f.id}`,
+  })), t ? 4 : 3);
+  if (t) {
+    take('Recoveries', recoveries.filter((r) => has(vendorName(r.vendorId), r.title)).map((r) => ({
+      label: `${vendorName(r.vendorId)} · ${r.title}`, cents: r.requested, href: `#/recoveries/${r.id}`,
+    })), 3);
+    take('Vendors', vendors.filter((v) => has(v.name)).map((v) => ({
+      label: v.name, meta: `${v.payments} ${v.payments === 1 ? 'payment' : 'payments'}`, href: `#/vendors/${v.id}`,
+    })), 3);
+    take('Payments', payments.filter((p) => has(p.bill, p.id, vendorName(p.vendorId), p.method)).map((p) => ({
+      label: `${vendorName(p.vendorId)} · ${p.bill}`, date: p.date, cents: p.amount, href: `#/payments?open=${encodeURIComponent(p.id)}`,
+    })), 4);
+  }
+  take('Pages', PAGES.filter((n) => has(n.label)).map((n) => ({ label: n.label, href: `#/${n.id}` })), t ? 3 : PAGES.length);
+  if (t) out.push({ group: 'Ask', label: `Ask Reclaim about “${query.trim()}”…` });
+  return out;
+}
 
 export function CommandPalette({ leaving = false }: { leaving?: boolean }) {
   const { setPalette, openAsk, recoveries } = useStore();
@@ -17,37 +45,18 @@ export function CommandPalette({ leaving = false }: { leaving?: boolean }) {
   const close = () => setPalette(false);
   useEscape(close);
 
-  const items = useMemo<Item[]>(() => {
-    const t = q.trim().toLowerCase();
-    const has = (...s: string[]) => !t || s.some((x) => x.toLowerCase().includes(t));
-    const go = (h: string) => () => { navigate(h); close(); };
-    const out: Item[] = [];
-    const take = (group: string, list: Item[], n: number) => out.push(...list.slice(0, n).map((i) => ({ ...i, group })));
-    // A finding that became a recovery is listed as the recovery (m17).
-    const inRecovery = new Set(recoveries.map((r) => r.findingId));
-    take('Findings', findings.filter((f) => !inRecovery.has(f.id) && has(vendorById(f.vendorId).name, f.type)).map((f) => ({
-      group: '', label: `${vendorById(f.vendorId).name} · ${f.type}`, meta: <Amount cents={f.amount} />, run: go(`#/findings?open=${f.id}`),
-    })), t ? 4 : 3);
-    if (t) take('Recoveries', recoveries.filter((r) => has(vendorById(r.vendorId).name, r.title)).map((r) => ({
-      group: '', label: `${vendorById(r.vendorId).name} · ${r.title}`, meta: <Amount cents={r.requested} />, run: go(`#/recoveries/${r.id}`),
-    })), 3);
-    if (t) {
-      take('Vendors', vendors.filter((v) => has(v.name)).map((v) => ({ group: '', label: v.name, meta: `${v.payments} payments`, run: go(`#/vendors/${v.id}`) })), 3);
-      take('Payments', payments.filter((p) => has(p.bill, vendorById(p.vendorId).name, p.method)).map((p) => ({
-        group: '', label: `${vendorById(p.vendorId).name} · ${p.bill}`, meta: <>{day(p.date)} · <Amount cents={p.amount} /></>, run: go('#/payments'),
-      })), 4);
-    }
-    take('Pages', NAV.filter((n) => has(n.label)).map((n) => ({ group: '', label: n.label, run: go(`#/${n.id}`) })), t ? 3 : 7);
-    if (t) out.push({ group: 'Ask', label: `Ask Reclaim about “${q.trim()}”…`, run: () => { openAsk({ question: q.trim() }); close(); } });
-    return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, recoveries]);
+  const items = useMemo(() => paletteResults(q, recoveries), [q, recoveries]);
+  const run = (it: Result) => {
+    if (it.href) navigate(it.href);
+    else openAsk({ question: q.trim() });
+    close();
+  };
 
   const cur = Math.min(sel, items.length - 1);
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') { setSel((cur + 1) % items.length); e.preventDefault(); }
     if (e.key === 'ArrowUp') { setSel((cur - 1 + items.length) % items.length); e.preventDefault(); }
-    if (e.key === 'Enter') items[cur]?.run();
+    if (e.key === 'Enter' && items[cur]) run(items[cur]);
   };
 
   return (
@@ -55,7 +64,7 @@ export function CommandPalette({ leaving = false }: { leaving?: boolean }) {
       <div className="palette" role="dialog" aria-label="Search" onMouseDown={(e) => e.stopPropagation()}>
         <div className="palette-in">
           <Icon name="search" />
-          <input autoFocus placeholder="Search payments, vendors and findings" value={q}
+          <input autoFocus placeholder="Search payments, vendors, findings and pages" value={q}
             onChange={(e) => { setQ(e.target.value); setSel(0); }} onKeyDown={onKey} />
           <button type="button" className="palette-ai" onClick={() => { openAsk(q.trim() ? { question: q.trim() } : {}); close(); }}>
             Ask Reclaim <span className="palette-ai-i"><Icon name="ask" /></span>
@@ -66,9 +75,11 @@ export function CommandPalette({ leaving = false }: { leaving?: boolean }) {
             <li key={i}>
               {(i === 0 || items[i - 1].group !== it.group) && <p className="palette-group">{it.group}</p>}
               <button type="button" role="option" aria-selected={i === cur} className={`palette-row ${i === cur ? 'on' : ''}`}
-                onMouseEnter={() => setSel(i)} onClick={it.run}>
+                onMouseEnter={() => setSel(i)} onClick={() => run(it)}>
                 <span className="lb">{it.label}</span>
-                {it.meta && <span className="mt">{it.meta}</span>}
+                {(it.meta || it.date || it.cents !== undefined) && (
+                  <span className="mt">{it.meta}{it.date && `${day(it.date)} · `}{it.cents !== undefined && <Amount cents={it.cents} />}</span>
+                )}
                 <Icon name="chev" />
               </button>
             </li>
