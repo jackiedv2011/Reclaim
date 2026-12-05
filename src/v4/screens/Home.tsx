@@ -7,8 +7,8 @@ import { creep, leakInsights } from '../data/insights-extra';
 import { Amount, Button, CountAmount, Monogram, WithAmounts, vendorHue, type Hue, LEAK_HUE } from '../components/primitives';
 import { VerdictWord } from '../components/VerdictWord';
 import { RECOVERING, describeTypes, figureFindings, isOpen, queue, type FigureName } from '../data/derive';
-import { company, findings, me, payments, people, today, totals, vendorById, type CurrencyAmount, type Vendor } from '../data/sample';
-import { formatTotals } from '@/lib/currency';
+import { company, findings, me, payments, people, today, totals, vendorById, type Vendor } from '../data/sample';
+import { OtherCurrencies } from '../components/OtherCurrencies';
 import { MONTH_LABELS, day } from '../format';
 import { navigate, useHost, useStore } from '../store';
 import { decisionFor, turn } from '../data/recoveries-extra';
@@ -24,12 +24,6 @@ const last3 = (anchor: string = payments[0]?.date ?? today) => {
   const [y, m] = anchor.split('-').map(Number) as [number, number];
   return [2, 1, 0].map((back) => { const d = new Date(y, m - 1 - back, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; });
 };
-
-/** Other-currency money behind a USD headline, shown beside it and never added to it. */
-function OtherCurrencies({ list }: { list: CurrencyAmount[] }) {
-  if (!list.length) return null;
-  return <span className="h-other t-small ink-3">Also {formatTotals(list.map((x) => ({ currency: x.currency, amount: x.amount })))}</span>;
-}
 
 const count = (k: number, word: string) => `${k.toLocaleString('en-US')} ${word}${k === 1 ? '' : 's'}`;
 
@@ -317,6 +311,11 @@ export function Home() {
       {!!company.source.currencyNotes?.length && (
         <ul className="h-dataline h-currency-notes" aria-label="Currency notes">
           {company.source.currencyNotes.map((t) => <li key={t}>{t}</li>)}
+        </ul>
+      )}
+      {!!company.source.coverageNotes?.length && (
+        <ul className="h-dataline h-currency-notes" aria-label="Coverage notes">
+          {company.source.coverageNotes.map((t) => <li key={t}>{t}</li>)}
         </ul>
       )}
     </div>

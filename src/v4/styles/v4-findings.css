@@ -134,3 +134,7 @@
 .mf-doc-total { margin: var(--s-6) 0 0 40%; padding-top: var(--s-3); border-top: 1px solid var(--line-1); display: flex; flex-direction: column; gap: var(--s-1); }
 .mf-pane-bar { position: absolute; bottom: var(--s-6); left: 50%; transform: translateX(-50%); width: max-content; height: var(--control-lg);
   padding: 0 var(--s-1) 0 var(--s-4); display: flex; align-items: center; gap: var(--s-2); border-radius: var(--r-pill); background: var(--canvas); box-shadow: var(--float); }
+/* Run 3 (QA Q6): other-currency money under a USD figure, and the currency notes for the same findings. */
+.mf-other { display: block; margin-top: 2px; white-space: normal; }
+.mf-notes { margin: 4px 0 12px; padding-left: 1.2em; list-style: disc; }
+.mf-rvnote { margin: 0 0 12px; }

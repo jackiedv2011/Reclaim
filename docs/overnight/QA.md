@@ -12,7 +12,7 @@ Status: open / fixed (commit) / deferred (reason).
 | Q3 | S1 | Ask "Have we paid anything twice?" | Same file | Per-currency flagged totals | "3 duplicate payments, $12,350.00 flagged" (JPY 12,000 + USD 250 + EUR 100) | probe | `askEngine.ts` paidTwice/openByType | fixed (checkpoint 1): "$250.00 + ¥12,000 + €100.00 (separate currencies, not added together)" |
 | Q4 | S1 | Every V4 amount | KWD 1.234 | KWD 1.234 | Shown as $1.23 (third decimal lost; cents rounding) | probe | `live.ts` `cents()`; `format.ts` `money()` always prints "$" | fixed (checkpoint 1) for payments and vendor totals: ISO exponent per currency (`lib/currency.ts`). Findings stay at hundredths, see Q8 |
 | Q5 | S3 | Import | Currency cell "XYZ" | Kept, marked "not a currency code" | Accepted as currency "XYZ" with no warning | probe | `src/lib/format.ts` `canonicalCurrency` uppercases anything | fixed (checkpoint 1) without changing the parser: kept as written, shown "100.00 XYZ (not a currency code)", listed in Home's currency notes (`lib/currencyCheck.ts`) |
-| Q6 | S1 | Home headline, Findings figures, every USD total | CSV with a currency column; one supplier's rows leave it blank; two equal payments | Not counted as USD (nobody wrote USD) | Counted in "Flagged for review" as $100.00 | golden "a blank cell in a currency column is not USD" | `workspace/money.ts` `exposureCurrencyOf` read blank as USD | fixed (checkpoint 1): blank cell in a currency column → Unknown, outside USD figures; Home notes say so. Files with no currency column are still USD, and now say so. Before/after in HANDOFF |
+| Q6 | S1 | Home headline, Findings figures, every USD total | CSV with a currency column; one supplier's rows leave it blank; two equal payments | Not counted as USD (nobody wrote USD) | Counted in "Flagged for review" as $100.00 | golden "a blank cell in a currency column is not USD" | `workspace/money.ts` `exposureCurrencyOf` read blank as USD | fixed (checkpoint 1): blank cell in a currency column → Unknown, outside USD figures; Home notes say so. Files with no currency column are still USD, and now say so. Before/after in HANDOFF. Run 3 §2: the finding's own sentence and the Findings strip no longer imply USD |
 | Q7 | S3 | Home | Any file with XYZ, DEM, XAU, blank, excess decimals, or no currency column | Told what Reclaim cannot vouch for | Nothing said | golden "says what it could not vouch for" | none | fixed (checkpoint 1): "Currency notes" list under Home's data line |
 | Q8 | S3 | Findings in KWD/BHD/OMR/JOD/TND/LYD/IQD/CLF/UYW | Two KWD 1.234 payments | Finding 1.234 KWD | 1.230 KWD: detection works in hundredths for every currency | `src/v4/data/currencyPrecision.test.ts` (17 tests: 9 fail on the old code, all pass now); golden `currencyGolden.test.ts` now expects 1234 | `lib/detection.ts` `buildFacts` `toCents` was the first loss; then `workspace/findingsExport.ts` `toFixed(2)` and `lib/claims.ts` `sumMoney` (per-currency totals) | **Fixed (run 2).** Detection works in ten-thousandths, rounding each row to its own currency's places (never fewer than 2, so USD, JPY, blank and unknown codes round exactly as before). A blank row is priced in its supplier's one known currency. Thresholds scale to the currency's minor unit (an overpayment needs 2 fils in KWD as it needs 2 cents in USD). The per-currency sums and the CSV export keep the currency's places. Before/after: KWD dup 1.230 → 1.234 (export "1.23" → "1.234"); CLF dup 1.23 → 1.2345; KWD 10.000 paid 10.002 no finding → overpayment 0.002; 2% of KWD 10.125 0.20 → 0.203. USD (incl. 10.005 rounded to the cent), JPY, mixed-currency totals and blank-as-Unknown unchanged. A finding already decided keeps the amount it was decided at; an undecided one takes the new amount the next time a different file reruns detection (re-importing the same file changes nothing). The Home 'worked out to 2 decimal places' note is removed because it is no longer true. Server ledger `server-ledger/1.2.0`. Limits kept: recovery stays USD-only (`RECOVERY_CURRENCIES`), so no KWD request or settlement path is enabled; the intelligence envelope (`src/intelligence/envelope.ts` `toMinor`, AI off by default) still works in hundredths; the 0.01 "paid in full" tolerance (`EPSILON`) is unchanged; `overviewSummary`/scan-receipt totals add across currencies but only their counts are shown |
 | Q9 | S4 | Tooling | `npm run build` | Tracked files unchanged | Adds a blank line to 16 tracked `landing-site/**/index.html` files | `git status` after baseline build | build pipeline (landing pages) | **Fixed (run 2).** Cause: `landing-site/build.cjs` removed a `data-only-with` tag but left the `\r` of a CRLF source line, which became a blank line once line endings were normalised. The regex now takes `\r?\n?`. A rebuild on this Windows checkout leaves all 16 pages identical to HEAD (`git diff` empty after `node build.cjs`). The dev server rebuilds these pages on start too, so this also stops dev runs from dirtying the tree. |
@@ -99,7 +99,7 @@ Before the Q20 fix, step 2 could only be reached by typing the URL.
 | Q23 | S5 | Case page, guest | 8 expected 401s (documents, inbound, Gmail attempts) clutter the console. | case page fetches | **Open.** No user impact. |
 | Q27 | S5 | `#/approve/<id>` | No `<main>` landmark. | `App.tsx` shell-less routes | **Fixed.** |
 | Q30 | S3 | Home, "Money coming back" | The heading showed the ledger's newest payment year ("2025") between two disabled year arrows, but the figures under it are all-time: a $500 return recorded in Dec 2026 read as 2025 money. Found in the fresh-context rerun. | `Home.tsx` `year` in `.h-period` | **Fixed.** The heading says "All time"; no stepper until the figures can be filtered by year. Test: `AuditApp.test.tsx` partial recovery. |
-| Q31 | S3 | Findings | Two same-day charges of one price with no reference at all, every month (4+ payments of one price): quiet, because the routine-price guard (fuel, card washes) never pairs unreferenced routine payments. A real double charge in such a ledger would also be quiet. | `lib/detection.ts` `ROUTINE_PRICE_*` | **Open, founder/product decision.** Not changed in run 2; pinned by a characterisation test in `detection.sameDaySeries.test.ts`. |
+| Q31 | S3 | Findings | Two same-day charges of one price with no reference at all, every month (4+ payments of one price): quiet, because the routine-price guard (fuel, card washes) never pairs unreferenced routine payments. A real double charge in such a ledger would also be quiet. | `lib/detection.ts` `ROUTINE_PRICE_*` | **Kept conservative (run 3, per the brief).** Rule unchanged and still pinned by `detection.sameDaySeries.test.ts`. The coverage limit is now stated in the import dialog and on Home (`missingReferenceNote`), see Run 3 §2. |
 | Q32 | S2 (development only) | `/audit?sample=1`, guest | The sample sometimes stayed on "Loading Reclaim…" in the browser journeys (1 of 4 cold runs). Cause: in development, React StrictMode runs AuthProvider's start-up effect twice, and both runs share one `mounted` flag. If the discarded first run's `getSession` answered last, it set the user back to nobody after the sample had already started a guest session. Production builds run the effect once, so this is a dev and test-harness fault, but it made the browser suite flaky. | `src/lib/auth/AuthContext.tsx` start-up effect | **Fixed (run 2).** Each run has its own `live` flag as well as the shared one. Test: `src/lib/auth/authStartup.test.tsx` controls which answer arrives first. Baseline: 2 of 3 failed ("ready:nobody"); fixed: 3 of 3 pass. |
 | Q33 | S3 | Every V4 toast (Undo after a decision, the Viewer refusal) | Toasts closed as soon as they opened, so Undo could not be reached and the Viewer refusal message was never readable. Cause: `Toast.tsx` read `--toast-time` from `<html>`, but the token is declared on `.v4` (`tokens.css`). The read returned "", which became 0 ms. Found when the `team` journey could not see the Viewer refusal toast. | `src/v4/components/Toast.tsx` | **Fixed (run 2).** The time is read from `.v4`, and there is a 7000 ms fallback if the token is missing. Test: `src/v4/components/Toast.test.tsx`. Baseline: 2 of 2 failed (closed at 0 ms); fixed: 2 of 2 pass. `src/v4/system/StyleGuide.tsx:38` reads tokens from the root the same way; it is the style guide page only and was left alone. |
 
@@ -168,3 +168,64 @@ Every run below used a new Chrome profile (deleted afterwards), the disposable d
     - a non-invite `next` is ignored
   - `server/team.test.ts` new test: expired (410 `invite_expired`) and cancelled (404 `invite_invalid`) invitations are refused on preview and on accept, without naming the workspace; signing up anyway leaves the person in their own workspace.
   - `team` journey after the change: 19/19 (`e2e/.artifacts/2026-12-05T18-50-08-488Z`). The owner's ordinary sign-up, the bookkeeper's prefilled sign-up and join, and the used-link checks on both pages all pass. The rest of the journey still passes: approval, the stale-approval 409, and the Viewer refusal.
+
+#### §2: what the pilot says about its limits (Q6 blank currency, Q31 missing references, USD-only recovery)
+
+Synthetic fixture `e2e/browser/fixtures/limits-ledger.csv`, 16 payments:
+- a USD duplicate ($250.00)
+- a duplicate whose currency cells are blank (100.00)
+- an EUR duplicate (€300.00)
+- the Q31 shape: two same-day $45.00 charges with no reference, five months running
+
+The probe ran through the real import dialog, Home, Findings, each finding and the EUR case (dev stack, Chrome).
+
+- **Observation (before).**
+  - Q6, Home was already right: "Flagged for review $250.00 / Also €300.00 + 100.00 (currency not known)", and the footer counted the 2 blank rows over the same 16 payments.
+  - Q6, two gaps remained:
+    - The Findings strip showed only "$250.00", with no "Also" line, while its list had the € and unknown rows.
+    - The blank-currency finding's own explanation said "paid 2 times at $100.00", a silent USD, under an amount shown as "100.00 (currency not known)".
+  - Q31: the import dialog said "Duplicate-invoice detection will be less precise for 10 records missing a usable invoice reference". That does not say why or what could be missed. After import, nothing said it at all.
+  - USD-only: nothing before import said recovery is USD-only.
+    - The EUR finding page said "Track Recoverable" with no note.
+    - The EUR case page headed "Ready to file". The reason no request could be made was item 5 of 21 under "Still needed".
+  - The new `limits` journey on the old code: **3/12**. The passes were the two controls and the Home headline. Artifacts: `e2e/.artifacts/2026-12-05T19-06-53-317Z`.
+- **Expected behaviour.**
+  - A blank currency stays Unknown everywhere it is written, sentences included. The count and the total it sits beside cover the same import or view.
+  - Q31 stays conservative: the limit is explained, the rows are not called duplicates and are not counted as recovery.
+  - Recovery's USD-only limit is said before import and wherever a non-USD request is unavailable. The message must agree with the gate (`recovery/eligibility.ts`), which refuses any obligation or payment currency other than USD.
+- **Options.**
+  1. Let users mark blank rows as USD. Rejected by the brief: no override, no silent USD.
+  2. Pair unreferenced routine payments (Q31). Rejected by the brief. It would also bring back the fuel and card-wash false positives the guard exists for.
+  3. Say the limits in words beside the figures they qualify, with no rule changes. Chosen.
+- **Decision.**
+  - **Q6.**
+    - `detection.ts` `money()`: when no row of a finding names a currency and the file has a currency column, the amount is written as "100.00 (currency not known)", the same `formatMinor(…, null)` the amount uses.
+    - A file with no currency column is still read as USD, as before.
+    - The rule, class and amount of the finding are unchanged; only its sentence differs.
+    - Findings strip: it now lists the other-currency totals beside the USD figure, through the same `OtherCurrencies` component Home uses (moved to `v4/components/`), plus the same currency notes as Home.
+    - Saved records are not reinterpreted. A finding already decided keeps the text it was decided with.
+  - **Q31.** One sentence, `missingReferenceNote(n)` in `audit/dataReadiness.ts`, is used both in the import dialog ("Some checks will be weaker") and on Home after import:
+    > "10 payments have no usable invoice reference. They are compared on vendor, amount and date only, and repeat payments of one routine price are not paired, so a double charge among them may not be flagged."
+
+    The rule (`ROUTINE_PRICE_*`) is unchanged.
+  - **USD-only, before import.** `recoveryCurrencyNotice()` (`lib/currencyCheck.ts`) appears in a new "Currencies in this file" block in the import dialog, beside the existing blank and assumed-USD notes. It counts the file's non-USD rows by code and its blank rows. Example:
+    > "Recovery requests work in US dollars only for now. 2 rows in EUR can be reviewed but not requested. 2 rows with a blank currency can be requested only after you confirm, in their evidence, that they were paid in US dollars."
+  - **USD-only, where a request is unavailable.** `recoveryCurrencyNote(code)` (`lib/currency.ts`) appears on a Recoverable finding's page and under "Why it was flagged" on the case page. For EUR it reads: "…This finding is in EUR, so Reclaim can’t prepare a request for it. You can still review and confirm it."
+
+    A blank currency gets the evidence-confirmation wording, because the gate takes the currency the reviewer attests in evidence. USD shows nothing.
+  - Not changed:
+    - the eligibility gate
+    - `RECOVERY_CURRENCIES`
+    - the case page's "Ready to file" heading and its "Still needed" list (left as they were; the new note sits above them)
+- **Verification.**
+  - `src/lib/pilotLimits.test.ts`, 17 tests, all through `parseCsv → mergeImport → detectFindings` where detection is involved:
+    - Q6: the blank-currency explanation has "(currency not known)" and no "$".
+    - Controls:
+      - a USD row and a file with no currency column keep "$250.00"
+      - a blank row beside a supplier's one EUR row is priced in €
+      - blank and USD give the same rule, class and amount
+    - Q8: for USD, EUR, GBP, KWD, JPY, XYZ and blank, the note shows exactly when `evaluateEligibility` refuses for currency (USD is eligible). It also checks the exact wording, and that the before-import notice is counted over the file and absent for all-USD files and files with no currency column.
+    - Q31: the shape gives no finding and $0 flagged. The note's wording avoids "duplicate", "recover", "owed" and "refund", and the dialog uses the same sentence.
+  - The affected suites (`src/v4`, `components/audit`, `workspace/views`, `audit`, `lib`, `recovery`, `ledger`) pass: 85 files, 1,109 tests. That includes the Q16 controls in `detection.sameDaySeries.test.ts`, because `detection.ts` was touched.
+  - Browser `limits` journey, 12 checks, after the change: **12/12** (`e2e/.artifacts/2026-12-05T19-07-42-449Z`). `precision` (Q8 KWD, Q16): 5/5 (`…19-05-04-200Z`).
+  - `tsc`: clean. oxlint: no new warnings. `git diff --check`: clean.

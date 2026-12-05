@@ -113,7 +113,9 @@ export type Company = {
   name: string; todayLabel: string;
   source: { name: string; short: string; synced: string; covers: string; payments: number; vendors: number;
     /** What the import says about currencies Reclaim cannot vouch for (lib/currencyCheck.ts); empty when nothing. */
-    currencyNotes?: string[] };
+    currencyNotes?: string[];
+    /** What the records leave unchecked, e.g. payments with no invoice reference (audit/dataReadiness.ts, QA Q31). */
+    coverageNotes?: string[] };
   account: string; businessHours: string; plan: string;
   /** Findings the plan hides: counted, never described. */
   locked: number;

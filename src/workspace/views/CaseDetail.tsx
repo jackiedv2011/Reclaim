@@ -6,6 +6,7 @@ import { VendorReplies } from '@/components/ai/VendorReplies'
 import { CaseDocuments } from '@/components/ai/CaseDocuments'
 import { CalendarClock, CircleCheck, CircleHelp, CircleX, ListChecks, TriangleAlert } from 'lucide-react'
 import { formatCurrency, formatDate } from '@/lib/format'
+import { recoveryCurrencyNote } from '@/lib/currency'
 import { DECISION_LABEL, type DecisionValue, type DismissalTag, type RecoveryMethod, type RecoveryVerification, type VendorUpdate } from '@/ledger/caseState'
 import { DecisionDialog } from '@/components/audit/DecisionDialog'
 import { Locked } from '@/components/plan/Locked'
@@ -285,6 +286,8 @@ export function CaseDetail(props: CaseDetailProps) {
   const selfApproves = !props.approval || (props.approval.canApprove && !props.approval.secondApprover)
   // Duplicates and overpayments become supplier requests through the evidence questions.
   const duplicate = hasRecoveryGate(finding.type)
+  // Recovery requests are USD-only (QA Q8); the gate refuses the rest, and this says why up front.
+  const currencyNote = duplicate ? recoveryCurrencyNote(exposureCurrencyOf(finding)) : null
   const canChangeDecision = state.decision !== null && (state.recoveryStage === null || state.recoveryStage === 'confirmed')
   const canReopenOutcome = !state.requiresRevalidation && (state.recoveryStage === 'recovered' || state.recoveryStage === 'not_recovered')
   const hasClosedRemainder = !internal && !state.requiresRevalidation && state.recoveryStage === 'recovered' && activeReturned(state) > 0 && Math.round((state.requestedAmount ?? 0) * 100) > Math.round(activeReturned(state) * 100)
@@ -426,6 +429,7 @@ export function CaseDetail(props: CaseDetailProps) {
               <p>{moneyText(finding.explanation, exposureCurrencyOf(finding))}</p>
               <p className="wk-field-hint">{typeLabel} · {findingReference(finding)}</p>
               {duplicate ? <p className="wk-field-hint">{gate.eligible ? 'The cited records support a claim after reviewer confirmation.' : 'Possible issue. Supplier outreach requires a completed evidence review.'}</p> : null}
+              {currencyNote ? <p className="wk-field-hint" role="note" data-testid="recovery-currency-note">{currencyNote}</p> : null}
               {question && (state.decision === null || state.decision === 'needs_info') ? (
                 <div className="wk-question" role="note">
                   <TriangleAlert aria-hidden="true" />

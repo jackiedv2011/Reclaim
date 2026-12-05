@@ -9,6 +9,7 @@ import { isAtRisk } from '@/lib/claims';
 import { caseAmount, figuresOf, ladder, recoveries as liveRecoveries } from '@/workspace/selectors';
 import { currencyOf, exposureCurrencyOf, hadCurrencyColumn, UNKNOWN_CURRENCY } from '@/workspace/money';
 import { currencyIssues } from '@/lib/currencyCheck';
+import { missingReferenceCount, missingReferenceNote } from '@/audit/dataReadiness';
 import { toMinor } from '@/lib/currency';
 import { buildRuleChecklist, evidenceStrength } from '@/audit/ruleChecklist';
 import { buildEvidenceGaps } from '@/audit/evidenceGaps';
@@ -350,6 +351,7 @@ export function buildLive(input: LiveInput): LiveData {
         synced: lastImport ? new Date(lastImport).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—',
         covers: records.length ? `${shortDay(iso(earliest))}, ${earliest.getFullYear()} – ${shortDay(iso(latest))}, ${year}` : '—',
         payments: records.length, vendors: suppliers, currencyNotes: currencyIssues(records).map((x) => x.message),
+        coverageNotes: missingReferenceCount(records) ? [missingReferenceNote(missingReferenceCount(records))] : [],
       },
       account: mostCommon(records.map((r) => r.sourceAccount)) ?? '',
       businessHours: 'Mon–Fri, 9 AM–5 PM',

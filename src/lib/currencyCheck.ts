@@ -5,7 +5,7 @@
  * blank currencies beside rows that name one, and amounts written with more decimals than the currency has.
  * Detection and totals are untouched by it, so no historical outcome changes.
  */
-import { UNKNOWN_CURRENCY, currencyInfo, hasExcessDigits } from './currency.ts'
+import { UNKNOWN_CURRENCY, canRecoverIn, currencyInfo, hasExcessDigits } from './currency.ts'
 import type { APRecord } from '../types.ts'
 import { sourceCell } from './sourceIdentity.ts'
 
@@ -57,4 +57,29 @@ export function currencyIssues(records: readonly Pick<APRecord, 'currency' | 'am
   })
   const order: CurrencyIssueKind[] = ['invalid', 'historic', 'not_cash', 'blank', 'excess_digits', 'assumed_usd']
   return [...groups.values()].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.code.localeCompare(b.code))
+}
+
+/**
+ * Before import: which rows of this file a recovery request cannot cover, because requests work in US dollars only
+ * (QA Q8; the gate is recovery/eligibility.ts). Rows in another currency can be reviewed but not requested; a blank
+ * row in a file with a currency column can be requested only once its evidence confirms US dollars. Null when every
+ * row is USD, or when the file has no currency column (read as USD, as currencyIssues says).
+ */
+export function recoveryCurrencyNotice(records: readonly Pick<APRecord, 'currency' | 'source'>[]): string | null {
+  const anyNamed = records.some((r) => !!r.currency?.trim())
+  const other = new Map<string, number>()
+  let blank = 0
+  for (const r of records) {
+    const code = r.currency?.trim() ?? ''
+    if (!code) { if (anyNamed || sourceCell(r.source, 'currency') !== undefined) blank++; continue }
+    if (canRecoverIn(code)) continue
+    const key = currencyInfo(code).code
+    other.set(key, (other.get(key) ?? 0) + 1)
+  }
+  if (!other.size && !blank) return null
+  const parts = [...other.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([code, n], i) => (i === 0 ? `${plural(n, 'row')} in ${code}` : `${n} in ${code}`))
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0]
+  const others = parts.length ? ` ${list} can be reviewed but not requested.` : ''
+  const blanks = blank ? ` ${plural(blank, 'row')} with a blank currency can be requested only after you confirm, in ${blank === 1 ? 'its' : 'their'} evidence, that ${blank === 1 ? 'it was' : 'they were'} paid in US dollars.` : ''
+  return `Recovery requests work in US dollars only for now.${others}${blanks}`
 }

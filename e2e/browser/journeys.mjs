@@ -241,6 +241,49 @@ export async function precision(ctx) {
   return [b]
 }
 
+/**
+ * QA Q6, Q8 and Q31 as a user sees them (Run 3 §2): blank currencies stay unknown, recovery says it is USD-only before
+ * import and where a request is unavailable, and payments with no reference are a stated coverage limit.
+ */
+export async function limits(ctx) {
+  const b = await ctx.browser('limits')
+  await openSample(b, ctx.app)
+  await b.hashTo('#/home', 800)
+  await b.click('^Import payments$', { within: 'main' })
+  await b.waitFor(`document.querySelector('input[type=file][aria-label="Upload a CSV ledger"]')`, 10000)
+  await b.upload('input[type=file][aria-label="Upload a CSV ledger"]', [ctx.fixture('limits-ledger.csv')])
+  // The file has been read once the dialog reports on it (either way: this wait must not decide the checks below).
+  await b.waitFor(`/usable invoice reference/.test(document.querySelector('[role=dialog]')?.innerText ?? '')`, 10000)
+  const dialog = nbsp(await b.flat('[role=dialog]'))
+  ctx.check('Q8: before import, the file is told 2 EUR rows can be reviewed but not requested', /US dollars only for now\. 2 rows in EUR can be reviewed but not requested\./.test(dialog), dialog.match(/Recovery requests[^.]*\.[^.]*\./)?.[0])
+  ctx.check('Q6: before import, the 2 blank rows are counted and not read as USD', /2 rows leave the currency blank/.test(dialog) && /2 rows with a blank currency can be requested only after you confirm/.test(dialog), null)
+  ctx.check('Q31: before import, the 10 unreferenced payments are named as a limit', /10 payments have no usable invoice reference/.test(dialog), null)
+  await b.shot('limits-import')
+  await runImportDialog(b)
+  const home = nbsp(await freshHome(b))
+  ctx.check('Q6: Home keeps the blank-currency duplicate out of the USD headline', /Flagged for review \$250\.00 Also €300\.00 \+ 100\.00 \(currency not known\)/.test(home), home.match(/Flagged for review .{0,90}/)?.[0])
+  ctx.check('Q31: Home states the reference limit for the same 16 payments', /16 payments/.test(home) && /10 payments have no usable invoice reference/.test(home) && !/Routine Fuel/.test(home), null)
+  await b.hashTo('#/findings', 2000)
+  const list = nbsp(await b.flat('main'))
+  ctx.check('Q6: the Findings strip lists the other currencies beside the USD figure', /Flagged for review \$250\.00 Also €300\.00 \+ 100\.00 \(currency not known\)/.test(list), list.match(/Flagged for review .{0,90}/)?.[0])
+  ctx.check('Q31: the routine same-day pairs raise no finding', !/Routine Fuel/.test(list), list.match(/.{0,30}Routine Fuel.{0,60}/)?.[0])
+  await b.hashTo('#/findings/exact_duplicate-rec_2-rec_3', 2000)
+  const blank = nbsp(await b.flat('main'))
+  ctx.check('Q6: the blank-currency explanation prints no dollar sign', /paid 2 times at 100\.00 \(currency not known\)/.test(blank) && !/\$100\.00/.test(blank), blank.match(/Invoice B-7[^.]{0,120}/)?.[0])
+  ctx.check('Q8: the blank-currency finding says a request needs USD confirmed in evidence', /The file leaves this finding’s currency blank, so a request needs its evidence to confirm it was paid in US dollars\./.test(blank), null)
+  await b.hashTo('#/findings/exact_duplicate-rec_4-rec_5', 2000)
+  const eur = nbsp(await b.flat('main'))
+  ctx.check('Q8: the EUR finding says no request can be prepared', /This finding is in EUR, so Reclaim can’t prepare a request for it\./.test(eur), eur.match(/Recovery requests[^.]*\.[^.]*\./)?.[0])
+  await b.hashTo('#/findings/exact_duplicate-rec_0-rec_1', 2000)
+  ctx.check('Q8 control: the USD finding carries no currency note', !/US dollars only/.test(await b.flat('main')), null)
+  await confirmFinding(b, 'exact_duplicate-rec_4-rec_5')
+  await b.hashTo('#/case/exact_duplicate-rec_4-rec_5', 2000)
+  const kase = nbsp(await b.flat('main'))
+  ctx.check('Q8: the EUR case says why no request, beside why it was flagged', /Why it was flagged.{0,400}This finding is in EUR, so Reclaim can’t prepare a request for it/.test(kase), kase.match(/Recovery requests[^.]*\.[^.]*\./)?.[0])
+  await b.shot('limits-eur-case')
+  return [b]
+}
+
 /** Every public path and every V4 route in the sample, with what each rendered and any errors. */
 export async function routes(ctx) {
   const b = await ctx.browser('routes')
@@ -283,4 +326,4 @@ export async function routes(ctx) {
   return [b]
 }
 
-export const JOURNEYS = { guest, partialReturn, team, precision, routes }
+export const JOURNEYS = { guest, partialReturn, team, precision, limits, routes }

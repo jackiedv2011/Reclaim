@@ -1,7 +1,7 @@
 import type { APRecord, Finding, FindingClass, DetectionResult } from '../types.ts'
 import { normalizeVendor, normalizeAccountLast4, daysBetween, parseTerms, formatCurrency, formatDate, plural, toCents, type ParsedTerms } from './format.ts'
-import { displayMinorUnits } from './currency.ts'
-import { normalizeReference, referenceKey, referenceStrength } from './sourceIdentity.ts'
+import { displayMinorUnits, formatMinor } from './currency.ts'
+import { normalizeReference, referenceKey, referenceStrength, sourceCell } from './sourceIdentity.ts'
 import { nearIdenticalVendorNames } from './vendorResolution.ts'
 import { reviewMetadata } from './findingMetadata.ts'
 
@@ -169,7 +169,11 @@ function splitCompatible(rows: APRecord[], facts: Facts): APRecord[][] {
 
 /** Money in the rows' own currency; a file without one is read as dollars. */
 function money(value: number, rows: APRecord[]): string {
-  return formatCurrency(value, rows.find((r) => r.currency?.trim())?.currency)
+  const known = rows.find((r) => r.currency?.trim())?.currency
+  // A blank cell in a file that has a currency column is not USD (QA Q6): say the currency is not known rather than
+  // print "$". A file with no currency column at all is still read as USD, as the import says.
+  if (!known && rows.some((r) => sourceCell(r.source, 'currency') !== undefined)) return formatMinor(Math.round(value * 100), null)
+  return formatCurrency(value, known)
 }
 
 /**

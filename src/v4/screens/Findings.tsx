@@ -8,7 +8,8 @@ import { Icon } from '../components/Icon';
 import { Amount, Button, IconButton, Tabs } from '../components/primitives';
 import '../styles/v4-findings.css';
 import { TRACK_ORDER, isOpen, queue } from '../data/derive';
-import { company, vendorById, type Finding, type Status } from '../data/sample';
+import { company, totals, vendorById, type Finding, type Status } from '../data/sample';
+import { OtherCurrencies } from '../components/OtherCurrencies';
 import { navigate, useHost, useStore } from '../store';
 import { useTriage } from '../useTriage';
 
@@ -79,9 +80,12 @@ export function Findings() {
     if (view.grouped) setFindingsView({ ...view, grouped: false });
   }, [view, setFindingsView]);
 
-  // Headline figures are USD only (derive.ts figures, selectors.ts ladder).
+  // Headline figures are USD only (derive.ts figures, selectors.ts ladder). Money in other currencies, and in none
+  // the file names, is listed beside them as on Home, so the list and its totals cover the same findings (QA Q6).
+  const others = { 'Flagged for review': totals.others.flagged, 'Payments to verify': totals.others.atRisk, Prevention: [] };
   const fig = (name: 'Flagged for review' | 'Payments to verify' | 'Prevention') => (
-    <div className="mf-stat" key={name}><span className="t-ui">{name}</span><Amount className="t-heading ink-1" cents={figures[name]} currency="USD" /></div>
+    <div className="mf-stat" key={name}><span className="t-ui">{name}</span><Amount className="t-heading ink-1" cents={figures[name]} currency="USD" />
+      <OtherCurrencies list={others[name]} className="mf-other" /></div>
   );
 
   return (
@@ -114,6 +118,11 @@ export function Findings() {
         {fig('Flagged for review')}{fig('Payments to verify')}{fig('Prevention')}
         <Icon name="chevD" className="mf-more" />
       </section>
+      {!!company.source.currencyNotes?.length && (
+        <ul className="mf-notes t-small ink-3" aria-label="Currency notes">
+          {company.source.currencyNotes.map((t) => <li key={t}>{t}</li>)}
+        </ul>
+      )}
 
       {list.length ? (
         <FindingsTable list={list} statuses={statuses} current={current} onOpen={onOpen} grouped={view.grouped}

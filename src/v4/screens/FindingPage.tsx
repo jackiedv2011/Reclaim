@@ -16,6 +16,7 @@ import { methodOf } from '../v4/findings/method';
 import '../styles/v4-findings.css';
 import { findingById, vendorById, type Finding } from '../data/sample';
 import { day } from '../format';
+import { recoveryCurrencyNote } from '@/lib/currency';
 import { navigate, useEscape, useStore } from '../store';
 import { useCaseNextStep } from '../components/CaseNextStep';
 import { useTriage } from '../useTriage';
@@ -66,6 +67,8 @@ export function FindingPage({ id }: { id: string }) {
             {f.risk && <li className="ink-risk w-medium"><WithAmounts text={f.risk.headline} /></li>}
             {f.risk?.lines.map((r, i) => <li key={`r${i}`}><SentenceText s={r} /></li>)}
           </ul>
+          {/* Recovery is USD-only (QA Q8): say so where a request would otherwise be the next step. */}
+          {f.track === 'Recoverable' && recoveryCurrencyNote(f.currency) && <p className="mf-rvnote t-ui ink-2" role="note">{recoveryCurrencyNote(f.currency)}</p>}
 
           <Fields className="mf-rvgroup" rows={[
             ['Vendor', <a href={`#/vendors/${v.id}`}>{v.name}</a>],

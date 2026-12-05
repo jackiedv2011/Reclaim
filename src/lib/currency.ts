@@ -76,6 +76,19 @@ export const displayMinorUnits = (code: string | null | undefined) => currencyIn
 export const canRecoverIn = (code: string | null | undefined) => RECOVERY_CURRENCIES.includes(currencyInfo(code).code)
 
 /**
+ * What to say where a recovery request is unavailable because of the currency (QA Q8: recovery stays USD-only), or
+ * null where the currency is one requests work in. Agrees with the eligibility gate (recovery/eligibility.ts), which
+ * is what actually refuses: src/lib/pilotLimits.test.ts holds the two together.
+ */
+export function recoveryCurrencyNote(code: string | null | undefined): string | null {
+  // The gate upper-cases what it is given, so 'usd' passes it and must not be called unsupported here.
+  if (canRecoverIn(code?.trim().toUpperCase())) return null
+  const i = currencyInfo(code)
+  if (i.status === 'unknown') return 'Recovery requests work in US dollars only for now. The file leaves this finding’s currency blank, so a request needs its evidence to confirm it was paid in US dollars.'
+  return `Recovery requests work in US dollars only for now. This finding is in ${i.code}, so Reclaim can’t prepare a request for it. You can still review and confirm it.`
+}
+
+/**
  * A major-unit amount (as the ledger stores it, e.g. 1.234 KWD) as integer minor units of its currency (1234).
  * Rounds half away from zero after removing binary float noise (1.005 USD → 101, not 100).
  */
