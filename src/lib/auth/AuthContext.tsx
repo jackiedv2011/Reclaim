@@ -161,7 +161,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     mounted.current = true
-    void api.fetchProviders().then((p) => mounted.current && setProviders(p))
+    // StrictMode runs this twice in development, and both runs share `mounted`. Each run checks its own flag too, so the
+    // discarded first run cannot finish late and replace a guest session started in between with no user (QA Q32).
+    let live = true
+    const current = () => live && mounted.current
+    void api.fetchProviders().then((p) => current() && setProviders(p))
     ;(async () => {
       const guestUser = guest.getSession()
       // A guest tab can come back signed in (Google sends it here with a session): the account wins.
@@ -171,7 +175,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (guestUser?.isGuest && !serverUser) {
         setStorageScope('guest')
         await loadOverflow()
-        if (mounted.current) {
+        if (current()) {
           setEntitlements(entitlementsFor('free', 0))
           setUser(withGuestOnboarding(guestUser))
         }
@@ -179,15 +183,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (serverUser) {
           guest.logOut()
           const problem = await enterAccount(serverUser)
-          if (mounted.current) setAuditsProblem(problem)
+          if (current()) setAuditsProblem(problem)
           const ent = await api.fetchEntitlements()
-          if (mounted.current) setEntitlements(ent)
+          if (current()) setEntitlements(ent)
         }
-        if (mounted.current) setUser(serverUser)
+        if (current()) setUser(serverUser)
       }
-      if (mounted.current) setStatus('ready')
+      if (current()) setStatus('ready')
     })()
     return () => {
+      live = false
       mounted.current = false
     }
   }, [])
