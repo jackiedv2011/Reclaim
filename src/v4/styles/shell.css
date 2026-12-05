@@ -1,0 +1,137 @@
+/* Window frame, copied from Mercury 24 (sidebar, switcher, nav, band) and Mercury 12 (the band on a full-width page).
+   Layout lengths are the Phase 4 recreation's (tokens.css, --m-*); every colour, font and radius is a system token.
+   Grid: sidebar · band · main · docked panel. */
+.app { display: grid; grid-template-columns: var(--m-sidebar-w) minmax(0, 1fr); grid-template-rows: var(--band) minmax(0, 1fr);
+  height: 100vh; background: var(--side-bg); transition: grid-template-columns var(--dur-base) var(--ease-out);
+  position: relative; isolation: isolate; }
+/* The work area: one light sheet beside the black sidebar, its corners rounded where it meets the sidebar (founder,
+   2026-12-04, "kind of like ChatGPT"). Band, page and docked panel all sit on it. */
+.app::before { content: ""; position: absolute; z-index: -1; inset: 0 0 0 var(--m-sidebar-w); background: var(--canvas);
+  border-radius: var(--r-sheet) 0 0 var(--r-sheet); box-shadow: var(--sheet-edge); }
+.app.chromeless { background: var(--canvas); }
+.app.chromeless::before { display: none; }
+.app.dock { grid-template-columns: var(--m-sidebar-w) minmax(0, 1fr) calc(var(--panel-w) + 2 * var(--s-2)); }
+.app.dock .band { grid-column: 2 / -1; } /* docked Ask floats below the band, like every panel */
+
+/* ---------- sidebar: darker off-white in light, black in dark; items darken (light) or whiten (dark) on hover (founder, 2026-12-04) ---------- */
+.side { grid-row: 1 / 3; background: none; /* .app paints the sidebar colour, so the sheet edge shows */ color: var(--side-ink);
+  display: flex; flex-direction: column; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.switch { height: calc(var(--m-band-h) + 1px); flex: none; display: flex; align-items: center; gap: var(--s-2);
+  margin: 0 var(--s-2); padding: 0 11px 0 7px; border-radius: var(--r-control); color: var(--side-ink);
+  transition: background var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out); }
+.switch:hover { background: var(--side-hover); color: var(--side-ink-hi); }
+.ws-mark { width: var(--m-mark); height: var(--m-mark); flex: none; display: grid; place-items: center; color: var(--side-ink-hi); } /* the Reclaim mark: ink slabs (white on black), the green layer */
+.switch .nm { flex: 1; min-width: 0; font: var(--t-ui); font-weight: var(--w-medium); letter-spacing: var(--tr-ui); color: inherit;
+  margin-right: -6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.switch .ud { margin-right: -5px; color: var(--side-ink-dim); }
+
+.nav { padding: var(--m-nav-top) 12px 0 var(--m-side-pad); display: flex; flex-direction: column; gap: var(--m-nav-gap); }
+.nav-item { height: var(--m-nav-h); display: flex; align-items: center; gap: var(--m-icon-gap); padding: 0 13px 0 var(--m-nav-pad);
+  border-radius: var(--r-control); color: var(--side-ink); white-space: nowrap;
+  transition: background var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out); }
+.nav-item .i { color: inherit; }
+.nav-item:hover { background: var(--side-hover); color: var(--side-ink-hi); }
+.nav-item.on { background: var(--side-on); color: var(--side-ink-hi); font-weight: var(--w-medium); }
+.nav-item.on .i { color: var(--side-mark); } /* green marks the current page: dark green on the light sidebar, bright on black */
+.nav-item .ct { margin-left: auto; color: var(--side-ink-dim); font: var(--t-small); letter-spacing: var(--tr-small); font-variant-numeric: tabular-nums; }
+.nav-item:hover .ct, .nav-item.on .ct { color: var(--side-ink); }
+/* Claude's Recents: plain text rows, no icon, one line each */
+.nav-recent { height: 32px; display: block; padding: 0 13px 0 var(--m-nav-pad); line-height: 32px; border-radius: var(--r-control); color: var(--side-ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: background var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out); }
+.nav-recent:hover { background: var(--side-hover); color: var(--side-ink-hi); }
+.nav-recent.on { background: var(--side-on); color: var(--side-ink-hi); }
+.nav-group { margin: 16px 0 4px; height: 29px; display: flex; align-items: center; padding-left: 7px;
+  font: var(--t-small); letter-spacing: var(--tr-small); color: var(--side-ink-dim); }
+
+/* ---------- band: Mercury 12 on full-width pages (search 646 at the gutter, rule across main) ---------- */
+.band { grid-column: 2; grid-row: 1; min-width: 0; border-bottom: 1px solid var(--line-1); }
+.band-in { height: var(--m-band-h); display: flex; align-items: center; gap: var(--m-band-gap); padding: 0 var(--m-gutter); }
+.search { flex: 0 1 646px; min-width: 0; height: var(--control-lg); display: flex; align-items: center; gap: 11px;
+  padding: 0 18px 0 14px; border: 1px solid var(--line-2); border-radius: var(--r-control); color: var(--ink-4); }
+.search .i { color: var(--ink-3); }
+.search-ph { white-space: nowrap; overflow: hidden; }
+.keys { margin-left: auto; display: flex; gap: 4px; }
+.key { min-width: 16px; height: 16px; padding: 0 3px; border-radius: var(--r-tag); background: var(--fill); color: var(--ink-3);
+  font: var(--t-label); letter-spacing: 0; line-height: 16px; text-align: center; }
+.mm { margin-left: auto; width: var(--m-mm-w); height: var(--control-lg); flex: none; display: flex; align-items: center; justify-content: center;
+  gap: 9px; padding-left: 4px; border: 1px solid var(--line-2); border-radius: var(--r-pill);
+  color: var(--accent-ink); font-weight: var(--w-medium); white-space: nowrap; }
+.search + .circ { margin-left: auto; } /* Ask docked: the Ask pill hides, the circles keep the right edge */
+.mm:hover, .search:hover { background: var(--hover); }
+.circ { width: var(--control-lg); height: var(--control-lg); flex: none; border-radius: var(--r-circle); background: var(--fill);
+  display: grid; place-items: center; color: var(--ink-3); position: relative; }
+button.circ:hover { background: color-mix(in srgb, var(--fill), var(--ink-1) 5%); }
+.circ .dot { position: absolute; top: 0; right: 2px; width: 9px; height: 9px; border-radius: var(--r-circle); background: var(--risk-ink); border: 1px solid var(--canvas); }
+.circ.avatar { color: var(--ink-2); font: var(--t-label); font-weight: var(--w-medium); }
+
+/* floating Command button (Mercury 48 / 01): 57 square, 34 from the right, 30 from the bottom */
+.fab { position: fixed; z-index: 20; right: 34px; bottom: 30px; width: 57px; height: 57px; border-radius: var(--r-card); background: var(--canvas);
+  box-shadow: var(--float); display: grid; place-items: center; color: var(--ink-1); }
+.fab:hover { background: var(--hover); }
+.fab { transition: opacity var(--dur-quick) var(--ease-out); }
+.fab.aside { opacity: 0; pointer-events: none; } /* Fab.tsx: steps aside whenever its box would cover content */
+/* It never sits over content: hidden while a drawer or record side panel is open, steps aside over any other content
+   (Fab.tsx), and every page ends with room for it (57 + 30 + 16), so it comes back once the last row scrolls clear. */
+.app:has(.v4-drawer, .drawer, .v4-sp) .fab { display: none; }
+.main > :is(.page, .v4-ins)::after { content: ""; display: block; flex: none; height: 103px; } /* block roots that scroll with main */
+
+.main { grid-column: 2; grid-row: 2; overflow: auto; min-width: 0; position: relative; scrollbar-width: thin; }
+
+/* ---------- Home: Mercury 24's centred 969 column; no rule across main; the band sits in main and scrolls (Mercury 48) ---------- */
+.app.centred .main { grid-row: 1 / 3; }
+.app.noband .main { grid-row: 1 / 3; }
+.app.centred .band { border-bottom: 0; }
+.app.centred .main { scrollbar-width: none; } /* Mercury's overlay scrollbar never takes width, so band and column stay centred */
+.app.centred .band-in { width: var(--m-column); max-width: calc(100% - 2 * var(--m-gutter)); margin: 0 auto; padding: 0; }
+.app.centred .search { flex: 1; }
+.app.centred .mm { margin-left: 0; }
+.app.centred .page { width: var(--m-column); max-width: calc(100% - 2 * var(--m-gutter)); margin: 0 auto; }
+.app.centred .phead { padding-left: 0; padding-right: 0; }
+
+/* ---------- page head: title (--t-title, 29 under the band), actions right ---------- */
+.page { min-height: 100%; display: flex; flex-direction: column; }
+.phead { padding: calc(var(--m-title-top) - 1px) var(--m-gutter) 0; }
+.trow { min-height: var(--control); display: flex; align-items: center; gap: var(--s-3); }
+.trow h1 { font: var(--t-title); letter-spacing: var(--tr-title); color: var(--ink-1); white-space: nowrap; }
+.trow .sub { color: var(--ink-3); font: var(--t-ui); letter-spacing: var(--tr-ui); padding-top: 3px; }
+.trow .acts { margin-left: auto; display: flex; gap: var(--m-pill-gap); }
+
+/* tab row: the system's pill tabs (system.css .tabs), 22 under the title */
+.tabs { margin-top: var(--m-actions-top); }
+
+/* toolbar: bordered filter buttons ("Saved views", "Filters", "Date ⌄"), drawn as the system chip */
+.toolbar { min-height: calc(var(--control) + 2 * var(--s-3)); display: flex; align-items: center; gap: var(--s-2); }
+.fchip { height: var(--control); display: inline-flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-3);
+  border: 1px solid var(--line-2); border-radius: var(--r-control); color: var(--ink-2); white-space: nowrap; }
+.fchip:hover { background: var(--hover); }
+.fchip .i { color: var(--ink-3); }
+.fchip.dash { border-style: dashed; border-color: var(--dash-unconfirmed); }
+.fchip[aria-pressed="false"] { color: var(--ink-3); }
+.menu-anchor > .fchip { padding: 0; }
+.fchip-main { height: 100%; display: inline-flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-3); border-radius: var(--r-control); }
+.fchip-main .i { color: var(--ink-3); }
+.fchip.on { background: var(--accent-tint); border-color: var(--accent-tint); color: var(--accent-ink); }
+.fchip.on .i { color: var(--accent-ink); }
+.fchip.on .fchip-main { padding-right: var(--s-1); }
+.fchip-x { height: 100%; display: inline-grid; place-items: center; padding: 0 10px 0 var(--s-1); color: var(--accent-ink); border-radius: var(--r-control); }
+.fchip-x:hover { color: var(--ink-1); }
+
+.empty { padding: var(--s-6) var(--m-gutter); color: var(--ink-3); }
+.bare { max-width: var(--w-phone); margin: 0 auto; padding: var(--s-6); }
+.bare .phead { padding: 0; }
+.bare .empty { padding: var(--s-6) 0; }
+
+/* Settings (Linear 36): no app sidebar or band; the page owns the whole window. */
+.app.chromeless { grid-template-columns: minmax(0, 1fr); }
+.app.chromeless.dock { grid-template-columns: minmax(0, 1fr) calc(var(--panel-w) + 2 * var(--s-2)); }
+.app.chromeless .main { grid-column: 1; grid-row: 1 / 3; }
+/* The floating Ask button lifts clear of Ramp's sticky approval footer. */
+.app:has(.rp-desk .rp-foot) .fab { bottom: calc(var(--r-footer-h, 64px) + 16px); }
+
+/* Live screens and notices from the old workspace, embedded in V4 (LiveWorkspace slots): drop the old shell's
+   full-window frame so they sit in V4's page column. */
+.v4 .wk.v4-notices, .v4 .wk.v4-live { display: block; min-height: 0; height: auto; background: transparent; }
+.v4 .wk.v4-notices:empty { display: none; }
+.v4 .wk.v4-notices > * { max-width: 969px; margin: 16px auto 0; }
+.v4 .wk.v4-live > .wk-body { padding: 24px var(--m-gutter, 32px) 48px; }

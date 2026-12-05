@@ -1,0 +1,136 @@
+/* V4 Findings, the finding drawer and the full finding page: the layouts of Mercury 01 (transactions table), 02 (detail
+   drawer) and 34 (full-page review), drawn with the system (styles/system.css, SYSTEM.md). This sheet only lays the system
+   components out: every colour, font, radius, border and shadow below is a system token. Scoped under .v4-findings /
+   .v4-drawer / .v4-fpage (or mf-* names) so the shared menu and timeline classes keep working elsewhere. */
+
+.v4-findings, .v4-drawer, .v4-fpage { font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); }
+.mf-vsep { width: 1px; height: var(--s-6); flex: none; margin: 0 var(--s-1); background: var(--line-2); }
+.mf-link { display: inline-flex; align-items: center; gap: var(--s-1); color: var(--accent-ink); }
+.mf-link:hover { text-decoration: underline; text-underline-offset: var(--s-1); }
+.mf-label { display: flex; align-items: baseline; margin-bottom: var(--s-2); }
+.mf-count { margin-left: auto; }
+.mf-help { margin-top: var(--s-2); }
+.mf-eq { display: inline-block; width: var(--s-3); color: var(--ink-3); }
+
+/* ===== page head: title row (title + Import), toolbar (pill tabs, divider, filter chips, tools) ===== */
+.v4-findings .mf-head { padding: var(--s-6) var(--s-6) var(--s-4); border-bottom: 1px solid var(--line-1); display: flex; flex-direction: column; gap: var(--s-4); }
+.mf-titlerow { min-height: var(--control); display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); }
+.mf-toolbar { display: flex; align-items: center; gap: var(--s-2); }
+.mf-toolbar .tabs { margin-top: 0; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } /* one row: tabs scroll when Ask docks */
+.mf-toolbar > :not(.tabs) { flex: none; }
+.mf-tools { margin-left: auto; display: flex; align-items: center; gap: var(--s-1); }
+.mf-tools .btn.icon[aria-pressed="true"] { color: var(--ink-1); }
+
+/* ChipMenu's set chip: a label holding the value button and its × (system .chip.on draws it) */
+.chip-set { padding-right: var(--s-1); }
+.chip-set .chip-main { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+.chip-set .chip-x { width: var(--control-xs); height: var(--control-xs); display: grid; place-items: center; border-radius: var(--r-control); }
+
+/* ===== summary strip: Mercury's Net change / Money in / Money out slots ===== */
+.mf-strip { padding: var(--s-4) var(--s-6); border-bottom: 1px solid var(--line-1); display: flex; gap: var(--s-12); }
+.mf-stat { display: flex; flex-direction: column; }
+.mf-more { margin-left: auto; align-self: center; color: var(--ink-3); }
+
+/* ===== table (mercury/01 grid) as the system .table: checkbox · date · vendor · amount · finding · method · check · details ===== */
+.mf-tr { display: grid; grid-template-columns: 52px 96px minmax(160px, 1.6fr) 112px minmax(0, 1.4fr) minmax(136px, 1fr) minmax(112px, .8fr) 64px; } /* Method keeps "Check 1047" whole with Ask docked */
+.mf-tr > * { display: flex; align-items: center; gap: var(--s-2); min-width: 0; white-space: nowrap; }
+.mf-tbl [role="row"][tabindex] { cursor: pointer; }
+.mf-tbl .c-cb { padding-left: var(--s-6); }
+.mf-tbl .c-amt { justify-content: flex-end; }
+.mf-tbl .c-end { justify-content: flex-end; padding-right: var(--s-6); }
+.mf-tbl .nm { overflow: hidden; text-overflow: ellipsis; }
+/* track groups: Mercury's grouped rows (mercury/05), the group's count where the amount column ends */
+.mf-grp > [role="rowheader"] { grid-column: 1 / 4; height: var(--row-table); padding-left: var(--s-6); border-bottom: 1px solid var(--line-1); }
+.mf-grp > .c-rest { grid-column: 5 / -1; }
+
+/* list footer: "10 Transactions ‹ ›" (mercury/02) */
+.mf-foot { margin-top: var(--s-12); min-height: var(--row); padding: 0 var(--s-6); display: flex; align-items: center; gap: var(--s-1); }
+.mf-pager { display: flex; margin-left: var(--s-2); }
+.v4-findings .empty { padding: var(--s-6); }
+
+/* ===== the drawer (mercury/02): a system .panel floating over the table; the table does not reflow ===== */
+.v4-drawer .panel-head .mf-vsep { margin: 0 var(--s-1); }
+.mf-dbody { flex: 1; padding: 0; animation: swap-in var(--dur-quick) var(--ease-out); }
+.mf-sect { padding: var(--s-6); }
+.v4-drawer .mf-sect { padding-block: var(--s-4); }
+.v4-drawer .mf-steps { margin-top: var(--s-3); }
+.v4-drawer .mf-step + .mf-step { margin-top: var(--s-2); }
+.v4-drawer .mf-group + .mf-group { margin-top: var(--s-4); }
+.mf-sect + .mf-sect { border-top: 1px solid var(--line-1); }
+.mf-amountrow { margin-top: var(--s-1); display: flex; align-items: center; gap: var(--s-3); }
+
+/* step timeline: dots on a rail, the latest a pin */
+.mf-steps { margin-top: var(--s-4); }
+.mf-step { display: grid; grid-template-columns: var(--icon) minmax(0, 1fr); column-gap: var(--s-3); }
+.mf-step + .mf-step { margin-top: var(--s-4); }
+.mf-rail { display: flex; flex-direction: column; align-items: center; }
+.mf-rail i { margin-top: calc(var(--s-3) / 2); width: var(--s-2); height: var(--s-2); flex: none; border-radius: var(--r-circle); background: var(--ink-4); }
+.mf-rail b { flex: 1; width: 1px; margin: var(--s-1) 0 calc(-1 * var(--s-4)); background: var(--line-2); }
+.mf-rail .i { margin-top: var(--s-1); color: var(--accent); }
+
+/* field groups */
+.mf-group + .mf-group { margin-top: var(--s-6); }
+.mf-group > .fields + p { margin-top: var(--s-1); }
+.mf-group > .mf-riskhead { margin-top: var(--s-2); }
+.mf-why { margin-top: var(--s-3); padding: var(--s-3); border-radius: var(--r-control); background: var(--sunken); display: flex; flex-direction: column; gap: var(--s-3); }
+.mf-why.risk { background: var(--risk-fill); }
+.mf-reasons { display: flex; flex-direction: column; gap: var(--s-2); }
+.mf-checked { display: flex; flex-direction: column; gap: var(--s-1); }
+.mf-checked li { display: flex; align-items: center; gap: var(--s-2); }
+.mf-checked .i { color: var(--positive-ink); }
+.mf-checked .dash { width: var(--icon); flex: none; border-top: 1px dashed var(--ink-4); }
+
+/* proof: a dense system table, the label column flush with the field labels */
+.mf-proof { table-layout: fixed; }
+.table.mf-proof :is(th, td) { padding: 0 var(--s-2) 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.table.mf-proof :is(th, td):first-child { width: 64px; }
+
+/* proof checklist: ruled --row items, a checkbox, the source where Reclaim filled an item */
+.mf-checks li { min-height: var(--row); display: flex; align-items: center; gap: var(--s-3); border-top: 1px solid var(--line-1); }
+.mf-checks li:last-child { border-bottom: 1px solid var(--line-1); }
+.mf-checks label { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) 0; cursor: pointer; }
+.mf-checks :is(.check, .src) { flex: none; }
+.mf-checks .note label { flex-direction: column; align-items: stretch; gap: var(--s-2); cursor: auto; }
+
+/* decision bar in the composer slot: system buttons, the keys in the help line */
+.mf-composer { flex: none; padding: var(--s-4) var(--s-6); border-top: 1px solid var(--line-1); }
+.mf-decide { display: flex; flex-direction: column; gap: var(--s-2); }
+.mf-decide .mf-help { margin-top: 0; }
+.mf-help .mf-link { font: inherit; }
+.mf-btns { display: flex; align-items: center; gap: var(--s-2); }
+.mf-btns .menu.up { left: auto; right: 0; } /* open inward: the panel clips what crosses its edge */
+
+/* ===== full page (mercury/34): review column left, proof document on the sunken pane right ===== */
+.page.v4-fpage { height: 100%; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 0; }
+.mf-review { position: sticky; top: 0; height: 100vh; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line-1); }
+.mf-rvscroll { flex: 1; min-height: 0; overflow: auto; padding: var(--s-6) var(--s-12) var(--s-12); }
+.mf-rvtop { display: flex; align-items: center; gap: var(--s-1); }
+.mf-crumb { flex: 1; }
+.mf-crumb:hover { color: var(--ink-1); }
+.mf-rvtitle { margin-top: var(--s-8); }
+.mf-rvcard { margin-top: var(--s-6); padding: 0; }
+.mf-rvcard-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: var(--s-3); padding: var(--s-6); }
+.mf-rvamount { grid-column: 1 / -1; }
+.mf-rvcard-foot { padding: var(--s-4) var(--s-6); border-top: 1px solid var(--line-1); }
+.mf-rvhelp { margin-top: var(--s-6); display: flex; flex-direction: column; gap: var(--s-2); }
+.mf-rvgroup { margin-top: var(--s-6); padding-top: var(--s-4); border-top: 1px solid var(--line-1); }
+.mf-rvgroup a:hover { color: var(--accent-ink); }
+.mf-rvfoot { flex: none; padding: var(--s-4) var(--s-12); border-top: 1px solid var(--line-1); display: flex; align-items: center; gap: var(--s-4); }
+.mf-rvfoot .mf-decide { flex: 1; min-width: 0; }
+
+.main > .page.v4-fpage::after { content: none; } /* the FAB's end room would become a second grid row */
+.mf-pane { position: relative; min-height: 100vh; padding: var(--s-16) var(--s-8) calc(var(--s-16) + var(--s-12)); background: var(--sunken); }
+.mf-pane-next { position: absolute; left: var(--s-2); top: 50%; z-index: 2; transform: translateY(-50%); }
+.mf-doc { padding: var(--s-12) var(--s-8); }
+.mf-doc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-6); padding-bottom: var(--s-4); border-bottom: 1px solid var(--line-1); }
+.mf-doc-head dl { display: flex; gap: var(--s-6); }
+.mf-doc-head dd { margin-top: var(--s-1); }
+.mf-doc-parties { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-6); padding-top: var(--s-4); }
+.mf-doc-parties div { display: flex; flex-direction: column; }
+.mf-doc-due { margin-top: var(--s-8); }
+.mf-doc-table { margin-top: var(--s-3); table-layout: fixed; }
+.table.mf-doc-table :is(th, td) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.table.mf-doc-table :is(th, td):first-child { width: 28%; padding-left: 0; }
+.mf-doc-total { margin: var(--s-6) 0 0 40%; padding-top: var(--s-3); border-top: 1px solid var(--line-1); display: flex; flex-direction: column; gap: var(--s-1); }
+.mf-pane-bar { position: absolute; bottom: var(--s-6); left: 50%; transform: translateX(-50%); width: max-content; height: var(--control-lg);
+  padding: 0 var(--s-1) 0 var(--s-4); display: flex; align-items: center; gap: var(--s-2); border-radius: var(--r-pill); background: var(--canvas); box-shadow: var(--float); }

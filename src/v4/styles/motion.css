@@ -1,0 +1,154 @@
+/* Motion (founder, 2026-12-04: "there is no motion in this at all, it's static"). Apple's language from the
+   apple-style-motion skill, applied to the app rather than a video:
+   - arrivals come out of blur while they travel and fade, on expo-out; nothing only fades;
+   - siblings are staggered and the container leads; children lag about 0.1 s;
+   - springs only on geometry (pops, presses, bars); opacity and text land clean;
+   - one morph: the sidebar's current-page highlight slides to the new page (a view transition, App.tsx).
+   Loaded last (main.tsx), so it sits over the screen stylesheets. Tokens are in system.css. */
+
+@keyframes m-rise { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
+@keyframes m-rise-sm { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } }
+@keyframes m-fade { from { opacity: 0; } }
+@keyframes m-unblur { from { filter: blur(6px); } }
+@keyframes m-slide { from { opacity: 0; transform: translateX(28px); filter: blur(8px); } }
+@keyframes m-swap { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } }
+@keyframes m-pop { from { transform: translateY(8px) scale(.92); } }
+@keyframes m-mark { from { transform: scale(.4) rotate(-40deg); } }
+@keyframes m-menu { from { opacity: 0; transform: translateY(-4px) scale(.96); filter: blur(4px); } }
+@keyframes m-menu-up { from { opacity: 0; transform: translateY(4px) scale(.96); filter: blur(4px); } }
+@keyframes m-panel { from { transform: translateY(-8px) scale(.97); } }
+@keyframes m-toast { from { transform: translate(-50%, 18px) scale(.94); } }
+@keyframes m-grow { from { transform: scaleY(0); } }
+@keyframes m-wipe { from { clip-path: inset(0 100% 0 0); } }
+@keyframes m-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes m-check { from { transform: scale(.5); } }
+
+/* ---------- Pages: App keys <main> by path, so every navigation replays this. ---------- */
+:where(.main > :last-child) > * { animation: m-rise var(--dur-enter) var(--ease-out) backwards; animation-delay: calc(var(--i, 8) * var(--stagger)); }
+.main > :last-child > :nth-child(1) { --i: 0; } .main > :last-child > :nth-child(2) { --i: 1; }
+.main > :last-child > :nth-child(3) { --i: 2; } .main > :last-child > :nth-child(4) { --i: 3; }
+.main > :last-child > :nth-child(5) { --i: 4; } .main > :last-child > :nth-child(6) { --i: 5; }
+.main > :last-child > :nth-child(7) { --i: 6; } .main > :last-child > :nth-child(8) { --i: 7; }
+/* Ask choreographs its own arrival (below); Settings' frame stays put and only its column moves. */
+.main > .v4-ask > *, .main > .v4-set > :is(.snav, .sstrip) { animation: none; }
+.main > .v4-set > .canvas { animation-name: m-fade; }
+
+/* A second card in a row follows the first by 0.1 s, smaller travel. */
+.main :is(.h-big, .h-low, .h-move) > .h-card + .h-card { animation: m-rise-sm var(--dur-enter) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * var(--stagger) + 100ms); }
+.main .h-big > .h-card + .h-card { --i: 2; } .main .h-low > .h-card + .h-card { --i: 3; } .main .h-move > .h-card + .h-card { --i: 5; }
+
+/* Rows trail their table in, 28 ms apart, the first dozen only (the rest arrive with the last). */
+:where(.main) :where(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row) { animation: m-rise-sm var(--dur-enter) var(--ease-out) backwards; animation-delay: calc(160ms + var(--r, 12) * 28ms); }
+.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(1) { --r: 0; }
+.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(2) { --r: 1; }
+.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(3) { --r: 2; }
+.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(4) { --r: 3; }
+.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(5) { --r: 4; }
+.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(6) { --r: 5; }
+.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(7) { --r: 6; }
+.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(8) { --r: 7; }
+.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(9) { --r: 8; }
+.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(10) { --r: 9; }
+.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(11) { --r: 10; }
+
+/* Settings: a new tab's column (keyed by tab) rises section by section. */
+.v4-set .column > * { animation: m-rise var(--dur-enter) var(--ease-out) backwards; }
+.v4-set .column > :nth-child(2) { animation-delay: calc(1 * var(--stagger)); }
+.v4-set .column > :nth-child(3) { animation-delay: calc(2 * var(--stagger)); }
+.v4-set .column > :nth-child(n+4) { animation-delay: calc(3 * var(--stagger)); }
+.v4-set .savebar { animation: m-swap 420ms var(--ease-out) backwards; }
+
+/* ---------- Home: the balance chart wipes in left to right, bars grow on a spring. ---------- */
+/* The balance line draws itself left to right like a pen (founder: "i want the chart to actually draw itself"); the
+   fill follows just behind the pen, and the month labels settle in after. pathLength=1 makes the dash the whole line. */
+@keyframes m-draw { from { stroke-dashoffset: 1; } }
+.home .h-line { stroke-dasharray: 1 1; animation: m-draw 1500ms var(--ease-inout) 300ms backwards; }
+.home .h-area { animation: m-wipe 1500ms var(--ease-inout) 420ms backwards; }
+.home .h-axis span { animation: m-fade 600ms var(--ease-out) 900ms backwards; }
+.h-bars g { transform-box: view-box; transform-origin: 50% 100%; animation: m-grow var(--dur-spring) var(--spring-snappy) backwards; }
+.h-bars g:nth-of-type(1) { animation-delay: 420ms; } .h-bars g:nth-of-type(2) { animation-delay: 480ms; } .h-bars g:nth-of-type(3) { animation-delay: 540ms; }
+
+/* ---------- Press: a quick dip, a springy release. ---------- */
+:is(.btn, .chip):not(:disabled) { transition: background var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out), transform 600ms var(--spring-bouncy); }
+:is(.btn, .chip):not(:disabled):active { transform: scale(.96); transition-duration: var(--dur-instant), var(--dur-instant), var(--dur-quick), 90ms; transition-timing-function: var(--ease-out); }
+
+/* ---------- Overlays ---------- */
+.drawer { animation: m-slide var(--dur-enter) var(--ease-out); }
+.drawer .panel-body { animation: m-swap 380ms var(--ease-out); }
+.rec-panel { animation: m-slide var(--dur-enter) var(--ease-out); }
+.rec-panel .panel-body { animation: m-swap 380ms var(--ease-out); }
+/* Docking Ask: the page makes room as the panel arrives, and takes the room back as it leaves (founder: "the rest of the
+   page should shift gracefully"). The panel's column always exists, 0 wide when closed, because a grid can only animate
+   between track lists of the same length. The band spans both columns, so it never moves. */
+.app { grid-template-columns: var(--m-sidebar-w) minmax(0, 1fr) 0px; transition: grid-template-columns 560ms var(--ease-out); }
+.app.dock { grid-template-columns: var(--m-sidebar-w) minmax(0, 1fr) calc(var(--panel-w) + 2 * var(--s-2)); }
+.app.chromeless { grid-template-columns: minmax(0, 1fr) 0px; }
+.app.chromeless.dock { grid-template-columns: minmax(0, 1fr) calc(var(--panel-w) + 2 * var(--s-2)); }
+.app .band { grid-column: 2 / -1; }
+.panel:not(.panel-dock) { transition: right 560ms var(--ease-out); }
+@keyframes m-slide-out { to { opacity: 0; transform: translateX(28px); filter: blur(8px); } }
+.v4-askp.leaving { animation: m-slide-out 260ms var(--ease-in) forwards; }
+.v4-askp { animation: m-slide var(--dur-enter) var(--ease-out); }
+.menu { transform-origin: top left; animation: m-menu 280ms var(--ease-out); }
+.menu.up { transform-origin: bottom left; animation-name: m-menu-up; }
+.rc-menu.menu { transform-origin: top right; }
+/* Search drops in from above and lifts back out (founder: "just have it come from the top and disappear properly").
+   Its keyframes keep the translateX(-50%) that centres it (feedback.css). No spring: it travels, it doesn't pop. */
+@keyframes m-drop { from { opacity: 0; transform: translate(-50%, -24px); filter: blur(8px); } }
+@keyframes m-lift { to { opacity: 0; transform: translate(-50%, -16px); filter: blur(8px); } }
+.palette { animation: m-drop 460ms var(--ease-out); }
+.palette-layer.leaving { pointer-events: none; }
+.palette-layer.leaving .palette { animation: m-lift 200ms var(--ease-in) forwards; }
+.toast { animation: m-fade 240ms var(--ease-out), m-unblur 420ms var(--ease-out), m-toast var(--dur-spring) var(--spring-bouncy); }
+
+/* ---------- Ask (the page): a greeting written word by word, under a mark that spins in. ---------- */
+.v4-ask .greet .brand-mark { animation: m-fade 300ms var(--ease-out) backwards, m-mark var(--dur-spring) var(--spring-bouncy) backwards; }
+.v4-ask .greet .w { display: inline-block; white-space: pre; animation: m-rise 760ms var(--ease-snap) backwards; animation-delay: calc(120ms + var(--i) * 70ms); }
+.v4-ask .hello > .cmp { animation: m-rise var(--dur-enter) var(--ease-out) 360ms backwards; }
+.v4-ask .starters .chip { animation: m-rise-sm var(--dur-enter) var(--ease-out) backwards; animation-delay: calc(480ms + var(--i, 0) * var(--stagger)); }
+.v4-ask .starters .chip:nth-child(2) { --i: 1; } .v4-ask .starters .chip:nth-child(3) { --i: 2; } .v4-ask .starters .chip:nth-child(4) { --i: 3; }
+.v4-ask .hello > .fine { animation: m-fade 800ms var(--ease-out) 700ms backwards; }
+.v4-ask > .hd { animation: m-fade 400ms var(--ease-out) backwards; }
+.v4-ask > .dock { animation: m-rise var(--dur-enter) var(--ease-out) 120ms backwards; }
+
+/* The question pops out of its corner; what follows rises after it. */
+:is(.v4-ask .umsg, .v4-askp .bubble) { transform-origin: 100% 100%; animation: m-fade 240ms var(--ease-out) backwards, m-pop var(--dur-spring) var(--spring-bouncy) backwards; }
+.v4-ask .prose > :not(.umsg) { animation: m-rise var(--dur-enter) var(--ease-out) backwards; animation-delay: 120ms; }
+.v4-ask .prose > :nth-child(n+3):not(.umsg) { animation-delay: 180ms; }
+.v4-ask .prose > :nth-child(n+4):not(.umsg) { animation-delay: 240ms; }
+.v4-ask .prose > :nth-child(n+5):not(.umsg) { animation-delay: 300ms; }
+.v4-askp .turn > :not(.bubble) { animation: m-rise-sm var(--dur-enter) var(--ease-out) 140ms backwards; }
+.v4-askp .hello > * { animation: m-rise-sm var(--dur-enter) var(--ease-out) backwards; }
+.v4-askp .hello > :nth-child(2) { animation-delay: 60ms; } .v4-askp .hello > :nth-child(3) { animation-delay: 120ms; }
+.v4-askp .hello .hmark { animation: m-fade 300ms var(--ease-out) backwards, m-mark var(--dur-spring) var(--spring-bouncy) backwards; }
+
+/* Steps land one after another; a finished step's tick pops. */
+.v4-ask .steps li { animation: m-rise-sm 480ms var(--ease-out) backwards; }
+.v4-ask .steps li:nth-child(2) { animation-delay: 50ms; } .v4-ask .steps li:nth-child(3) { animation-delay: 100ms; }
+.v4-ask .steps li:nth-child(4) { animation-delay: 150ms; } .v4-ask .steps li:nth-child(n+5) { animation-delay: 200ms; }
+.v4-ask .steps li.done .n { display: inline-block; animation: m-check 600ms var(--spring-bouncy); }
+
+/* Working: the light that runs across "Reading…", the work line and the placeholder lines (Claude's and ChatGPT's tell). */
+:is(.v4-ask .steps li.running .mt, .v4-ask .worked.busy) {
+  background: linear-gradient(90deg, var(--ink-3) 0%, var(--ink-3) 40%, var(--ink-1) 50%, var(--ink-3) 60%, var(--ink-3) 100%) 0 0 / 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: m-shimmer 1.6s linear infinite; }
+.v4-ask .skel span { background: linear-gradient(90deg, var(--fill) 0%, var(--fill) 35%, var(--line-2) 50%, var(--fill) 65%, var(--fill) 100%) 0 0 / 200% 100%;
+  animation: m-shimmer 1.4s linear infinite; }
+
+/* The composer lifts when you write in it. */
+:is(.v4-ask, .v4-askp) .cmp { transition: box-shadow 320ms var(--ease-out), transform 320ms var(--ease-out); }
+:is(.v4-ask, .v4-askp) .cmp:focus-within { transform: translateY(-1px); }
+:is(.v4-ask, .v4-askp) .send:not(:disabled) { animation: m-check 500ms var(--spring-bouncy); }
+
+/* ---------- The one morph: the current-page highlight slides between pages (App.tsx, a view transition). ---------- */
+.nav-item, .nav-recent, .v4-set .snav a { position: relative; isolation: isolate; }
+.nav-item.on, .nav-recent.on, .v4-set .snav a.sel { background: transparent; }
+.nav-hl { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--side-on); view-transition-name: nav-hl; pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(nav-hl) { animation-duration: 560ms; animation-timing-function: var(--spring-snappy); mix-blend-mode: var(--hl-blend, darken); } /* the label under it shows through while it slides */
+::view-transition { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .main *:active { transform: none !important; }
+}

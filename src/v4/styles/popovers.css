@@ -1,0 +1,52 @@
+/* The band's popovers (BandMenus.tsx): Attio 10's notifications and Mercury 23's profile menu, drawn with the system.
+   Both hang from their circle, right edges aligned, and open from that corner (motion.css's m-menu). */
+.band .menu-anchor { display: flex; }
+.pop { position: absolute; z-index: 30; top: calc(100% + var(--s-2)); right: 0; background: var(--canvas); border-radius: var(--r-card);
+  box-shadow: var(--float); transform-origin: top right; animation: m-menu 280ms var(--ease-out); text-align: left; }
+
+/* Notifications */
+.pop.notif { width: 400px; max-height: min(600px, calc(100vh - var(--band) - var(--s-6))); display: flex; flex-direction: column; }
+.pop-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); padding: var(--s-4) var(--s-3) 0 var(--s-6); }
+.pop-head h2 { font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1); }
+.pop-tabs { padding: var(--s-3) var(--s-4) var(--s-2); border-bottom: 1px solid var(--line-1); }
+.notes { overflow: auto; padding: var(--s-1) 0; }
+.note { position: relative; display: grid; grid-template-columns: var(--control) minmax(0, 1fr); gap: var(--s-3);
+  padding: var(--s-3) var(--s-8) var(--s-3) var(--s-6); color: var(--ink-2); }
+.note:hover, .note:focus-visible { background: var(--fill); }
+.note-i { width: var(--control); height: var(--control); display: grid; place-items: center; border-radius: var(--r-circle); background: var(--fill); color: var(--ink-2); }
+.note:hover .note-i { background: var(--canvas); }
+.note-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.note-what { font: var(--t-ui); letter-spacing: var(--tr-ui); }
+.note-what b { font-weight: var(--w-medium); color: var(--ink-1); }
+.note-when { font: var(--t-label); letter-spacing: var(--tr-label); color: var(--ink-3); }
+.note-quote { margin-top: var(--s-2); padding-left: var(--s-3); border-left: 2px solid var(--line-2); font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-2); }
+.note-dot { position: absolute; top: 22px; right: var(--s-4); width: 8px; height: 8px; border-radius: var(--r-circle); background: var(--accent-ink); }
+.note:not(.unread) .note-what { color: var(--ink-3); }
+.pop-empty { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-8) var(--s-6); font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-3); }
+.pop-foot { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-3) var(--s-6); border-top: 1px solid var(--line-1);
+  font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); border-radius: 0 0 var(--r-card) var(--r-card); }
+.pop-foot:hover { background: var(--fill); color: var(--ink-1); }
+.pop-foot .i { color: var(--ink-3); }
+
+/* Account */
+.pop.acct { width: 280px; padding: var(--s-1); }
+.acct-who { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--s-3) var(--s-3) var(--s-4); }
+.acct-who .avatar { margin-bottom: var(--s-3); }
+.acct-who b { font: var(--t-ui); letter-spacing: var(--tr-ui); font-weight: var(--w-medium); color: var(--ink-1); }
+.acct-who span { font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
+.acct-grp { padding: var(--s-1) 0; border-top: 1px solid var(--line-1); }
+.acct-grp button { width: 100%; min-height: var(--control); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-3);
+  border-radius: var(--r-control); font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-1); text-align: left; }
+.acct-grp button:hover, .acct-grp button:focus-visible { background: var(--fill); box-shadow: none; }
+.acct-grp button.two { padding-block: 6px; }
+.acct-grp button.two span { display: flex; flex-direction: column; }
+.acct-grp small { font: var(--t-label); letter-spacing: var(--tr-label); color: var(--ink-3); }
+.acct-grp .kn { margin-left: auto; color: var(--ink-3); }
+
+/* The company menu (Sidebar.tsx, Linear 17): hangs under the switcher, on the page sheet's colours. */
+.side .menu-anchor { position: relative; }
+.pop.ws { top: calc(100% + var(--s-1)); left: var(--s-2); right: auto; width: 260px; padding: var(--s-1); transform-origin: top left; }
+.pop.ws .acct-grp:first-child { border-top: 0; }
+.ws-co { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-3); font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-1); }
+.ws-co .kn { margin-left: auto; color: var(--accent-ink); }
+.pop .menu-label { padding: var(--s-2) var(--s-3) var(--s-1); font: var(--t-label); letter-spacing: var(--tr-label); color: var(--ink-3); }

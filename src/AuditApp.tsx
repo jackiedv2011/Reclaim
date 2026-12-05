@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { LiveWorkspace } from '@/v4/LiveWorkspace'
+import type { Status as V4Status } from '@/v4/data/sample'
+import { PreferencesProvider } from '@/workspace/preferences'
+import { PLAN_LABEL } from '@/lib/plans'
 import { isClaim } from '@/lib/claims'
 import { checkRepeatUpload, forgetUpload, rememberUpload } from '@/ledger/uploadRegistry'
 import { AUDIT_TOO_LARGE, MAX_AUDIT_BYTES, MAX_AUDIT_ROWS, repeatMessage } from '../server/uploads.ts'
 import { SyncNotice } from '@/components/audit/SyncNotice'
 import { useTheme } from '@/workspace/theme'
-import { ArrowLeft, CheckCircle2, Plus } from 'lucide-react'
+import { CheckCircle2, Plus } from 'lucide-react'
 import { ImportDialog, type ImportIntent } from '@/components/audit/ImportDialog'
 import { ClearLedgerDialog } from '@/components/audit/ClearLedgerDialog'
 import { LegacyImportDialog } from '@/components/audit/LegacyImportDialog'
@@ -13,9 +17,7 @@ import { WorkspaceShell } from '@/workspace/WorkspaceShell'
 import { Launch } from '@/workspace/views/Launch'
 import { Onboarding, type OnboardingNext } from '@/onboarding/Onboarding'
 import { emptyProfile, type OnboardingProfile } from '../server/onboarding.ts'
-import { Dashboard } from '@/workspace/views/Dashboard'
 import { Audits } from '@/workspace/views/Audits'
-import { Findings } from '@/workspace/views/Findings'
 import { Recoveries } from '@/workspace/views/Recoveries'
 import { Reports } from '@/workspace/views/Reports'
 import { Plans } from '@/workspace/views/Plans'
@@ -80,7 +82,7 @@ import { visibleFindingIds } from '@/workspace/planGates'
 import { projectSync } from '@/ledger/projectSync'
 import type { SenderProfile } from '@/lib/senderProfile'
 import type { RequestPackage } from '@/workspace/views/RecoveryPanels'
-import { overviewSummary, findCaseView } from '@/ledger/views'
+import { findCaseView } from '@/ledger/views'
 import { getRecoverySampleEvidence, getRecoverySampleLedger, getSampleLedger } from '@/data/sampleLedger'
 import type { ImportInput, QuickBooksImportContext } from '@/components/audit/ImportPanel'
 import { describeQuickBooksSync, lastQuickBooksPull, mergeQuickBooksSync, planQuickBooksSync } from '@/ledger/quickbooksSync'
@@ -102,8 +104,16 @@ function sampleImportInput(): MergeImportInput {
   return { sourceLabel: 'Sample payment ledger', mode: 'sample', parsed: getSampleLedger() }
 }
 
+/** V4's Dismiss reasons (v4/data/sample.ts dismissReasons) as the live dismissal tags. */
+const V4_DISMISSAL_TAG: Record<string, DismissalTag> = {
+  'Not a match': 'not_a_match',
+  'Intentional (split payment, deposit…)': 'intentional',
+  'Known vendor exception': 'known_vendor_exception',
+  'Reclaim got this wrong': 'detection_error',
+}
+
 export function AuditApp() {
-  const { route, navigate, goBack } = useAuditRoute()
+  const { route, navigate } = useAuditRoute()
   const auth = useOptionalAuth()
   const entitlements = useEntitlements()
   // Lives here, not in Settings, so a `system` choice follows the OS on every screen.
@@ -422,6 +432,13 @@ export function AuditApp() {
     [environment, route.caseId]
   )
 
+  // The dashboard routes by hash now (v4/store.ts). Older links say ?case= or ?mode=; open the same page there.
+  useEffect(() => {
+    if (!environment) return
+    const page = route.caseId ? `case/${route.caseId}` : route.mode === 'dashboard' ? null : route.mode
+    if (route.caseId || route.mode !== 'dashboard') navigate({ mode: 'dashboard', caseId: null, draft: false })
+    if (page && !window.location.hash) window.location.hash = `#/${page}`
+  }, [environment, route.caseId, route.mode, navigate])
   // Drop a stale/unknown case id from the URL instead of dead-ending the user.
   useEffect(() => {
     if (environment && route.caseId && !activeCase) {
@@ -465,16 +482,6 @@ export function AuditApp() {
     [refreshProjects, actor, account, catchUp]
   )
 
-  const handleOpenCase = useCallback(
-    (findingId: string) => {
-      caseOriginRef.current = { mode: route.mode, y: window.scrollY }
-      navigate({ caseId: findingId, draft: false, entry: null })
-      const resetCaseScroll = () => window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
-      resetCaseScroll()
-      window.requestAnimationFrame(resetCaseScroll)
-    },
-    [navigate, route.mode]
-  )
 
   const handleDecide = useCallback(
     (findingId: string, value: DecisionValue, reason: string | null, dismissalTag: DismissalTag | null = null) => {
@@ -670,6 +677,19 @@ export function AuditApp() {
   const handleReopenBalance = useCallback((findingId: string) => {
     persistCaseState(findingId, (current) => reopenRemainingBalance(current), { type: 'reopen_balance', input: {} })
   }, [persistCaseState])
+
+  // V4's triage statuses, written as live case decisions. Its Dismiss reasons map onto the dismissal tags.
+  const v4Decide = useCallback((findingId: string, to: V4Status, reason?: string) => {
+    const current = environmentRef.current ? getCaseState(environmentRef.current, findingId) : null
+    const closed = current?.recoveryStage === 'recovered' || current?.recoveryStage === 'not_recovered'
+    if (to === 'Needs review') return handleReopen(findingId)
+    if (to === 'Needs info') return handleDecide(findingId, 'needs_info', reason ?? null)
+    if (to === 'Dismissed') return handleDecide(findingId, 'expected', reason ?? null, V4_DISMISSAL_TAG[reason ?? ''] ?? 'other')
+    if (to === 'Resolved') return handleRecordOutcome(findingId, 'not_recovered', null, reason ?? 'Resolved', null)
+    // Ready to request / Investigating: confirm it (undoing a Resolved first reopens the closed review).
+    if (closed) return handleReopen(findingId)
+    handleDecide(findingId, 'confirmed', reason ?? null)
+  }, [handleDecide, handleReopen, handleRecordOutcome])
 
   /**
    * Where a QuickBooks import of this company goes: the open audit when adding
@@ -958,172 +978,150 @@ export function AuditApp() {
     )
   }
 
-  // Findings reads its filters from the query string when it mounts, so they
-  // are written right after navigating there.
-  const openFindings = (params: Record<string, string>) => {
-    navigate({ mode: 'findings', caseId: null, draft: false })
-    const target = new URL(window.location.href)
-    for (const key of ['kind', 'q', 'decision', 'sort']) target.searchParams.delete(key)
-    for (const [key, value] of Object.entries(params)) target.searchParams.set(key, value)
-    window.history.replaceState(window.history.state, '', target.pathname + target.search)
-  }
-  const overview = overviewSummary(environment)
-  const activeFinding = activeCase?.finding ?? null
-  const activeDiscoveredAt = activeFinding ? environment.imports.find((batch) => batch.findingIds?.includes(activeFinding.id))?.importedAt ?? null : null
   const visible = visibleFindingIds(environment, entitlements)
-  const activeLocked = activeFinding !== null && !visible.has(activeFinding.id)
-  const auditCount = projects.length + (sampleSession ? 1 : 0)
-  const auditLabel = sampleSession ? 'the sample ledger' : project?.name ?? 'this audit'
 
   return (
     <>
-      <WorkspaceShell
-        mode={activeFinding ? 'findings' : route.mode}
-        onModeChange={(mode) => navigate({ mode, caseId: null, draft: false })}
-        auditCount={auditCount}
-        // The badges are workloads: findings still waiting on a decision, and
-        // recoveries still moving (ready to send or out with a vendor).
-        findingCount={environment.result.findings.filter((f) => getCaseState(environment, f.id).decision === null).length}
-        recoveryCount={overview.recoveryActiveCount}
-        workspaceLabel={sampleSession ? 'Sample payment ledger' : project?.name ?? 'Current audit'}
-        workspaceId={sampleSession ? null : project?.id ?? null}
-        availableWorkspaces={projects.map((item) => ({ id: item.id, name: item.name }))}
-        onOpenWorkspace={handleOpenProject}
-        searchableFindings={environment.result.findings.filter((finding) => visible.has(finding.id)).map((finding) => ({ id: finding.id, title: finding.title, vendor: finding.vendor }))}
-        onOpenFinding={handleOpenCase}
-        title={TITLES[route.mode]}
-        finding={activeFinding ? (activeLocked ? 'Locked finding' : activeFinding.vendor) : null}
-        actions={
-          activeFinding ? (
-            <button type="button" className="wk-btn" data-variant="ghost" data-size="sm" onClick={goBack}>
-              <ArrowLeft aria-hidden="true" />
-              Back
-            </button>
-          ) : (
-            <button type="button" className="wk-btn" data-variant="dark" data-size="sm" onClick={() => openImport('new')} aria-label="Start an audit">
-              <Plus aria-hidden="true" />
-              <span>Start an audit</span>
-            </button>
-          )
-        }
-      >
-        {route.mode === 'dashboard' && !activeFinding ? <QuickBooksSyncStatus state={quickBooksAutoSync.state} onSyncNow={quickBooksAutoSync.syncNow} /> : null}
-        {accountNotices}
-        {importNotice ? (
-          <div className="wk-callout" data-tone="done" role="status" data-testid="import-notice" style={{ marginBottom: 20 }}>
-            <CheckCircle2 aria-hidden="true" />
-            <div className="wk-callout-body">
-              <p>
-                {importNotice}{' '}
-                <button type="button" className="wk-linklike" onClick={() => setImportNotice(null)}>
-                  Dismiss
-                </button>
-              </p>
-            </div>
-          </div>
-        ) : null}
-        {hasMemoryOnlyProjects() ? (
-          <div className="wk-alert" role="status" data-testid="storage-notice" style={{ marginBottom: 20 }}>
-            <p>
-              {account
-                ? projectSync.unsent > 0 ? 'This audit is too large for browser storage and is still saving to your account. Keep this tab open until the save finishes.' : 'This audit is too large to keep in this browser’s storage. It is saved to your account and will load from there next time.'
-                : 'This audit is too large to keep in this browser’s storage. It works in this tab, but it will be gone when the tab closes — create an account to keep it.'}
-            </p>
-          </div>
-        ) : null}
-        {activeFinding && activeCase && activeLocked ? (
-          <Locked
-            title="This finding is part of Growth and Flat"
-            note={`The Free plan shows the ${entitlements.limits.findingsVisible} lowest-value findings in full. Growth and Flat show every finding, with its evidence.`}
-          >
-            {/* A placeholder, not the real case: nothing about a locked finding is put in the page. */}
-            <section className="wk-section" aria-hidden="true">
-              <div className="wk-card" style={{ minHeight: 220 }}>
-                <span className="wk-label">Locked finding</span>
-                <p className="wk-dim" style={{ marginTop: 8 }}>Vendor, amount, evidence and recovery steps are part of Growth and Flat.</p>
+      <LiveWorkspace
+        env={environment}
+        visible={visible}
+        workspaceName={sampleSession ? 'Sample payment ledger' : project?.name ?? 'Current audit'}
+        planLabel={PLAN_LABEL[entitlements.plan]}
+        user={account ? { name: account.name, email: account.email } : null}
+        approver={null}
+        host={{
+          decide: v4Decide,
+          canImport: !sampleSession && !(teamWorkspace && !teamWorkspace.can.write),
+          importPayments: () => openImport('add'),
+          lockedCount: environment.result.findings.length - visible.size,
+          notices: (
+            <PreferencesProvider>
+              <div className="wk v4-notices">
+                <QuickBooksSyncStatus state={quickBooksAutoSync.state} onSyncNow={quickBooksAutoSync.syncNow} />
+              {accountNotices}
+              {importNotice ? (
+                <div className="wk-callout" data-tone="done" role="status" data-testid="import-notice" style={{ marginBottom: 20 }}>
+                  <CheckCircle2 aria-hidden="true" />
+                  <div className="wk-callout-body">
+                    <p>
+                      {importNotice}{' '}
+                      <button type="button" className="wk-linklike" onClick={() => setImportNotice(null)}>
+                        Dismiss
+                      </button>
+                    </p>
+                  </div>
+                </div>
+              ) : null}
+              {hasMemoryOnlyProjects() ? (
+                <div className="wk-alert" role="status" data-testid="storage-notice" style={{ marginBottom: 20 }}>
+                  <p>
+                    {account
+                      ? projectSync.unsent > 0 ? 'This audit is too large for browser storage and is still saving to your account. Keep this tab open until the save finishes.' : 'This audit is too large to keep in this browser’s storage. It is saved to your account and will load from there next time.'
+                      : 'This audit is too large to keep in this browser’s storage. It works in this tab, but it will be gone when the tab closes — create an account to keep it.'}
+                  </p>
+                </div>
+              ) : null}
               </div>
-            </section>
-          </Locked>
-        ) : activeFinding && activeCase ? (
-            <CaseDetail
-              finding={activeFinding}
-              findings={environment.result.findings}
-              projectId={sampleSession ? undefined : project?.id}
-              sample={sampleSession}
-              owner={actor}
-              sampleEvidence={sampleSession ? getRecoverySampleEvidence(activeCase.finding) : undefined}
-              onSaveEvidence={handleSaveEvidence}
-              state={activeCase.state}
-              records={environment.records}
-              imports={environment.imports}
-              discoveredAt={activeDiscoveredAt}
-              sender={sender}
-              onDecide={handleDecide}
-              onMarkRequested={handleMarkRequested}
-              onRecordOutcome={handleRecordOutcome}
-              onReopen={handleReopen}
-              onReopenBalance={handleReopenBalance}
-              onBeginNewRequestReview={handleBeginNewRequestReview}
-              onHistoricalSettlement={handleHistoricalSettlement}
-              onApproveRecovery={handleApproveRecovery}
-              onApproveAndSend={handleApproveAndSend}
-              approval={approvalRole}
-              onSubmitForApproval={account ? handleSubmitForApproval : undefined}
-              onCancelApprovalRequest={account ? handleCancelApprovalRequest : undefined}
-              onEmailSent={handleEmailSent}
-              onFollowUpSent={handleFollowUpSent}
-              onFollowUpDays={handleFollowUpDays}
-              onContactHold={handleContactHold}
-              onVendorUpdate={handleVendorUpdate}
-              onFollowUp={handleFollowUp}
-              onVerifyRecovery={handleVerifyRecovery}
-              onReverseSettlement={handleReverseSettlement}
-              onCloseRecovery={handleCloseRecovery}
-              onReconcileRecovery={handleReconcileRecovery}
-            />
-        ) : route.mode === 'dashboard' ? (
-          <Dashboard
-            env={environment}
-            visible={visible}
-            auditLabel={auditLabel}
-            onOpenCase={handleOpenCase}
-            onSeeAllFindings={() => openFindings({})}
-            onSeeFindingsKind={(kind) => openFindings({ kind })}
-            onSearchFindings={(q) => openFindings({ q })}
-            onNavigate={(mode) => navigate({ mode, caseId: null, draft: false })}
-            onAddRecords={sampleSession || (teamWorkspace && !teamWorkspace.can.write) ? undefined : () => openImport('add')}
-          />
-        ) : route.mode === 'audits' ? (
-          <Audits
-            env={environment}
-            projects={projects}
-            activeProjectId={project?.id ?? null}
-            sampleSession={sampleSession}
-            onOpenProject={handleOpenProject}
-            onStartAudit={() => openImport('new')}
-            onAddRecords={() => openImport('add')}
-            onRunSample={runSampleAudit}
-            onRemoveImport={handleRemoveImport}
-          />
-        ) : route.mode === 'findings' ? (
-          <Findings env={environment} visible={visible} onOpenCase={handleOpenCase} />
-        ) : route.mode === 'recoveries' ? (
-          <Recoveries env={environment} onOpenCase={handleOpenCase} onOpenFindings={() => openFindings({})} />
-        ) : route.mode === 'reports' ? (
-          <Reports env={environment} />
-        ) : route.mode === 'plans' ? (
-          <Plans onStartAudit={() => openImport('new')} />
-        ) : (
-          <SettingsView
-            onEditOnboarding={() => setOnboardingRequested(true)}
-            env={environment}
-            onClear={() => setClearDialogOpen(true)}
-            theme={themeChoice}
-            resolvedTheme={resolvedTheme}
-            onThemeChange={chooseTheme}
-          />
-        )}
-      </WorkspaceShell>
+            </PreferencesProvider>
+          ),
+          slot: (top, id) => {
+            // Live screens V4 does not draw yet; each phase of the port removes one of these.
+            const live = (node: ReactNode) => <PreferencesProvider><div className="wk v4-live"><main className="wk-body">{node}</main></div></PreferencesProvider>
+            const openCase = (findingId: string) => { window.location.hash = `#/case/${findingId}` }
+            if (top === 'case' || (top === 'recoveries' && id)) {
+              const findingId = top === 'case' ? id : id?.replace(/^r-/, '')
+              const caseView = findingId ? findCaseView(environment, findingId) : null
+              if (!caseView) return undefined
+              const caseLocked = !visible.has(caseView.finding.id)
+              const caseDiscoveredAt = environment.imports.find((batch) => batch.findingIds?.includes(caseView.finding.id))?.importedAt ?? null
+              return live(
+                <>
+                {caseLocked ? (
+                  <Locked
+                    title="This finding is part of Growth and Flat"
+                    note={`The Free plan shows the ${entitlements.limits.findingsVisible} lowest-value findings in full. Growth and Flat show every finding, with its evidence.`}
+                  >
+                    {/* A placeholder, not the real case: nothing about a locked finding is put in the page. */}
+                    <section className="wk-section" aria-hidden="true">
+                      <div className="wk-card" style={{ minHeight: 220 }}>
+                        <span className="wk-label">Locked finding</span>
+                        <p className="wk-dim" style={{ marginTop: 8 }}>Vendor, amount, evidence and recovery steps are part of Growth and Flat.</p>
+                      </div>
+                    </section>
+                  </Locked>
+                ) : (
+                    <CaseDetail
+                      finding={caseView.finding}
+                      findings={environment.result.findings}
+                      projectId={sampleSession ? undefined : project?.id}
+                      sample={sampleSession}
+                      owner={actor}
+                      sampleEvidence={sampleSession ? getRecoverySampleEvidence(caseView.finding) : undefined}
+                      onSaveEvidence={handleSaveEvidence}
+                      state={caseView.state}
+                      records={environment.records}
+                      imports={environment.imports}
+                      discoveredAt={caseDiscoveredAt}
+                      sender={sender}
+                      onDecide={handleDecide}
+                      onMarkRequested={handleMarkRequested}
+                      onRecordOutcome={handleRecordOutcome}
+                      onReopen={handleReopen}
+                      onReopenBalance={handleReopenBalance}
+                      onBeginNewRequestReview={handleBeginNewRequestReview}
+                      onHistoricalSettlement={handleHistoricalSettlement}
+                      onApproveRecovery={handleApproveRecovery}
+                      onApproveAndSend={handleApproveAndSend}
+                      approval={approvalRole}
+                      onSubmitForApproval={account ? handleSubmitForApproval : undefined}
+                      onCancelApprovalRequest={account ? handleCancelApprovalRequest : undefined}
+                      onEmailSent={handleEmailSent}
+                      onFollowUpSent={handleFollowUpSent}
+                      onFollowUpDays={handleFollowUpDays}
+                      onContactHold={handleContactHold}
+                      onVendorUpdate={handleVendorUpdate}
+                      onFollowUp={handleFollowUp}
+                      onVerifyRecovery={handleVerifyRecovery}
+                      onReverseSettlement={handleReverseSettlement}
+                      onCloseRecovery={handleCloseRecovery}
+                      onReconcileRecovery={handleReconcileRecovery}
+                    />
+                )}
+                </>
+              )
+            }
+            if (top === 'recoveries' || top === 'approvals' || top === 'approve') {
+              return live(<Recoveries env={environment} onOpenCase={openCase} onOpenFindings={() => { window.location.hash = '#/findings' }} />)
+            }
+            if (top === 'audits') return live(
+                <Audits
+                  env={environment}
+                  projects={projects}
+                  activeProjectId={project?.id ?? null}
+                  sampleSession={sampleSession}
+                  onOpenProject={handleOpenProject}
+                  onStartAudit={() => openImport('new')}
+                  onAddRecords={() => openImport('add')}
+                  onRunSample={runSampleAudit}
+                  onRemoveImport={handleRemoveImport}
+                />
+            )
+            if (top === 'reports') return live(<Reports env={environment} />)
+            if (top === 'plans') return live(<Plans onStartAudit={() => openImport('new')} />)
+            if (top === 'settings') return live(
+                <SettingsView
+                  onEditOnboarding={() => setOnboardingRequested(true)}
+                  env={environment}
+                  onClear={() => setClearDialogOpen(true)}
+                  theme={themeChoice}
+                  resolvedTheme={resolvedTheme}
+                  onThemeChange={chooseTheme}
+                />
+            )
+            return undefined
+          },
+        }}
+      />
 
       <ImportDialog
         open={importDialogOpen}
