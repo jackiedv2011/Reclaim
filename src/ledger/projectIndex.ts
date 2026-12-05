@@ -57,14 +57,3 @@ export function writeProjectIndex(projects: LedgerProjectSummary[], key = PROJEC
 export function forgetMemoryIndex(prefix: string): void {
   for (const key of memoryIndex.keys()) if (key.startsWith(prefix)) memoryIndex.delete(key)
 }
-
-export function hasSavedLocalWork(): boolean {
-  if (typeof window === 'undefined') return false
-  try {
-    if (readProjectIndex().length > 0) return true
-    const transitional = JSON.parse(window.localStorage.getItem(COMBINED_PROJECTS_KEY) ?? '[]') as unknown[]
-    return transitional.length > 0 || window.localStorage.getItem(LEGACY_LEDGER_KEY) !== null
-  } catch {
-    return window.localStorage.getItem(LEGACY_LEDGER_KEY) !== null
-  }
-}

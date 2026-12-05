@@ -12,17 +12,15 @@ import { cacheScopeFor, setActiveWorkspace } from '@/lib/workspace'
 import { switchWorkspace as askToSwitch } from '@/lib/teamApi'
 
 // A guest lives for the tab, so its onboarding does too.
+// The guest's onboarding-done flag; the old key name is kept so existing tabs stay onboarded.
 const GUEST_SEEN_KEY = 'reclaim.tour.seen'
 const GUEST_PROFILE_KEY = 'reclaim.onboarding.v1'
-const GUEST_TOUR_KEY = 'reclaim.dashboard-tour.seen'
 
 function withGuestOnboarding(user: AuthUser): AuthUser {
   try {
     const seen = window.sessionStorage.getItem(GUEST_SEEN_KEY) === '1'
     const profile = readProfile(window.sessionStorage.getItem(GUEST_PROFILE_KEY))
-    const tourSeen = window.sessionStorage.getItem(GUEST_TOUR_KEY) === '1'
-    const withTour = tourSeen ? { ...user, tourSeenAt: user.tourSeenAt ?? Date.now() } : user
-    return seen ? { ...withTour, onboardingSeenAt: user.onboardingSeenAt ?? Date.now(), onboardingProfile: profile } : withTour
+    return seen ? { ...user, onboardingSeenAt: user.onboardingSeenAt ?? Date.now(), onboardingProfile: profile } : user
   } catch {
     return user
   }
@@ -53,8 +51,6 @@ interface AuthContextValue {
    */
   refreshAccount: () => Promise<void>
   markOnboardingSeen: () => Promise<void>
-  /** The dashboard tour was finished or skipped: on the account (once, everywhere), or in the tab for a guest. */
-  markTourSeen: () => Promise<void>
   /** Stores onboarding's answers (on the account, or in the tab for a guest) and marks it done. */
   saveOnboarding: (profile: OnboardingProfile) => Promise<void>
   /** Development only: flip the account's plan. */
@@ -233,22 +229,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (next) takeUser(next)
   }, [user, takeUser])
 
-  const markTourSeen = useCallback(async () => {
-    if (!user || user.tourSeenAt) return
-    // Shown as seen at once, so the tour never reopens while the request is in flight.
-    setUser({ ...user, tourSeenAt: Date.now() })
-    if (user.isGuest) {
-      try {
-        window.sessionStorage.setItem(GUEST_TOUR_KEY, '1')
-      } catch {
-        /* storage refused: it still holds for this tab */
-      }
-      return
-    }
-    const next = await api.markTourSeen()
-    if (next && mounted.current) takeUser(next)
-  }, [user, takeUser])
-
   const saveOnboarding = useCallback(
     async (profile: OnboardingProfile) => {
       if (!user) return
@@ -412,7 +392,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshEntitlements,
       refreshAccount,
       markOnboardingSeen,
-      markTourSeen,
       saveOnboarding,
       setDevPlan,
       signUp,
@@ -430,7 +409,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       acceptTerms,
       switchWorkspace,
     }),
-    [user, status, providers, entitlements, refreshEntitlements, refreshAccount, markOnboardingSeen, markTourSeen, saveOnboarding, setDevPlan, signUp, verifyEmail, logIn, continueAsGuest, logOut, resetPassword, exportAccountData, auditsProblem, reloadAudits, deleteAccount, acceptTerms, switchWorkspace]
+    [user, status, providers, entitlements, refreshEntitlements, refreshAccount, markOnboardingSeen, saveOnboarding, setDevPlan, signUp, verifyEmail, logIn, continueAsGuest, logOut, resetPassword, exportAccountData, auditsProblem, reloadAudits, deleteAccount, acceptTerms, switchWorkspace]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -2,7 +2,7 @@
 .lv-body { display: flex; flex-direction: column; gap: var(--s-8); padding: var(--s-6) var(--m-gutter) var(--s-12); }
 .lv-sec > h2 { display: flex; align-items: center; gap: var(--s-2); font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1); }
 .lv-sec > .expl { margin-top: var(--s-1); max-width: 720px; font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-3); }
-.lv-sec > .card, .lv-sec > .lv-steps, .lv-sec > .lv-plans, .lv-sec > .wk { margin-top: var(--s-4); }
+.lv-sec > .card, .lv-sec > .lv-plans, .lv-sec > .wk { margin-top: var(--s-4); }
 .lv-sec > .card + .card { margin-top: var(--s-3); }
 .lv-note { margin-top: var(--s-3); font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
 .lv-sub { display: block; font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
@@ -28,12 +28,7 @@
 .lv-facts dt { font: var(--t-label); letter-spacing: var(--tr-label); color: var(--ink-3); }
 .lv-facts dd { margin-top: var(--s-1); font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
-/* Audits: the three steps, the source rows */
-.lv-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
-.lv-steps li { display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-4); }
-.lv-steps .i { color: var(--ink-3); margin-bottom: var(--s-1); }
-.lv-steps b { color: var(--ink-1); font-weight: var(--w-medium); }
-.lv-steps span { font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); }
+/* Audits: the source rows */
 .lv-notes { margin-top: var(--s-3); padding-left: var(--s-4); list-style: disc; font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-2); }
 .lv-rows { padding: 0; }
 .lv-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-4); padding: var(--s-3) var(--s-4); }
@@ -63,4 +58,21 @@
 .v4.lv-dialog { min-height: 0; position: fixed; z-index: 41; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100vw - 32px));
   display: flex; flex-direction: column; gap: var(--s-2); box-shadow: var(--modal); font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); }
 
-@media (max-width: 760px) { .lv-steps { grid-template-columns: minmax(0, 1fr); } }
+/* No ledger yet (NoLedger): the way in */
+.lv-start { display: flex; flex-direction: column; gap: var(--s-4); max-width: 720px; }
+.lv-start > p { color: var(--ink-2); }
+.lv-start-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+
+/* First-run setup (Setup): one centred column */
+.lv-setup { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-4); width: min(480px, calc(100vw - 32px)); margin: 0 auto; padding: 18vh 0 var(--s-12); color: var(--ink-2); }
+.lv-setup h1 { font: var(--t-title); letter-spacing: var(--tr-title); color: var(--ink-1); }
+.lv-setup > p { margin-top: calc(-1 * var(--s-3)); color: var(--ink-3); }
+.lv-field { display: flex; flex-direction: column; gap: var(--s-1); align-self: stretch; font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-1); }
+
+/* "Reading the ledger…" while an import runs (AuditApp's notices); empty, it takes no room */
+.lv-running { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-4); border-radius: var(--r-card); box-shadow: var(--ring); background: var(--canvas); }
+.lv-running:empty { display: none; }
+.lv-running b { display: block; color: var(--ink-1); font-weight: var(--w-medium); }
+.lv-spin { flex: none; width: 18px; height: 18px; border: 2px solid var(--line-2); border-top-color: var(--accent-ink); border-radius: 50%; animation: lv-spin 800ms linear infinite; }
+@keyframes lv-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .lv-spin { animation: none; } }

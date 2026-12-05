@@ -21,11 +21,6 @@ export function storageKey(base: string): string {
   return scope ? `reclaim.u.${scope}.${base}` : base
 }
 
-/** The unscoped name — where data saved before accounts existed still lives. */
-export function legacyKey(base: string): string {
-  return base
-}
-
 /** Remove everything cached for one scope (used on log-out). */
 export function clearStorageScope(id: string): void {
   if (typeof window === 'undefined') return

@@ -1,5 +1,5 @@
 // #/reports on live data, drawn with V4's system: this audit's totals, payments by month, findings by check and every
-// vendor checked. Same props and selectors as workspace/views/Reports.tsx; its charts are reused in a .wk frame.
+// vendor checked. The workspace charts are reused in a .wk frame.
 import { formatCurrency, plural } from '@/lib/format';
 import { overviewSummary } from '@/ledger/views';
 import type { LedgerEnvironment } from '@/ledger/store';

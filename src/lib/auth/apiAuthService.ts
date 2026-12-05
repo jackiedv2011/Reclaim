@@ -32,7 +32,6 @@ export interface ServerUser {
   plan: Plan
   onboardingSeenAt: number | null
   onboardingProfile: OnboardingProfile | null
-  tourSeenAt?: number | null
 }
 
 export type SignUpResult = { ok: true; requiresVerification: true; email: string } | { ok: true; requiresVerification: false; user: AuthUser } | AuthError
@@ -199,11 +198,6 @@ export async function fetchEntitlements(): Promise<Entitlements | null> {
 
 export async function markOnboardingSeen(): Promise<AuthUser | null> {
   return userOrNull('/api/account/onboarding-seen')
-}
-
-/** Records that the dashboard tour was finished or skipped, so it never opens again for this account. */
-export async function markTourSeen(): Promise<AuthUser | null> {
-  return userOrNull('/api/account/tour-seen')
 }
 
 /** Saves onboarding's answers on the account; also marks onboarding as done. */

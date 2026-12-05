@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { AlertTriangle } from 'lucide-react'
-import { Mark } from '@/workspace/WorkspaceShell'
+import { Mark } from '@/components/ReclaimLogo'
 import { TERMS_EFFECTIVE_DATE, TERMS_VERSION } from '@/legal/terms'
 import '@/workspace/workspace.css'
 

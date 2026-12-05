@@ -1,7 +1,5 @@
 import type { Finding } from '@/types'
 
-export type AuditEntryMode = 'sample' | 'upload'
-
 export interface AuditStats {
   recordCount: number
   vendorCount: number

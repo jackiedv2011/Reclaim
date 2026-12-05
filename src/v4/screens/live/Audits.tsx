@@ -1,5 +1,5 @@
 // #/audits on live data, drawn with V4's system: every audit in this workspace, the open audit's coverage, and the
-// files it was built from. Same props, selectors and actions as workspace/views/Audits.tsx; its coverage matrix and
+// files it was built from. Its coverage matrix and
 // fact tape are reused in a .wk frame.
 import { useState } from 'react';
 import { useEntitlements } from '@/lib/auth/AuthContext';
@@ -46,13 +46,15 @@ export function Audits({ env, projects, activeProjectId, sampleSession, onOpenPr
   const flaggedOf = (p: LedgerProjectSummary) => (!sampleSession && p.id === activeProjectId ? l.flagged : p.flaggedValue);
   const latest = env.imports.at(-1);
   const allChecks = readiness.availableCheckCount === readiness.totalCheckCount;
+  // No ledger yet (nothing open, no sample): there is no audit to add records to or describe.
+  const open = sampleSession || activeProjectId !== null;
 
   return (
     <div className="page lv">
       <div className="phead">
         <PageTitle title="Audits" sub="The open audit is what every other page shows." actions={<>
           <Button kind="ghost" onClick={onRunSample}>Try the sample ledger</Button>
-          <Button onClick={onAddRecords}><Icon name="plus" />Add records</Button>
+          {open && <Button onClick={onAddRecords}><Icon name="plus" />Add records</Button>}
           <Button kind="primary" onClick={onStartAudit}><Icon name="plus" />Start a new audit</Button>
         </>} />
       </div>
@@ -131,19 +133,7 @@ export function Audits({ env, projects, activeProjectId, sampleSession, onOpenPr
           </p>
         </section>
 
-        <section className="lv-sec" data-testid="audits-explainer">
-          <h2>What an audit is</h2>
-          <p className="expl">
-            One payment ledger — a CSV export from your accounting system — run through Reclaim&apos;s eight checks. Start a new audit for a new
-            file (a new month, a new entity); add records to the open audit when you export more of the same books.
-          </p>
-          <ol className="lv-steps" aria-label="How an audit works">
-            <li className="card"><Icon name="inbox" /><b>1. Upload</b><span>A CSV with vendor, payment date and amount paid. More columns, more checks.</span></li>
-            <li className="card"><Icon name="search" /><b>2. Review findings</b><span>Open each one, read the rows behind it, and say whether it&apos;s real.</span></li>
-            <li className="card"><Icon name="coins" /><b>3. Recover</b><span>Send the request from your own email, then record what came back.</span></li>
-          </ol>
-        </section>
-
+        {open && <>
         <section className="lv-sec">
           <h2>What the open audit was built from <Tag tone={allChecks ? 'positive' : 'caution'}>{readiness.availableCheckCount} of {readiness.totalCheckCount} checks</Tag></h2>
           <div className="card">
@@ -201,6 +191,7 @@ export function Audits({ env, projects, activeProjectId, sampleSession, onOpenPr
             <div className="lv-row"><Button onClick={onAddRecords}>Add records to this audit</Button></div>
           </div>
         </section>
+        </>}
       </div>
     </div>
   );

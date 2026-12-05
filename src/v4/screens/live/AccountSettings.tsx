@@ -1,8 +1,8 @@
 // #/settings on live data, in V4's settings layout (settings.css: the settings nav, a rounded page, .card groups of rows).
-// Same props as the old SettingsView, and only settings the app really keeps: the account, appearance, setup answers,
+// Only settings the app really keeps: the account (with the business name vendor letters carry), appearance,
 // team, plan and billing, connected accounts, your data and this audit. Team, billing, connections and account data
 // reuse the live components (in a .wk frame) so their server calls and dialogs stay exactly as they are.
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { overviewSummary } from '@/ledger/views';
 import type { LedgerEnvironment } from '@/ledger/store';
 import { useOptionalAuth } from '@/lib/auth/AuthContext';
@@ -18,14 +18,13 @@ import type { ResolvedTheme, ThemeChoice } from '@/workspace/theme';
 import { Icon, type IconName } from '../../components/Icon';
 import { Button } from '../../components/primitives';
 import { useStore } from '../../store';
+import { saveBusinessName } from './Setup';
 import '../../styles/settings.css';
 
 export interface AccountSettingsProps {
   /** Null before the first audit: the account settings still work, the audit's own parts are left out. */
   env: LedgerEnvironment | null;
   onClear: () => void;
-  /** Reopens onboarding with the answers already given, to change them. */
-  onEditOnboarding?: () => void;
   theme: ThemeChoice;
   resolvedTheme: ResolvedTheme;
   onThemeChange: (choice: ThemeChoice) => void;
@@ -52,10 +51,28 @@ const Row = ({ icon, title, desc, children }: { icon: IconName; title: ReactNode
   </div>
 );
 
+/** The name vendor letters are signed with: the one set at setup, else the sign-up company. Save shows once it changes. */
+function BusinessName() {
+  const auth = useOptionalAuth()!;
+  const saved = auth.user?.onboardingProfile?.businessName || auth.user?.company || '';
+  const [name, setName] = useState(saved);
+  const [saving, setSaving] = useState(false);
+  return (
+    <form className="val" onSubmit={async (e) => {
+      e.preventDefault();
+      setSaving(true);
+      await saveBusinessName(auth, name).finally(() => setSaving(false));
+    }}>
+      <input className="input" aria-label="Business name" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} />
+      {name.trim() !== saved && <Button type="submit" disabled={saving}>Save</Button>}
+    </form>
+  );
+}
+
 /** Live settings components keep the old workspace's styles inside this frame. */
 const Live = ({ children }: { children: ReactNode }) => <div className="wk v4-embed">{children}</div>;
 
-export function AccountSettings({ env, onClear, onEditOnboarding, theme, resolvedTheme, onThemeChange }: AccountSettingsProps) {
+export function AccountSettings({ env, onClear, theme, resolvedTheme, onThemeChange }: AccountSettingsProps) {
   const auth = useOptionalAuth();
   const user = auth?.user ?? null;
   const signedIn = !!user && !user.isGuest;
@@ -92,6 +109,7 @@ export function AccountSettings({ env, onClear, onEditOnboarding, theme, resolve
                   <Row icon="idcard" title="Name"><span className="val">{user.name}</span></Row>
                   <Row icon="mail" title="Email"><span className="val">{user.email}</span></Row>
                   <Row icon="entity" title="Company"><span className="val">{user.company || '—'}</span></Row>
+                  <Row icon="form" title="Business name" desc="It appears on the recovery letters you send vendors."><BusinessName /></Row>
                   <Row icon="calendar" title="Member since"><span className="val">{when(user.createdAt)}</span></Row>
                 </div>
               ) : (
@@ -112,14 +130,6 @@ export function AccountSettings({ env, onClear, onEditOnboarding, theme, resolve
                       {THEMES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
                     </select>
                   </label>
-                </Row>
-              </div>
-            </section>
-            <section>
-              <h2>Your setup</h2>
-              <div className="card group">
-                <Row icon="form" title="Setup answers" desc="Your business, where your payments live and how much Reclaim should do.">
-                  <Button kind="ghost" onClick={onEditOnboarding} disabled={!onEditOnboarding}>{user?.onboardingProfile ? 'Edit answers' : 'Answer them'}</Button>
                 </Row>
               </div>
             </section>

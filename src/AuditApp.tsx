@@ -4,6 +4,8 @@ import { AccountSettings } from '@/v4/screens/live/AccountSettings'
 import { Audits as V4Audits } from '@/v4/screens/live/Audits'
 import { Reports as V4Reports } from '@/v4/screens/live/Reports'
 import { Plans as V4Plans } from '@/v4/screens/live/Plans'
+import { NoLedger } from '@/v4/screens/live/NoLedger'
+import { Setup } from '@/v4/screens/live/Setup'
 import type { Status as V4Status } from '@/v4/data/sample'
 import { PreferencesProvider } from '@/workspace/preferences'
 import { PLAN_LABEL } from '@/lib/plans'
@@ -12,21 +14,16 @@ import { checkRepeatUpload, forgetUpload, rememberUpload } from '@/ledger/upload
 import { AUDIT_TOO_LARGE, MAX_AUDIT_BYTES, MAX_AUDIT_ROWS, repeatMessage } from '../server/uploads.ts'
 import { SyncNotice } from '@/components/audit/SyncNotice'
 import { useTheme } from '@/workspace/theme'
-import { CheckCircle2, Plus } from 'lucide-react'
+import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { ImportDialog, type ImportIntent } from '@/components/audit/ImportDialog'
 import { ClearLedgerDialog } from '@/components/audit/ClearLedgerDialog'
 import { LegacyImportDialog } from '@/components/audit/LegacyImportDialog'
 import { deferLegacyProjects, discardLegacyProjects, importLegacyProjects, legacyProjectsPresent, type LegacySummary } from '@/ledger/legacyMigration'
-import { WorkspaceShell } from '@/workspace/WorkspaceShell'
-import { Launch } from '@/workspace/views/Launch'
-import { Onboarding, type OnboardingNext } from '@/onboarding/Onboarding'
-import { emptyProfile, type OnboardingProfile } from '../server/onboarding.ts'
-import { Plans } from '@/workspace/views/Plans'
-import { SettingsView } from '@/workspace/views/Settings'
 import { CaseDetail } from '@/workspace/views/CaseDetail'
 import { useAuditRoute, loadPersistedContext, type RouteMode } from '@/audit/useAuditRoute'
 import { clearSampleSession, loadSampleSession, saveSampleSession } from '@/ledger/sampleSession'
 import {
+  createEmptyEnvironment,
   loadEnvironment,
   mergeImport,
   removeImport,
@@ -91,19 +88,12 @@ import { QuickBooksSyncStatus } from '@/components/audit/QuickBooksSource'
 import { useQuickBooksAutoSync } from '@/components/audit/useQuickBooksAutoSync'
 import { linkQuickBooksAudit } from '@/lib/quickbooksApi'
 
-const TITLES: Record<RouteMode, string> = {
-  dashboard: 'Overview',
-  audits: 'Audits',
-  findings: 'Findings',
-  recoveries: 'Recoveries',
-  reports: 'Reports',
-  plans: 'Plans',
-  settings: 'Settings',
-}
-
 function sampleImportInput(): MergeImportInput {
   return { sourceLabel: 'Sample payment ledger', mode: 'sample', parsed: getSampleLedger() }
 }
+
+/** V4 pages that show the ledger; before there is one they offer the way in (NoLedger). */
+const LEDGER_PAGES = ['home', 'findings', 'recoveries', 'approvals', 'approve', 'vendors', 'payments', 'insights', 'ask', 'reports', 'case']
 
 /** V4's Dismiss reasons (v4/data/sample.ts dismissReasons) as the live dismissal tags. */
 const V4_DISMISSAL_TAG: Record<string, DismissalTag> = {
@@ -120,7 +110,6 @@ export function AuditApp() {
   // Lives here, not in Settings, so a `system` choice follows the OS on every screen.
   const { choice: themeChoice, resolved: resolvedTheme, choose: chooseTheme } = useTheme()
   const [limitDialog, setLimitDialog] = useState(false)
-  const [onboardingRequested, setOnboardingRequested] = useState(false)
   const account = auth?.user && !auth.user.isGuest ? auth.user : null
   // Someone who arrived with a deliberate entry (`?entry=upload`, `?entry=sample`, `?sample=1`)
   // came to do that first. Kept for the whole visit, since running it clears the entry from the route.
@@ -147,13 +136,13 @@ export function AuditApp() {
   })
   const [projects, setProjects] = useState<LedgerProjectSummary[]>(() => listProjects())
   const [environment, setEnvironment] = useState<LedgerEnvironment | null>(() => restoredSample ?? project?.environment ?? null)
-  // First run: the account (or guest tab) has not been through onboarding and has nothing to look at
-  // yet, so its last step (upload or try the sample) is the way in. Someone who arrived for an audit,
-  // or already has one or the sample open, is never stopped by it: the questions are in Settings, and
-  // a request to a vendor still signs off properly without them.
-  const onboardingOpen =
-    onboardingRequested ||
-    (auth !== null && auth.status === 'ready' && auth.user !== null && !auth.user.onboardingSeenAt && !arrivedForAudit && !environment && projects.length === 0)
+  // First run: a signed-in account that hasn't done setup and has nothing to look at yet sets its business
+  // name, then imports or tries the sample. Someone who arrived for an audit, or already has one or the sample
+  // open, is never stopped by it: the name is in Settings too. Guests skip it.
+  const setupOpen =
+    account !== null && auth?.status === 'ready' && !account.onboardingSeenAt && !arrivedForAudit && !environment && projects.length === 0
+  // V4 reads an empty ledger before the first import; one object, since LiveWorkspace rebuilds when it changes.
+  const emptyEnvironment = useMemo(createEmptyEnvironment, [])
   const [running, setRunning] = useState(false)
   const [entryError, setEntryError] = useState<string | null>(null)
   // `?entry=upload` (and /scanner, which rewrites to it) is a deliberate
@@ -354,16 +343,6 @@ export function AuditApp() {
     void runImport(sampleImportInput(), { replaceEnvironment: true, persist: false })
   }, [runImport])
 
-  const completeOnboarding = useCallback(
-    async (profile: OnboardingProfile, next: OnboardingNext) => {
-      await auth?.saveOnboarding(profile)
-      setOnboardingRequested(false)
-      if (next === 'upload') openImport('new')
-      else if (next === 'sample') runSampleAudit()
-    },
-    [auth, openImport, runSampleAudit]
-  )
-
   // One-time bootstrap: honor a first-time `?sample=1` CTA from the landing
   // page, and restore the last working context on a bare reload (no query
   // string at all) so returning to /audit picks up exactly where it left off.
@@ -435,11 +414,10 @@ export function AuditApp() {
 
   // The dashboard routes by hash now (v4/store.ts). Older links say ?case= or ?mode=; open the same page there.
   useEffect(() => {
-    if (!environment) return
     const page = route.caseId ? `case/${route.caseId}` : route.mode === 'dashboard' ? null : route.mode
     if (route.caseId || route.mode !== 'dashboard') navigate({ mode: 'dashboard', caseId: null, draft: false })
     if (page && !window.location.hash) window.location.hash = `#/${page}`
-  }, [environment, route.caseId, route.mode, navigate])
+  }, [route.caseId, route.mode, navigate])
   // Drop a stale/unknown case id from the URL instead of dead-ending the user.
   useEffect(() => {
     if (environment && route.caseId && !activeCase) {
@@ -893,8 +871,6 @@ export function AuditApp() {
     </>
   ) : null
 
-  // The entry sequence and the running state share one screen, so arriving from
-  // the marketing site never flashes through a differently-styled interstitial.
   const legacyDialog = (
     <LegacyImportDialog
       summary={legacy}
@@ -910,104 +886,25 @@ export function AuditApp() {
     />
   )
 
-  // Onboarding takes the whole screen; when it ends, whatever comes next (the first audit
-  // it asked for, the Overview, or the Settings page it was reopened from) renders in its place.
-  if (auth?.user && onboardingOpen && legacy === null) {
-    return (
-      <Onboarding
-        initial={auth.user.onboardingProfile ?? { ...emptyProfile(), businessName: account?.company ?? '' }}
-        revisit={onboardingRequested}
-        onComplete={completeOnboarding}
-      />
-    )
-  }
-
-  // Plans is reachable before a first audit too: it's where someone decides how to use Reclaim.
-  if (!running && route.entry === null && !environment && route.mode === 'plans') {
-    return (
-      <>
-        <WorkspaceShell
-          mode="plans"
-          onModeChange={(mode) => navigate({ mode, caseId: null, draft: false })}
-          auditCount={projects.length}
-          findingCount={0}
-          recoveryCount={0}
-          title={TITLES.plans}
-          workspaceLabel={project?.name ?? 'No audit yet'}
-          workspaceId={project?.id ?? null}
-          availableWorkspaces={projects.map((item) => ({ id: item.id, name: item.name }))}
-          onOpenWorkspace={handleOpenProject}
-          actions={
-            <button type="button" className="wk-btn" data-variant="outline" data-size="sm" onClick={() => openImport('new')}>
-              <Plus aria-hidden="true" />
-              Start an audit
-            </button>
-          }
-        >
-          <Plans onStartAudit={() => openImport('new')} />
-        </WorkspaceShell>
-        <ImportDialog open={importDialogOpen} onOpenChange={setImportDialogOpen} onImport={handleImport} error={entryError} intent="new" quickbooks={quickBooksContext} />
-      </>
-    )
-  }
-
-  if (running || route.entry !== null || !environment) {
-    return (
-      <>
-        {legacyDialog}
-        <WorkspaceShell
-          mode={route.mode}
-          onModeChange={(mode) => navigate({ mode, caseId: null, draft: false, entry: null })}
-          auditCount={projects.length}
-          findingCount={0}
-          recoveryCount={0}
-          title={TITLES[route.mode]}
-          workspaceLabel={project?.name ?? 'No audit yet'}
-          workspaceId={project?.id ?? null}
-          availableWorkspaces={projects.map((item) => ({ id: item.id, name: item.name }))}
-          onOpenWorkspace={handleOpenProject}
-          tourReady={false}
-        >
-          {running ? null : accountNotices}
-          {route.mode === 'settings' && !running && route.entry === null ? (
-            <SettingsView
-              onEditOnboarding={() => setOnboardingRequested(true)}
-              env={null}
-              onClear={() => {}}
-              theme={themeChoice}
-              resolvedTheme={resolvedTheme}
-              onThemeChange={chooseTheme}
-            />
-          ) : auditsUnknown && !running && route.entry === null ? null : (
-            <Launch onRunSample={runSampleAudit} onUseOwn={() => openImport('new')} running={running} note={entryError ?? undefined} showHeading={route.mode === 'dashboard'} />
-          )}
-        </WorkspaceShell>
-        <UpgradeDialog
-          open={limitDialog}
-          onOpenChange={setLimitDialog}
-          reason={`You've used ${entitlements.usage.auditsThisMonth} of ${entitlements.limits.auditsPerMonth ?? '∞'} audits this month on the Free plan.`}
-        />
-        <ImportDialog open={importDialogOpen} onOpenChange={setImportDialogOpen} onImport={handleImport} error={entryError} intent="new" quickbooks={quickBooksContext} />
-      </>
-    )
-  }
-
-  const visible = visibleFindingIds(environment, entitlements)
+  // One V4 tree whether or not a ledger exists: before the first import it reads an empty ledger, and its
+  // ledger pages say how to start (NoLedger).
+  const env = environment ?? emptyEnvironment
+  const visible = environment ? visibleFindingIds(environment, entitlements) : new Set<string>()
 
   // The live case page's inputs: its data and every handler. V4's recovery screens use the same set (host.caseProps).
   const caseDetailProps = (caseView: NonNullable<ReturnType<typeof findCaseView>>) => {
-    const caseDiscoveredAt = environment.imports.find((batch) => batch.findingIds?.includes(caseView.finding.id))?.importedAt ?? null
+    const caseDiscoveredAt = env.imports.find((batch) => batch.findingIds?.includes(caseView.finding.id))?.importedAt ?? null
     return {
       finding: caseView.finding,
-      findings: environment.result.findings,
+      findings: env.result.findings,
       projectId: sampleSession ? undefined : project?.id,
       sample: sampleSession,
       owner: actor,
       sampleEvidence: sampleSession ? getRecoverySampleEvidence(caseView.finding) : undefined,
       onSaveEvidence: handleSaveEvidence,
       state: caseView.state,
-      records: environment.records,
-      imports: environment.imports,
+      records: env.records,
+      imports: env.imports,
       discoveredAt: caseDiscoveredAt,
       sender: sender,
       onDecide: handleDecide,
@@ -1037,25 +934,43 @@ export function AuditApp() {
 
   return (
     <>
+      {setupOpen && legacy === null ? (
+        <Setup onImport={() => openImport('new')} onSample={runSampleAudit} />
+      ) : (
       <LiveWorkspace
-        env={environment}
+        env={env}
         visible={visible}
-        workspaceName={sampleSession ? 'Sample payment ledger' : project?.name ?? 'Current audit'}
+        workspaceName={!environment ? (auditsUnknown ? 'Audits not loaded' : 'No audit yet') : sampleSession ? 'Sample payment ledger' : project?.name ?? 'Current audit'}
         planLabel={PLAN_LABEL[entitlements.plan]}
         user={account ? { name: account.name, email: account.email } : null}
         approver={null}
         host={{
           decide: v4Decide,
           canImport: !sampleSession && !(teamWorkspace && !teamWorkspace.can.write),
-          importPayments: () => openImport('add'),
-          lockedCount: environment.result.findings.length - visible.size,
+          importPayments: () => openImport(environment ? 'add' : 'new'),
+          lockedCount: env.result.findings.length - visible.size,
           caseProps: (findingId) => {
-            const caseView = findCaseView(environment, findingId)
+            const caseView = findCaseView(env, findingId)
             return caseView && visible.has(findingId) ? caseDetailProps(caseView) : null
           },
           notices: (
             <PreferencesProvider>
               <div className="wk v4-notices">
+                {/* Always in the tree, so screen readers hear the change when it starts. */}
+                <div className="lv-running" role="status" aria-live="polite">
+                  {running ? (
+                    <>
+                      <span className="lv-spin" aria-hidden="true" />
+                      <span><b>Reading the ledger…</b><span className="lv-sub">Running the checks against every payment record.</span></span>
+                    </>
+                  ) : null}
+                </div>
+                {entryError && !importDialogOpen ? (
+                  <div className="wk-callout" data-tone="danger" role="alert" style={{ marginBottom: 20 }}>
+                    <AlertCircle aria-hidden="true" />
+                    <p>{entryError}</p>
+                  </div>
+                ) : null}
                 <QuickBooksSyncStatus state={quickBooksAutoSync.state} onSyncNow={quickBooksAutoSync.syncNow} />
               {accountNotices}
               {importNotice ? (
@@ -1084,11 +999,16 @@ export function AuditApp() {
             </PreferencesProvider>
           ),
           slot: (top, id) => {
+            // No ledger yet: its pages offer the way in instead; Audits, Plans and Settings work without one.
+            // While the account's audits can't be read, nothing may say there are none.
+            if (!environment && (LEDGER_PAGES.includes(top) || (top === 'audits' && auditsUnknown))) {
+              return auditsUnknown ? null : <NoLedger running={running} onSample={runSampleAudit} />
+            }
             // Live screens V4 does not draw yet; each phase of the port removes one of these.
             const live = (node: ReactNode) => <PreferencesProvider><div className="wk v4-live"><main className="wk-body">{node}</main></div></PreferencesProvider>
             if (top === 'case') {
               const findingId = id
-              const caseView = findingId ? findCaseView(environment, findingId) : null
+              const caseView = findingId ? findCaseView(env, findingId) : null
               if (!caseView) return undefined
               const caseLocked = !visible.has(caseView.finding.id)
               return live(
@@ -1115,7 +1035,7 @@ export function AuditApp() {
             const v4 = (node: ReactNode) => <PreferencesProvider>{node}</PreferencesProvider>
             if (top === 'audits') return v4(
                 <V4Audits
-                  env={environment}
+                  env={env}
                   projects={projects}
                   activeProjectId={project?.id ?? null}
                   sampleSession={sampleSession}
@@ -1126,11 +1046,10 @@ export function AuditApp() {
                   onRemoveImport={handleRemoveImport}
                 />
             )
-            if (top === 'reports') return v4(<V4Reports env={environment} />)
+            if (top === 'reports') return v4(<V4Reports env={env} />)
             if (top === 'plans') return v4(<V4Plans onStartAudit={() => openImport('new')} />)
             if (top === 'settings') return v4(
                 <AccountSettings
-                  onEditOnboarding={() => setOnboardingRequested(true)}
                   env={environment}
                   onClear={() => setClearDialogOpen(true)}
                   theme={themeChoice}
@@ -1142,6 +1061,7 @@ export function AuditApp() {
           },
         }}
       />
+      )}
 
       <ImportDialog
         open={importDialogOpen}

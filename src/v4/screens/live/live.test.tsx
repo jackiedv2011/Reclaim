@@ -7,7 +7,7 @@ import { Audits } from './Audits';
 import { Plans } from './Plans';
 import { Reports } from './Reports';
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const env = () => mergeImport(null, {
   sourceLabel: 'may.csv', mode: 'upload',
@@ -49,10 +49,21 @@ describe('V4 live pages', () => {
     expect(onStartAudit).toHaveBeenCalled();
   });
 
+  it('Plans: Growth and Flat continue to checkout, via sign-up for someone without an account', () => {
+    const location = { href: '' };
+    vi.stubGlobal('location', location);
+    render(<Plans onStartAudit={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: /Continue with Growth/ }));
+    expect(location.href).toBe(`/signup?next=${encodeURIComponent('/checkout?plan=growth')}`);
+    fireEvent.click(screen.getByRole('button', { name: /Continue with Flat/ }));
+    expect(location.href).toBe(`/signup?next=${encodeURIComponent('/checkout?plan=flat')}`);
+  });
+
   it('Settings shows a guest only real settings, and changes the theme through the host', () => {
     const onThemeChange = vi.fn();
     render(<AccountSettings env={env()} onClear={() => {}} theme="system" resolvedTheme="light" onThemeChange={onThemeChange} />);
     expect(screen.getByText('You’re in a guest session')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Business name')).toBeNull();
     fireEvent.change(screen.getByLabelText('Theme'), { target: { value: 'dark' } });
     expect(onThemeChange).toHaveBeenCalledWith('dark');
     expect(screen.queryByText(/Proof before|Business hours|Monthly/)).toBeNull();

@@ -174,7 +174,7 @@ describe('an audit larger than browser storage', () => {
 
   it('a file with more payments than an audit can hold is refused before anything is imported', async () => {
     await signedIn()
-    fireEvent.click(await screen.findByRole('button', { name: /upload a ledger/i }))
+    fireEvent.click(await screen.findByRole('button', { name: /import payments/i }))
     const input = await screen.findByLabelText(/upload a csv ledger/i)
     fireEvent.change(input, { target: { files: [new File([bigCsv(50_001)], 'huge.csv', { type: 'text/csv' })] } })
     await screen.findByText('huge.csv', {}, { timeout: 20_000 })
@@ -197,7 +197,7 @@ describe('decisions', () => {
 
   it('opening Findings right after one neither sends a save nor costs the decision', async () => {
     await signedIn()
-    fireEvent.click(await screen.findByRole('button', { name: /upload a ledger/i }))
+    fireEvent.click(await screen.findByRole('button', { name: /import payments/i }))
     fireEvent.change(await screen.findByLabelText(/upload a csv ledger/i), { target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] } })
     await screen.findByText('ledger.csv')
     fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
@@ -292,7 +292,7 @@ describe('a refused save', () => {
   it('of an audit that was never saved offers to remove it, and its ledger can then be uploaded again', async () => {
     await signedIn()
     intercept((_url, init) => (init?.method === 'PUT' ? new Response(JSON.stringify({ message: 'This audit is too large to save to your account.', code: 'too_large' }), { status: 413 }) : undefined))
-    fireEvent.click(await screen.findByRole('button', { name: /upload a ledger/i }))
+    fireEvent.click(await screen.findByRole('button', { name: /import payments/i }))
     fireEvent.change(await screen.findByLabelText(/upload a csv ledger/i), { target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] } })
     await screen.findByText('ledger.csv')
     fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
@@ -315,7 +315,8 @@ describe('when the account can’t be read', () => {
     mountWorkspace()
     const problem = await screen.findByTestId('audits-problem')
     expect(problem).toHaveTextContent('couldn’t be loaded')
-    expect(screen.queryByText('No audit yet', { selector: '.wk-label' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/No audit yet|Start your first audit/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /import payments|try the sample ledger/i })).not.toBeInTheDocument()
     expect(screen.queryByText(/0 audits/i)).not.toBeInTheDocument()
     down = false
     await act(async () => {

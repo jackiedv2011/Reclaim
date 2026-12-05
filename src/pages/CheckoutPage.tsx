@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CardElement, Elements, useElements, useStripe } from '@stripe/react-stripe-js'
-import type { Stripe, StripeCardElement, StripeCardElementChangeEvent, StripeCardElementOptions } from '@stripe/stripe-js'
+import type { Stripe, StripeCardElement, StripeCardElementChangeEvent, StripeCardElementOptions, StripeElementsOptions } from '@stripe/stripe-js'
 import { ArrowLeft, BadgeCheck, Check, CreditCard, Lock, ShieldCheck } from 'lucide-react'
 import { useAuth } from '@/lib/auth/AuthContext'
 import { PLAN_LABEL, PLAN_PITCH, PLAN_PRICE_USD, PLAN_SUCCESS_FEE, FLAT_BREAK_EVEN, planOf, type Plan } from '@/lib/plans'
@@ -27,6 +27,9 @@ const isCardUpdate = () => new URLSearchParams(window.location.search).get('card
 /** Stripe.js blocked or offline leaves no card form; the page says so rather than failing. */
 const loadCardForm = () => getStripe().catch(() => null)
 
+/** The card iframe can't see the page's @font-face, so Stripe is handed the self-hosted Geist. One object, so Elements never sees its options change. */
+const ELEMENTS_OPTIONS: StripeElementsOptions = { fonts: [{ family: 'Geist', src: `url(${window.location.origin}/fonts/geist-latin.woff2)` }] }
+
 /** Stripe's card field lives in an iframe and cannot read CSS variables, so it is handed the resolved colours. */
 function cardOptions(): StripeCardElementOptions {
   const probe = document.querySelector('.wk') ?? document.documentElement
@@ -35,7 +38,7 @@ function cardOptions(): StripeCardElementOptions {
   return {
     hidePostalCode: true,
     style: {
-      base: { fontFamily: 'Inter, system-ui, sans-serif', fontSize: '15px', color: v('--text', '#111'), iconColor: v('--text-muted', '#777'), '::placeholder': { color: v('--text-muted', '#888') } },
+      base: { fontFamily: 'Geist, system-ui, sans-serif', fontSize: '15px', color: v('--text', '#111'), iconColor: v('--text-muted', '#777'), '::placeholder': { color: v('--text-muted', '#888') } },
       invalid: { color: v('--danger', '#c33'), iconColor: v('--danger', '#c33') },
     },
   }
@@ -380,7 +383,7 @@ export function CheckoutPage() {
           <section className="wk-checkout-main">
             <h1 className="wk-display wk-h1">Update your card</h1>
             {signedIn ? (
-              <Elements stripe={stripePromise}>
+              <Elements stripe={stripePromise} options={ELEMENTS_OPTIONS}>
                 <UpdateCard email={user.email} name={user.name} theme={theme} />
               </Elements>
             ) : (
@@ -437,7 +440,7 @@ export function CheckoutPage() {
           ) : current && current !== 'free' ? (
             <SwitchPlan plan={plan} current={current} onDone={() => setSwitched(true)} />
           ) : (
-            <Elements stripe={stripePromise}>
+            <Elements stripe={stripePromise} options={ELEMENTS_OPTIONS}>
               <PaymentForm plan={plan} email={user.email} defaultName={user.name} theme={theme} onDone={setReceipt} />
             </Elements>
           )}

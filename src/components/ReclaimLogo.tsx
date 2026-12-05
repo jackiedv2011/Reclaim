@@ -54,6 +54,11 @@ export function MarkGraphic({ className, size, ink = 'currentColor', splash = fa
   )
 }
 
+/** The mark with its splash, as the legal pages head it. */
+export function Mark({ splash = true }: { splash?: boolean }) {
+  return <MarkGraphic splash={splash} />
+}
+
 export function ReclaimMark({ size = 40, interactive = false, className = '', tone = 'auto' }: ReclaimMarkProps) {
   const [isActive, setIsActive] = useState(false)
 

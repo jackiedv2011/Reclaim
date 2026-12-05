@@ -44,9 +44,6 @@ html[data-surface='workspace'] .wk .au-tape dt { color: var(--text-muted); font:
 html[data-surface='workspace'] .wk .au-tape dd { margin: 0; overflow: hidden; color: var(--text); font: 400 12px var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Audit rows: mono figures, a tiny flagged-money bar, a quiet hover. */
-html[data-surface='workspace'] .wk .au-list :is(.wk-num, .au-mono, .wk-table-money) { font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
-html[data-surface='workspace'] .wk .au-list tbody tr { transition: background-color var(--t-fast) ease; }
-html[data-surface='workspace'] .wk .au-list tbody tr:hover { background: color-mix(in srgb, var(--surface-hi) 70%, transparent); }
 html[data-surface='workspace'] .wk .au-flagbar { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--text-muted); font: 400 11px var(--f-mono); }
 html[data-surface='workspace'] .wk .au-flagbar > span:first-child { display: block; width: 64px; height: 4px; overflow: hidden; border-radius: 2px; background: var(--surface-hi); }
 html[data-surface='workspace'] .wk .au-flagbar i { display: block; height: 100%; border-radius: inherit; background: var(--kind-review-dot); transform-origin: left; animation: au-grow var(--t-slow) var(--ease-out) 120ms both; }
@@ -59,5 +56,5 @@ html[data-surface='workspace'] .wk .au-flagbar i { display: block; height: 100%;
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-surface='workspace'] .wk :is(.au-matrix-cell i, .au-flagbar i) { animation: none; }
-  html[data-surface='workspace'] .wk :is(.au-matrix-rows li, .au-list tbody tr) { transition: none; }
+  html[data-surface='workspace'] .wk .au-matrix-rows li { transition: none; }
 }

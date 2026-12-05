@@ -43,10 +43,6 @@ export function setActiveWorkspace(id: string | null): void {
   active = id
 }
 
-export function activeWorkspace(): string | null {
-  return active
-}
-
 /** The same request, naming the workspace this tab has open. */
 export function withWorkspace(init: RequestInit = {}): RequestInit {
   if (!active) return init

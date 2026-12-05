@@ -1,10 +1,10 @@
 /* Reclaim workspace — the product surface.
  *
- * One design system for everything behind the log-in: the dashboard, the audit
- * workflow, the auth screens and the legal pages. It is canonical to
- * landing-site/ — same three families (Barlow Condensed display, Inter text,
- * JetBrains Mono labels), same palette, same green — because a visitor who
- * clicks through from the marketing site should not feel they changed product.
+ * The `wk-*` layer that V4 screens still render: case detail, the audit
+ * dialogs, plans and upgrade, checkout and the legal pages. Its type and palette
+ * are V4's (src/v4/styles/system.css): Schibsted Grotesk for headings and
+ * figures, Geist for text, Geist Mono for IDs, the paper/near-black canvases and
+ * the Reclaim green, so these screens read as the same product as V4.
  *
  * Three rules the whole sheet obeys:
  *  - Monochrome chrome. Surfaces, borders, type and figures are black, white
@@ -26,16 +26,19 @@
 .wk {
   color-scheme: dark;
 
-  --bg: #000;
-  --bg-deep: #141414;         /* wells and hover, a step *down* from the canvas */
-  --surface: #1a1a1a;         /* --cl-grey-900: the nav bar on the site's black sections */
-  --surface-hi: #232323;
-  --line: #2f2f2f;            /* --cl-grey-800 */
-  --line-soft: rgb(255 255 255 / 0.08);
-  --line-strong: #3d3d3d;     /* hover borders on inputs, drop zones and choices */
-  --text: #fff;
-  --text-dim: #c6c6c6;        /* --cl-grey-400 */
-  --text-muted: #979797;      /* --cl-grey-500 */
+  /* V4 dark: Linear's near-black canvas and its neutral steps */
+  --bg: #0f1011;              /* V4 --canvas */
+  --bg-deep: #0a0b0c;         /* wells, a step *down* from the canvas (V4 --sunken) */
+  --surface: #0f1011;         /* cards sit on the canvas with a hairline, as V4's */
+  --surface-hi: #1c1d20;      /* V4 --fill */
+  --line: #2a2c30;            /* V4 --line-2 */
+  --line-soft: #1f2023;       /* V4 --line-1 */
+  --line-strong: #3a3c41;     /* hover borders on inputs, drop zones and choices */
+  --text: #f7f8f8;            /* V4 --ink-1 */
+  --text-dim: #d0d6e0;        /* V4 --ink-2 */
+  --text-muted: #8a8f98;      /* V4 --ink-3 */
+  --inverse: #f7f8f8;
+  --on-inverse: #0f1011;
 
   /* The green splits in two. `--accent` is a fill and always carries black
      text, so it stays the brand green in both themes. `--accent-ink` is the
@@ -43,18 +46,18 @@
      barely visible, so it darkens in light mode. Keeping them apart is what
      lets the logo green survive the inversion unchanged. */
   --accent: #00fd74;          /* --cl-reclaim */
-  --accent-hover: #4dffa0;
-  --accent-ink: #00fd74;
-  --accent-soft: rgb(0 253 116 / 0.13);
-  --accent-ring: rgb(0 253 116 / 0.22);
-  --on-accent: #000;          /* text on an accent fill — never white */
+  --accent-hover: #00e468;
+  --accent-ink: #3ccf7a;
+  --accent-soft: #10291a;
+  --accent-ring: rgb(60 207 122 / 0.26);
+  --on-accent: #08100c;       /* text on an accent fill — never white */
 
-  --warn: #ff6838;            /* --cl-orange-1 */
-  --warn-soft: rgb(255 104 56 / 0.14);
-  --info: #00d1ff;            /* --cl-blue-1 */
-  --danger: #ff6a5a;
-  --danger-soft: rgb(255 106 90 / 0.13);
-  --danger-ring: rgb(255 106 90 / 0.20);
+  --warn: #e9c77f;            /* V4 caution */
+  --warn-soft: #29210c;
+  --info: #8aa6c4;            /* V4 slate */
+  --danger: #ff8f78;          /* V4 risk */
+  --danger-soft: #2e1510;
+  --danger-ring: rgb(255 143 120 / 0.24);
 
   /* A scrim is a shadow, not a surface: it stays dark in both themes, so it
      must not be derived from --bg. */
@@ -64,20 +67,20 @@
      as a token rather than deleted so every rule that reaches for it resolves
      to nothing at once; only a modal, which really does float, gets one. */
   --shadow-card: none;
-  --shadow-pop: 0 24px 70px rgb(0 0 0 / 0.55);
+  --shadow-pop: 0 24px 48px -16px rgb(0 0 0 / 0.8), 0 0 0 1px #2a2c30; /* V4 --modal */
 
-  /* Segmented control: a well, and a thumb that lifts out of it. */
-  --seg-track: #141414;
-  --seg-thumb: #3a3a3a;
+  /* Segmented control: the well its options sit in. */
+  --seg-track: #1c1d20;
 
-  --f-display: 'Barlow Condensed', 'Anton', ui-sans-serif, system-ui, sans-serif;
-  --f-text: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* V4's stacks; every one ends in a system face, because the self-hosted Geist is a Latin subset. */
+  --f-display: 'Schibsted Grotesk', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --f-text: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --f-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   --sidebar-w: 244px;
   --gutter: 35px;
-  --radius: 14px;
-  --radius-sm: 10px;
+  --radius: 12px;             /* V4 cards */
+  --radius-sm: 8px;           /* V4 controls */
 
   position: relative;
   display: grid;
@@ -89,7 +92,6 @@
   font-size: 14px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: 'cv11', 'ss01';
 }
 
 /* ---------- light ---------- */
@@ -106,36 +108,38 @@
 html[data-theme='light'] .wk {
   color-scheme: light;
 
-  --bg: #fff;
-  --bg-deep: #efedea;
-  --surface: #f4f3f1;
-  --surface-hi: #e9e7e4;
-  --line: #dcd9d4;
-  --line-soft: rgb(0 0 0 / 0.08);
-  --line-strong: #c4c0b9;
-  --text: #000;
-  --text-dim: #3a3a3a;
-  --text-muted: #6a6a6a;
+  /* V4 light: the landing page's paper and green-black inks */
+  --bg: #fcfbf7;              /* V4 --canvas */
+  --bg-deep: #f4f1ea;         /* V4 --sunken */
+  --surface: #fcfbf7;
+  --surface-hi: #ebe7de;      /* V4 --fill */
+  --line: #dedad0;            /* V4 --line-2 */
+  --line-soft: #ebe7de;       /* V4 --line-1 */
+  --line-strong: #c9c4b8;
+  --text: #08100c;            /* V4 --ink-1 */
+  --text-dim: #212a25;        /* V4 --ink-2 */
+  --text-muted: #5c5850;      /* V4 --ink-3 */
+  --inverse: #08100c;
+  --on-inverse: #fcfbf7;
 
   --accent: #00fd74;
   --accent-hover: #00e468;
-  --accent-ink: #007a39;
+  --accent-ink: #0a7a3f;
   --accent-soft: #d1ffca;
-  --accent-ring: rgb(0 122 57 / 0.20);
-  --on-accent: #000;
+  --accent-ring: rgb(10 122 63 / 0.20);
+  --on-accent: #08100c;
 
-  --warn: #c2410c;
-  --warn-soft: #ffe0c4;
-  --info: #0369a1;
-  --danger: #b3261e;
-  --danger-soft: #fde7e4;
-  --danger-ring: rgb(179 38 30 / 0.18);
+  --warn: #7a5410;            /* V4 caution */
+  --warn-soft: #f7ecd2;
+  --info: #33506b;            /* V4 slate */
+  --danger: #b3301a;          /* V4 risk */
+  --danger-soft: #fbe3db;
+  --danger-ring: rgb(179 48 26 / 0.18);
 
-  --scrim: rgb(0 0 0 / 0.45);
-  --shadow-pop: 0 24px 70px rgb(38 32 20 / 0.20);
+  --scrim: rgb(8 16 12 / 0.45);
+  --shadow-pop: 0 24px 48px -16px rgb(8 16 12 / 0.22), 0 0 0 1px #e1ddd3; /* V4 --modal */
 
-  --seg-track: #e9e7e4;
-  --seg-thumb: #fff;
+  --seg-track: #ebe7de;
 }
 
 .wk *,
@@ -148,113 +152,32 @@ html[data-theme='light'] .wk {
 .wk :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: 2px; }
 
 /* ---------- type ---------- */
-/* The condensed face carries display text and every money figure; Inter
-   carries prose; the mono carries labels, counts and anything tabular. That
-   division is the marketing site's, not a new one. */
+/* V4's division: Schibsted Grotesk carries headings and money figures, Geist
+   carries prose and labels, Geist Mono carries IDs. Sizes are V4's title,
+   heading and figure steps. */
 .wk-display {
   font-family: var(--f-display);
   font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: 0.004em;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   text-transform: none;
 }
-.wk-h1 { font-size: 31px; }
-.wk-h2 { font-size: 23px; }
-.wk-figure { font-size: 40px; font-variant-numeric: tabular-nums; }
-.wk-figure-sm { font-size: 30px; font-variant-numeric: tabular-nums; }
+.wk-h1 { font-size: 28px; }
+.wk-h2 { font-size: 20px; }
 
 .wk-label {
-  font-family: var(--f-mono);
-  font-size: 11.5px;
+  font-family: var(--f-text);  /* V4 label: Geist 12/16; mono is for IDs only */
+  font-size: 12px;
+  line-height: 16px;
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
   color: var(--text-muted);
 }
 .wk-num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
-.wk-muted { color: var(--text-muted); }
 .wk-dim { color: var(--text-dim); }
-.wk-accent { color: var(--accent-ink); }
-
-/* ---------- sidebar ---------- */
-.wk-side {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding: 24px 16px;
-  border-right: 1px solid var(--line);
-  background: var(--bg);
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  overflow-y: auto;
-}
-/* The mark is chrome, so it stays monochrome like the rest of it. Only the
-   nav's current destination and money that came back wear the green. */
-.wk-brand { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 33px; transition: color .14s ease; }
-.wk-brand:hover { color: var(--accent-ink); }
-.wk-brand svg { width: 27px; height: 27px; flex: none; overflow: visible; }
-.wk-brand b { font-family: var(--f-text); font-size: 22px; font-weight: 500; font-stretch: 100%; letter-spacing: 0; }
-.wk-nav { display: flex; flex-direction: column; gap: 2px; }
-.wk-nav-group { margin-top: 16px; padding: 0 10px 8px; }
-.wk-nav-item {
-  display: grid;
-  grid-template-columns: 16px 1fr auto;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
-  color: var(--text-dim);
-  font-size: 13.5px;
-  font-weight: 500;
-  cursor: pointer;
-  border: 0;
-  background: none;
-  width: 100%;
-  text-align: left;
-  font-family: inherit;
-  transition: background-color .14s ease, color .14s ease;
-}
-.wk-nav-item svg { width: 16px; height: 16px; stroke-width: 1.7; }
-.wk-nav-item:hover { background: var(--bg-deep); color: var(--text); }
-.wk-nav-item[aria-current='page'] { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line), var(--shadow-card); }
-.wk-nav-count { font-family: var(--f-mono); font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.wk-nav-item[aria-current='page'] .wk-nav-count { color: var(--accent-ink); }
-
-.wk-side-foot { margin-top: auto; padding: 16px 4px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
-.wk-account { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; padding: 0 6px; }
-.wk-avatar {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  background: var(--surface-hi);
-  color: var(--text-dim);
-  font-size: 12px;
-  font-weight: 500;
-}
-.wk-account-name { font-size: 13px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wk-account-sub { font-size: 11.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- main ---------- */
-.wk-main { min-width: 0; display: flex; flex-direction: column; }
-.wk-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 64px;
-  padding: 0 var(--gutter);
-  border-bottom: 1px solid var(--line);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
-  backdrop-filter: blur(10px);
-}
-.wk-topbar-title { display: flex; flex-direction: column; gap: 1px; }
-.wk-topbar-actions { display: flex; gap: 10px; }
 .wk-body { padding: 30px var(--gutter) 72px; display: flex; flex-direction: column; gap: 32px; max-width: 1180px; width: 100%; }
 .wk-section { display: flex; flex-direction: column; gap: 12px; }
 .wk-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
@@ -269,68 +192,6 @@ html[data-theme='light'] .wk {
   padding: 24px;
 }
 .wk-card-flat { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 24px; }
-.wk-well { border-radius: var(--radius); background: var(--bg-deep); padding: 16px 20px; }
-
-/* ---------- stat tiles ---------- */
-/* Also used for the recovery ladder: figures side by side, never summed. */
-.wk-ladder {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-.wk-ladder > * {
-  padding: 19px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-.wk-ladder > * + * { border-left: 1px solid var(--line); }
-@media (max-width: 1100px) {
-  .wk-ladder > :nth-child(odd) { border-left: 0; }
-  .wk-ladder > :nth-child(n + 3) { border-top: 1px solid var(--line); }
-}
-@media (max-width: 620px) {
-  .wk-ladder > * + * { border-left: 0; border-top: 1px solid var(--line); }
-}
-/* A money figure is never clipped: it scales down to the width of its tile
-   (cqi = 1% of the tile), so $24,742.25 or $1,234,567.89 always shows every digit. */
-.wk-ladder > * { container-type: inline-size; }
-.wk-ladder .wk-figure { font-size: min(40px, calc(190cqi / var(--chars, 10))); white-space: nowrap; }
-.wk-ladder-figure { display: flex; align-items: baseline; gap: 8px; }
-.wk-ladder-note { font-size: 12.5px; color: var(--text-muted); }
-.wk-ladder [data-terminal='true'] .wk-figure,
-.wk-ladder [data-accent='true'] .wk-figure { color: var(--accent-ink); }
-.wk-ladder-figure { min-width: 0; }
-
-@media (max-width: 1100px) { .wk-ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 620px) { .wk-ladder { grid-template-columns: minmax(0, 1fr); } }
-
-/* ---------- recovery pipeline ---------- */
-/* Each bar compares its stage to the largest figure shown. */
-.wk-dash-pipeline { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 34px; }
-.wk-pipeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.wk-pipeline > * { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.wk-pipeline > * + * { border-left: 1px solid var(--line); }
-.wk-pipeline-figure { font-family: var(--f-display); font-size: 30px; line-height: 1.02; letter-spacing: 0.004em; font-variant-numeric: tabular-nums; }
-
-/* Square ends, to sit with the blocky language of the renders. */
-.wk-rung-track { position: relative; width: 100%; height: 10px; background: var(--line); }
-.wk-rung-track i { position: absolute; top: 0; bottom: 0; left: 0; display: block; background: var(--text); }
-/* The accent belongs to money that actually came back. */
-.wk-pipeline > [data-accent='true'] .wk-rung-track i { background: var(--accent-ink); }
-
-@media (max-width: 1100px) {
-  .wk-dash-pipeline { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 24px; }
-  .wk-dash-pipeline .wk-object { order: -1; }
-}
-.wk-pipeline [data-accent='true'] .wk-pipeline-figure { color: var(--accent-ink); }
-@media (max-width: 620px) {
-  .wk-pipeline { grid-template-columns: minmax(0, 1fr); }
-  .wk-pipeline > * + * { border-left: 0; border-top: 1px solid var(--line); }
-}
 
 /* ---------- marks ---------- */
 /* A mark states a status without a capsule around it: a square tick and a mono
@@ -342,23 +203,6 @@ html[data-theme='light'] .wk {
 .wk-mark[data-tone='review'] { color: var(--warn); }
 .wk-mark[data-tone='quiet'] { color: var(--text-muted); }
 .wk-mark[data-tone='info'] { color: var(--info); }
-
-.wk-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--f-text);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--text-dim);
-  white-space: nowrap;
-}
-.wk-pill::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; }
-.wk-pill[data-tone='strong'] { color: var(--text-dim); }
-.wk-pill[data-tone='strong']::before { background: var(--accent-ink); }
-.wk-pill[data-tone='review'] { color: var(--warn); }
 
 /* evidence strength: three rules, filled to the level — never a percentage */
 .wk-strength { display: inline-flex; align-items: center; gap: 8px; }
@@ -392,9 +236,6 @@ html[data-theme='light'] .wk {
 .wk-table .wk-right { text-align: right; }
 .wk-table-money { font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 13.5px; }
 .wk-table-vendor { font-weight: 550; }
-.wk-table-action { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.wk-table-action:hover { text-decoration: underline; text-underline-offset: 3px; }
-.wk-table-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 .wk-table-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
 
 /* ---------- buttons ---------- */
@@ -416,8 +257,8 @@ html[data-theme='light'] .wk {
   transition: background-color .14s ease, border-color .14s ease, color .14s ease, box-shadow .14s ease;
 }
 .wk-btn svg { width: 15px; height: 15px; stroke-width: 1.9; }
-.wk-btn[data-variant='primary'] { background: var(--inverse); color: var(--on-inverse); }
-.wk-btn[data-variant='primary']:hover { opacity: .9; }
+.wk-btn[data-variant='primary'] { background: var(--accent); color: var(--on-accent); }
+.wk-btn[data-variant='primary']:hover { background: var(--accent-hover); }
 .wk-btn[data-variant='outline'] { border-color: var(--line); background: var(--surface); color: var(--text); }
 .wk-btn[data-variant='outline']:hover { border-color: var(--line-strong); background: var(--bg); }
 .wk-btn[data-variant='ghost'] { color: var(--text-dim); }
@@ -441,12 +282,7 @@ html[data-theme='light'] .wk {
 .wk-timeline-detail { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
 
 /* ---------- empty + misc ---------- */
-.wk-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 40px 24px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--text-muted); background: transparent; }
-.wk-empty p { color: var(--text-dim); }
 .wk-rule { height: 1px; background: var(--line); border: 0; }
-/* Square ends, to sit with the blocky language of the 3D renders. */
-.wk-bar { height: 6px; background: var(--line); overflow: hidden; }
-.wk-bar i { display: block; height: 100%; background: var(--accent-ink); }
 
 .wk-list { display: flex; flex-direction: column; }
 .wk-list > li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line-soft); }
@@ -454,13 +290,7 @@ html[data-theme='light'] .wk {
 
 @media (max-width: 900px) {
   .wk { grid-template-columns: 1fr; }
-  .wk-side { position: static; height: auto; flex-direction: row; align-items: center; gap: 12px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; }
-  .wk-side nav { display: flex; align-items: center; gap: 2px; }
-  .wk-side .wk-nav { flex-direction: row; }
-  .wk-nav-group, .wk-side-foot { display: none; }
-  .wk-nav-item { grid-template-columns: 16px auto auto; white-space: nowrap; }
   .wk-body { padding: 20px 16px 48px; --gutter: 16px; }
-  .wk-topbar { padding: 0 16px; }
 
   .wk-table {
     display: block;
@@ -472,24 +302,6 @@ html[data-theme='light'] .wk {
   .wk-table tbody { display: table; width: 100%; min-width: 560px; }
   .wk-table tbody { border-collapse: collapse; }
 }
-
-/* ---------- launch (first audit, no ledger yet) ---------- */
-.wk-launch {
-  grid-template-columns: minmax(0, 1fr);
-  place-items: center;
-  padding: 48px var(--gutter);
-}
-.wk-launch-card { width: min(560px, 100%); display: flex; flex-direction: column; gap: 24px; }
-.wk-launch-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.wk-launch-steps > * { display: flex; flex-direction: column; gap: 8px; padding: 16px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-.wk-launch-steps b { font-size: 13px; font-weight: 500; }
-.wk-launch-steps span { font-size: 12.5px; color: var(--text-muted); }
-@media (max-width: 620px) { .wk-launch-steps { grid-template-columns: minmax(0, 1fr); } }
-
-/* ---------- notes ---------- */
-.wk-notes { display: flex; flex-direction: column; gap: 8px; max-width: 620px; }
-.wk-notes li { font-size: 13px; color: var(--text-dim); padding-left: 16px; position: relative; }
-.wk-notes li::before { content: ''; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 999px; background: var(--text-muted); }
 
 /* ---------- portalled surfaces: overlay + panel ---------- */
 .wk-overlay {
@@ -518,7 +330,7 @@ html[data-theme='light'] .wk {
   padding: 24px;
   overflow-y: auto;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow-pop);
   opacity: 0;
@@ -619,8 +431,6 @@ html[data-theme='light'] .wk {
 /* ---------- forms ---------- */
 .wk-field { display: flex; flex-direction: column; gap: 8px; }
 .wk-field label { font-size: 13px; font-weight: 550; color: var(--text); }
-.wk-field-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.wk-field-row a { font-size: 12.5px; color: var(--accent-ink); font-weight: 500; }
 .wk-input {
   width: 100%;
   height: 40px;
@@ -640,51 +450,26 @@ html[data-theme='light'] .wk {
 .wk-input[aria-invalid='true']:focus { box-shadow: 0 0 0 3px var(--danger-ring); }
 .wk-field-error { font-size: 12.5px; color: var(--danger); }
 .wk-field-hint { font-size: 12.5px; color: var(--text-muted); }
-.wk-textarea { min-height: 120px; padding: 10px 12px; height: auto; resize: vertical; line-height: 1.5; }
 .wk-check { display: grid; grid-template-columns: 16px 1fr; gap: 10px; align-items: start; font-size: 13px; color: var(--text-dim); cursor: pointer; }
 .wk-check input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
 .wk-check a { color: var(--accent-ink); font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
-.wk-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 520px) { .wk-form-grid { grid-template-columns: minmax(0, 1fr); } }
 
-/* ---------- auth pages ---------- */
-.wk-auth { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
+/* ---------- page header, footer and token box (legal pages, dev inbox) ---------- */
 .wk-auth-header { display: flex; align-items: center; justify-content: space-between; padding: 24px var(--gutter); }
 .wk-auth-header a { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; font-size: 16px; letter-spacing: 0; }
 .wk-auth-header svg { width: 26px; height: 26px; overflow: visible; }
 .wk-auth-header .wk-auth-alt { font-size: 13px; color: var(--text-dim); font-weight: 500; }
 .wk-auth-header .wk-auth-alt a { display: inline; color: var(--accent-ink); font-size: 13px; }
-.wk-auth-main { display: grid; place-items: start center; padding: 24px var(--gutter) 64px; }
-.wk-auth-card {
-  width: min(440px, 100%);
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding: 32px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-}
-.wk-auth-card[data-wide='true'] { width: min(560px, 100%); }
-.wk-auth-card h1 { font-size: 22px; font-weight: 500; letter-spacing: 0; }
-.wk-auth-card h1 + p { margin-top: 8px; font-size: 13.5px; color: var(--text-dim); }
-.wk-auth-form { display: flex; flex-direction: column; gap: 16px; }
-.wk-auth-foot { font-size: 13px; color: var(--text-dim); text-align: center; }
-.wk-auth-foot a { color: var(--accent-ink); font-weight: 550; }
 .wk-auth-legal { display: flex; gap: 16px; justify-content: center; padding: 20px var(--gutter); font-size: 12.5px; color: var(--text-muted); }
 .wk-auth-legal a:hover { color: var(--text); }
-.wk-divider { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-muted); }
-.wk-divider::before, .wk-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.wk-success { padding: 12px 16px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent-ink); font-size: 13.5px; }
 .wk-token-box { padding: 12px 16px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--line); font-size: 12.5px; color: var(--text-dim); word-break: break-all; }
 .wk-token-box a { color: var(--accent-ink); text-decoration: underline; }
 
 /* ---------- legal / document pages ---------- */
 .wk-doc-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
 .wk-doc { width: min(760px, 100%); justify-self: center; padding: 8px var(--gutter) 80px; display: flex; flex-direction: column; gap: 28px; }
-.wk-doc h1 { font-size: 30px; font-weight: 500; letter-spacing: 0; line-height: 1.15; }
-.wk-doc h2 { font-size: 17px; font-weight: 500; letter-spacing: 0; margin-top: 8px; }
+.wk-doc h1 { font-family: var(--f-display); font-size: 28px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
+.wk-doc h2 { font-family: var(--f-display); font-size: 17px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; margin-top: 8px; }
 .wk-doc p, .wk-doc li { font-size: 14.5px; line-height: 1.65; color: var(--text-dim); }
 .wk-doc ul { list-style: disc; padding-left: 24px; display: flex; flex-direction: column; gap: 8px; }
 .wk-doc section { display: flex; flex-direction: column; gap: 10px; }
@@ -700,46 +485,6 @@ html[data-theme='light'] .wk {
   .wk-panel { scale: 1; translate: -50% -50%; }
   .wk-import[data-reveal='true'] > * { animation: none; }
 }
-
-/* ---------- background art ---------- */
-/* Product screenshots circling the auth and launch screens. The layer is
-   fixed, clipped and inert. ScreenshotDrift.tsx positions every card on one
-   ring around the viewport centre and turns the ring clockwise; the cards fade
-   in on arrival and stay upright. */
-.wk-drift { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-.wk-drift-card {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--w);
-  opacity: 0;
-  animation: wk-drift-in 0.9s ease-out forwards;
-  animation-delay: calc(var(--i, 0) * 70ms);
-  will-change: transform;
-}
-.wk-drift-card img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.42), 0 2px 6px rgb(0 0 0 / 0.16);
-  user-select: none;
-}
-@keyframes wk-drift-in {
-  from { opacity: 0; }
-  to { opacity: var(--drift-opacity, 0.9); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wk-drift-card { animation: none; opacity: var(--drift-opacity, 0.9); }
-}
-@media (max-width: 700px) {
-  .wk-drift-card { display: none; width: min(var(--w), 62vw); --drift-opacity: 0.7; }
-  .wk-drift-card[data-mobile='true'] { display: block; }
-}
-/* The screens that carry the art sit above it. */
-.wk-auth > :not(.wk-drift), .wk-launch > :not(.wk-drift) { position: relative; z-index: 1; }
 
 /* ---------- plans ---------- */
 .wk-plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; padding: 0 24px; }
@@ -771,14 +516,6 @@ html[data-theme='light'] .wk {
 .wk-choice b { font-weight: 500; }
 .wk-choice .wk-dim { font-size: 12.5px; }
 
-/* ---------- onboarding tour ---------- */
-.wk-tour-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); }
-.wk-tour-icon svg { width: 20px; height: 20px; }
-.wk-tour-tip { margin-top: 12px; font-size: 13px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg-deep); border: 1px solid var(--line-soft); color: var(--text-dim); }
-.wk-tour-dots { display: flex; gap: 8px; justify-content: center; padding: 4px 24px 0; }
-.wk-tour-dots i { width: 7px; height: 7px; border-radius: 999px; background: var(--line); }
-.wk-tour-dots i[data-active] { background: var(--accent-ink); }
-
 /* ---------- theme cross-fade ---------- */
 /* Flipping the canvas between black and white in one frame is physically
    unpleasant to look at. `data-theme-transition` is set on <html> for the
@@ -809,15 +546,8 @@ html[data-theme-transition] .wk *::after {
 }
 
 /* The elements whose own motion is not colour. The blanket rule above would
-   replace their transition outright, and the segmented thumb in particular is
-   mid-slide at exactly the moment the theme changes — losing that would make
-   the switch jump precisely when it is being watched. */
-html[data-theme-transition] .wk-seg-thumb {
-  transition:
-    transform .26s cubic-bezier(.4, 0, .2, 1),
-    background-color var(--theme-fade) ease,
-    box-shadow var(--theme-fade) ease;
-}
+   replace their transition outright, so a dialog caught opening mid-swap would
+   jump instead of easing in. */
 html[data-theme-transition] .wk-overlay {
   transition: opacity .18s ease, background-color var(--theme-fade) ease;
 }
@@ -854,16 +584,6 @@ html[data-theme-transition] .wk-panel {
    should not end with sections still queuing to appear. */
 .wk-body > :nth-child(n + 5) { animation-delay: .16s; }
 
-/* The topbar names the screen, so it moves with it. */
-.wk-topbar-title { animation: wk-fade .3s ease both; }
-
-/* Inside a view, the rungs land in sequence — they read as a ladder, and
-   arriving together loses that. */
-.wk-ladder > * { animation: wk-fade .36s ease both; }
-.wk-ladder > :nth-child(2) { animation-delay: .06s; }
-.wk-ladder > :nth-child(3) { animation-delay: .11s; }
-.wk-ladder > :nth-child(4) { animation-delay: .155s; }
-
 /* Rows settle quickly and only near the top: a stagger that runs the whole
    length of a sixteen-row table turns a list into a performance. */
 .wk-table tbody tr:nth-child(2) { animation-delay: .03s; }
@@ -878,64 +598,11 @@ html[data-theme-transition] .wk-panel {
 
 @media (prefers-reduced-motion: reduce) {
   .wk-body > *,
-  .wk-topbar-title,
-  .wk-ladder > *,
   .wk-table tbody tr { animation: none; }
 }
 
-/* ---------- 3D objects ---------- */
-/* See workspace/objects.ts for why these are the only colour on the screen.
-   They are alpha stills, so nothing sits behind one — no plate, no tint, no
-   second file for light mode. The chrome around them stays monochrome. */
-.wk-object {
-  display: block;
-  flex: none;
-  /* Sized by height, with the width following the aspect ratio the img's own
-     attributes carry. `object-fit` is the guard for the one case where a very
-     narrow column clamps the width: the object letterboxes rather than
-     stretching. */
-  height: var(--wk-obj-h);
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-/* The screen's opening line and its object, straight on the canvas — the same
-   way the marketing site sets a render, with no card around it. */
-.wk-screen-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 32px;
-  padding-bottom: 27px;
-  border-bottom: 1px solid var(--line);
-}
-.wk-screen-head p { font-size: 14px; color: var(--text-dim); max-width: 42ch; }
-
-/* An empty screen has nothing to look at by definition, so the object stops
-   being a mark beside the content and becomes the content. */
-.wk-empty[data-object] { align-items: center; text-align: center; gap: 12px; padding: 36px 21px 44px; }
-.wk-empty[data-object] p { margin-inline: auto; }
-.wk-empty .wk-object { margin-bottom: 8px; }
-
-/* The object naming a finding's cause, at the end of the summary row. */
-.wk-case-cause { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-
-@media (max-width: 900px) {
-  .wk-screen-head { gap: 16px; padding-bottom: 21px; }
-  .wk-screen-head .wk-object { height: 94px; }
-}
-@media (max-width: 560px) {
-  .wk-screen-head { flex-direction: column; align-items: flex-start; gap: 16px; }
-  .wk-screen-head .wk-object { height: 112px; }
-}
-
 /* ---------- segmented control ---------- */
-/* Three choices, one thumb that slides between them. The track is a well and
-   the thumb lifts out of it; the radio inputs underneath stay real, so
-   keyboard and screen readers get a radiogroup rather than a pile of divs. */
+/* Three choices in a well; the pressed one lifts out of it. */
 .wk-seg {
   position: relative;
   display: grid;
@@ -946,49 +613,11 @@ html[data-theme-transition] .wk-panel {
   background: var(--seg-track);
   border: 1px solid var(--line);
 }
-.wk-seg-thumb {
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  width: calc((100% - 6px) / 3);
-  border-radius: 999px;
-  background: var(--seg-thumb);
-  transition: transform .26s cubic-bezier(.4, 0, .2, 1);
-  pointer-events: none;
-}
-.wk-seg[data-active='1'] .wk-seg-thumb { transform: translateX(100%); }
-.wk-seg[data-active='2'] .wk-seg-thumb { transform: translateX(200%); }
-.wk-seg-option {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 31px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 550;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: color .2s ease;
-}
-.wk-seg-option input { position: absolute; opacity: 0; width: 0; height: 0; }
-.wk-seg-option:has(input:checked) { color: var(--text); }
-.wk-seg-option:has(input:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .wk-seg-thumb { transition: none; }
-}
 
 /* ---------- hover ---------- */
 /* Anything you can move to answers in the brand green. It is always
    `--accent-ink`, never `--accent`: the raw brand green measures 1.34:1 on
    white and would be invisible in the light theme. */
-.wk-nav-item:hover { color: var(--accent-ink); }
-/* The current page is styled after :hover in this sheet and would otherwise
-   win over it, leaving the one item you are pointing at as the only dead one. */
-.wk-nav-item[aria-current='page']:hover { color: var(--accent-ink); }
 
 .wk-table td { transition: color .12s ease; }
 /* The money columns keep their own ink. Green on a figure already means "this
@@ -1003,25 +632,11 @@ html[data-theme-transition] .wk-panel {
 .wk-btn[data-variant='outline']:hover { border-color: var(--accent-ink); color: var(--accent-ink); }
 .wk-btn[data-variant='ghost']:hover { color: var(--accent-ink); }
 .wk-panel-close:hover { color: var(--accent-ink); }
+
 /* ---------- screen-reader text ---------- */
 .wk-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-/* ---------- plans ---------- */
-.wk-plans-hero { display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
-.wk-plans-hero .wk-h1 { font-size: clamp(30px, 4vw, 44px); }
-.wk-plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 16px; align-items: stretch; }
-.wk-plans-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; background: var(--surface); min-width: 0; }
-.wk-plans-card[data-highlight] { border-color: var(--accent-ink); }
-.wk-plans-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.wk-plans-tagline { font-size: clamp(20px, 2.2vw, 26px); margin-top: 12px; }
-.wk-plans-price { font-family: var(--f-text); font-size: 14px; font-weight: 500; margin-top: 8px; }
-.wk-plans-summary { font-size: 13.5px; margin-top: 10px; }
-.wk-plans-note { margin-top: 12px; }
-.wk-plans-cta { margin-top: auto; width: 100%; justify-content: center; }
-.wk-plans-card .wk-plan-features { margin-bottom: 16px; }
-.wk-plans-card .wk-plans-note { margin-bottom: 16px; }
-.wk-plans-compare td:not(:first-child), .wk-plans-compare th:not(:first-child) { text-align: center; }
-.wk-plans-yes { display: inline-block; vertical-align: middle; width: 16px; height: 16px; color: var(--accent-ink); }
-.wk-plans-no { display: inline-block; vertical-align: middle; width: 16px; height: 16px; color: var(--text-muted); opacity: .6; }
+
+/* ---------- checkout: plan badge ---------- */
 .wk-plans-badge { width: 28px; height: 28px; color: var(--accent-ink); margin-bottom: 10px; }
 
 /* ---------- checkout ---------- */
@@ -1053,7 +668,7 @@ html[data-theme-transition] .wk-panel {
 .wk-checkout-lines { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
 .wk-checkout-lines > div { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; }
 .wk-checkout-lines dt { color: var(--text-dim); }
-.wk-checkout-lines dd { margin: 0; font-family: var(--f-mono); text-align: right; }
+.wk-checkout-lines dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
 .wk-checkout-total { border-top: 1px solid var(--line); padding-top: 10px; font-weight: 500; }
 .wk-checkout-total dt, .wk-checkout-total dd { color: var(--text); font-size: 15px; }
 .wk-checkout-done { display: flex; flex-direction: column; align-items: flex-start; }

@@ -196,7 +196,7 @@ const headline = (value: number) => formatMoney(value, 'USD', { cents: false })
 async function runSampleFromLaunch() {
   setLocation('/audit?entry=sample')
   render(<AuditApp />)
-  fireEvent.click(screen.getByRole('button', { name: /run the sample/i }))
+  fireEvent.click(screen.getByRole('button', { name: /try the sample ledger/i }))
   await findHome()
 }
 
@@ -204,7 +204,7 @@ async function runSampleFromLaunch() {
 async function importLedgerFromLaunch() {
   setLocation('/audit')
   render(<AuditApp />)
-  fireEvent.click(screen.getByRole('button', { name: /upload a ledger/i }))
+  fireEvent.click(screen.getByRole('button', { name: /import payments/i }))
   const input = await screen.findByLabelText(/upload a csv ledger/i)
   fireEvent.change(input, {
     target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] },
@@ -224,25 +224,45 @@ describe('AuditApp', () => {
     window.history.pushState({}, '', '/audit')
   })
 
-  it('a bare /audit with no ledger shows the workspace with an empty Overview', () => {
+  it('a bare /audit with no ledger shows the V4 workspace with the way to a first audit', async () => {
     setLocation('/audit')
     render(<AuditApp />)
 
-    expect(screen.getByRole('navigation', { name: /workspace/i })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Overview')
-    expect(screen.getByRole('button', { name: /run the sample/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /upload a ledger/i })).toBeInTheDocument()
+    expect(navLabels()).toContain('Findings')
+    expect(openAuditName()).toBe('No audit yet')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Start your first audit')
+    expect(homeHeading()).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /import payments/i })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /try the sample ledger/i })).toBeEnabled()
+    expect(screen.getByText(`${getSampleLedger().records.length} payments to ${new Set(getSampleLedger().records.map((r) => r.vendor)).size} vendors`, { exact: false })).toBeInTheDocument()
+    // A guest has no QuickBooks connection to make.
+    expect(screen.queryByRole('link', { name: 'Connect QuickBooks' })).not.toBeInTheDocument()
+
+    // Every ledger page says the same; a link to one finding has nothing to open, so it goes Home.
+    await go('reports')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Start your first audit')
+    await go('findings/not-a-finding')
+    await waitFor(() => expect(window.location.hash).toBe('#/home'))
+    // Audits works without a ledger, with nothing to add records to.
+    await go('audits')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Audits')
+    expect(screen.queryByRole('button', { name: /add records/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Sources' })).not.toBeInTheDocument()
+
+    // The import dialog opens over the same V4 page.
+    await go('home')
+    fireEvent.click(screen.getByRole('button', { name: /import payments/i }))
+    expect(await screen.findByRole('dialog', { name: 'Start an audit' })).toBeInTheDocument()
   })
 
-  it('Settings works before the first audit, without the parts that need one', () => {
+  it('Settings works before the first audit, without the parts that need one', async () => {
     setLocation('/audit?mode=settings')
     render(<AuditApp />)
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Settings')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Account' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Legal' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /run the sample/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /try the sample ledger/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /delete this audit/i })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /take the tour again/i })).not.toBeInTheDocument()
   })
 
   it('keeps the sample through a reload of the tab, and lets it go once a real ledger is uploaded', async () => {
@@ -282,7 +302,9 @@ describe('AuditApp', () => {
     // The entry route is a threshold, not a redirect: nothing runs until asked.
     expect(homeHeading()).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /run the sample/i }))
+    fireEvent.click(screen.getByRole('button', { name: /try the sample ledger/i }))
+    // V4 stays up while the checks run, and says so.
+    expect(screen.getByText('Reading the ledger…')).toBeInTheDocument()
     await findHome()
 
     const findings = sampleFindings()
@@ -805,7 +827,7 @@ describe('AuditApp', () => {
     render(<AuditApp />)
 
     await findHome()
-    expect(screen.queryByRole('button', { name: /run the sample/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /try the sample ledger/i })).not.toBeInTheDocument()
   })
 
   it('a persisted audit is listed on the Audits page as the open one', async () => {
@@ -828,11 +850,11 @@ describe('AuditApp', () => {
     await findHome()
   })
 
-  it('rapid repeated clicks on "Run the sample" do not duplicate or corrupt the ledger', async () => {
+  it('rapid repeated clicks on "Try the sample ledger" do not duplicate or corrupt the ledger', async () => {
     setLocation('/audit')
     render(<AuditApp />)
 
-    const cta = screen.getByRole('button', { name: /run the sample/i })
+    const cta = screen.getByRole('button', { name: /try the sample ledger/i })
     fireEvent.click(cta)
     fireEvent.click(cta)
     fireEvent.click(cta)
