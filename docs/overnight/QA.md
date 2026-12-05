@@ -427,3 +427,27 @@ It needs:
 - the eligibility gate opened for EUR, behind a test that states the new expectation (`claims.ts` / `src/recovery/model.ts` rules)
 - the `partialReturn` journey copied with a EUR fixture
 - a founder decision on how mixed-currency totals read
+
+### Final checks (§6, 15:24–15:38 EST, HEAD `945b94e`, Windows 11, Node 24.14.1)
+
+Everything below ran on this machine against a local production build or in unit tests. None of it ran on a deployed host or against a provider.
+
+| Check | Command | Result |
+|---|---|---|
+| Q9: working tree before and after the build | `git status --porcelain --untracked-files=all` before and after `npm run build` | 0 entries before, 0 after, identical. `dist/` and `e2e/.artifacts/` are ignored. No cleanup was needed, and no checkout was used |
+| Production build | `npm run build` | Exit 0, 16 marketing pages. 2 warnings, both present before Run 3: `__dirname` in `vite.config.ts`, and chunks over 500 kB. `dist/invite/index.html` is the app page |
+| Typecheck | `npx tsc -b` | Exit 0, no output |
+| Lint | `npx oxlint` | Exit 0: 0 errors, 254 warnings, the same count as the Run 3 baseline |
+| Targeted tests | `npx vitest run` on the 9 files this run added or changed (`inviteSignup`, `server/team`, `pilotLimits`, `checkoutBillingOff`, `planSwitch`, `updateCard`, `landingSitePlugin`, `RecoveryJourney`, `coverage`) | 9 files, 113 tests passed |
+| Full unit suite | `npx vitest run` | 175 files, **2,465 tests passed**, 0 failed, 0 skipped, 325 s (Run 2 ended at 2,392). Output includes 41 Node "SQLite is an experimental feature" warnings, which are expected |
+| Browser suite, production build | `E2E_STACK=prod node e2e/browser/run.mjs` (Chrome, desktop) | **109/109**: guest 5/5, partialReturn 5/5, team 30/30, precision 5/5, limits 12/12, fonts 48/48, routes 4/4 (`e2e/.artifacts/2026-12-05T20-30-43-273Z`) |
+| Outside requests, production build | `E2E_STACK=prod node e2e/browser/run.mjs network` (Chrome) | **5/5**: the signed-in app, import and finding reach no outside host, and checkout with billing off loads nothing from Stripe (`…/2026-12-05T20-36-46-083Z`). In both runs the server's `outboundRefused` is empty |
+| Second browser and phone-sized window | Chrome and Edge, desktop and 390×844 | 4 × (team 30/30, partialReturn 5/5, guest 5/5, routes 4/4, network 5/5); see §4 |
+| Whitespace | `git diff --check 2e94900 HEAD` | Clean |
+
+**Not run, so unverified:**
+- anything on a deployed staging host
+- real email delivery
+- any provider sandbox (§5: no credentials on this machine)
+- Firefox, Safari and real devices
+- the dev stack's browser suite: Run 3 moved the journeys to the production build, and the dev stack last passed during Q24 and §2/§3
