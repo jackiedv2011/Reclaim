@@ -17,3 +17,84 @@ Status: open / fixed (commit) / deferred (reason).
 | Q8 | S3 | Findings in KWD/BHD/OMR/JOD/TND/LYD/IQD/CLF/UYW | Two KWD 1.234 payments | Finding 1.234 KWD | 1.230 KWD: detection works in hundredths for every currency | golden "documents the hundredths limit" | `lib/detection.ts` `toCents`/`centsToDollars` (protected file) | deferred: needs a detection change with its own regression suite. Disclosed on Home ("Findings in KWD are worked out to 2 decimal places…"). Pilot: 3- and 4-decimal currencies unsupported for findings |
 | Q9 | S4 | Tooling | `npm run build` | Tracked files unchanged | Adds a blank line to 16 tracked `landing-site/**/index.html` files | `git status` after baseline build | build pipeline (landing pages) | deferred: restored with `git checkout -- landing-site`; noted for the next person |
 
+
+## Phase 3: browser audit
+
+Everything ran locally:
+
+- Vite on `localhost:5174`.
+- The API on `localhost:8787` with `APP_ORIGIN=http://localhost:5174`, using a disposable SQLite database and backup folder in the session scratch folder.
+- Third-party keys unset: AI, Stripe, QuickBooks and the inbound webhook. Mail went only to the dev mailbox (`GET /api/dev/mailbox`).
+
+The browser was headless Chrome driven over the DevTools protocol, with a fresh profile per persona: guest, owner, bookkeeper/approver and viewer. Accounts and the ledger are synthetic: 3 invented vendors in USD and CAD. No passwords or ledger rows are written here.
+
+### Route matrix (signed out, plus the guest sample session)
+
+Each route was checked for console errors, uncaught exceptions, failed requests, the h1, duplicate ids, unlabelled controls and horizontal overflow.
+
+| Route | Result |
+|---|---|
+| `/`, `/login`, `/signup`, `/forgot-password`, `/privacy`, `/terms` | Render; no console errors, exceptions or failed requests |
+| `/checkout`, `/audit` (signed out) | Redirect to `/login` (`next=` kept for checkout) |
+| `/invite` (no token), `/does-not-exist` | "Invitation not available", "Page not found" |
+| `/audit?sample=1`, then `#/home` `#/findings` `#/recoveries` `#/approvals` `#/payments` `#/vendors` `#/insights` `#/system` | Render; no errors |
+| `#/ask` | Duplicate id `brand-r` (Q13) |
+| `#/nonsense` | "Not found / Being built." (Q11) |
+| `#/approve/<id>` | No `<main>` landmark (Q27) |
+| `#/approve`, `#/findings`, `#/vendors`, `#/recoveries` with an unknown id | Short not-found text; no exceptions |
+
+Checker false positives, verified and not defects:
+
+- The 8 "unlabelled inputs" on `#/findings` are the decorative row checkboxes. They are `disabled`, `aria-hidden` and `tabIndex=-1`.
+- The "unlabelled" controls on `/` have visible text that is clipped mid-animation when the checker reads `innerText`.
+
+### Journeys
+
+**A. A new owner tries the sample, then imports their own file: passes.**
+
+Steps covered: marketing page → sample → Home → a finding (drawer and full page) → exports → Audits → Start a new audit → upload of the synthetic USD+CAD ledger → Home on their own data.
+
+Payments and Vendors CSV exports carry a Currency column and guard against spreadsheet formulas.
+
+**B. A bookkeeper goes from case to draft to partial return: passes.**
+
+Steps covered:
+1. Confirm a USD duplicate.
+2. Add evidence on the full case (`#/case/<id>`).
+3. Draft the request.
+4. Approve it and mark it sent. Fake mail only.
+5. Record a simulated partial return of $500.
+
+Before the Q20 fix, step 2 could only be reached by typing the URL.
+
+**C. An approver handles stale and edited requests, and roles: passes.**
+
+- The two-person rule holds. The preparer has no Approve control on the list, the detail view or `#/approve/<id>`.
+- An edit after sending for approval makes the old approval stale. It is refused with 409 `approval_request_changed`, and the view refreshes to the new amount. The owner then approves the new version.
+- An edit after approval disables "Mark request sent", with "changed after approval".
+- A Viewer's write is refused with 403, and the UI rolls back with a message. No data changes.
+
+### Issues
+
+| ID | Sev | Page / role | Actual | Code path | Status |
+|---|---|---|---|---|---|
+| Q18 | S1 | Reports, owner | "Paid each month" added CAD rows into the USD bars: March 2025 showed $2,700 when it was USD 2,500 + CAD 200. The vendor sparkline had the same fault, and the vendor-share chart treated a blank currency cell as USD. | `AuditCharts.tsx` monthlyPayments ("shortcut"), VendorSpark; `ReportVisuals.tsx` vendorConcentration | **Fixed.** USD-only bars with "US dollars only. Not included: N payments in CAD". The sparkline uses the vendor's main currency. Blank cells follow `exposureCurrencyOf`'s rule (`recordExposureCurrency`). Tests: `AuditCharts.test.ts`, `ReportVisuals.test.ts`. |
+| Q20 | S2 | Finding page and drawer, bookkeeper | After Confirm ("Investigating"), there was no way to reach the evidence form, so no recovery could start from V4. | `LiveWork.tsx:74`, `RecoveryPage.tsx:125` linked `#/case` only from an existing recovery | **Fixed.** A "Next step" link: "Add evidence to start a recovery" (`CaseNextStep.tsx`). Re-driven in the browser. |
+| Q10 | S3 | Home and Ask, guest | The sample was described as "your uploaded files". | `live.ts` source name | **Fixed.** "Reclaim's sample ledger"; proof rows say "Sample data". |
+| Q19 | S3 | Finding proof | "Paid from: Operating account" was invented when the file has no account column, and a stray ", " contact appeared. | `FindingPage.tsx:127` | **Fixed.** "Account not in the file"; the contact shows only when present. |
+| Q21 | S3 | Home | "Last 3 months $0.00" sat under "Returned $500.00": the bars were anchored on the newest payment month. | `Home.tsx:23-25` | **Fixed.** The returned bars are anchored on the newest USD return. |
+| Q25 | S3 | Home and Approvals, owner as only approver | The owner was told the request was "waiting on your approver". | `Home.tsx` waiting; `Approvals.tsx` Next column | **Fixed.** "Needs your approval" when `decisionFor().canApprove`. |
+| Q16 | S3 | Findings | Two same-day $50 monthly seats with distinct invoices produce 11 same-vendor-same-amount findings ($550 flagged). | `lib/detection.ts` recurring runs (protected) | **Deferred.** Needs a detection change with its own regression suite. Recorded as `it.fails` in `falsePositiveGolden.test.ts`. |
+| Q17 | S4 | Home | "To review N" counted only USD-flagged findings, while the card showed "Also CA$100.00". | `Home.tsx:188` | **Fixed.** Counts findings flagged in any currency (`flaggedAnyCurrency`). |
+| Q22 | S4 | Home | "On vendors 0" showed while a request was with the vendor ($750 outstanding). | `Home.tsx:52-60` | **Fixed.** Recoveries whose turn is the vendor's are counted. |
+| Q26 | S4 | Approve, approver | The stale-approval message told the approver to do the preparer's step. | `server/caseCommands.ts:203` | **Fixed.** The wording changed; the 409 code is unchanged. |
+| Q28 | S4 | Approval details | "Entity" showed the import file name. | `ApprovalSummary.tsx` | **Fixed.** Shows the entity attested on the case evidence, or "Not confirmed on the case". |
+| Q29 | S4 | Findings, viewer | A Viewer was offered Confirm, Needs info and Dismiss. The server refused with 403. | V4 never read the role | **Fixed.** `host.canWrite`: Viewers see a read-only line, and the shortcut keys are refused with a message. The server check is unchanged. |
+| Q14 | S4 | Home and Findings, guest | "Import payments" was disabled with no reason given. | `AuditApp.tsx:1049` | **Fixed.** In the sample it opens the new-audit import, which replaces the sample. That is the same path as Audits > Start a new audit. |
+| Q12 | S4/privacy | All pages | The app loads Google Fonts, and marketing pages load GSAP and Lenis from public CDNs. Each request sends the visitor's IP address to a third party. | `index.html`, `landing-site` | **Deferred.** Self-host the fonts and scripts. |
+| Q24 | S4 | Invite sign-up | Does not pre-fill the invited email, and asks for a company name. | sign-up form | **Open.** |
+| Q11 | S5 | Unknown hash route | "Not found / Being built." | `screens/Stub.tsx` | **Fixed.** Explains and links Home. |
+| Q13 | S5 | `#/ask` | Duplicate id `brand-r`. | `primitives.tsx` BrandMark | **Fixed.** Mask id from `useId()`. |
+| Q15 | S5 | Home currency notes | "1 row leave the currency blank". | `lib/currencyCheck.ts` | **Fixed.** Singular verbs. Test: `currencyCheck.test.ts`. |
+| Q23 | S5 | Case page, guest | 8 expected 401s (documents, inbound, Gmail attempts) clutter the console. | case page fetches | **Open.** No user impact. |
+| Q27 | S5 | `#/approve/<id>` | No `<main>` landmark. | `App.tsx` shell-less routes | **Fixed.** |

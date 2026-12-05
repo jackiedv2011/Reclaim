@@ -5,6 +5,7 @@ import { findingById } from '../data/sample';
 import { isOpen } from '../data/derive';
 import { useStore } from '../store';
 import { Checklist } from '../v4/findings/Checklist';
+import { CaseNextStep } from './CaseNextStep';
 import { Amount } from './primitives';
 import { ProofComparison } from './ProofComparison';
 import { StatusGlyph } from './StatusGlyph';
@@ -34,6 +35,7 @@ export function FindingDetail({ id, titleTag: Title = 'p' }: { id: string; title
           <ProofComparison proof={f.proof} />
         </section>
         <Checklist f={f} />
+        <CaseNextStep id={id} />
       </div>
     </div>
   );

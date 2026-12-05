@@ -200,7 +200,7 @@ function applyCommand(db: DatabaseSync, userId: string, projectId: string, proje
           const pending = prior.approvalRequest
           if (!pending) throw new HttpError(409, 'This workspace needs a second person to approve. Send the request for approval first.', 'approval_request_required')
           if (pending.preparedById === policy.actorId) throw new HttpError(403, 'Someone other than the person who prepared this request must approve it.', 'separation_of_duties')
-          if (!sameRequest(pending, data)) throw new HttpError(409, 'The request changed after it was sent for approval. Send the new version for approval first.', 'approval_request_changed')
+          if (!sameRequest(pending, data)) throw new HttpError(409, 'The request changed after it was sent for approval. Review the current version before approving it.', 'approval_request_changed')
         }
         assertRecoveryEligible(finding, all, data.package.requestedAmount)
         checkNewAmount(data.package.requestedAmount)

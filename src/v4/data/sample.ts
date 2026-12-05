@@ -69,6 +69,9 @@ export type Finding = {
   /** What this finding adds to each live headline figure (selectors.ts figuresOf), in USD cents; absent = not counted
    *  (the headline figures are USD; a finding in any other currency counts nowhere here). */
   counts?: { flagged?: Cents; atRisk?: Cents; verified?: Cents; inRecovery?: Cents; returned?: Cents };
+  /** Live: flagged for review in its own currency, whatever that is. Counts findings (never money), so the "To review"
+   *  count includes a CAD finding the USD figure leaves out (Q17). Absent on sample findings: counts.flagged decides. */
+  flaggedAnyCurrency?: boolean;
 };
 
 export type Draft = {

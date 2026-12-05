@@ -6,7 +6,7 @@
 import { useEffect, useRef } from 'react';
 import { needsProof, proofLeft } from '../data/derive';
 import { dismissReasons, type Finding } from '../data/sample';
-import { useEscape, useStore } from '../store';
+import { useEscape, useHost, useStore } from '../store';
 import type { TriageKind } from '../useTriage';
 import { Icon } from './Icon';
 import { Button, Kbd } from './primitives';
@@ -23,8 +23,18 @@ type Props = {
 export function DecisionBar({ finding, onAct, menuOpen, setMenuOpen, lead }: Props) {
   const risk = !!finding.risk;
   const { checks } = useStore();
+  const host = useHost();
   const total = finding.quickCheck.items.length;
   const left = needsProof(finding) ? proofLeft(finding, checks).length : 0;
+  // A Viewer sees the finding but not the decision buttons (Q29); the server refuses their writes anyway.
+  if (host?.canWrite === false) {
+    return (
+      <div className="mf-decide">
+        {lead && <div className="mf-btns">{lead}</div>}
+        <p className="mf-help t-label ink-3">You can view this finding. Only an owner or bookkeeper can decide it.</p>
+      </div>
+    );
+  }
   // The reason Confirm is off is the checklist: bring it into view and put focus on its first open item.
   const toChecks = (e: React.MouseEvent) => {
     const list = (e.currentTarget as HTMLElement).closest('.v4-drawer, .v4-fpage')?.querySelector('.mf-checks');

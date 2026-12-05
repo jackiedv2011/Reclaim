@@ -1345,6 +1345,7 @@ html[data-surface='workspace'] .wk-tour .wk-tour-dots i[data-active] { width: 18
 .wk-months { display: flex; flex-direction: column; gap: 20px; }
 .wk-months-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
 .wk-months-head p { margin-top: 4px; color: var(--text-dim); font-size: 14px; }
+.wk-months-note { margin: 4px 0 8px; color: var(--text-dim); font-size: 13px; }
 .wk-months-head b { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
 .wk-months-head b[data-kind='review'] { color: var(--kind-review-dot); }
 .wk-months-plot { display: flex; align-items: stretch; gap: 12px; height: 200px; border-bottom: 1px dashed var(--line); }

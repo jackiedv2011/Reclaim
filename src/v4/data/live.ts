@@ -112,9 +112,9 @@ function verdictOf(f: LiveFinding): Finding['verdict'] {
 }
 
 const methodOf = (r: APRecord) => r.transactionType?.trim() || (r.quickbooks ? 'QuickBooks payment' : 'Payment');
-const fromOf = (r: APRecord) => (r.quickbooks ? 'QuickBooks sync' : r.source ? 'Uploaded file' : 'Import');
+const fromOf = (r: APRecord, sample: ReadonlySet<string>) => (r.quickbooks ? 'QuickBooks sync' : sample.has(r.importBatchId) ? 'Sample data' : r.source ? 'Uploaded file' : 'Import');
 
-function proofOf(f: LiveFinding, currencyOfRecord: (r: APRecord) => string, findingCurrency: string): Proof {
+function proofOf(f: LiveFinding, currencyOfRecord: (r: APRecord) => string, findingCurrency: string, sample: ReadonlySet<string>): Proof {
   const [a, b] = f.relatedRecords;
   const paid = (r: APRecord) => money(minor(r.amountPaid, currencyOfRecord(r)), currencyOfRecord(r));
   if (a && b) {
@@ -127,7 +127,7 @@ function proofOf(f: LiveFinding, currencyOfRecord: (r: APRecord) => string, find
         { label: 'Bill', a: a.invoiceNumber ?? '—', b: b.invoiceNumber ?? '—', missingB: !b.invoiceNumber },
         { label: 'Amount', a: paid(a), b: paid(b), money: true },
         ...(a.sourceAccount || b.sourceAccount ? [{ label: 'Account', a: a.sourceAccount ?? '—', b: b.sourceAccount ?? '—' }] : []),
-        { label: 'From', a: fromOf(a), b: fromOf(b) },
+        { label: 'From', a: fromOf(a, sample), b: fromOf(b, sample) },
       ],
       sentence: f.title,
     };
@@ -179,6 +179,9 @@ export function buildLive(input: LiveInput): LiveData {
   const earliest = records.reduce<Date | null>((m, r) => { const d = toDate(r.paymentDate); return !m || d < m ? d : m; }, null) ?? now;
 
   const quickbooks = records.some((r) => r.quickbooks);
+  // Every import is Reclaim's sample: say so, never "your uploaded files" (Q10).
+  const sampleOnly = env.imports.length > 0 && env.imports.every((b) => b.mode === 'sample');
+  const sampleBatches = new Set(env.imports.filter((b) => b.mode === 'sample').map((b) => b.id));
   const lastImport = env.imports.reduce((m, b) => Math.max(m, b.importedAt), 0);
   const batchName = new Map(env.imports.map((b) => [b.id, `${b.sourceLabel || 'import'}`]));
   const discovered = new Map<string, { at: number; name: string }>();
@@ -270,7 +273,7 @@ export function buildLive(input: LiveInput): LiveData {
     const date = f.relatedRecords.length ? iso(f.relatedRecords.reduce((m, r) => (toDate(r.paymentDate) > m ? toDate(r.paymentDate) : m), toDate(f.relatedRecords[0]!.paymentDate))) : iso(f.createdAt ?? now);
     v4Findings.push({
       id: f.id, vendorId: vendorIdOf(f), type: TYPE_LABEL[f.type] ?? f.type, track, amount: minor(f.dollarImpact, currency), currency, date, status,
-      importName, recoveryId, verdict: verdictOf(f), proof: proofOf(f, currencyOfRecord, currency), quickCheck: quickCheckOf(f),
+      importName, recoveryId, verdict: verdictOf(f), proof: proofOf(f, currencyOfRecord, currency, sampleBatches), quickCheck: quickCheckOf(f),
       risk: f.type === 'bank_account_change' ? { headline: f.title, lines: [{ text: f.explanation }] } : undefined,
       activity: activityOf(f, s, importName, d?.at ?? null),
       counts: {
@@ -279,6 +282,7 @@ export function buildLive(input: LiveInput): LiveData {
         verified: fig.verified === null || !usd ? undefined : cents(fig.verified), inRecovery: fig.inRecovery === null || !usd ? undefined : cents(fig.inRecovery),
         returned: fig.returned && currencyOf(f) === 'USD' ? cents(fig.returned) : undefined,
       },
+      flaggedAnyCurrency: fig.flagged !== null,
     });
 
     if (!inRecovery) continue;
@@ -342,7 +346,7 @@ export function buildLive(input: LiveInput): LiveData {
       name: input.workspaceName,
       todayLabel: `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][now.getDay()]}, ${MONTH_NAMES[now.getMonth()]} ${now.getDate()}`,
       source: {
-        name: quickbooks ? 'QuickBooks Online' : 'your uploaded files', short: quickbooks ? 'QuickBooks' : 'Uploads',
+        name: quickbooks ? 'QuickBooks Online' : sampleOnly ? 'Reclaim’s sample ledger' : 'your uploaded files', short: quickbooks ? 'QuickBooks' : sampleOnly ? 'Sample' : 'Uploads',
         synced: lastImport ? new Date(lastImport).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—',
         covers: records.length ? `${shortDay(iso(earliest))}, ${earliest.getFullYear()} – ${shortDay(iso(latest))}, ${year}` : '—',
         payments: records.length, vendors: suppliers, currencyNotes: currencyIssues(records).map((x) => x.message),

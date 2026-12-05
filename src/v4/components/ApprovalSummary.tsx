@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import type { ApprovalRow } from '../screens/recoveryStore';
 import { company, findingById, vendorById } from '../data/sample';
 import { day } from '../format';
+import { useHost } from '../store';
 import { EmailDraft } from './EmailDraft';
 import { SentenceText } from './EvidenceChip';
 import { Icon, type IconName } from './Icon';
@@ -25,6 +26,9 @@ export function ApprovalSummary({ row, options, emailOpen = true }: Props) {
   const r = row.rec;
   const f = findingById(r.findingId)!;
   const v = vendorById(r.vendorId);
+  const host = useHost();
+  // Live: the entity attested on the case's evidence. Without a live host (the design sample) the sample company.
+  const entity = host ? host.caseProps(r.findingId)?.finding.evidence?.entity?.entityId?.trim() || null : company.name;
   const reasons = [...f.verdict.reasons, { text: f.proof.sentence.replace(/\.$/, '') }];
   const ago = row.days ? `${row.days} day${row.days === 1 ? '' : 's'} ago` : 'today';
   const section = (key: 'email' | 'details', title: string, content: ReactNode) => (
@@ -71,7 +75,8 @@ export function ApprovalSummary({ row, options, emailOpen = true }: Props) {
             ? <EmailDraft draft={row.draft} body={row.draft.body} />
             : <p className="ink-3">No email text is recorded on this case.</p>)}
           {section('details', 'Details', <Fields className="ap-fields" rows={[
-            [label('entity', 'Entity'), company.name],
+            // The company the evidence confirms, not the audit's name (Q28).
+            [label('entity', 'Entity'), entity ?? <span className="ink-3">Not confirmed on the case</span>],
             [label('store', 'Vendor'), <a href={`#/vendors/${v.id}`}>{v.name}</a>],
             [label('checkCircle', 'Status'), <span className="status-line"><StatusGlyph status={row.status} />{row.state === 'waiting' ? (row.days ? `waiting ${row.days} days` : 'asked today') : ''}</span>],
             [label('mail', 'Goes to'), row.draft?.to.email || '—'],

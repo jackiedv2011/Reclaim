@@ -9,7 +9,7 @@ import { REDACTED_MONEY, REDACTED_VENDOR } from '@/workspace/planGates';
 import { useEntitlements } from '@/lib/auth/AuthContext';
 import { currencyLabel, formatCauseValue } from '@/workspace/views/amounts';
 import { useHeadlineMoney } from '@/workspace/preferences';
-import { MonthlyBars, monthlyPayments, VendorSpark } from '@/workspace/views/AuditCharts';
+import { leftOutOfMonthly, MonthlyBars, monthlyPayments, VendorSpark } from '@/workspace/views/AuditCharts';
 import { CHECK_CODE, CheckMix, checkMix, kindByType, VendorShare } from '@/workspace/views/ReportVisuals';
 import '@/workspace/views/reports.css';
 import { PageTitle } from '../../components/PageTitle';
@@ -63,7 +63,7 @@ export function Reports({ env }: { env: LedgerEnvironment }) {
 
         <div className="wk v4-embed">
           <section className="wk-rp wk-rp-bento">
-            <MonthlyBars months={months} money={(value) => money(value)} />
+            <MonthlyBars months={months} money={(value) => money(value)} leftOut={leftOutOfMonthly(env.records)} />
             <div className="wk-rp-side">
               <CheckMix slices={checkMix(causes, kinds)} money={(value) => money(value)} />
               {entitlements.limits.advancedReports ? <VendorShare records={env.records} money={(value) => money(value)} /> : null}

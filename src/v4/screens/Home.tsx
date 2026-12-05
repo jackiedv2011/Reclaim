@@ -11,7 +11,7 @@ import { company, findings, me, payments, people, today, totals, vendorById, typ
 import { formatTotals } from '@/lib/currency';
 import { MONTH_LABELS, day } from '../format';
 import { navigate, useHost, useStore } from '../store';
-import { turn } from '../data/recoveries-extra';
+import { decisionFor, turn } from '../data/recoveries-extra';
 import { approvalRows, isOpenRecovery, liveOf, openDraft, useRecoveryState } from './recoveryStore';
 
 type Who = 'you' | 'approver' | 'vendor';
@@ -19,9 +19,9 @@ const WHO_LABEL = (): Record<Who, string> => ({ you: 'You', approver: 'Approver'
 const CHIPS = (): Record<'all' | Who, string> => ({ all: 'All', you: 'On you', approver: `On ${people.approver.name}`, vendor: 'On vendors' });
 /** Each figure and leak kind keeps one hue (system.css): clay to review, risk to verify, ochre prevention, plum patterns. */
 const FIGURE_HUE: Partial<Record<FigureName, Hue>> = { 'Flagged for review': 'clay', 'Payments to verify': 'risk', Prevention: 'ochre' };
-/** The last three months up to the newest payment (month index). */
-const last3 = () => {
-  const [y, m] = (payments[0]?.date ?? today).split('-').map(Number) as [number, number];
+/** The three months ending at `anchor` (an ISO date; the newest payment by default) as 'YYYY-MM'. */
+export const last3 = (anchor: string = payments[0]?.date ?? today) => {
+  const [y, m] = anchor.split('-').map(Number) as [number, number];
   return [2, 1, 0].map((back) => { const d = new Date(y, m - 1 - back, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; });
 };
 
@@ -52,10 +52,16 @@ export function Home() {
   const bank = findings.find((f) => f.risk && isOpen(statuses[f.id]));
 
   const waiting = [
-    ...waitingApprovals.map((a) => ({ v: vendorById(a.rec.vendorId), who: 'approver' as Who, amount: a.rec.requested, currency: a.rec.currency,
-      text: `Request waiting on ${people.approver.name} · ${a.days ? `${a.days} days` : 'asked today'}`, since: a.askedOn, href: `#/approvals?tab=waiting&id=${a.id}` })),
+    // On you when you may approve it (the case page's own rule, decisionFor); on the approver otherwise (Q25).
+    ...waitingApprovals.map((a) => ({ a, mineToApprove: !!decisionFor(host?.caseProps(a.findingId) ?? null)?.canApprove }))
+      .map(({ a, mineToApprove }) => ({ v: vendorById(a.rec.vendorId), who: (mineToApprove ? 'you' : 'approver') as Who, amount: a.rec.requested, currency: a.rec.currency,
+        text: `${mineToApprove ? 'Request waiting on your approval' : `Request waiting on ${people.approver.name}`} · ${a.days ? `${a.days} days` : 'asked today'}`, since: a.askedOn, href: `#/approvals?tab=waiting&id=${a.id}` })),
     ...yourTurn.map(({ r, t }) => ({ v: vendorById(r.vendorId), who: 'you' as Who, amount: r.requested, currency: r.currency, text: t.line,
       since: r.activity[0]?.date ?? findings.find((f) => f.id === r.findingId)!.date, href: `#/recoveries/${r.id}` })),
+    // Requests out with a vendor, waiting on their reply or payment (Q22).
+    ...recoveries.filter(isOpenRecovery).map((r) => ({ r, t: turn(r, liveOf(rs, r.id), !!openDraft(rs, r)) })).filter((x) => x.t.who === 'vendor')
+      .map(({ r, t }) => ({ v: vendorById(r.vendorId), who: 'vendor' as Who, amount: r.outstanding || r.requested, currency: r.currency, text: t.line,
+        since: r.activity[0]?.date ?? findings.find((f) => f.id === r.findingId)!.date, href: `#/recoveries/${r.id}` })),
     needsInfo && { v: vendorById(needsInfo.vendorId), who: 'vendor' as Who, amount: needsInfo.amount, currency: needsInfo.currency, text: `${needsInfo.type} · needs information`,
       since: needsInfo.date, href: `#/findings?tab=info&open=${needsInfo.id}` },
     bank && { v: vendorById(bank.vendorId), who: 'you' as Who, amount: bank.amount, currency: bank.currency, text: <>Bank details changed, then <Amount cents={bank.amount} currency={bank.currency} /> went to the new account</>,
@@ -65,6 +71,8 @@ export function Home() {
   const shown = waiting.filter((w) => chip === 'all' || w.who === chip);
 
   const byFigure = figureFindings(statuses);
+  // A count of findings, not money, so every currency is in it; the dollar figure above stays USD only (Q17).
+  const toReviewCount = findings.filter((f) => f.flaggedAnyCurrency ?? f.counts?.flagged !== undefined).length;
   const found: { name: FigureName; href: string }[] = [
     { name: 'Flagged for review', href: '#/findings' },
     { name: 'Payments to verify', href: '#/findings?tab=risk' },
@@ -84,11 +92,16 @@ export function Home() {
 
   // 48's "Last 3 months" bars: Returned by the month its credit was matched; Ready to request by the month the finding was paid.
   // USD only, like the Returned figure above it; other currencies are listed beside it, never added in.
-  const returnedByMonth = LAST3.map((m) => recoveries.filter((r) => r.returned > 0 && r.currency === 'USD')
-    .filter((r) => r.returnedOn?.startsWith(m)).reduce((a, r) => a + r.returned, 0));
+  // Each chart ends at its own newest date: money returned this month on a ledger from last year still shows (Q21).
+  const returnedUsd = recoveries.filter((r) => r.returned > 0 && r.currency === 'USD');
+  const newestReturn = returnedUsd.map((r) => r.returnedOn ?? '').sort().at(-1);
+  const RETURNED3 = newestReturn && newestReturn > (payments[0]?.date ?? '') ? last3(newestReturn) : LAST3;
+  const returnedByMonth = RETURNED3.map((m) => returnedUsd.filter((r) => r.returnedOn?.startsWith(m)).reduce((a, r) => a + r.returned, 0));
   // The same findings the Ready to request figure counts (figuresOf verified), by the month they were paid.
   const readyByMonth = LAST3.map((m) => findings.filter((f) => f.counts?.verified && f.date.startsWith(m)).reduce((a, f) => a + f.counts!.verified!, 0));
-  const last3Labels = LAST3.map((m) => MONTH_LABELS[Number(m.slice(5, 7)) - 1]);
+  const labelsOf = (ms: string[]) => ms.map((m) => MONTH_LABELS[Number(m.slice(5, 7)) - 1]);
+  const last3Labels = labelsOf(LAST3);
+  const returned3Labels = labelsOf(RETURNED3);
 
   const returnedBy = recoveries.filter((r) => r.returned > 0);
   const withVendors = recoveries.filter((r) => RECOVERING.includes(r.status));
@@ -185,7 +198,7 @@ export function Home() {
           <div className="h-foot">
             <div>
               <span className="h-label">To review</span>
-              <span className="h-value" title={describeTypes(byFigure['Flagged for review']) || undefined}>{byFigure['Flagged for review'].length ? count(byFigure['Flagged for review'].length, 'finding') : 'None open'}{host.lockedCount > 0 && ` · ${host.lockedCount} locked`}</span>
+              <span className="h-value" title={describeTypes(byFigure['Flagged for review']) || undefined}>{toReviewCount ? count(toReviewCount, 'finding') : 'None open'}{host.lockedCount > 0 && ` · ${host.lockedCount} locked`}</span>
             </div>
             <a className="h-link" href="#/findings">View <Icon name="chev" /></a>
           </div>
@@ -243,7 +256,7 @@ export function Home() {
               <p className="h-label2">Last 3 months</p>
               <p className="h-sm"><Amount cents={returnedByMonth.reduce((x, y) => x + y, 0)} currency="USD" /></p>
             </div>
-            <MiniBars values={returnedByMonth} labels={last3Labels} title="Returned by month" currency="USD" />
+            <MiniBars values={returnedByMonth} labels={returned3Labels} title="Returned by month" currency="USD" />
           </div>
         </article>
         <article className="h-card hue-clay">

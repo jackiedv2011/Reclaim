@@ -73,6 +73,10 @@ export function App() {
       setToast({ id: Date.now(), message: 'This request has gone to the vendor. Change it from its recovery.' });
       return -1;
     }
+    if (host.canWrite === false) {
+      setToast({ id: Date.now(), message: 'You can view this workspace but not change findings. Ask an owner or bookkeeper.' });
+      return -1;
+    }
     if (!host.decide(findingId, to, reason)) {
       setToast({ id: Date.now(), message: 'This finding can’t change from here. Open its full case to change it.' });
       return -1;
@@ -158,7 +162,7 @@ export function App() {
   return (
     <StoreContext.Provider value={store}>
       <div className="v4">
-      {shell === false ? node : (
+      {shell === false ? <main>{node}</main> : (
         // Home: band and page share Mercury 24's centred 969 column and the band scrolls away (Mercury 48).
         // Every other page: Mercury 12's full-width band, fixed above the page.
         <div className={`app ${ask.open ? 'dock' : ''} ${centred ? 'centred' : ''} ${bare ? 'chromeless' : ''} ${noband ? 'noband' : ''} ${navOpen ? 'nav-open' : ''}`}>

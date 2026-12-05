@@ -75,6 +75,8 @@ export type Host = {
    *  False when the case can't take it from triage (a request is out, or it isn't an internal review). */
   decide: (findingId: string, to: Status, reason?: string) => boolean;
   canImport: boolean;
+  /** False for a workspace Viewer: case changes are hidden here and refused by the server (403). Absent means yes. */
+  canWrite?: boolean;
   importPayments: () => void;
   /** Live screens V4 does not draw itself yet, by top-level route ('recoveries', 'audits', 'case', …). */
   slot: (top: string, id?: string) => ReactNode | undefined;

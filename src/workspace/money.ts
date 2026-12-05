@@ -79,6 +79,14 @@ export function recordMoney(record: APRecord, value: number, rows: APRecord[]): 
 }
 
 /**
+ * A row's currency for figures that sit beside the USD totals (charts), by exposureCurrencyOf's rule: the code the
+ * row names; 'Unknown' for a blank cell in a file with a currency column; USD for a file with no currency column.
+ */
+export function recordExposureCurrency(record: Pick<APRecord, 'currency' | 'source'>): string {
+  return code(record.currency) ?? (hadCurrencyColumn(record) ? UNKNOWN_CURRENCY : 'USD')
+}
+
+/**
  * A finding's wording in its own currency. Findings saved before amounts knew
  * their currency say "$" whatever the file was in.
  */

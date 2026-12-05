@@ -60,6 +60,7 @@ const CHIPS = { waiting: ['Holds up', 'Doubtful', 'Can’t tell'], decided: ['Ap
 type ListProps = { tab: 'waiting' | 'decided'; waiting: ApprovalRow[]; decided: ApprovalRow[]; href: (t: string, id?: string) => string };
 
 function List({ tab, waiting, decided, href }: ListProps) {
+  const host = useHost();
   const [q, setQ] = useState('');
   const [chips, setChips] = useState<string[]>([]);
   const [picked, setPicked] = useState<string[]>([]);
@@ -128,7 +129,8 @@ function List({ tab, waiting, decided, href }: ListProps) {
                 {who(a.rec, `${a.by} · ${day(a.askedOn)}`)}
                 <td><VerdictWord word={f.verdict.word} unconfirmed={false} /></td>
                 <td><span className="status-line"><StatusGlyph status={a.status} />{a.days ? `waiting ${a.days} days` : 'asked today'}</span></td>
-                <td>Needs {approverName()}’s approval</td>
+                {/* Yours when you may approve it (Q25); the preparer sees who it waits on. */}
+                <td>{(() => { const dec = decisionFor(host.caseProps(a.findingId)); return dec?.canApprove ? 'Needs your approval' : dec?.mine ? `Waiting on ${approverName()}` : `Needs ${approverName()}’s approval`; })()}</td>
                 <td className="r"><Amount cents={a.rec.requested} currency={a.rec.currency} /></td>
                 <td className="ap-act"><a className="link" href={href('waiting', a.id)} onClick={(e) => e.stopPropagation()}>Review</a></td>
                 {menu(a.id, [{ label: 'Open recovery', href: `#/recoveries/${a.recoveryId}` }, { label: 'Open the approval page', href: `#/approve/${a.id}` }])}

@@ -17,6 +17,7 @@ import '../styles/v4-findings.css';
 import { findingById, vendorById, type Finding } from '../data/sample';
 import { day } from '../format';
 import { navigate, useEscape, useStore } from '../store';
+import { useCaseNextStep } from '../components/CaseNextStep';
 import { useTriage } from '../useTriage';
 import { findingsHref, tabOf, useFindingsList } from './Findings';
 
@@ -32,6 +33,7 @@ export function FindingPage({ id }: { id: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [tabId]);
   const { act, move, menuOpen, setMenuOpen } = useTriage({ ids, current: id, onMove });
+  const next = useCaseNextStep(id);
   useEscape(() => navigate(findingsHref(tabId, id))); // Esc steps back to the list with the drawer open
 
   const f = findingById(id);
@@ -75,6 +77,7 @@ export function FindingPage({ id }: { id: string }) {
             ['Method', methodOf(f) ?? '—'],
             ['Reclaim checked', `${f.verdict.checksPassed} of ${f.verdict.checks.length} checks passed`],
             ...(rec ? [['Recovery', <a href={`#/recoveries/${rec.id}`}>{rec.title}</a>] as [React.ReactNode, React.ReactNode]] : []),
+            ...(next ? [['Next step', <a href={next.href}>{next.label}</a>] as [React.ReactNode, React.ReactNode]] : []),
           ]} />
           <div className="mf-rvgroup"><Checklist f={f} /></div>
           <div className="mf-rvgroup">
@@ -123,8 +126,9 @@ function ProofDoc({ f }: { f: Finding }) {
         </dl>
       </header>
       <div className="mf-doc-parties t-ui ink-2">
-        <div><span className="t-label ink-3">Paid to</span><span>{v.name}</span><span>{v.contact.name}, {v.contact.role}</span></div>
-        <div><span className="t-label ink-3">Paid from</span><span>{account ?? 'Operating account'}</span><span>{f.importName}</span></div>
+        <div><span className="t-label ink-3">Paid to</span><span>{v.name}</span>{v.contact.name && <span>{[v.contact.name, v.contact.role].filter(Boolean).join(', ')}</span>}</div>
+        {/* Only the account the file names: never a made-up one (Q19). */}
+        <div><span className="t-label ink-3">Paid from</span><span className={account ? undefined : 'ink-3'}>{account ?? 'Account not in the file'}</span><span>{f.importName}</span></div>
       </div>
       <p className="mf-doc-due t-ui w-medium ink-1"><Amount cents={f.amount} currency={f.currency} /> · {f.type.toLowerCase()}</p>
       <table className="table dense mf-doc-table">

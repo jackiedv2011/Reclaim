@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { APRecord, Finding } from '@/types'
 import { normalizeVendor, plural } from '@/lib/format'
 import type { FindingCategory } from '../findingsExport'
+import { recordExposureCurrency as currencyOf } from '../money'
 
 const monthLabel = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' })
 const monthKey = (d: Date) => d.getFullYear() * 12 + d.getMonth()
@@ -54,21 +55,32 @@ export interface Month {
   flagged: number
 }
 
-/** Money paid per calendar month, and how much of it sits on payments an open finding points at. */
-export function monthlyPayments(records: APRecord[], findings: Finding[]): Month[] {
-  // shortcut: sums every row as one currency; a mixed-currency ledger needs one series per currency.
+/**
+ * Money paid per calendar month in one currency (USD unless told otherwise), and how much of it sits on payments an
+ * open finding points at. Rows in any other currency, or with no known currency, are left out rather than added in:
+ * no bar mixes two currencies. The months still span every dated row, so a vendor's line lines up with the ledger.
+ */
+export function monthlyPayments(records: APRecord[], findings: Finding[], currency = 'USD'): Month[] {
   const dated = records.filter((r) => Number.isFinite(r.paymentDate.getTime()))
   if (!dated.length) return []
   const keys = dated.map((r) => monthKey(r.paymentDate))
   const first = Math.min(...keys)
   const months: Month[] = Array.from({ length: Math.max(...keys) - first + 1 }, (_, i) => ({ key: first + i, label: monthLabel.format(new Date(Math.floor((first + i) / 12), (first + i) % 12, 1)), paid: 0, flagged: 0 }))
-  for (const r of dated) months[monthKey(r.paymentDate) - first].paid += r.amountPaid
+  const counted = dated.filter((r) => currencyOf(r) === currency)
+  for (const r of counted) months[monthKey(r.paymentDate) - first].paid += r.amountPaid
   const flaggedIds = new Set(findings.flatMap((f) => f.relatedRecords.map((r) => r.id)))
-  for (const r of dated) if (flaggedIds.has(r.id)) months[monthKey(r.paymentDate) - first].flagged += r.amountPaid
+  for (const r of counted) if (flaggedIds.has(r.id)) months[monthKey(r.paymentDate) - first].flagged += r.amountPaid
   return months
 }
 
-export function MonthlyBars({ months, money }: { months: Month[]; money: (value: number) => string }) {
+/** Currencies (other than the one charted) whose payments a monthly chart leaves out, with how many rows each. */
+export function leftOutOfMonthly(records: APRecord[], currency = 'USD'): Array<[string, number]> {
+  const counts = new Map<string, number>()
+  for (const r of records) if (Number.isFinite(r.paymentDate.getTime()) && currencyOf(r) !== currency) counts.set(currencyOf(r), (counts.get(currencyOf(r)) ?? 0) + 1)
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+}
+
+export function MonthlyBars({ months, money, leftOut = [] }: { months: Month[]; money: (value: number) => string; leftOut?: Array<[string, number]> }) {
   const [hover, setHover] = useState<Month | null>(null)
   if (months.length < 2) return null
   const max = Math.max(...months.map((m) => m.paid)) || 1
@@ -83,6 +95,7 @@ export function MonthlyBars({ months, money }: { months: Month[]; money: (value:
         </div>
         <ul className="wk-pchart-legend"><li><i data-kind="paid" />Paid</li><li><i data-kind="review" />On flagged payments</li></ul>
       </div>
+      {leftOut.length ? <p className="wk-months-note">US dollars only. Not included: {leftOut.map(([c, n]) => `${n} ${n === 1 ? 'payment' : 'payments'} in ${c === 'Unknown' ? 'an unknown currency' : c}`).join(', ')}.</p> : null}
       <div className="wk-months-plot" onMouseLeave={() => setHover(null)}>
         {months.map((m) => (
           <button key={m.key} type="button" className="wk-months-col" data-active={shown === m || undefined} onMouseEnter={() => setHover(m)} onFocus={() => setHover(m)} aria-label={`${m.label}: ${money(m.paid)} paid, ${money(m.flagged)} on flagged payments`}>
@@ -97,12 +110,27 @@ export function MonthlyBars({ months, money }: { months: Month[]; money: (value:
   )
 }
 
-/** A vendor's payments per month across the ledger's span, as a small line. */
+/**
+ * A vendor's payments per month across the ledger's span, as a small line. A vendor paid in more than one currency
+ * is drawn in the currency most of its payments use; the others are left out, never added in.
+ */
+export function vendorSeries(records: APRecord[], vendor: string, months: Month[]): number[] {
+  const key = normalizeVendor(vendor)
+  const mine = records.filter((r) => normalizeVendor(r.vendor) === key && Number.isFinite(r.paymentDate.getTime()))
+  const counts = new Map<string, number>()
+  for (const r of mine) counts.set(currencyOf(r), (counts.get(currencyOf(r)) ?? 0) + 1)
+  const main = [...counts].sort((a, b) => b[1] - a[1] || (a[0] === 'USD' ? -1 : b[0] === 'USD' ? 1 : a[0].localeCompare(b[0])))[0]?.[0]
+  const values = months.map(() => 0)
+  for (const r of mine) {
+    const i = monthKey(r.paymentDate) - months[0].key
+    if (currencyOf(r) === main && i >= 0 && i < values.length) values[i] += r.amountPaid
+  }
+  return values
+}
+
 export function VendorSpark({ records, vendor, months }: { records: APRecord[]; vendor: string; months: Month[] }) {
   if (months.length < 2) return null
-  const key = normalizeVendor(vendor)
-  const values = months.map(() => 0)
-  for (const r of records) if (normalizeVendor(r.vendor) === key && Number.isFinite(r.paymentDate.getTime())) values[monthKey(r.paymentDate) - months[0].key] += r.amountPaid
+  const values = vendorSeries(records, vendor, months)
   const max = Math.max(...values) || 1
   const points = values.map((v, i) => `${(i / (values.length - 1)) * 80},${22 - (v / max) * 20}`).join(' ')
   return (

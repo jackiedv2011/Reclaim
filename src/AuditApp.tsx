@@ -1046,8 +1046,11 @@ export function AuditApp() {
         approver={null}
         host={{
           decide: v4Decide,
-          canImport: !sampleSession && !(teamWorkspace && !teamWorkspace.can.write),
-          importPayments: () => openImport('add'),
+          // In the sample, importing starts the visitor's own audit in its place (handleImport replaces the
+          // sample), the same path as Audits > Start a new audit (Q14: the button was disabled with no reason).
+          canImport: !(teamWorkspace && !teamWorkspace.can.write),
+          canWrite: !(teamWorkspace && !teamWorkspace.can.write),
+          importPayments: () => openImport(sampleSession ? 'new' : 'add'),
           lockedCount: environment.result.findings.length - visible.size,
           caseProps: (findingId) => {
             const caseView = findCaseView(environment, findingId)

@@ -1,5 +1,5 @@
 // Shared pieces drawn with the system classes in styles/system.css (SYSTEM.md "Components").
-import { useEffect, useState, useSyncExternalStore, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useState, useSyncExternalStore, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
 import { money } from '../format';
 import { Icon, type IconName } from './Icon';
 
@@ -181,11 +181,14 @@ export const WithAmounts = ({ text }: { text: string }) => (
 /** Placeholder brand mark (no final logo yet). */
 /** The Reclaim mark from the landing page (landing-site/assets/favicon.svg): three stacked ledger slabs, the R cut
  *  through the top, the recovered layer in green. Ink slabs follow currentColor. */
-export const BrandMark = ({ size = 24, word = false }: { size?: number; small?: boolean; word?: boolean }) => (
+export const BrandMark = ({ size = 24, word = false }: { size?: number; small?: boolean; word?: boolean }) => {
+  // One mask id per mark: the mark appears more than once on some screens (Q13, duplicate id).
+  const mask = `brand-r-${useId().replace(/[^\w-]/g, '')}`;
+  return (
   <span className="brand" aria-label={word ? undefined : 'Reclaim'}>
     <svg className="brand-mark" viewBox="7 7 106 98" width={size} height={Math.round(size * 98 / 106)} aria-hidden="true">
-      <mask id="brand-r" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><rect width="120" height="120" fill="#fff" /><path transform="matrix(.5 -.25 .5 .25 10 35)" d="M29 80V22h22a15.5 15.5 0 0 1 0 31H29m20 0 22 27" fill="none" stroke="#000" strokeWidth="17" strokeLinecap="round" strokeLinejoin="round" /></mask>
-      <g strokeWidth="5" strokeLinejoin="round" mask="url(#brand-r)">
+      <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><rect width="120" height="120" fill="#fff" /><path transform="matrix(.5 -.25 .5 .25 10 35)" d="M29 80V22h22a15.5 15.5 0 0 1 0 31H29m20 0 22 27" fill="none" stroke="#000" strokeWidth="17" strokeLinecap="round" strokeLinejoin="round" /></mask>
+      <g strokeWidth="5" strokeLinejoin="round" mask={`url(#${mask})`}>
         <path d="M10 35 60 10l50 25-50 25Z" fill="currentColor" stroke="currentColor" />
         <path d="M10 45 60 70l50-25v4L60 74 10 49Z" fill="currentColor" stroke="currentColor" />
         <path d="M10 59 60 84l50-25v4L60 88 10 63Z" fill="#00E487" stroke="#00E487" />
@@ -194,4 +197,5 @@ export const BrandMark = ({ size = 24, word = false }: { size?: number; small?: 
     </svg>
     {word && <span className="brand-word">Reclaim</span>}
   </span>
-);
+  );
+};
