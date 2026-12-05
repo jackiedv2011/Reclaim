@@ -241,16 +241,29 @@ export async function routes(ctx) {
   await openSample(b, ctx.app)
   await record('sample landing')
   for (const h of ['home', 'findings', 'recoveries', 'approvals', 'payments', 'vendors', 'insights', 'ask', 'system', 'reports', 'nonsense']) { await b.hashTo(`#/${h}`, 300); await record(`#/${h}`) }
-  for (const [list, prefix] of [['findings', '#/findings/'], ['recoveries', '#/recoveries/'], ['vendors', '#/vendors/']]) {
-    await b.hashTo(`#/${list}`, 900)
-    const href = await b.evaluate(`[...document.querySelectorAll('a[href^="${prefix}"]')].map((a) => a.getAttribute('href')).find((h) => h.split('/').length > 2 && !h.includes('?'))`)
-    if (href) { await b.hashTo(href, 300); await record(`detail ${href}`) } else rows.push({ label: `detail ${list}`, skipped: 'no detail link in the sample' })
-  }
+  // List rows open a side panel, not a link, so detail pages are reached the way a person does: the first finding's
+  // "Open as page", then the vendor and recovery links on that page (or on Home). The sample has no recovery, so that
+  // one is recorded as skipped; the partialReturn journey opens a recovery page.
+  const firstLink = (prefix) => b.evaluate(`[...document.querySelectorAll('a[href^="${prefix}"]')].map((a) => a.getAttribute('href')).find((h) => h.split('/').length > 2 && !h.includes('?')) ?? null`)
+  const detail = async (list, href) => { if (href) { await b.hashTo(href, 900); await record(`detail ${href}`) } else rows.push({ label: `detail ${list}`, skipped: 'no link to one in the sample' }) }
+  await b.hashTo('#/findings', 1500)
+  await b.evaluate('document.querySelector(".mf-tr[aria-label]").click()')
+  await sleep(900)
+  await b.click('^Open as page$')
+  await sleep(1200)
+  await record(`detail ${(await b.where()).replace(/^[^#]*/, '')}`)
+  const vendor = await firstLink('#/vendors/')
+  let recovery = await firstLink('#/recoveries/')
+  if (!recovery) { await b.hashTo('#/home', 900); recovery = await firstLink('#/recoveries/') }
+  await detail('vendors', vendor)
+  await detail('recoveries', recovery)
   for (const id of ['approve', 'findings', 'vendors', 'recoveries']) { await b.hashTo(`#/${id}/does-not-exist`, 300); await record(`#/${id}/does-not-exist`) }
   ctx.note('routes', rows)
   const ran = rows.filter((r) => !r.skipped)
   ctx.check('every route rendered without a page exception', ran.every((r) => r.exceptions.length === 0), ran.filter((r) => r.exceptions.length).map((r) => r.label))
   ctx.check('every route rendered something', ran.every((r) => r.chars > 20), ran.filter((r) => r.chars <= 20).map((r) => r.label))
+  const details = ran.filter((r) => r.label.startsWith('detail '))
+  ctx.check('the finding and vendor reached by link open as pages', details.length >= 2 && details.every((r) => !/No \w+ with this link/.test(r.head)), details.map((r) => `${r.label}: ${r.head.slice(0, 60)}`))
   ctx.check('no duplicate element ids', ran.every((r) => r.dupIds.length === 0), ran.filter((r) => r.dupIds.length).map((r) => `${r.label}: ${r.dupIds.join(',')}`))
   return [b]
 }
