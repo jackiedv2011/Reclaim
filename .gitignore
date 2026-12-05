@@ -39,6 +39,7 @@ __pycache__/
 data/
 # Prototype sample data is source code, not the local database folder.
 !design-lab/**/src/data/
+!src/v4/data/
 
 # Standalone preview build of the workspace (see vite.demo.config.ts)
 demo-dist

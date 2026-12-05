@@ -1,5 +1,5 @@
-// The outgoing email as the email itself: SYSTEM.md §12 `.email`, one object on the recovery page, Dana's approval page
-// and Marco's phone. Header is `.fields` (From, To, Subject), the body is --t-body, the attachments a last field row,
+// The outgoing email as the email itself: SYSTEM.md §12 `.email`, one object on the recovery page, the approvals page
+// and the approver's phone page. Header is `.fields` (From, To, Subject), the body is --t-body, the attachments a last field row,
 // the actions `.btn` items. The action row comes first and sticks to the top of its scroller, so Send stays in view
 // while any of the draft is on screen without covering a line of it.
 import type { ReactNode } from 'react';

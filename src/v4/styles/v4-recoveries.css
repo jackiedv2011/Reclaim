@@ -1,4 +1,4 @@
-/* Approvals (#/approvals) and Marco's phone page (#/approve/:id), V4: Ramp's layouts (ramp/29 list, ramp/39 approver
+/* Approvals (#/approvals) and the approver's phone page (#/approve/:id), V4: Ramp's layouts (ramp/29 list, ramp/39 approver
    page) drawn with the system (SYSTEM.md). This sheet only places system components and applies system tokens. */
 
 .v4-ap { font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); }

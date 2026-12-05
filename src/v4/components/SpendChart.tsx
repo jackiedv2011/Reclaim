@@ -1,13 +1,14 @@
-// Leak-focused chart (D12) with the reading beside it, not over it, in a system card. Monthly paid Jan–Nov in the
+// Leak-focused chart (D12) with the reading beside it, not over it, in a system card. Monthly paid Jan to the newest payment's month in the
 // history grey (--chart-2), the last three months in series 1 (--chart-1); only the flagged parts of a month are marked
 // (--chart-flag), each linking to its finding or recovery, and the caption accounts for every one of them. The reading carries a dashed rule
 // until a person marks it reviewed (amendment 10: the vendor page mixes confirmed and unconfirmed).
 import { useState } from 'react';
+import { vendorReadings } from '../data/insights-extra';
 import { flaggedParts } from '../data/vendors-extra';
-import { company, insights, me, payments, readings, today, type Sentence, type Vendor } from '../data/sample';
+import { company, me, payments, today, type Sentence, type Vendor } from '../data/sample';
+import { MONTH_LABELS, money } from '../format';
 
 const chartYear = () => (payments[0]?.date ?? today).slice(0, 4);
-import { MONTH_LABELS, money } from '../format';
 import { SentenceText } from './EvidenceChip';
 import { Amount, Button, WithAmounts } from './primitives';
 
@@ -19,13 +20,11 @@ function niceStep(max: number) {
 }
 const short = (cents: number) => (cents >= 100000 ? `$${cents / 100000}k` : `$${cents / 100}`);
 
-/** The reading for a vendor: the written one if there is one, else its first leak insight with its headline as the lead.
+/** The reading for a vendor: its price trend and open findings, computed from the live data (insights-extra).
  *  The chart itself is always labelled for what it draws, paid each month (m8). */
 function readingFor(v: Vendor): { lead?: string; sentences: Sentence[] } | undefined {
-  const r = readings[v.id];
-  if (r) return { sentences: r.sentences };
-  const i = insights.find((x) => x.vendorId === v.id && x.kind !== 'Concentration');
-  return i && { lead: i.headline, sentences: i.reading };
+  const sentences = vendorReadings[v.id];
+  return sentences?.length ? { sentences } : undefined;
 }
 
 export function SpendChart({ vendor }: { vendor: Vendor }) {
@@ -33,7 +32,7 @@ export function SpendChart({ vendor }: { vendor: Vendor }) {
   const [hover, setHover] = useState<number | null>(null);
   const [reviewed, setReviewed] = useState(false);
   const months = vendor.monthly;
-  const step = niceStep(Math.max(...months));
+  const step = niceStep(Math.max(1, ...months));
   const top = step * 3;
   const flags = months.map((_, m) => flaggedParts(vendor.id, m));
   const last = months.length - 1;

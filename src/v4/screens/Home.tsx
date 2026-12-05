@@ -3,11 +3,11 @@
 import { useState, type ReactNode } from 'react';
 import { Icon } from '../components/Icon';
 import { AreaChart, MiniBars } from '../v4/shell/HomeCharts';
-import { creep } from '../data/insights-extra';
+import { creep, leakInsights } from '../data/insights-extra';
 import { Amount, Button, CountAmount, Monogram, WithAmounts, vendorHue, type Hue, LEAK_HUE } from '../components/primitives';
 import { VerdictWord } from '../components/VerdictWord';
 import { RECOVERING, describeTypes, figureFindings, isOpen, queue, type FigureName } from '../data/derive';
-import { company, findings, insights, me, payments, people, today, vendorById, type Vendor } from '../data/sample';
+import { company, findings, me, payments, people, today, vendorById, type Vendor } from '../data/sample';
 import { MONTH_LABELS, day } from '../format';
 import { navigate, useHost, useStore } from '../store';
 import { turn } from '../data/recoveries-extra';
@@ -61,7 +61,7 @@ export function Home() {
     { name: 'Payments to verify', href: '#/findings?tab=risk' },
     { name: 'Prevention', href: '#/findings?tab=prevention' },
   ];
-  const leaks = insights.filter((i) => !i.reviewed);
+  const leaks = leakInsights.filter((i) => !i.reviewed);
 
   // Vendors with open findings (24's Accounts rows): each shows its count, never a total across tracks.
   const openBy = new Map<string, number>();
@@ -184,7 +184,7 @@ export function Home() {
           </div>
           <div className="h-stats three">
             {leaks.slice(0, 3).map((i) => (
-              <a key={i.id} href="#/insights" title={i.headline}>
+              <a key={i.id} href="#/insights" title={i.sentence}>
                 <span className={`h-label hue-${LEAK_HUE[i.kind] ?? 'slate'}`}><span className="dot" />{i.kind}</span>
                 <span className="h-value">{i.vendorId ? vendorById(i.vendorId).short : 'Several vendors'}</span>
               </a>

@@ -2,31 +2,32 @@
 // Month select, three AI trends beside a dot-grid bar chart, disclaimer, lower cards) with Mercury 21's card content
 // (figure, rows with thin bars) in the lower cards. Leak-focused only (D12).
 // Drawn with the system (.chip pickers, ghost buttons, .card, chart tokens).
-// The toolbar's vendor and date chips and the Month select are real filters over sample.ts: they pick whose months
+// The toolbar's vendor and date chips and the Month select are real filters over the live data: they pick whose months
 // the figures and chart show, which months, and month or quarter bars. The three figures sit side by side, never summed.
+// Months run Jan to the newest payment's month, in that payment's year.
 import { useState } from 'react';
 import { SentenceText, isRecordId } from '../components/EvidenceChip';
 import { Icon, type IconName } from '../components/Icon';
 import { Amount, Button, WithAmounts, LEAK_HUE } from '../components/primitives';
 import { creep, discountCapture, leakInsights, otherVendors, paidToVendors, topVendors, type LeakInsight } from '../data/insights-extra';
-import { company, insights as sampleInsights, vendorById, vendors, type Vendor } from '../data/sample';
-import { money, MONTH_LABELS } from '../format';
+import { flaggedParts, type FlagPart } from '../data/vendors-extra';
+import { company, me, payments, vendorById, vendors, type Vendor } from '../data/sample';
+import { day, money, MONTH_LABELS } from '../format';
 import { useStore } from '../store';
 import '../styles/insights.css';
 
 const pct = (part: number, whole: number) => `${Math.round((part / whole) * 100)}%`;
-const flagged = creep.flags.reduce((a, f) => a + f.amount, 0);
-const nov = creep.months[creep.flagMonth];
 const avg = (xs: number[]) => Math.round(xs.reduce((a, b) => a + b, 0) / xs.length);
-const janOct = avg(creep.months.slice(0, 10));
-const LAST = creep.months.length - 1; // November, the last synced month
+const total = (fs: FlagPart[]) => fs.reduce((a, f) => a + f.amount, 0);
 
-/** The date chip's ranges: first month index of 2026 to November. */
-const RANGES = [
-  { from: 0, label: 'Jan 1 – Nov 27' },
-  { from: 5, label: 'Jun 1 – Nov 27' },
-  { from: 8, label: 'Sep 1 – Nov 27' },
-];
+/** The data's year and its last month (the newest payment's), and the date chip's ranges: Jan, last 6 and last 3 months. */
+function span() {
+  const latest = payments[0]?.date ?? '';
+  const year = latest.slice(0, 4);
+  const LAST = Math.max(0, Number(latest.slice(5, 7)) - 1);
+  const ranges = [...new Set([0, LAST - 5, LAST - 2].filter((m) => m >= 0))].map((from) => ({ from, label: `${MONTH_LABELS[from]} 1 – ${day(latest)}` }));
+  return { year, LAST, ranges };
+}
 /** A picker .chip with a caret; a native select underneath, so it is a real, keyboard-usable filter. */
 function Chip({ label, value, onChange, options, icon }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][]; icon?: IconName }) {
   return (
@@ -65,11 +66,11 @@ function Trend({ i, onReview }: { i: LeakInsight; onReview?: () => void }) {
   );
 }
 
-type Bucket = { label: string; total: number; hasFlags: boolean };
+type Bucket = { label: string; total: number; flags: FlagPart[] };
 
 /** Payments per bucket on Mercury 25's dot grid, in the chart tokens: earlier buckets are history (--chart-2), the
- *  latest is the series (--chart-1) with the line through the tops. Sierra's November (or Q4) shows its two flagged
- *  parts in --chart-flag, each linking to its case. */
+ *  latest is the series (--chart-1) with the line through the tops. Any bucket's flagged parts (open findings and
+ *  recoveries in its payments) show in --chart-flag, each linking to its case. */
 function Chart({ v, buckets }: { v: Vendor; buckets: Bucket[] }) {
   const W = 820, H = 462, L = 58, R = 816, T = 29.5, B = 381; // plot box, from Mercury 25's chart
   const step = [100000, 200000, 250000, 500000, 800000, 1000000, 1500000, 2000000, 2500000, 4000000, 5000000, 8000000, 10000000, 20000000]
@@ -93,13 +94,13 @@ function Chart({ v, buckets }: { v: Vendor; buckets: Bucket[] }) {
         </g>
       ))}
       {buckets.map((b, i) => {
-        const base = b.hasFlags ? b.total - flagged : b.total;
-        if (b.hasFlags) acc = base;
+        const base = b.total - total(b.flags);
+        acc = base;
         return (
           <g key={b.label} className={i === buckets.length - 1 ? 'series' : 'hist'}>
             <rect className="bar" x={x(i) - bw / 2} y={y(base)} width={bw} height={B - y(base)} />
             <text className="ax" x={x(i)} y={H - 12} textAnchor="middle">{b.label}</text>
-            {b.hasFlags && creep.flags.map((f) => {
+            {b.flags.map((f) => {
               const lo = acc; acc += f.amount;
               return (
                 <a key={f.href} href={f.href} aria-label={`${money(f.amount)}, ${f.label}`}>
@@ -112,22 +113,22 @@ function Chart({ v, buckets }: { v: Vendor; buckets: Bucket[] }) {
         );
       })}
       <polyline className="line" points={buckets.map((b, i) => `${x(i)},${y(b.total)}`).join(' ')} />
-      {buckets.map((b, i) => <circle key={b.label} className={b.hasFlags ? 'pt flag' : 'pt'} cx={x(i)} cy={y(b.total)} r="3" />)}
+      {buckets.map((b, i) => <circle key={b.label} className={b.flags.length ? 'pt flag' : 'pt'} cx={x(i)} cy={y(b.total)} r="3" />)}
     </svg>
   );
 }
 
-/** Mercury 25's timeline brush: Jan 2025 to Dec 2026, the selected months of 2026 boxed in the accent. */
-function Brush({ from, label }: { from: number; label: string }) {
-  const months = [...MONTH_LABELS, ...MONTH_LABELS].map((m, i) => ({ m, i: i - 12 })); // i: month index in 2026
+/** Mercury 25's timeline brush: Jan of the year before to Dec of the data's year, the selected months boxed in the accent. */
+function Brush({ from, label, year, LAST }: { from: number; label: string; year: string; LAST: number }) {
+  const months = [...MONTH_LABELS, ...MONTH_LABELS].map((m, i) => ({ m, i: i - 12 })); // i: month index in the data's year
   return (
-    <div className="brush" aria-label={`Showing ${label}, 2026`}>
+    <div className="brush" aria-label={`Showing ${label}, ${year}`}>
       {months.map(({ m, i }) => {
         const sel = i >= from && i <= LAST;
         return (
           <span key={i} className={`mo ${sel ? 'in' : ''} ${i === from ? 'first' : ''} ${i === LAST ? 'last' : ''} ${i === -12 || i > LAST ? 'faded' : ''}`}>
-            {i === 0 && <em className="yr">2026</em>}
-            {i === -12 && <em className="yr">2025</em>}
+            {i === 0 && <em className="yr">{year}</em>}
+            {i === -12 && <em className="yr">{Number(year) - 1}</em>}
             {i === from && <em className="sel">{label.replace(' – ', ' - ')}</em>}
             {m}
           </span>
@@ -139,19 +140,21 @@ function Brush({ from, label }: { from: number; label: string }) {
 
 /** Insights reads the largest vendor's months; with no payments yet there is nothing to read. */
 export function Insights() {
-  return creep.vendor ? <InsightsBody sierra={creep.vendor} /> : <div className="page"><div className="phead"><div className="trow"><h1>Insights</h1></div></div><p className="ink-3">Insights appear once your payments are imported.</p></div>;
+  return creep.vendor ? <InsightsBody lead={creep.vendor} /> : <div className="page"><div className="phead"><div className="trow"><h1>Insights</h1></div></div><p className="ink-3">Insights appear once your payments are imported.</p></div>;
 }
 
-function InsightsBody({ sierra }: { sierra: Vendor }) {
+function InsightsBody({ lead }: { lead: Vendor }) {
   const { showToast } = useStore();
+  const { year, LAST, ranges } = span();
+  // "Reviewed" is session-only.
   const [reviewed, setReviewed] = useState<Record<string, boolean>>(() => Object.fromEntries(leakInsights.map((i) => [i.id, i.reviewed])));
-  const [readingDone, setReadingDone] = useState(sampleInsights[0]?.reviewed ?? false);
+  const [readingDone, setReadingDone] = useState(false);
   const [all, setAll] = useState(false);
-  const [vid, setVid] = useState(sierra.id);
+  const [vid, setVid] = useState(lead.id);
   const [rangeIx, setRangeIx] = useState(0);
   const [by, setBy] = useState<'month' | 'quarter'>('month');
 
-  const list = leakInsights.map((i) => ({ ...i, reviewed: reviewed[i.id] }));
+  const list = leakInsights.map((i) => ({ ...i, reviewed: !!reviewed[i.id] }));
   const fresh = list.filter((i) => !i.reviewed);
   const done = list.filter((i) => i.reviewed);
   const review = (i: LeakInsight) => {
@@ -159,17 +162,27 @@ function InsightsBody({ sierra }: { sierra: Vendor }) {
     showToast({ message: `${i.kind} marked reviewed`, undo: () => setReviewed((r) => ({ ...r, [i.id]: false })) });
   };
 
-  const v = vendorById(vid);
-  const range = RANGES[rangeIx];
+  const v = vendorById(vid) ?? lead;
+  const range = ranges[rangeIx] ?? ranges[0];
   const months = v.monthly.slice(range.from, LAST + 1);
-  const withFlags = v.id === sierra.id; // only Sierra's November has flagged findings in the sample
+  const flagsOf = (m: number) => flaggedParts(v.id, m);
   const buckets: Bucket[] = by === 'month'
-    ? months.map((total, k) => ({ label: MONTH_LABELS[range.from + k], total, hasFlags: withFlags && range.from + k === LAST }))
+    ? months.map((t, k) => ({ label: MONTH_LABELS[range.from + k], total: t, flags: flagsOf(range.from + k) }))
     : [0, 1, 2, 3].map((q) => {
         const ix = months.map((_, k) => range.from + k).filter((m) => Math.floor(m / 3) === q);
-        return { label: `Q${q + 1}`, total: ix.reduce((a, m) => a + v.monthly[m], 0), hasFlags: withFlags && ix.includes(LAST), n: ix.length };
+        return { label: `Q${q + 1}`, total: ix.reduce((a, m) => a + (v.monthly[m] ?? 0), 0), flags: ix.flatMap(flagsOf), n: ix.length };
       }).filter((b) => b.n > 0);
-  const prior = v.monthly.slice(range.from, LAST);
+  // The figures read the vendor's latest month with payments in the range (else the range's last month).
+  const lastPaid = v.monthly.findLastIndex((c, m) => c > 0 && m >= range.from && m <= LAST);
+  const focus = lastPaid >= 0 ? lastPaid : LAST;
+  const focusFlags = flagsOf(focus);
+  const prior = v.monthly.slice(range.from, focus);
+  // The price-creep card: the lead vendor's latest month, its flagged parts, and its months before.
+  const t = creep.trend;
+  const cv = creep.vendor ?? lead;
+  const cm = creep.months[creep.flagMonth] ?? 0;
+  const cFlagged = creep.flags.reduce((a, f) => a + f.amount, 0);
+  const cPrior = creep.months.slice(0, creep.flagMonth);
 
   return (
     <div className="v4-ins">
@@ -181,18 +194,18 @@ function InsightsBody({ sierra }: { sierra: Vendor }) {
       <div className="toolbar">
         <Chip label="Vendor" icon="store" value={vid} onChange={setVid} options={vendors.map((x) => [x.id, x.name])} />
         <span className="vsep" />
-        <Chip label="Dates" value={String(rangeIx)} onChange={(x) => setRangeIx(Number(x))} options={RANGES.map((r, i) => [String(i), r.label])} />
+        <Chip label="Dates" value={String(rangeIx)} onChange={(x) => setRangeIx(Number(x))} options={ranges.map((r, i) => [String(i), r.label])} />
       </div>
 
-      <Brush from={range.from} label={range.label} />
+      <Brush from={range.from} label={range.label} year={year} LAST={LAST} />
 
       <div className="figures">
         {/* Three of the vendor's figures in Mercury's Net / in / out slots: side by side, never added up. */}
-        <div className="fig net"><span className="lbl">Paid to {v.short}, November</span><Amount className="t-figure" cents={v.monthly[LAST]} /></div>
-        {withFlags
-          ? <div className="fig"><span className="lbl">Without the two flagged items</span><Amount className="t-title" cents={nov - flagged} /></div>
+        <div className="fig net"><span className="lbl">Paid to {v.short}, {MONTH_LABELS[focus]} {year}</span><Amount className="t-figure" cents={v.monthly[focus] ?? 0} /></div>
+        {focusFlags.length
+          ? <div className="fig"><span className="lbl">Without the {focusFlags.length === 1 ? 'flagged item' : `${focusFlags.length} flagged items`}</span><Amount className="t-title" cents={(v.monthly[focus] ?? 0) - total(focusFlags)} /></div>
           : <div className="fig"><span className="lbl">Average bill</span><Amount className="t-title" cents={v.averageBill} /></div>}
-        <div className="fig"><span className="lbl">{MONTH_LABELS[range.from]}–{MONTH_LABELS[LAST - 1]} average</span><Amount className="t-title" cents={avg(prior)} /></div>
+        {prior.length > 0 && <div className="fig"><span className="lbl">{MONTH_LABELS[range.from]}{prior.length > 1 ? `–${MONTH_LABELS[focus - 1]}` : ''} average</span><Amount className="t-title" cents={avg(prior)} /></div>}
         <div className="fig-ctl">
           <Chip label="Group by" value={by} onChange={(x) => setBy(x as 'month' | 'quarter')} options={[['month', 'Month'], ['quarter', 'Quarter']]} />
         </div>
@@ -201,7 +214,7 @@ function InsightsBody({ sierra }: { sierra: Vendor }) {
       <section className="insight">
         <div className="reading">
           {(all ? fresh : fresh.slice(0, 3)).map((i) => <Trend key={i.id} i={i} onReview={() => review(i)} />)}
-          {fresh.length === 0 && <p>Nothing new. The next look runs after QuickBooks syncs at 6:00 AM tomorrow.</p>}
+          {fresh.length === 0 && <p>{list.length ? 'Nothing new. Insights are recomputed after each import or sync.' : 'Nothing to report from these payments yet. Insights are recomputed after each import or sync.'}</p>}
           {all && done.length > 0 && <p className="count">Reviewed · {done.length}</p>}
           {all && done.map((i) => <Trend key={i.id} i={i} />)}
           <p className="note">
@@ -217,27 +230,30 @@ function InsightsBody({ sierra }: { sierra: Vendor }) {
       </section>
 
       <div className="lower">
-        <section className="card">
-          <h2 className="card-title">Price creep <a className="btn icon" href={`#/vendors/${sierra.id}`} aria-label={`Open ${sierra.name}`} title={`Open ${sierra.name}`}><Icon name="arrowUR" /></a></h2>
-          <p className="k">Average bill</p>
-          <Amount className="big t-figure" cents={sierra.averageBill} />
-          <p className="d">Up 18% since June · {sierra.bills} bills</p>
-          <div className={`readout ${readingDone ? 'ok' : ''}`}>
-            <p><SentenceText s={{ text: 'November’s $22,790.00 includes the second $6,800.00 payment of INV-3305, already in recovery.', chips: ['Check 1031'] }} /></p>
-            <p><SentenceText s={{ text: 'It also includes a $9,950.00 bill, 4.9× the average, waiting on an invoice copy.', chips: ['INV-3341'] }} /></p>
-            <p>Without both, November is <Amount cents={nov - flagged} />, below the January–October average of <Amount cents={janOct} />.</p>
-            <p className="by">From your QuickBooks bills{readingDone ? ' · reviewed by Dana' : ''}
-              {!readingDone && <Button kind="ghost" onClick={() => {
-                setReadingDone(true);
-                showToast({ message: 'Reading marked reviewed', undo: () => setReadingDone(false) });
-              }}>Mark reviewed</Button>}
-            </p>
-          </div>
-        </section>
+        {t && (
+          <section className="card">
+            <h2 className="card-title">Price creep <a className="btn icon" href={`#/vendors/${cv.id}`} aria-label={`Open ${cv.name}`} title={`Open ${cv.name}`}><Icon name="arrowUR" /></a></h2>
+            <p className="k">{cv.name}, average bill</p>
+            <Amount className="big t-figure" cents={t.recentAvg} />
+            <p className="d">Up {Math.round(t.pct * 100)}% since {MONTH_LABELS[t.recentFrom]} · {t.bills} bills</p>
+            <div className={`readout ${readingDone ? 'ok' : ''}`}>
+              {creep.flags.length
+                ? creep.flags.map((f) => <p key={f.href + f.label}>{MONTH_LABELS[creep.flagMonth]}’s <Amount cents={cm} /> includes <Amount cents={f.amount} />, {f.label}. <a className="inline-act" href={f.href}>Open</a></p>)
+                : <p>Nothing in {MONTH_LABELS[creep.flagMonth]}’s <Amount cents={cm} /> is flagged.</p>}
+              {creep.flags.length > 0 && <p>Without {creep.flags.length === 1 ? 'it' : 'them'}, {MONTH_LABELS[creep.flagMonth]} is <Amount cents={cm - cFlagged} />{cPrior.length > 0 && <>, against the {MONTH_LABELS[0]}–{MONTH_LABELS[creep.flagMonth - 1]} average of <Amount cents={avg(cPrior)} /></>}.</p>}
+              <p className="by">From your {company.source.short} bills{readingDone ? ` · reviewed by ${me.name}` : ''}
+                {!readingDone && <Button kind="ghost" onClick={() => {
+                  setReadingDone(true);
+                  showToast({ message: 'Reading marked reviewed', undo: () => setReadingDone(false) });
+                }}>Mark reviewed</Button>}
+              </p>
+            </div>
+          </section>
+        )}
 
-        <section className="card">
+        {discountCapture.length > 0 && <section className="card">
           <h2 className="card-title">Early-payment discounts</h2>
-          <p className="k">Taken on the last 10 bills with discount terms</p>
+          <p className="k">Bills in {year} with no missed-discount finding</p>
           <ul className="bars">
             {discountCapture.map((d) => {
               const dv = vendorById(d.vendorId);
@@ -251,11 +267,11 @@ function InsightsBody({ sierra }: { sierra: Vendor }) {
               );
             })}
           </ul>
-        </section>
+        </section>}
 
         <section className="card">
           <h2 className="card-title">Paid to vendors</h2>
-          <p className="k">This year, {company.source.vendors} vendors</p>
+          <p className="k">{year}, {company.source.vendors} vendors</p>
           <Amount className="big t-figure" cents={paidToVendors} />
           <ul className="bars">
             {topVendors.map((tv) => (
@@ -266,11 +282,11 @@ function InsightsBody({ sierra }: { sierra: Vendor }) {
                 </a>
               </li>
             ))}
-            <li className="rest">
+            {otherVendors.count > 0 && <li className="rest">
               <span>
                 <span className="nm">{otherVendors.count} other vendors</span><Amount className="v" cents={otherVendors.paid} /><span className="p">{pct(otherVendors.paid, paidToVendors)}</span>
               </span>
-            </li>
+            </li>}
           </ul>
         </section>
       </div>

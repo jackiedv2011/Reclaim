@@ -1,76 +1,65 @@
-// #/approvals  Dana's view of the requests waiting on Marco (D10), V4: Ramp's layouts drawn with the system. The list is
-// Ramp's approvals table (ramp/29: title, pill tabs, the filter band in --sunken with a search and check-result chips,
-// then a `.table` at 50: vendor/submitter, check result, status tag, the next approver, amount, an action and a kebab,
-// with row checkboxes and select-all). A request (?id=) opens as Ramp's approver page (ramp/39), shown exactly as Marco
-// sees it, with Ramp's sticky footer carrying Dana's actions: Preview Marco's page and Nudge (the primary, once a day).
-// Esc returns to the list.
+// #/approvals  Requests sent for approval (D10), V4: Ramp's layouts drawn with the system. The list is Ramp's approvals
+// table (ramp/29: title, pill tabs, the filter band in --sunken with a search and check-result chips, then a `.table` at
+// 50: vendor/submitter, check result, status tag, the next step, amount, an action and a kebab, with row checkboxes and
+// select-all). A request (?id=) opens as Ramp's approver page (ramp/39) with Ramp's sticky footer carrying the live
+// decision: Approve and Send back for an account that can approve, Take it back for the person who sent it.
+// Rows and decisions are the live cases' (approvalRows, decisionFor); Esc returns to the list.
 import { useState } from 'react';
 import { ApprovalSummary } from '../components/ApprovalSummary';
 import { EmailDraft } from '../components/EmailDraft';
 import { Icon } from '../components/Icon';
 import { StatusGlyph } from '../components/StatusGlyph';
 import { VerdictWord } from '../components/VerdictWord';
-import { Amount, Avatar, Button, Chip, IconButton, Tabs, Tag, vendorHue } from '../components/primitives';
-import { clockAt, nextBusinessMorning } from '../data/recoveries-extra';
-import { approvals, draftById, findingById, people, recoveryById, vendorById, type Draft, type Recovery, type Status } from '../data/sample';
+import { Amount, Avatar, Chip, IconButton, Tabs, Tag, vendorHue } from '../components/primitives';
+import { approverName, decisionFor } from '../data/recoveries-extra';
+import { findingById, vendorById, type Recovery } from '../data/sample';
 import { day } from '../format';
-import { navigate, useEscape, useStore } from '../store';
-import { actions, approvalRows, bodyOf, liveOf, useRecoveryState, type ApprovalRow } from './recoveryStore';
+import { navigate, useEscape, useHost, useStore } from '../store';
+import { DecideActions } from './recoveries/DecideActions';
+import { approvalRows, useRecoveryState, type ApprovalRow } from './recoveryStore';
 import '../styles/v4-recoveries.css';
-
-type Decided = { id: string; rec: Recovery; state: 'approved' | 'rejected'; on: string; draft: Draft; sendAt?: number };
 
 export function Approvals() {
   const s = useRecoveryState();
-  const { route, showToast, recoveries } = useStore();
+  const host = useHost();
+  const { route, recoveries } = useStore();
   const tab = route.query.get('tab') === 'decided' ? 'decided' : 'waiting';
-  const live = approvalRows(s, recoveries);
-  const waiting = live.filter((a) => a.state === 'waiting');
-  const decided: Decided[] = [
-    ...live.filter((a) => a.state !== 'waiting').map((a) => ({ id: a.id, rec: a.rec, state: a.state as Decided['state'], on: '2026-11-27', draft: a.draft, sendAt: a.sendAt })),
-    ...approvals.filter((a) => a.state === 'approved').map((a) => ({ id: a.id, rec: recoveryById(a.recoveryId)!, state: 'approved' as const, on: a.decidedAt!, draft: draftById(a.draftId)! })),
-  ];
+  const rows = approvalRows(s, recoveries, (fid) => host.caseProps(fid)?.state);
+  const waiting = rows.filter((a) => a.state === 'waiting');
+  const decided = rows.filter((a) => a.state !== 'waiting');
   const href = (t: string, id?: string) => `#/approvals?tab=${t}${id ? `&id=${id}` : ''}`;
   const sel = route.query.get('id');
-  const current = waiting.find((a) => a.id === sel);
-  const done = decided.find((a) => a.id === sel);
-  const nudge = (a: ApprovalRow) => showToast({ message: 'Nudged Marco · you can nudge again tomorrow', undo: actions.nudge(a.recoveryId) });
-  useEscape(() => navigate(href(tab)), !!(current || done));
+  const current = rows.find((a) => a.id === sel);
+  useEscape(() => navigate(href(tab)), !!current);
 
-  if (current || done) {
+  if (current) {
+    const d = current.state === 'waiting' ? decisionFor(host.caseProps(current.findingId)) : null;
     return (
       <div className="v4-ap rp-desk">
         <div className="ap-body">
-          {current && <ApprovalSummary row={current} body={bodyOf(s, current.draft)} status={liveOf(s, current.recoveryId).status} emailOpen={false}
-            options={<a className="link" href={`#/recoveries/${current.recoveryId}`}>Open recovery</a>} />}
-          {done && <DecidedDetail d={done} reason={s.rejectReason[done.rec.id]} status={liveOf(s, done.rec.id).status} body={bodyOf(s, done.draft)} />}
+          {current.state === 'waiting'
+            ? <ApprovalSummary row={current} emailOpen={false} options={<a className="link" href={`#/recoveries/${current.recoveryId}`}>Open recovery</a>} />
+            : <DecidedDetail d={current} />}
         </div>
-        {current && (
+        {d && (
           <footer className="rp-foot">
             <span className="sp" />
-            <a className="btn" href={`#/approve/${current.id}`} title={`Marco approves here; it then sends from ${people.preparer.email}`}><Icon name="eye" />Preview Marco’s page</a>
-            <Button kind="primary" disabled={!!s.nudged[current.recoveryId]} onClick={() => nudge(current)}>
-              <Icon name="bell" />{s.nudged[current.recoveryId] ? 'Nudged today' : 'Nudge Marco'}
-            </Button>
+            <DecideActions d={d} />
           </footer>
         )}
       </div>
     );
   }
 
-  return <List tab={tab} waiting={waiting} decided={decided} nudge={nudge} href={href} />;
+  return <List tab={tab} waiting={waiting} decided={decided} href={href} />;
 }
 
 /** Check results (waiting) or decisions (decided): filter chips beside the search. */
-const CHIPS = { waiting: ['Holds up', 'Doubtful', 'Can’t tell'], decided: ['Approved', 'Rejected'] } as const;
+const CHIPS = { waiting: ['Holds up', 'Doubtful', 'Can’t tell'], decided: ['Approved', 'Sent back'] } as const;
 
-type ListProps = {
-  tab: 'waiting' | 'decided'; waiting: ApprovalRow[]; decided: Decided[];
-  nudge: (a: ApprovalRow) => void; href: (t: string, id?: string) => string;
-};
+type ListProps = { tab: 'waiting' | 'decided'; waiting: ApprovalRow[]; decided: ApprovalRow[]; href: (t: string, id?: string) => string };
 
-function List({ tab, waiting, decided, nudge, href }: ListProps) {
-  const s = useRecoveryState();
+function List({ tab, waiting, decided, href }: ListProps) {
   const [q, setQ] = useState('');
   const [chips, setChips] = useState<string[]>([]);
   const [picked, setPicked] = useState<string[]>([]);
@@ -79,7 +68,7 @@ function List({ tab, waiting, decided, nudge, href }: ListProps) {
   const match = (r: Recovery) => !q.trim() || `${vendorById(r.vendorId).name} ${r.title}`.toLowerCase().includes(q.trim().toLowerCase());
   const verdictOf = (r: Recovery) => findingById(r.findingId)!.verdict.word.replace("'", '’');
   const w = waiting.filter((a) => match(a.rec) && (!chips.length || chips.includes(verdictOf(a.rec))));
-  const d = decided.filter((x) => match(x.rec) && (!chips.length || chips.includes(x.state === 'approved' ? 'Approved' : 'Rejected')));
+  const d = decided.filter((x) => match(x.rec) && (!chips.length || chips.includes(x.state === 'approved' ? 'Approved' : 'Sent back')));
   const rows = tab === 'waiting' ? w : d;
   const toggle = <T,>(list: T[], x: T) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
   const pick = (id: string) => (
@@ -108,7 +97,7 @@ function List({ tab, waiting, decided, nudge, href }: ListProps) {
     <div className="v4-ap ap-listpage">
       <h1 className="ap-ptitle">Approvals</h1>
       <Tabs className="ap-ptabs" label="Approvals" current={tab} items={[
-        { id: 'waiting', label: `Waiting on ${people.approver.name}`, count: waiting.length, href: href('waiting') },
+        { id: 'waiting', label: 'Waiting for approval', count: waiting.length, href: href('waiting') },
         { id: 'decided', label: 'Decided', count: decided.length, href: href('decided') },
       ]} />
 
@@ -121,12 +110,12 @@ function List({ tab, waiting, decided, nudge, href }: ListProps) {
         </span>
       </div>
 
-      <table className="table ap-table" aria-label={tab === 'waiting' ? 'Requests waiting on Marco' : 'Decided requests'}>
+      <table className="table ap-table" aria-label={tab === 'waiting' ? 'Requests waiting for approval' : 'Decided requests'}>
         <thead>
           <tr>
             <th className="ap-cb"><input type="checkbox" aria-label="Select all" checked={ids.length > 0 && ids.every((i) => picked.includes(i))}
               onChange={(e) => setPicked(e.target.checked ? ids : [])} /></th>
-            <th>Vendor / requester</th><th>{tab === 'waiting' ? 'Check result' : 'Decision'}</th><th>Status</th><th>Next approver</th>
+            <th>Vendor / requester</th><th>{tab === 'waiting' ? 'Check result' : 'Decision'}</th><th>Status</th><th>{tab === 'waiting' ? 'Next' : 'Decided'}</th>
             <th className="r">Amount</th><th>Actions</th><th className="ap-keb" aria-label="More" />
           </tr>
         </thead>
@@ -136,66 +125,64 @@ function List({ tab, waiting, decided, nudge, href }: ListProps) {
             return (
               <tr key={a.id} aria-label={`${vendorById(a.rec.vendorId).name}, ${a.rec.title}`} {...keys(() => navigate(href('waiting', a.id)))}>
                 {pick(a.id)}
-                {who(a.rec, `${people.preparer.full} · ${day(a.askedOn)}`)}
+                {who(a.rec, `${a.by} · ${day(a.askedOn)}`)}
                 <td><VerdictWord word={f.verdict.word} unconfirmed={false} /></td>
-                <td><span className="status-line"><StatusGlyph status={liveOf(s, a.recoveryId).status} />{a.days ? `waiting ${a.days} days` : 'asked today'}</span></td>
-                <td>Needs {people.approver.name}’s approval</td>
+                <td><span className="status-line"><StatusGlyph status={a.status} />{a.days ? `waiting ${a.days} days` : 'asked today'}</span></td>
+                <td>Needs {approverName()}’s approval</td>
                 <td className="r"><Amount cents={a.rec.requested} /></td>
-                <td className="ap-act">
-                  <Button disabled={!!s.nudged[a.recoveryId]} onClick={(e) => { e.stopPropagation(); nudge(a); }}>
-                    {s.nudged[a.recoveryId] ? 'Nudged today' : 'Nudge'}
-                  </Button>
-                </td>
-                {menu(a.id, [{ label: 'Open recovery', href: `#/recoveries/${a.recoveryId}` }, { label: 'Preview Marco’s page', href: `#/approve/${a.id}` }])}
+                <td className="ap-act"><a className="link" href={href('waiting', a.id)} onClick={(e) => e.stopPropagation()}>Review</a></td>
+                {menu(a.id, [{ label: 'Open recovery', href: `#/recoveries/${a.recoveryId}` }, { label: 'Open the approval page', href: `#/approve/${a.id}` }])}
               </tr>
             );
           })}
           {tab === 'decided' && d.map((x) => (
             <tr key={x.id} aria-label={`${vendorById(x.rec.vendorId).name}, ${x.rec.title}`} {...keys(() => navigate(href('decided', x.id)))}>
               {pick(x.id)}
-              {who(x.rec, `${people.preparer.full} · ${x.rec.title}`)}
-              <td>{x.state === 'approved' ? <Tag tone="positive">Approved</Tag> : <Tag tone="risk">Rejected</Tag>}</td>
-              <td><StatusGlyph status={liveOf(s, x.rec.id).status} /></td>
-              <td className="muted">{people.approver.full} · {x.sendAt ? `sending ${clockAt(x.sendAt)}` : day(x.on)}</td>
+              {who(x.rec, x.rec.title)}
+              <td>{x.state === 'approved' ? <Tag tone="positive">Approved</Tag> : <Tag tone="risk">Sent back</Tag>}</td>
+              <td><StatusGlyph status={x.status} /></td>
+              <td className="muted">{x.decidedBy ? `${x.decidedBy} · ` : ''}{x.decidedOn ? day(x.decidedOn) : ''}</td>
               <td className="r"><Amount cents={x.rec.requested} /></td>
-              <td className="ap-act"><a className="link" href={`#/recoveries/${x.rec.id}`} onClick={(e) => e.stopPropagation()}>Open recovery</a></td>
-              {menu(x.id, [{ label: 'Open recovery', href: `#/recoveries/${x.rec.id}` }])}
+              <td className="ap-act"><a className="link" href={`#/recoveries/${x.recoveryId}`} onClick={(e) => e.stopPropagation()}>Open recovery</a></td>
+              {menu(x.id, [{ label: 'Open recovery', href: `#/recoveries/${x.recoveryId}` }])}
             </tr>
           ))}
         </tbody>
       </table>
-      {!rows.length && <p className="ap-empty">{q || chips.length ? 'No requests match.' : tab === 'waiting' ? 'Nothing is waiting on Marco.' : 'Marco has not decided any requests yet.'}</p>}
+      {!rows.length && <p className="ap-empty">{q || chips.length ? 'No requests match.' : tab === 'waiting' ? 'Nothing is waiting for approval.' : 'No requests have been decided yet.'}</p>}
       <p className="ap-tfoot">{nPicked ? `${nPicked} selected · ` : ''}{rows.length === 1 ? '1 request' : `${rows.length} requests`}</p>
     </div>
   );
 }
 
-function DecidedDetail({ d, reason, status, body }: { d: Decided; reason?: string; status: Status; body: string[] }) {
+/** A decided request, in the case's words: approved (and whether it has gone out), or sent back with the note. */
+export function DecidedDetail({ d }: { d: ApprovalRow }) {
   const r = d.rec;
   const v = vendorById(r.vendorId);
-  // During the undo window nothing has left yet (M3).
-  const went = d.sendAt ? `It is sending from ${people.preparer.email} at ${clockAt(d.sendAt)}.`
-    : status === 'Approved' ? `It sends ${nextBusinessMorning} from ${people.preparer.email}.` : `It went out from ${people.preparer.email}.`;
+  const when = `${d.decidedOn ? day(d.decidedOn) : ''}${d.decidedBy ? ` by ${d.decidedBy}` : ''}`;
+  const went = d.status === 'Approved' ? 'It has not been sent yet: send it from the recovery page.' : 'The request has gone to the vendor.';
   return (
     <div className="ap-sum">
       <Avatar initials={v.initials} size="lg" hue={vendorHue(v.id)} />
       <p className="ap-eyebrow"><Amount cents={r.requested} /> for {v.name}</p>
       <h1 className="ap-title">{r.title}</h1>
       <div className="ap-meta">
-        <p className="ink-3">{d.state === 'approved' ? 'Approved' : 'Rejected'} {day(d.on)} by {people.approver.full}</p>
+        <p className="ink-3">{d.state === 'approved' ? 'Approved' : 'Sent back'} {when}</p>
         <a className="link" href={`#/recoveries/${r.id}`}>Open recovery</a>
       </div>
       <section className="card ap-rec">
-        <h2 className="card-title">{d.state === 'approved' ? 'Approved' : 'Rejected'}</h2>
+        <h2 className="card-title">{d.state === 'approved' ? 'Approved' : 'Sent back'}</h2>
         <p>{d.state === 'approved'
-          ? `Marco approved the request to ${v.name} on ${day(d.on)}. ${went}`
-          : `Marco rejected the request to ${v.name}: “${(reason ?? '').replace('…', '')}”. Nothing was sent.`}</p>
-        <p><StatusGlyph status={status} /></p>
+          ? `The request to ${v.name} was approved ${when}. ${went}`
+          : `The request to ${v.name} was sent back ${when}${d.note ? `: “${d.note}”` : ''}. Nothing was sent to the vendor.`}</p>
+        <p><StatusGlyph status={d.status} /></p>
       </section>
-      <section className="ap-sec">
-        <h2><span className="h2in">{d.state === 'approved' ? 'The email he approved' : 'The email he rejected'}</span></h2>
-        <EmailDraft draft={d.draft} body={body} />
-      </section>
+      {d.draft && (
+        <section className="ap-sec">
+          <h2><span className="h2in">{d.state === 'approved' ? 'The approved email' : 'The email that was sent back'}</span></h2>
+          <EmailDraft draft={d.draft} body={d.draft.body} />
+        </section>
+      )}
     </div>
   );
 }

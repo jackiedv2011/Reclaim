@@ -18,7 +18,6 @@ import { Launch } from '@/workspace/views/Launch'
 import { Onboarding, type OnboardingNext } from '@/onboarding/Onboarding'
 import { emptyProfile, type OnboardingProfile } from '../server/onboarding.ts'
 import { Audits } from '@/workspace/views/Audits'
-import { Recoveries } from '@/workspace/views/Recoveries'
 import { Reports } from '@/workspace/views/Reports'
 import { Plans } from '@/workspace/views/Plans'
 import { SettingsView } from '@/workspace/views/Settings'
@@ -1072,9 +1071,8 @@ export function AuditApp() {
           slot: (top, id) => {
             // Live screens V4 does not draw yet; each phase of the port removes one of these.
             const live = (node: ReactNode) => <PreferencesProvider><div className="wk v4-live"><main className="wk-body">{node}</main></div></PreferencesProvider>
-            const openCase = (findingId: string) => { window.location.hash = `#/case/${findingId}` }
-            if (top === 'case' || (top === 'recoveries' && id)) {
-              const findingId = top === 'case' ? id : id?.replace(/^r-/, '')
+            if (top === 'case') {
+              const findingId = id
               const caseView = findingId ? findCaseView(environment, findingId) : null
               if (!caseView) return undefined
               const caseLocked = !visible.has(caseView.finding.id)
@@ -1098,9 +1096,6 @@ export function AuditApp() {
                 )}
                 </>
               )
-            }
-            if (top === 'recoveries' || top === 'approvals' || top === 'approve') {
-              return live(<Recoveries env={environment} onOpenCase={openCase} onOpenFindings={() => { window.location.hash = '#/findings' }} />)
             }
             if (top === 'audits') return live(
                 <Audits

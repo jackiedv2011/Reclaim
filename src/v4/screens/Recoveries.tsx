@@ -7,12 +7,12 @@ import { Fragment, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { StatusGlyph } from '../components/StatusGlyph';
 import { Amount, Avatar, Chip, Tabs, vendorHue } from '../components/primitives';
-import { turn, type Turn } from '../data/recoveries-extra';
+import { approverName, turn, type Turn } from '../data/recoveries-extra';
 import { people, vendorById, type Recovery, type Status } from '../data/sample';
 import { day } from '../format';
-import { navigate, useEscape, useStore } from '../store';
+import { navigate, useEscape, useHost, useStore } from '../store';
 import { billOf } from '../v4/recoveries/linear';
-import { eventsOf, liveOf, openDraft, useRecoveryState } from './recoveryStore';
+import { liveOf, openDraft, useRecoveryState } from './recoveryStore';
 import '../styles/recoveries.css';
 
 const ORDER: Status[] = ['Ready to request', 'Approved', 'With vendor', 'Vendor agreed', 'Partly returned', 'Returned', 'Closed (nothing returned)'];
@@ -26,11 +26,11 @@ const TABS: { id: string; label: string; has: Status[] }[] = [
   { id: 'closed', label: 'Closed', has: ['Closed (nothing returned)'] },
 ];
 
-type Group = { key: string; name: string; who?: 'dana' | 'marco'; test: (x: { r: Recovery; t: Turn }) => boolean };
+type Group = { key: string; name: string; who?: 'preparer' | 'approver'; test: (x: { r: Recovery; t: Turn }) => boolean };
 
-const BY_TURN: Group[] = [
-  { key: 'you', name: 'Your turn', who: 'dana' as const },
-  { key: 'marco', name: 'Waiting on Marco', who: 'marco' as const },
+const byTurn = (): Group[] => [
+  { key: 'you', name: 'Your turn', who: 'preparer' as const },
+  { key: 'approver', name: `Waiting on ${approverName()}`, who: 'approver' as const },
   { key: 'approved', name: 'Approved, not sent yet' },
   { key: 'vendor', name: 'With vendors' },
   { key: 'closed', name: 'Closed' },
@@ -42,21 +42,22 @@ const BY_STATUS: Group[] = TABS.slice(1).map((t) => ({ key: t.id, name: t.label,
 const href = (tab: string) => `#/recoveries${tab === 'all' ? '' : `?tab=${tab}`}`;
 
 const whoAvatar = (t: Turn, r: Recovery) =>
-  t.who === 'you' ? <Avatar initials={people.preparer.initials} /> : t.who === 'marco' || t.who === 'approved' ? <Avatar initials={people.approver.initials} />
+  t.who === 'you' || t.who === 'approved' ? <Avatar initials={people.preparer.initials} /> : t.who === 'approver' ? <Avatar initials={people.approver.initials} />
     : t.who === 'vendor' ? <Avatar initials={vendorById(r.vendorId).initials} hue={vendorHue(r.vendorId)} /> : <span className="rc-noav" />;
 
 export function Recoveries() {
   const s = useRecoveryState();
+  const host = useHost();
   const { route, recoveries } = useStore();
   const [grouped, setGrouped] = useState(true);
   const [vendor, setVendor] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   useEscape(() => setMenu(false), menu);
-  const all = recoveries.map((r) => ({ r, t: turn(r, liveOf(s, r.id), !!openDraft(s, r)) }));
+  const all = recoveries.map((r) => ({ r, t: turn(r, liveOf(s, r.id, host.caseProps(r.findingId)?.state), !!openDraft(s, r)) }));
   const tab = TABS.find((t) => t.id === route.query.get('tab')) ?? TABS[0];
   const rows = all.filter((x) => tab.has.includes(x.r.status) && (!vendor || x.r.vendorId === vendor));
-  const yours = all.filter((x) => x.t.who === 'you').length; // the sidebar's Recoveries count
-  const groupSet = tab.id === 'all' ? BY_STATUS : BY_TURN;
+  const yours = all.filter((x) => x.t.who === 'you' || x.t.who === 'approved').length; // the sidebar's Recoveries count
+  const groupSet = tab.id === 'all' ? BY_STATUS : byTurn();
   const groups = grouped ? groupSet.map((g) => ({ ...g, list: rows.filter(g.test) })) : [{ ...groupSet[0], name: '', list: rows }];
   const vendorIds = [...new Set(all.map((x) => x.r.vendorId))];
   const by = tab.id === 'all' ? 'status' : 'whose turn';
@@ -122,7 +123,7 @@ export function Recoveries() {
                     <span role="cell"><StatusGlyph status={r.status} /></span>
                     <span role="cell" className="rc-amt"><Amount cents={r.requested} /></span>
                     <span role="cell">{whoAvatar(t, r)}</span>
-                    <span role="cell" className="rc-date">{day(eventsOf(s, r.id)[0].date)}</span>
+                    <span role="cell" className="rc-date">{r.activity[0] ? day(r.activity[0].date) : ''}</span>
                   </div>
                 );
               })}

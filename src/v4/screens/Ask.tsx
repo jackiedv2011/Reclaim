@@ -1,15 +1,17 @@
-// #/ask, laid out as Claude (claude.ai 01 and 05, 2026-12-04): a new question is a greeting with the mark over one
+// #/ask, laid out as Claude (claude.ai 01 and 05): a new question is a greeting with the mark over one
 // big centred composer and a row of question chips; a thread is a 704 column (your question in a grey bubble, the
 // one-line "what Reclaim read" summary, the answer, icon actions, the mark) over a reply composer pinned at the
 // bottom with a one-line disclaimer. Recent questions live in the sidebar, as Claude's Recents. No band, no rail.
 // Reclaim's states stay: plan before it runs, running, failed (Try again), needs input, done.
-// `?t=<thread>` picks a thread (none = a new question), `?state=` forces a stage.
+// `?t=<thread>` picks a thread (none = a new question), `?state=` forces a stage. Answers come from askEngine.ts over the
+// live data; a question it can't answer says so. Threads are session-only (askHistory.ts).
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { SentenceText } from '../components/EvidenceChip';
 import { Icon } from '../components/Icon';
 import { BrandMark, Button, IconButton, MoneyText, Tag, WithAmounts, type TagTone } from '../components/primitives';
 import { VerdictWord } from '../components/VerdictWord';
-import { matchThread, starters, threadById, type Thread } from '../data/ask-extra';
+import { starters, type Thread } from '../data/ask-extra';
+import { answer } from '../data/askEngine';
 import { addAsked, useAsked } from '../data/askHistory';
 import type { IconName } from '../components/Icon';
 import { company, me, noAnswer } from '../data/sample';
@@ -31,12 +33,12 @@ function init(t: Thread, forced?: string | null): Live {
   return { stage, step, failedOnce: stage === 'failed', accepted: false, draft: 'draft' };
 }
 
-/** Claude's chips under the composer: short labels, each asking one prepared question. */
-const CHIPS: { label: string; icon: IconName; q: string }[] = [
-  { label: 'Sierra’s November', icon: 'insights', q: starters[0] },
-  { label: 'Money back', icon: 'recoveries', q: starters[1] },
-  { label: 'Paid twice', icon: 'findings', q: starters[2] },
-  { label: 'Who’s waiting', icon: 'clock', q: starters[3] },
+/** Claude's chips under the composer: short labels, each asking one question the engine answers (starters() order). */
+const CHIPS: { label: string; icon: IconName }[] = [
+  { label: 'Top vendors', icon: 'insights' },
+  { label: 'Paid twice', icon: 'findings' },
+  { label: 'Who’s waiting', icon: 'clock' },
+  { label: 'Money back', icon: 'recoveries' },
 ];
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
 
@@ -51,8 +53,9 @@ export function Ask() {
   const [open, setOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const t = threadById(tid);
-  const adhoc = custom.find((c) => c.id === tid);
+  const entry = custom.find((c) => c.id === tid);
+  const t = entry?.thread;
+  const adhoc = entry && !entry.thread ? entry : undefined;
   const cur = t ? live[t.id] ?? init(t, route.query.get('state')) : undefined;
   const update = (patch: Partial<Live>) => t && setLive((l) => ({ ...l, [t.id]: { ...(l[t.id] ?? init(t, route.query.get('state'))), ...patch } }));
 
@@ -86,8 +89,7 @@ export function Ask() {
     const text = q.trim();
     if (!text) return;
     setDraft('');
-    const m = matchThread(text);
-    navigate(`#/ask?t=${m ? m.id : addAsked(text)}`);
+    navigate(`#/ask?t=${addAsked(text, answer(text))}`);
   };
   const copy = () => {
     if (!t) return;
@@ -110,7 +112,7 @@ export function Ask() {
           </h1>
           {compose('What do you want to know about your payments?')}
           <div className="starters">
-            {CHIPS.map((c) => <button key={c.label} type="button" className="chip" onClick={() => ask_(c.q)}><Icon name={c.icon} />{c.label}</button>)}
+            {CHIPS.map((c, i) => <button key={c.label} type="button" className="chip" onClick={() => ask_(starters()[i])}><Icon name={c.icon} />{c.label}</button>)}
           </div>
           <p className="fine">Reclaim reads {company.source.name}, {company.source.covers}. It prepares; you send. It never dismisses findings, marks money returned or changes bank details.</p>
         </div>
@@ -132,8 +134,8 @@ export function Ask() {
             <>
               <p className="umsg">{adhoc?.question ?? 'Question not found'}</p>
               <p className="worked">Checked {company.source.payments.toLocaleString('en-US')} payments · {company.source.vendors} vendors</p>
-              <p>{noAnswer()}</p>
-              <Related items={starters.slice(0, 2)} ask={ask_} />
+              <p>{noAnswer()} Try one of these:</p>
+              <Related items={starters()} ask={ask_} />
             </>
           ) : (
             <ThreadView t={t} cur={cur} update={update} open={open} setOpen={setOpen} ask={ask_} copy={copy}
@@ -262,15 +264,7 @@ function Lead({ t }: { t: Thread }) {
   return <p><WithAmounts text={before} /><span className="ink-returned"><MoneyText text={t.returned} /></span><WithAmounts text={after} /></p>;
 }
 
-// Perplexity lays an answer out as topics: a sub-heading, then bullets that each end in their record pill.
-// The pre-written answers are flat sentences, so the topic names live here (render only) and "; " splits the facts.
-const HEADS: Record<string, string[]> = {
-  'q-sierra-november': ['The unusual bill', 'The repeat payment', 'November without them'],
-  'q-returned': ['Credited so far', 'Still outstanding', 'Not asked for yet'],
-  'q-equipment': ['What the bill says', 'Sierra’s other bills', 'What is missing'],
-  'q-waiting': ['On Marco', 'On Coastline'],
-  'q-duplicates': ['How the pairs match'],
-};
+// Perplexity lays an answer out as bullets that each end in their record pill; "; " splits one sentence's facts.
 
 type PartProps = { t: Thread; cur: Live; update: (p: Partial<Live>) => void; showToast?: ViewProps['showToast']; copy?: () => void };
 
@@ -283,9 +277,7 @@ function Answer({ t, cur, update, copy }: PartProps) {
       <Lead t={t} />
       {t.paragraphs.map((s, i) => {
         const facts = s.text.split('; ');
-        const head = HEADS[t.id]?.[i];
         return [
-          head && <h3 key={`h${i}`} className="sh">{head}</h3>,
           <ul key={i}>
             {facts.map((f, j) => (
               <li key={j}><SentenceText s={{ ...s, text: `${f[0].toUpperCase()}${f.slice(1)}.`, action: j === facts.length - 1 ? s.action : undefined }} /></li>
