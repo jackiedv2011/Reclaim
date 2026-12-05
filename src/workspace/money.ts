@@ -99,7 +99,7 @@ export function moneyText(text: string, currency: string): string {
 export function totalsByCurrency(amounts: Array<{ amount: number; currency: string }>): Array<{ currency: string; amount: number }> {
   const totals = new Map<string, number[]>()
   for (const { amount, currency } of amounts) totals.set(currency, [...(totals.get(currency) ?? []), amount])
-  return [...totals].map(([currency, values]) => ({ currency, amount: sumMoney(values) })).sort((a, b) => b.amount - a.amount)
+  return [...totals].map(([currency, values]) => ({ currency, amount: sumMoney(values, currency) })).sort((a, b) => b.amount - a.amount)
 }
 
 /** "€300.00 and 400.00 with no single currency": the totals a USD figure leaves out. Null when there are none. */

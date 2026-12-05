@@ -1,5 +1,6 @@
 import type { APRecord, Finding, FindingClass, DetectionResult } from '../types.ts'
 import { normalizeVendor, normalizeAccountLast4, daysBetween, parseTerms, formatCurrency, formatDate, plural, toCents, type ParsedTerms } from './format.ts'
+import { displayMinorUnits } from './currency.ts'
 import { normalizeReference, referenceKey, referenceStrength } from './sourceIdentity.ts'
 import { nearIdenticalVendorNames } from './vendorResolution.ts'
 import { reviewMetadata } from './findingMetadata.ts'
@@ -58,8 +59,8 @@ const ROUTINE_RECURRING_SHARE = 0.75
  * same amount on it.
  */
 const DISTINCTIVE_REFERENCE_MIN_LENGTH = 6
-/** A one-cent difference is rounding, not an overpayment. */
-const OVERPAYMENT_MIN_CENTS = 2
+/** A difference of one minor unit (a cent, a fils) is rounding, not an overpayment. */
+const OVERPAYMENT_MIN_MINOR_UNITS = 2
 /**
  * Rule 7 uses the median and the median absolute deviation, which one large
  * payment cannot drag towards itself the way it drags a mean and a standard
@@ -73,7 +74,32 @@ const OUTLIER_MODIFIED_Z = 3.5
 const OUTLIER_MIN_MULTIPLE = 3
 const OUTLIER_MIN_PAYMENTS = 5
 
-const centsToDollars = (cents: number) => cents / 100
+/**
+ * Money inside the engine is integer ten-thousandths of the row's major unit ("units"). Four places is the most ISO 4217
+ * gives any currency (CLF, UYW), so KWD 1.234 is 12340 units and USD 10.05 is 100500, and no rule compares floats.
+ * Each amount is rounded once, to its currency's places but never fewer than 2: USD, JPY, and rows whose currency is
+ * blank, withdrawn or not a code keep exactly the hundredths they always had (format.ts toCents). Before QA Q8 every
+ * currency was rounded to hundredths here, so a KWD 1.234 duplicate was reported as 1.230.
+ */
+const UNITS_PER_MAJOR = 10_000
+const placesFor = (currency: string | null | undefined) => Math.max(2, displayMinorUnits(currency))
+/** A major-unit amount from the file, rounded to `places`, in units. */
+function toUnits(value: number, places: number): number {
+  if (places === 2) return toCents(value) * 100
+  return Math.round(Number((value * 10 ** places).toPrecision(15))) * 10 ** (4 - places)
+}
+const unitsToMajor = (units: number) => units / UNITS_PER_MAJOR
+/** A figure the engine worked out (so already at most four places) back in units. */
+const asUnits = (major: number) => Math.round(major * UNITS_PER_MAJOR)
+/** Units in one minor unit of a currency with these places: 100 for a cent, 10 for a fils. */
+const minorUnit = (places: number) => 10 ** (4 - places)
+/**
+ * Places each row was rounded to, set by buildFacts for the run in progress (detection is synchronous). A blank
+ * currency takes its vendor's one known currency, as splitCompatible pairs it, so a blank row beside KWD rows
+ * is compared to the fils.
+ */
+const rowPlaces = new WeakMap<APRecord, number>()
+const placesOf = (r: APRecord) => rowPlaces.get(r) ?? placesFor(r.currency)
 function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b)
   const mid = Math.floor(sorted.length / 2)
@@ -113,7 +139,8 @@ function knownInvoiceAmount(r: APRecord): number | null {
 /** What the rules need to know about a row, worked out once per run. */
 interface RowFacts {
   vendor: string
-  cents: number
+  /** Amount paid in units (see UNITS_PER_MAJOR). */
+  units: number
   day: number
   /** The reference as written, bar case and spacing: two rows with one key name the same invoice. */
   key: string
@@ -208,8 +235,8 @@ function namesOneInvoice(payments: APRecord[], facts: Facts): boolean {
   invoiceDates.delete(null)
   if (invoiceDates.size >= REUSED_REFERENCE_MIN_DATES) return false
   const agreed = agreedInvoiceAmount(payments)
-  if (agreed !== null && payments.every((r) => facts(r).cents < toCents(agreed))) return true
-  const amounts = new Set(payments.map((r) => facts(r).cents))
+  if (agreed !== null && payments.every((r) => facts(r).units < asUnits(agreed))) return true
+  const amounts = new Set(payments.map((r) => facts(r).units))
   if (agreed === null && amounts.size === payments.length) return false
   const span = Math.max(...days) - Math.min(...days)
   if (span > REUSED_REFERENCE_BURST_DAYS) return false
@@ -219,10 +246,21 @@ function namesOneInvoice(payments: APRecord[], facts: Facts): boolean {
 function buildFacts(records: APRecord[]): Facts {
   const identity = vendorIdentities(records)
   const facts = new Map<APRecord, RowFacts>()
+  const knownCurrencies = new Map<string, Set<string>>()
   for (const r of records) {
+    const code = r.currency?.trim().toUpperCase()
+    if (!code) continue
+    const known = knownCurrencies.get(identity(r))
+    if (known) known.add(code)
+    else knownCurrencies.set(identity(r), new Set([code]))
+  }
+  for (const r of records) {
+    const known = knownCurrencies.get(identity(r))
+    const pricedIn = r.currency?.trim() || (known?.size === 1 ? [...known][0] : null)
+    rowPlaces.set(r, placesFor(pricedIn))
     facts.set(r, {
       vendor: identity(r),
-      cents: toCents(r.amountPaid),
+      units: toUnits(r.amountPaid, placesOf(r)),
       day: calendarDay(r.paymentDate),
       key: r.invoiceNumber === null ? '' : normalizeInvoiceNumber(r.invoiceNumber),
       ref: referenceKey(r.invoiceNumber),
@@ -245,7 +283,7 @@ function buildFacts(records: APRecord[]): Facts {
 interface ReturnEntry {
   row: APRecord
   typed: boolean
-  cents: number
+  units: number
 }
 
 /**
@@ -273,17 +311,17 @@ class Returns {
 
   constructor(records: APRecord[], facts: Facts) {
     this.facts = facts
-    const negatives = records.filter((r) => facts(r).cents < 0).sort((a, b) => facts(a).day - facts(b).day)
+    const negatives = records.filter((r) => facts(r).units < 0).sort((a, b) => facts(a).day - facts(b).day)
     if (negatives.length === 0) return
     const place = (r: APRecord) => (facts(r).strength === 'none' ? `${facts(r).vendor}|` : `${facts(r).vendor}|${facts(r).ref}`)
-    const payments = groupBy(records.filter(isPayment), (r) => `${place(r)}|${facts(r).cents}`)
+    const payments = groupBy(records.filter(isPayment), (r) => `${place(r)}|${facts(r).units}`)
     for (const row of negatives) {
       const f = facts(row)
       const kind = transactionKind(row)
       const referenced = f.strength !== 'none'
       let best: APRecord | null = null
       let bestRank = -Infinity
-      for (const payment of payments.get(`${place(row)}|${-f.cents}`) ?? []) {
+      for (const payment of payments.get(`${place(row)}|${-f.units}`) ?? []) {
         const p = facts(payment)
         const gap = f.day - p.day
         if (this.undone.has(payment.id) || incompatible(f, p)) continue
@@ -296,7 +334,7 @@ class Returns {
         this.undone.set(best.id, REFUND_TYPES.has(kind) ? 'refund' : 'reversal')
         continue
       }
-      const entry: ReturnEntry = { row, typed: REFUND_TYPES.has(kind) || REVERSAL_TYPES.has(kind), cents: -f.cents }
+      const entry: ReturnEntry = { row, typed: REFUND_TYPES.has(kind) || REVERSAL_TYPES.has(kind), units: -f.units }
       const [pool, key] = referenced ? [this.byInvoice, place(row)] : [this.unreferenced, f.vendor]
       const list = pool.get(key)
       if (list) list.push(entry)
@@ -311,37 +349,37 @@ class Returns {
   private open(payment: APRecord): ReturnEntry[] {
     const p = this.facts(payment)
     if (p.strength === 'none') return []
-    return (this.byInvoice.get(`${p.vendor}|${p.ref}`) ?? []).filter((e) => e.cents > 0 && !incompatible(p, this.facts(e.row)))
+    return (this.byInvoice.get(`${p.vendor}|${p.ref}`) ?? []).filter((e) => e.units > 0 && !incompatible(p, this.facts(e.row)))
   }
 
-  /** Take up to `wantedCents` off what was given back against this payment's invoice, and return how much was taken. */
-  draw(payment: APRecord, wantedCents: number): number {
-    if (wantedCents <= 0) return 0
+  /** Take up to `wantedUnits` off what was given back against this payment's invoice, and return how much was taken. */
+  draw(payment: APRecord, wantedUnits: number): number {
+    if (wantedUnits <= 0) return 0
     const p = this.facts(payment)
     if (p.strength === 'none') {
       const match = (this.unreferenced.get(p.vendor) ?? []).find((e) => {
         const gap = this.facts(e.row).day - p.day
-        return e.cents === wantedCents && gap >= 0 && gap <= REVERSAL_WINDOW_DAYS && !incompatible(p, this.facts(e.row))
+        return e.units === wantedUnits && gap >= 0 && gap <= REVERSAL_WINDOW_DAYS && !incompatible(p, this.facts(e.row))
       })
       if (!match) return 0
-      match.cents = 0
-      return wantedCents
+      match.units = 0
+      return wantedUnits
     }
     const open = this.open(payment)
     let taken = 0
     for (const entry of open.filter((e) => e.typed)) {
-      const share = Math.min(entry.cents, wantedCents - taken)
-      entry.cents -= share
+      const share = Math.min(entry.units, wantedUnits - taken)
+      entry.units -= share
       taken += share
     }
-    const rest = wantedCents - taken
+    const rest = wantedUnits - taken
     const untyped = open.filter((e) => !e.typed)
     if (rest > 0) {
-      const exact = untyped.find((e) => e.cents === rest)
-      const giving = exact ? [exact] : untyped.reduce((sum, e) => sum + e.cents, 0) === rest ? untyped : []
+      const exact = untyped.find((e) => e.units === rest)
+      const giving = exact ? [exact] : untyped.reduce((sum, e) => sum + e.units, 0) === rest ? untyped : []
       for (const entry of giving) {
-        taken += entry.cents
-        entry.cents = 0
+        taken += entry.units
+        entry.units = 0
       }
     }
     return taken
@@ -351,17 +389,17 @@ class Returns {
   note(payment: APRecord): string {
     const open = this.open(payment)
     if (open.length === 0) return ''
-    const total = open.reduce((sum, e) => sum + e.cents, 0)
-    return ` ${money(centsToDollars(total), [payment])} in negative rows is also recorded against this invoice and was not counted as money returned; check what ${open.length === 1 ? 'it was' : 'they were'}.`
+    const total = open.reduce((sum, e) => sum + e.units, 0)
+    return ` ${money(unitsToMajor(total), [payment])} in negative rows is also recorded against this invoice and was not counted as money returned; check what ${open.length === 1 ? 'it was' : 'they were'}.`
   }
 }
 
 /** The invoice amount the rows agree on, or null when the file didn't say (or the rows disagree). */
 function agreedInvoiceAmount(rows: APRecord[]): number | null {
-  const amounts = new Set(rows.map((r) => (knownInvoiceAmount(r) === null ? null : toCents(r.invoiceAmount!))))
+  const amounts = new Set(rows.map((r) => (knownInvoiceAmount(r) === null ? null : toUnits(r.invoiceAmount!, placesOf(r)))))
   if (amounts.size !== 1) return null
   const [only] = amounts
-  return only === null ? null : only / 100
+  return only === null ? null : unitsToMajor(only)
 }
 
 function normalizeInvoiceNumber(invoiceNumber: string): string {
@@ -386,8 +424,10 @@ function makeFinding(params: {
   relatedRecords: APRecord[]
   ruleId?: string
 }): Finding {
-  // Money is reported, requested and recorded in whole cents; float residue never leaves the engine.
-  return { ...params, dollarImpact: centsToDollars(toCents(params.dollarImpact)) }
+  // Money is reported, requested and recorded in whole minor units of its currency (cents, fils); float residue
+  // never leaves the engine. A finding whose rows were compared to the fils keeps the fils.
+  const places = Math.max(2, ...params.relatedRecords.map(placesOf))
+  return { ...params, dollarImpact: unitsToMajor(toUnits(params.dollarImpact, places)) }
 }
 
 function groupBy<T>(items: T[], keyFn: (item: T) => string): Map<string, T[]> {
@@ -425,8 +465,8 @@ function detectExactDuplicates(records: APRecord[], facts: Facts, returns: Retur
     // unrelated payments all the time. It ties rows to one invoice only when the
     // amount repeats too; rows with other amounts stay free for Rule 2.
     const shortReference = facts(sorted[0]).strength === 'short'
-    const amountClusters = Array.from(groupBy(sorted, (r) => facts(r).cents.toString()).values()).map((rows) => ({
-      cents: facts(rows[0]).cents,
+    const amountClusters = Array.from(groupBy(sorted, (r) => facts(r).units.toString()).values()).map((rows) => ({
+      units: facts(rows[0]).units,
       standing: rows.filter((r) => returns.stands(r)),
       // A voided payment never left the account. One that was refunded did, and stays in the evidence.
       shown: rows.filter((r) => returns.undone.get(r.id) !== 'reversal'),
@@ -434,34 +474,34 @@ function detectExactDuplicates(records: APRecord[], facts: Facts, returns: Retur
 
     const invoiceNumber = sorted[0].invoiceNumber
     const vendor = sorted[0].vendor
-    const totalPaidCents = standing.reduce((sum, r) => sum + facts(r).cents, 0)
+    const totalPaidUnits = standing.reduce((sum, r) => sum + facts(r).units, 0)
     const invoiceAmount = agreedInvoiceAmount(standing)
 
     // Instalments: several payments that together come to no more than the
     // invoice are how the invoice was paid, not a duplicate of it.
-    if (invoiceAmount !== null && totalPaidCents <= toCents(invoiceAmount)) continue
+    if (invoiceAmount !== null && totalPaidUnits <= asUnits(invoiceAmount)) continue
     // The most that can have leaked from this invoice is what went out beyond
     // it (when we know it). Every finding on the invoice draws from that one
     // budget, and from one pool of refunds already booked against it — two
     // duplicated amounts must never claim the same overshoot twice.
-    let budgetCents = invoiceAmount === null ? Infinity : totalPaidCents - toCents(invoiceAmount)
+    let budgetUnits = invoiceAmount === null ? Infinity : totalPaidUnits - asUnits(invoiceAmount)
 
     const duplicateClusters = amountClusters
       .filter((cluster) => cluster.standing.length > 1)
-      .sort((a, b) => b.cents * (b.standing.length - 1) - a.cents * (a.standing.length - 1))
+      .sort((a, b) => b.units * (b.standing.length - 1) - a.units * (a.standing.length - 1))
     const singlePaymentRows = amountClusters.filter((cluster) => cluster.standing.length === 1).flatMap((cluster) => cluster.standing)
 
-    for (const { cents, standing: cluster, shown } of duplicateClusters) {
+    for (const { units, standing: cluster, shown } of duplicateClusters) {
       const duplicateRows = cluster.slice(1)
       duplicateRows.forEach((r) => claimed.exact.add(r.id))
-      const extraCents = duplicateRows.length * cents
-      const grossCents = Math.min(extraCents, budgetCents)
-      budgetCents -= grossCents
-      const netCents = grossCents - returns.draw(cluster[0], grossCents)
-      if (netCents <= 0) continue
-      const dollarImpact = centsToDollars(netCents)
-      const refundedCents = grossCents - netCents + (shown.length - cluster.length) * cents
-      const refundNote = refundedCents > 0 ? ` ${money(centsToDollars(refundedCents), shown)} has already been credited back, leaving` : ''
+      const extraUnits = duplicateRows.length * units
+      const grossUnits = Math.min(extraUnits, budgetUnits)
+      budgetUnits -= grossUnits
+      const netUnits = grossUnits - returns.draw(cluster[0], grossUnits)
+      if (netUnits <= 0) continue
+      const dollarImpact = unitsToMajor(netUnits)
+      const refundedUnits = grossUnits - netUnits + (shown.length - cluster.length) * units
+      const refundNote = refundedUnits > 0 ? ` ${money(unitsToMajor(refundedUnits), shown)} has already been credited back, leaving` : ''
       findings.push({
         finding: makeFinding({
           id: `exact_duplicate-${shown.map((r) => r.id).join('-')}`,
@@ -487,14 +527,14 @@ function detectExactDuplicates(records: APRecord[], facts: Facts, returns: Retur
       // payment split across accounts. Only an agreed invoice amount can show they came to too much.
       const splitLines = invoiceAmount === null && standing.filter((r) => facts(r).day === firstDay).length > 1
       const reviewRows = (duplicateClusters.length > 0 ? singlePaymentRows : standing.slice(1)).filter((r) => !splitLines || facts(r).day !== firstDay)
-      const reviewCents = reviewRows.reduce((sum, r) => sum + facts(r).cents, 0)
-      const grossCents = Math.min(reviewCents, budgetCents)
-      budgetCents -= grossCents
-      const netCents = grossCents - returns.draw(standing[0], grossCents)
-      if (netCents <= 0) continue
+      const reviewUnits = reviewRows.reduce((sum, r) => sum + facts(r).units, 0)
+      const grossUnits = Math.min(reviewUnits, budgetUnits)
+      budgetUnits -= grossUnits
+      const netUnits = grossUnits - returns.draw(standing[0], grossUnits)
+      if (netUnits <= 0) continue
       reviewRows.forEach((r) => claimed.review.add(r.id))
-      const dollarImpact = centsToDollars(netCents)
-      const overInvoice = invoiceAmount === null ? '' : ` ${money(centsToDollars(totalPaidCents), standing)} was paid in total against a ${money(invoiceAmount, standing)} invoice.`
+      const dollarImpact = unitsToMajor(netUnits)
+      const overInvoice = invoiceAmount === null ? '' : ` ${money(unitsToMajor(totalPaidUnits), standing)} was paid in total against a ${money(invoiceAmount, standing)} invoice.`
       findings.push({
         finding: makeFinding({
           id: `repeated_invoice_review-${standing.map((r) => r.id).join('-')}`,
@@ -534,7 +574,7 @@ function detectExactDuplicates(records: APRecord[], facts: Facts, returns: Retur
  */
 function recurringRuns(sortedByDate: APRecord[], facts: Facts): APRecord[][] {
   const runs: APRecord[][] = []
-  const byAmount = groupBy(sortedByDate, (r) => facts(r).cents.toString())
+  const byAmount = groupBy(sortedByDate, (r) => facts(r).units.toString())
   for (const sameAmount of byAmount.values()) {
     const references = new Set<string>()
     const series = sameAmount.filter((r) => {
@@ -637,7 +677,7 @@ function toRecurringSeries(rows: APRecord[]): RecurringSeries {
   const gaps = rows.slice(1).map((r, i) => daysBetween(rows[i].paymentDate, r.paymentDate))
   return {
     vendor: rows[0].vendor,
-    amount: centsToDollars(toCents(rows[0].amountPaid)),
+    amount: unitsToMajor(toUnits(rows[0].amountPaid, placesOf(rows[0]))),
     currency: currencies.size === 1 ? [...currencies][0] : null,
     cadenceDays: median(gaps),
     paymentCount: rows.length,
@@ -650,7 +690,7 @@ function toRecurringSeries(rows: APRecord[]): RecurringSeries {
 /** Payments, by record id, of a price this vendor is routinely paid with no reference and no steady cadence. */
 function routinePayments(sortedByDate: APRecord[], recurring: Set<string>, facts: Facts): Set<string> {
   const routine = new Set<string>()
-  const unreferenced = groupBy(sortedByDate.filter((r) => facts(r).strength === 'none'), (r) => facts(r).cents.toString())
+  const unreferenced = groupBy(sortedByDate.filter((r) => facts(r).strength === 'none'), (r) => facts(r).units.toString())
   for (const rows of unreferenced.values()) {
     if (rows.length < ROUTINE_PRICE_MIN_PAYMENTS) continue
     const onSchedule = rows.filter((r) => recurring.has(r.id)).length
@@ -684,14 +724,14 @@ function detectNearDuplicates(
       recurringSeries.push(...runs.map(toRecurringSeries))
       const inRuns = new Set(runs.flatMap((run) => run.map((r) => r.id)))
       inRuns.forEach((id) => recurring.add(id))
-      runs.forEach((run) => scheduledPrices.add(facts(run[0]).cents))
+      runs.forEach((run) => scheduledPrices.add(facts(run[0]).units))
       routinePayments(rows, inRuns, facts).forEach((id) => routine.add(id))
     }
 
     const pairWindow = (a: RowFacts, b: RowFacts) => {
       if (a.strength !== 'none' || b.strength !== 'none') return windowDays
       // An extra payment beside a schedule, carrying the schedule's own label ("Rent", the account number).
-      if (a.ref !== null && a.ref === b.ref && scheduledPrices.has(b.cents)) return windowDays
+      if (a.ref !== null && a.ref === b.ref && scheduledPrices.has(b.units)) return windowDays
       return Math.min(windowDays, NO_REFERENCE_WINDOW_DAYS)
     }
 
@@ -701,8 +741,8 @@ function detectNearDuplicates(
     const earlierByReference = new Map<string, APRecord[]>()
     for (const later of sorted) {
       const l = facts(later)
-      const sameAmount = (routine.has(later.id) ? earlierNotRoutine : earlierByAmount).get(l.cents) ?? []
-      const sameReference = l.strength === 'strong' ? (earlierByReference.get(`${l.cents}|${l.ref}`) ?? []) : []
+      const sameAmount = (routine.has(later.id) ? earlierNotRoutine : earlierByAmount).get(l.units) ?? []
+      const sameReference = l.strength === 'strong' ? (earlierByReference.get(`${l.units}|${l.ref}`) ?? []) : []
 
       // A payment that keeps to a recurring cadence is the series, never the suspect. An
       // off-series payment always has an earlier row to be matched against, so it is
@@ -735,13 +775,13 @@ function detectNearDuplicates(
             },
             windowDays
           )
-        const refunded = match ? returns.draw(later, l.cents) : 0
-        const netCents = match ? l.cents - refunded - returns.draw(match, l.cents - refunded) : 0
-        if (match && netCents > 0) {
+        const refunded = match ? returns.draw(later, l.units) : 0
+        const netUnits = match ? l.units - refunded - returns.draw(match, l.units - refunded) : 0
+        if (match && netUnits > 0) {
           const gap = l.day - facts(match).day
           const pair = [match, later]
           const refs = (r: APRecord) => r.invoiceNumber ?? 'no invoice reference'
-          const refundNote = netCents < l.cents ? ` ${money(centsToDollars(l.cents - netCents), pair)} has already been credited back, leaving ${money(centsToDollars(netCents), pair)}.` : ''
+          const refundNote = netUnits < l.units ? ` ${money(unitsToMajor(l.units - netUnits), pair)} has already been credited back, leaving ${money(unitsToMajor(netUnits), pair)}.` : ''
           findings.push({
             finding: makeFinding({
               id: `${variant ? 'near_duplicate' : 'same_amount'}-${match.id}-${later.id}`,
@@ -750,7 +790,7 @@ function detectNearDuplicates(
               class: 'review',
               severity: variant ? 'medium' : 'low',
               vendor: later.vendor,
-              dollarImpact: centsToDollars(netCents),
+              dollarImpact: unitsToMajor(netUnits),
               title: variant ? `Invoice reference variant: ${later.vendor}` : `Same vendor and amount: ${later.vendor}`,
               explanation: variant
                 ? `${later.vendor} was paid ${money(later.amountPaid, pair)} for invoice ${match.invoiceNumber} and again for invoice ${later.invoiceNumber}, ${gap} ${plural(gap, 'day')} apart.${refundNote} The references are the same once spacing, punctuation, an invoice prefix and leading zeros are set aside. A similar reference is not proof of a duplicate payment.`
@@ -767,9 +807,9 @@ function detectNearDuplicates(
         if (list) list.push(later)
         else index.set(key, [later])
       }
-      remember(earlierByAmount, l.cents)
-      if (!routine.has(later.id)) remember(earlierNotRoutine, l.cents)
-      if (l.strength === 'strong') remember(earlierByReference, `${l.cents}|${l.ref}`)
+      remember(earlierByAmount, l.units)
+      if (!routine.has(later.id)) remember(earlierNotRoutine, l.units)
+      if (l.strength === 'strong') remember(earlierByReference, `${l.units}|${l.ref}`)
     }
   }
 
@@ -789,7 +829,7 @@ function detectCrossVendorDuplicates(records: APRecord[], facts: Facts, returns:
   const aliases = new Map<string, string>()
   const strong = records.filter((r) => isPayment(r) && returns.stands(r) && facts(r).strength === 'strong')
 
-  for (const sharing of groupBy(strong, (r) => `${facts(r).ref}|${facts(r).cents}`).values()) {
+  for (const sharing of groupBy(strong, (r) => `${facts(r).ref}|${facts(r).units}`).values()) {
     if (sharing.length < 2) continue
     for (const rows of splitCompatible(sharing, facts)) {
       // One payment per vendor record: repeats inside one record are Rule 1's.
@@ -809,9 +849,9 @@ function detectCrossVendorDuplicates(records: APRecord[], facts: Facts, returns:
         const alreadyClaimed = (r: APRecord) => claimed.exact.has(r.id) || claimed.review.has(r.id)
         const kept = cluster.find(alreadyClaimed) ?? cluster[0]
         const extra = cluster.filter((r) => r !== kept && !alreadyClaimed(r))
-        let netCents = extra.reduce((sum, r) => sum + facts(r).cents, 0)
-        for (const r of cluster) netCents -= returns.draw(r, netCents)
-        if (netCents <= 0) continue
+        let netUnits = extra.reduce((sum, r) => sum + facts(r).units, 0)
+        for (const r of cluster) netUnits -= returns.draw(r, netUnits)
+        if (netUnits <= 0) continue
         extra.forEach((r) => claimed.review.add(r.id))
         const last = cluster[cluster.length - 1]
         const names = [...new Set(cluster.map((r) => r.vendor))]
@@ -824,10 +864,10 @@ function detectCrossVendorDuplicates(records: APRecord[], facts: Facts, returns:
             class: 'review',
             severity: 'medium',
             vendor: last.vendor,
-            dollarImpact: centsToDollars(netCents),
+            dollarImpact: unitsToMajor(netUnits),
             title: `Invoice ${last.invoiceNumber} paid under two vendor records`,
             explanation: `Invoice ${last.invoiceNumber} was paid at ${money(last.amountPaid, cluster)} ${under}. If they are one supplier entered twice, ${money(
-              centsToDollars(netCents), cluster
+              unitsToMajor(netUnits), cluster
             )} went out beyond one payment. Near-identical names are not proof of one supplier; check the vendor records first.`,
             relatedRecords: cluster,
           }),
@@ -847,12 +887,13 @@ function detectOverpayments(payments: APRecord[], returns: Returns): FindingWith
   for (const r of payments) {
     const invoiceAmount = knownInvoiceAmount(r)
     if (invoiceAmount === null) continue
-    const overCents = toCents(r.amountPaid) - toCents(invoiceAmount)
-    if (overCents >= OVERPAYMENT_MIN_CENTS) {
+    const overUnits = toUnits(r.amountPaid, placesOf(r)) - toUnits(invoiceAmount, placesOf(r))
+    const minOver = OVERPAYMENT_MIN_MINOR_UNITS * minorUnit(placesOf(r))
+    if (overUnits >= minOver) {
       // A refund already booked against this invoice has given some (or all) of it back.
-      const refundedCents = returns.draw(r, overCents)
-      if (overCents - refundedCents < OVERPAYMENT_MIN_CENTS) continue
-      const dollarImpact = centsToDollars(overCents - refundedCents)
+      const refundedUnits = returns.draw(r, overUnits)
+      if (overUnits - refundedUnits < minOver) continue
+      const dollarImpact = unitsToMajor(overUnits - refundedUnits)
       findings.push({
         finding: makeFinding({
           id: `overpayment-${r.id}`,
@@ -864,8 +905,8 @@ function detectOverpayments(payments: APRecord[], returns: Returns): FindingWith
           title: `Overpayment on invoice ${r.invoiceNumber ?? 'unknown'}`,
           explanation: `Invoice ${r.invoiceNumber ?? 'unknown'} from ${r.vendor} was for ${money(
             invoiceAmount, [r]
-          )}, but ${money(r.amountPaid, [r])} was paid — an overpayment of ${money(centsToDollars(overCents), [r])}.${
-            refundedCents > 0 ? ` ${money(centsToDollars(refundedCents), [r])} has already been credited back, leaving ${money(dollarImpact, [r])}.` : ''
+          )}, but ${money(r.amountPaid, [r])} was paid — an overpayment of ${money(unitsToMajor(overUnits), [r])}.${
+            refundedUnits > 0 ? ` ${money(unitsToMajor(refundedUnits), [r])} has already been credited back, leaving ${money(dollarImpact, [r])}.` : ''
           }${returns.note(r)}`,
           relatedRecords: [r],
         }),
@@ -877,9 +918,13 @@ function detectOverpayments(payments: APRecord[], returns: Returns): FindingWith
   return findings
 }
 
-/** The discount in whole cents, rounded half-up on the cent value itself (24.685 → 24.69, not float-truncated to 24.68). */
-function discountValue(invoiceAmount: number, discountPct: number): number {
-  return centsToDollars(Math.round((toCents(invoiceAmount) * discountPct) / 100))
+/**
+ * The discount in whole minor units of the row's currency, rounded half-up on the minor-unit value itself
+ * (24.685 → 24.69, not float-truncated to 24.68; KWD keeps the fils).
+ */
+function discountValue(r: APRecord, invoiceAmount: number, discountPct: number): number {
+  const minor = minorUnit(placesOf(r))
+  return unitsToMajor(Math.round(((toUnits(invoiceAmount, placesOf(r)) / minor) * discountPct) / 100) * minor)
 }
 
 /** The last day the discount can still have been open. "EOM" may start the window at the end of the invoice's month, so it is only surely over after that. */
@@ -904,7 +949,7 @@ function detectUnclaimedDiscounts(payments: APRecord[]): FindingWithImpactRows[]
     const paidFull = r.amountPaid >= invoiceAmount - EPSILON
 
     if (paidInWindow && paidFull) {
-      const dollarImpact = discountValue(invoiceAmount, terms.discountPct)
+      const dollarImpact = discountValue(r, invoiceAmount, terms.discountPct)
       findings.push({
         finding: makeFinding({
           id: `unclaimed_discount-${r.id}`,
@@ -943,7 +988,7 @@ function detectMissedDiscounts(payments: APRecord[]): Finding[] {
     // anyway — nothing was lost, so there is nothing to change next time.
     const paidFull = r.amountPaid >= invoiceAmount - EPSILON
     if (daysBetween(discountDeadline(r.invoiceDate, terms), r.paymentDate) > 0 && paidFull) {
-      const dollarImpact = discountValue(invoiceAmount, terms.discountPct)
+      const dollarImpact = discountValue(r, invoiceAmount, terms.discountPct)
       findings.push(
         makeFinding({
           id: `missed_discount-${r.id}`,
@@ -1070,7 +1115,7 @@ function detectSharedInvoiceNumbers(payments: APRecord[], facts: Facts, vendorOf
     if (vendorsInGroup.size < 2) continue
     const distinctive = (normalizeReference(group[0].invoiceNumber).value ?? '').length >= DISTINCTIVE_REFERENCE_MIN_LENGTH
     if (!distinctive) {
-      const vendorsByAmount = groupBy(group, (r) => facts(r).cents.toString())
+      const vendorsByAmount = groupBy(group, (r) => facts(r).units.toString())
       const sharedAmount = [...vendorsByAmount.values()].some((rows) => new Set(rows.map(vendorOf)).size > 1)
       if (!sharedAmount) continue
     }
@@ -1078,7 +1123,7 @@ function detectSharedInvoiceNumbers(payments: APRecord[], facts: Facts, vendorOf
     const sorted = [...group].sort((a, b) => a.paymentDate.getTime() - b.paymentDate.getTime())
     const names = new Set(sorted.map((r) => r.vendor))
     const vendorNames = [...names].join(', ')
-    const dollarImpact = centsToDollars(sorted.reduce((sum, r) => sum + facts(r).cents, 0))
+    const dollarImpact = unitsToMajor(sorted.reduce((sum, r) => sum + facts(r).units, 0))
 
     findings.push(
       makeFinding({
@@ -1167,7 +1212,7 @@ export function detectFindings(records: APRecord[]): DetectionResultWithRecurrin
   const currencies = new Set(findings.map(currencyOf))
   const totalled = currencies.size > 1 ? 'USD' : [...currencies][0]
   const sumBy = (cls: FindingClass) =>
-    centsToDollars(findings.filter((f) => f.class === cls && currencyOf(f) === totalled).reduce((sum, f) => sum + toCents(f.dollarImpact), 0))
+    unitsToMajor(findings.filter((f) => f.class === cls && currencyOf(f) === totalled).reduce((sum, f) => sum + asUnits(f.dollarImpact), 0))
 
   return {
     recurringSeries,

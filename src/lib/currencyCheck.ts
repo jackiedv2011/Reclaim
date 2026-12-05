@@ -9,7 +9,7 @@ import { UNKNOWN_CURRENCY, currencyInfo, hasExcessDigits } from './currency.ts'
 import type { APRecord } from '../types.ts'
 import { sourceCell } from './sourceIdentity.ts'
 
-export type CurrencyIssueKind = 'invalid' | 'historic' | 'not_cash' | 'blank' | 'assumed_usd' | 'excess_digits' | 'precision'
+export type CurrencyIssueKind = 'invalid' | 'historic' | 'not_cash' | 'blank' | 'assumed_usd' | 'excess_digits'
 
 export interface CurrencyIssue {
   kind: CurrencyIssueKind
@@ -49,13 +49,12 @@ export function currencyIssues(records: readonly Pick<APRecord, 'currency' | 'am
     else if (info.status === 'historic') add('historic', code, row, (n) => `${plural(n, 'row')} ${verb(n, 'use', 'uses')} ${code} (${info.name}), withdrawn in ${info.withdrawn}. Reclaim does not convert it.`)
     else if (info.kind !== 'currency') add('not_cash', code, row, (n) => `${plural(n, 'row')} ${verb(n, 'use', 'uses')} ${code}. ${info.caveat}`)
     else {
-      // The checks (lib/detection.ts) compute in hundredths whatever the currency, so a finding in a currency with
-      // three or four decimals can differ from the rows by under one hundredth. Rows themselves are shown exactly.
-      if ((info.minorUnits ?? 2) > 2) add('precision', code, row, () => `Findings in ${code} are worked out to 2 decimal places, but ${code} has ${info.minorUnits}. Payments show every digit; check a finding's amount against its rows.`)
+      // No 'precision' note any more: the checks (lib/detection.ts) work in each currency's own minor unit, so a
+      // KWD or BHD finding keeps its third decimal (QA Q8, run 2).
       const excess = [r.amountPaid, r.invoiceAmount].some((a) => typeof a === 'number' && hasExcessDigits(a, code))
       if (excess) add('excess_digits', code, row, (n) => `${plural(n, 'row')} ${verb(n, 'have', 'has')} more decimal places than ${code} allows (${info.minorUnits}). The amounts are shown rounded; check them in the source.`)
     }
   })
-  const order: CurrencyIssueKind[] = ['invalid', 'historic', 'not_cash', 'blank', 'excess_digits', 'precision', 'assumed_usd']
+  const order: CurrencyIssueKind[] = ['invalid', 'historic', 'not_cash', 'blank', 'excess_digits', 'assumed_usd']
   return [...groups.values()].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.code.localeCompare(b.code))
 }

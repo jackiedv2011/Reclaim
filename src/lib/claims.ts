@@ -1,4 +1,5 @@
 import type { Finding, FindingType } from '@/types'
+import { displayMinorUnits } from './currency'
 
 /**
  * Finding types whose dollar figure is not money a vendor owes back:
@@ -28,7 +29,12 @@ export function claimValue(finding: Pick<Finding, 'type' | 'dollarImpact'>): num
   return isClaim(finding) ? finding.dollarImpact : 0
 }
 
-/** Sum money in whole cents so a long list of findings never accumulates float residue. */
-export function sumMoney(values: number[]): number {
-  return values.reduce((cents, value) => cents + Math.round(value * 100), 0) / 100
+/**
+ * Sum money in whole minor units so a long list of findings never accumulates float residue. Cents unless a
+ * currency with more places is named: a KWD total keeps its fils (QA Q8). Never fewer than two places, so a JPY
+ * or unknown-currency total rounds exactly as it always has.
+ */
+export function sumMoney(values: number[], currency?: string | null): number {
+  const scale = 10 ** (currency ? Math.max(2, displayMinorUnits(currency)) : 2)
+  return values.reduce((minor, value) => minor + Math.round(value * scale), 0) / scale
 }

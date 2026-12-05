@@ -353,7 +353,7 @@ export function ladder(env: LedgerEnvironment): Ladder {
   const recoveredByCurrency: Record<string, number> = {}
   const flaggedByCurrency: Record<string, number> = {}
   const atRiskByCurrency: Record<string, number> = {}
-  const addTo = (totals: Record<string, number>, currency: string, amount: number) => { totals[currency] = sumMoney([totals[currency] ?? 0, amount]) }
+  const addTo = (totals: Record<string, number>, currency: string, amount: number) => { totals[currency] = sumMoney([totals[currency] ?? 0, amount], currency) }
 
   for (const { finding, state } of cases(env)) {
     const figures = figuresOf({ finding, state }, env.result.findings)
@@ -508,7 +508,7 @@ export function rootCauses(env: LedgerEnvironment): RootCause[] {
       value: 0,
     }
     row.count += 1
-    row.value = sumMoney([row.value, finding.dollarImpact])
+    row.value = sumMoney([row.value, finding.dollarImpact], currency)
     byType.set(key, row)
   }
   return [...byType.values()].sort((a, b) => b.value - a.value)

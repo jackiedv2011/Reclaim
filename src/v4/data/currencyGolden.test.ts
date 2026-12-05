@@ -54,13 +54,13 @@ describe('decimal conventions', () => {
     expect(vendorsOf(live)).toEqual([['Gulf Trading', 'KWD', 2469], ['Bahrain Co', 'BHD', 10125]]);
     expect(money(2469, 'KWD')).toBe('KWD 2.469');
     expect(money(10125, 'BHD')).toBe('BHD 10.125');
-    // Detection works in hundredths whatever the currency (lib/detection.ts, protected): the import says so.
-    expect(notes.filter((n) => n.kind === 'precision').map((n) => n.code)).toEqual(['BHD', 'KWD']);
+    // Detection works in each currency's own minor unit (QA Q8, run 2), so there is no precision caveat to show.
+    expect(notes).toEqual([]);
   });
-  it('documents the hundredths limit on a three-decimal finding instead of hiding it', () => {
+  it('a three-decimal finding keeps its third decimal (QA Q8, fixed in run 2)', () => {
     const { live } = load([H, 'Gulf Trading,GT-1,2025-03-05,2025-03-15,1.234,1.234,KWD', 'Gulf Trading,GT-1,2025-03-05,2025-03-25,1.234,1.234,KWD']);
-    // Known limit (QA.md Q8): the payments are 1.234 KWD each; the finding is computed as 1.23. Change this only with detection.
-    expect(live.findings.map((f) => [f.amount, f.currency])).toEqual([[1230, 'KWD']]);
+    // The payments are 1.234 KWD each. Before the fix the finding was computed in hundredths: [[1230, 'KWD']].
+    expect(live.findings.map((f) => [f.amount, f.currency, money(f.amount, f.currency).replace(/ /g, ' ')])).toEqual([[1234, 'KWD', 'KWD 1.234']]);
     expect(live.vendors[0].paidThisYear).toBe(2468);
   });
   it('a four-decimal unit (CLF) is shown exactly on payments and flagged as not cash', () => {
