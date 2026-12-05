@@ -9,6 +9,7 @@ import { QuickBooksSettings } from '@/components/audit/QuickBooksSource'
 import { AccountData } from './AccountData'
 import { GmailSettings } from '@/components/gmail/Gmail'
 import { AiSettings } from '@/components/ai/AiSettings'
+import { TeamSettings } from './Team'
 import { ladder } from '../selectors'
 import type { ResolvedTheme, ThemeChoice } from '@/workspace/theme'
 
@@ -67,6 +68,8 @@ export function SettingsView({ env, onClear, onEditOnboarding, theme, resolvedTh
         )}
       </section>
 
+      <TeamSettings />
+
       <section className="wk-section" aria-labelledby="settings-appearance">
         <div className="wk-section-head">
           <h2 className="wk-display wk-h2" id="settings-appearance">Appearance and layout</h2>
@@ -77,15 +80,30 @@ export function SettingsView({ env, onClear, onEditOnboarding, theme, resolvedTh
         </div>
       </section>
 
-      <PlanBilling recovered={recovered} />
+      {user?.workspace && !user.workspace.personal ? (
+        <section className="wk-section">
+          <h2 className="wk-display wk-h2">Plan</h2>
+          <div className="wk-card">
+            <p className="wk-dim" style={{ fontSize: 13 }}>{user.workspace.name} is on {user.workspace.ownerName}’s plan, and its billing is managed in their account. Your own plan applies in your own workspace.</p>
+          </div>
+        </section>
+      ) : (
+        <PlanBilling recovered={recovered} />
+      )}
 
       {user && !user.isGuest ? (
         <section className="wk-section" data-testid="connected-accounts">
           <h2 className="wk-display wk-h2">Connected accounts</h2>
-          <div className="wk-stack">
-            <QuickBooksSettings bare />
-            <GmailSettings />
-          </div>
+          {user.workspace && !user.workspace.can.manageIntegrations ? (
+            <div className="wk-card">
+              <p className="wk-dim" style={{ fontSize: 13 }}>QuickBooks and Gmail for {user.workspace.name} are connected by {user.workspace.ownerName} or an admin. You can still pull new QuickBooks payments into an audit.</p>
+            </div>
+          ) : (
+            <div className="wk-stack">
+              <QuickBooksSettings bare />
+              <GmailSettings />
+            </div>
+          )}
         </section>
       ) : null}
 
@@ -175,19 +193,25 @@ export function SettingsView({ env, onClear, onEditOnboarding, theme, resolvedTh
           rows={[
             ['Records held', String(s.recordCount)],
             ['Open findings', String(s.readyToVerifyCount + s.needsContextCount + s.worthNotingCount)],
-            ['Stored', user && !user.isGuest ? 'Your account (server)' : 'This browser only'],
+            ['Stored', user && !user.isGuest ? (user.workspace && !user.workspace.personal ? `${user.workspace.name}'s workspace (server)` : 'Your account (server)') : 'This browser only'],
           ]}
         />
         <div className="wk-card">
           <p style={{ fontWeight: 500 }}>Delete this audit</p>
           <p className="wk-dim" style={{ marginTop: 4, fontSize: 13, maxWidth: 560 }}>
             {user && !user.isGuest
-              ? 'Deleting it removes every record, finding, decision and recovery note in it from your account, on every device. It cannot be undone.'
+              ? user.workspace && (!user.workspace.personal || user.workspace.memberCount > 1)
+                ? `Deleting it removes every record, finding, decision and recovery note in it from ${user.workspace.name}, for everyone in the workspace. It cannot be undone.`
+                : 'Deleting it removes every record, finding, decision and recovery note in it from your account, on every device. It cannot be undone.'
               : "This ledger lives in your browser's local storage and has never left this device. Deleting it removes every record, finding and decision in it, and cannot be undone."}
           </p>
-          <button type="button" className="wk-btn" data-variant="danger" data-size="sm" style={{ marginTop: 16 }} onClick={onClear}>
-            Delete this audit
-          </button>
+          {user?.workspace && !user.workspace.can.deleteAudits ? (
+            <p className="wk-field-hint" style={{ marginTop: 12 }}>Only the owner or an admin of {user.workspace.name} can delete an audit.</p>
+          ) : (
+            <button type="button" className="wk-btn" data-variant="danger" data-size="sm" style={{ marginTop: 16 }} onClick={onClear}>
+              Delete this audit
+            </button>
+          )}
         </div>
       </section> : null}
     </>

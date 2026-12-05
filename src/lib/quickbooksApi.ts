@@ -1,3 +1,4 @@
+import { withWorkspace } from '@/lib/workspace'
 import type { QuickBooksFacts } from '../../server/quickbooksFacts.ts'
 
 /**
@@ -21,7 +22,7 @@ export interface QuickBooksStatus {
 export const QUICKBOOKS_CONNECT_URL = '/api/integrations/quickbooks/connect'
 
 async function call(path: string, method: 'GET' | 'POST' = 'GET', payload: Record<string, unknown> = {}): Promise<{ status: number; body: Record<string, unknown> | null }> {
-  const res = await fetch(path, { method, credentials: 'same-origin', headers: method === 'POST' ? { 'Content-Type': 'application/json' } : undefined, body: method === 'POST' ? JSON.stringify(payload) : undefined })
+  const res = await fetch(path, withWorkspace({ method, credentials: 'same-origin', headers: method === 'POST' ? { 'Content-Type': 'application/json' } : undefined, body: method === 'POST' ? JSON.stringify(payload) : undefined }))
   const text = await res.text()
   try {
     return { status: res.status, body: text ? (JSON.parse(text) as Record<string, unknown>) : null }
@@ -93,6 +94,9 @@ export function connectOutcome(param: string | null): { tone: 'done' | 'warn' | 
     case 'signed_out': return { tone: 'danger', text: 'Your Reclaim session ended before QuickBooks finished. Log in and connect again.' }
     case 'unavailable': return { tone: 'warn', text: 'QuickBooks isn’t set up on this server yet.' }
     case 'failed': return { tone: 'danger', text: 'QuickBooks didn’t finish connecting. Try again in a minute.' }
+    case 'disconnected': return { tone: 'done', text: 'QuickBooks is disconnected. Reclaim can no longer read your books and has deleted its saved connection. Audits you already built stay until you delete them.' }
+    case 'still_connected': return { tone: 'warn', text: 'QuickBooks is still connected to Reclaim. To disconnect, go to Settings, Connected accounts.' }
+    case 'disconnect_unchecked': return { tone: 'warn', text: 'Reclaim couldn’t check with QuickBooks just now. If you disconnected Reclaim in QuickBooks, it will show as disconnected the next time you import.' }
     default: return null
   }
 }

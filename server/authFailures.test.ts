@@ -54,14 +54,14 @@ describe('a mail outage', () => {
     expect(users()).toBe(0)
     mailer.down = false
     expect((await post('/api/auth/signup', person('pat@example.com'))).status).toBe(201)
-    expect((await post('/api/auth/verify-email', { token: linkIn(/Confirm/) })).status).toBe(200)
+    expect((await post('/api/auth/verify-email', { token: linkIn(/Confirm/), password: 'correct-horse-battery' })).status).toBe(200)
     expect((await post('/api/auth/login', { email: 'pat@example.com', password: 'correct-horse-battery' })).status).toBe(200)
   })
 
   it('at sign-up answers the same for an address that already has an account, and leaves that account alone', async () => {
     await start()
     await post('/api/auth/signup', person('known@example.com'))
-    await post('/api/auth/verify-email', { token: linkIn(/Confirm/) })
+    await post('/api/auth/verify-email', { token: linkIn(/Confirm/), password: 'correct-horse-battery' })
     mailer.down = true
     const known = await post('/api/auth/signup', person('known@example.com', 'some-other-password'))
     const unknown = await post('/api/auth/signup', person('unknown@example.com'))
@@ -101,7 +101,7 @@ describe('signing up twice at once', () => {
     expect(users()).toBe(1)
     // Whichever email is opened, its link works: the same person asked each time.
     expect(mailer.sent.every((m) => /Confirm your email/.test(m.subject))).toBe(true)
-    expect((await post('/api/auth/verify-email', { token: linkIn(/Confirm/) })).status).toBe(200)
+    expect((await post('/api/auth/verify-email', { token: linkIn(/Confirm/), password: 'correct-horse-battery' })).status).toBe(200)
   })
 
   it('someone else’s password on an unconfirmed address changes nothing and sends no new link', async () => {
@@ -109,7 +109,7 @@ describe('signing up twice at once', () => {
     await post('/api/auth/signup', person('pat@example.com'))
     expect((await post('/api/auth/signup', person('pat@example.com', 'another-password'))).status).toBe(201)
     expect(mailer.sent.map((m) => m.subject)).toEqual(['Confirm your email for Reclaim', 'You already have a Reclaim account'])
-    await post('/api/auth/verify-email', { token: linkIn(/Confirm/) })
+    await post('/api/auth/verify-email', { token: linkIn(/Confirm/), password: 'correct-horse-battery' })
     expect((await post('/api/auth/login', { email: 'pat@example.com', password: 'another-password' })).status).toBe(401)
   })
 
@@ -127,7 +127,7 @@ describe('messages', () => {
     await start({ TRUST_PROXY: '1' })
     let last: any
     for (let i = 0; i < 11; i++) {
-      const res = await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': `198.51.100.${i}` }, body: JSON.stringify({ email: 'victim@example.com', password: 'wrong-password' }) })
+      const res = await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '198.51.100.7' }, body: JSON.stringify({ email: 'victim@example.com', password: 'wrong-password' }) })
       last = { status: res.status, body: await res.json() }
     }
     expect(last.status).toBe(429)

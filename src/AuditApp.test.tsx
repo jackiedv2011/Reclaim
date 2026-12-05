@@ -258,6 +258,36 @@ describe('AuditApp', () => {
     expect(screen.queryByRole('button', { name: /take the tour again/i })).not.toBeInTheDocument()
   })
 
+  it('keeps the sample through a reload of the tab, and lets it go once a real ledger is uploaded', async () => {
+    await runSampleFromLaunch()
+    expect(screen.getByText('Sample data')).toBeInTheDocument()
+
+    // A reload: the same tab, a bare /audit.
+    cleanup()
+    setLocation('/audit')
+    render(<AuditApp />)
+    await waitFor(DASHBOARD_READY)
+    expect(screen.getByText('Sample data')).toBeInTheDocument()
+    expect(findingsFact().findings).toBe(String(sampleFindings().length))
+
+    // Starting a real audit replaces it, and a reload then shows the real one.
+    fireEvent.click(screen.getByRole('button', { name: /^start an audit$/i }))
+    const dialog = await screen.findByRole('dialog', { name: 'Start an audit' })
+    fireEvent.change(within(dialog).getByLabelText(/upload a csv ledger/i), {
+      target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] },
+    })
+    await screen.findByText('ledger.csv')
+    fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
+    // Wait for the new audit itself (the running screen also hides the sample for a moment).
+    await waitFor(() => expect(document.querySelector('.wk-head-meta')?.textContent).toContain('ledger.csv'))
+    cleanup()
+    setLocation('/audit')
+    render(<AuditApp />)
+    await waitFor(DASHBOARD_READY)
+    expect(screen.queryByText('Sample data')).not.toBeInTheDocument()
+    expect(document.querySelector('.wk-head-meta')?.textContent).toContain('ledger.csv')
+  })
+
   it('?entry=sample builds the ledger on its CTA and lands on the Dashboard with the engine’s real totals', async () => {
     setLocation('/audit?entry=sample')
     render(<AuditApp />)
@@ -748,7 +778,8 @@ describe('AuditApp', () => {
     const saved = JSON.parse(window.localStorage.getItem('reclaim.preferences.v1')!)
     expect(saved).toMatchObject({ accent: 'purple', density: 'compact' })
     expect(saved.sections.find((section: { id: string }) => section.id === 'next').visible).toBe(false)
-    expect(saved.sections.map((section: { id: string }) => section.id).indexOf('activity')).toBe(5)
+    // Moved up one, past Top vendors.
+    expect(saved.sections.map((section: { id: string }) => section.id).slice(-2)).toEqual(['activity', 'vendors'])
     expect(window.localStorage.getItem('reclaim.theme.v1')).toBe('dark')
   })
 

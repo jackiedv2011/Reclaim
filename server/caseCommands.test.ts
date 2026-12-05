@@ -143,6 +143,17 @@ describe('server case commands', () => {
       { action: 'request', actor: 'alice@example.test', prior_revision: 4, revision: 5 },
       { action: 'settlement', actor: 'alice@example.test', prior_revision: 5, revision: 6 },
     ])
+
+    // The refund bounced: the case opens again for the money that is now unpaid.
+    const key = 'refund|return-1|'
+    expect(() => send('reverse_settlement', { key, reason: 'bounced', at: Date.now(), reference: '' }, 6)).toThrow(/malformed/i)
+    expect(() => send('reverse_settlement', { key: 'refund|nope|', reason: 'bounced', at: Date.now(), reference: 'RI-1' }, 6)).toThrow(/no longer on this case/i)
+    const bounced = send('reverse_settlement', { key, reason: 'bounced', at: Date.now(), reference: 'Returned item RI-1', note: 'Insufficient funds' }, 6)
+    const reopened = (bounced.project.environment as { caseStates: Record<string, CaseState> }).caseStates[findingId]
+    expect(reopened).toMatchObject({ recoveryStage: 'requested', recoveredAmount: null })
+    expect(reopened.recoverySettlements?.[0].reversal).toMatchObject({ reason: 'bounced', reference: 'Returned item RI-1' })
+    expect(reopened.history?.at(-1)).toMatchObject({ action: 'recovery:settlement_reversed', amount: -100, actor: 'alice@example.test' })
+    expect(() => send('reverse_settlement', { key, reason: 'bounced', at: Date.now(), reference: 'RI-1' }, 7)).toThrow(/already marked reversed/i)
     db.close()
   })
 })

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { evaluateEligibility, type ClaimFinding, type RecoveryEvidence } from '@/recovery/eligibility'
+import { evaluateEligibility, hasRecoveryGate, type ClaimFinding, type RecoveryEvidence } from '@/recovery/eligibility'
 import type { CarriedState } from '@/recovery/claimLinks'
 import { EvidencePanel } from './EvidencePanel'
 import { VendorReplies } from '@/components/ai/VendorReplies'
@@ -15,7 +15,7 @@ import type { ImportBatch } from '@/ledger/store'
 import type { SenderProfile } from '@/lib/senderProfile'
 import type { APRecord, Finding } from '@/types'
 import { FINDING_TYPE_LABELS } from '@/lib/labels'
-import { recommendRecoveryMethod, recoveryNextAction } from '@/recovery/model'
+import { recommendRecoveryMethod, recoveryNextAction, type ReversalInput } from '@/recovery/model'
 import { recoveryLedger, RECOVERY_LEDGER_LABEL } from '@/recovery/ledger'
 import { activeReturned, unrequestedRemainder, validSettlements, verifiedReturned } from '@/recovery/financials'
 import { latestVendorPosition } from '@/recovery/vendorStatus'
@@ -23,7 +23,7 @@ import { playbookFor } from '@/recovery/playbooks'
 import { evidenceOf, openQuestion, timelineFor } from '../selectors'
 import { exposureCurrencyOf, findingMoney, moneyText, recordMoney } from '../money'
 import { StatusChip } from './StatusChip'
-import { InternalReviewPanel, METHOD_LABEL, RecoveryRequestPanel, type RequestPackage } from './RecoveryPanels'
+import { InternalReviewPanel, METHOD_LABEL, RecoveryRequestPanel, type ApprovalRole, type RequestPackage } from './RecoveryPanels'
 import type { GmailSendReceipt } from '@/lib/gmailApi'
 import { GmailAttemptActivity, GmailFollowUp } from '@/components/gmail/Gmail'
 import { RecoveryAccountingPanel, RecoveryProgressPanel } from './RecoveryJourney'
@@ -58,6 +58,10 @@ interface CaseDetailProps {
   onHistoricalSettlement?: (findingId: string, generation: number, proof: RecoveryVerification) => void
   onApproveRecovery: (findingId: string, pkg: RequestPackage, knownBeforeReclaim: boolean, knownBeforeNote: string | null) => void
   onApproveAndSend?: (findingId: string, pkg: RequestPackage, knownBeforeReclaim: boolean, knownBeforeNote: string | null) => void
+  /** Shared workspaces: who may approve here, and the steps to send a request for approval or send it back. */
+  approval?: ApprovalRole
+  onSubmitForApproval?: (findingId: string, pkg: RequestPackage, knownBeforeReclaim: boolean, knownBeforeNote: string | null) => void
+  onCancelApprovalRequest?: (findingId: string, note: string | null) => void
   /** Gmail accepted the request; record it as sent. */
   onEmailSent?: (findingId: string, pkg: RequestPackage, receipt: GmailSendReceipt) => void
   /** Gmail accepted a follow-up the customer confirmed; record it. */
@@ -68,6 +72,8 @@ interface CaseDetailProps {
   onVendorUpdate: (findingId: string, update: VendorUpdate) => void
   onFollowUp: (findingId: string, at: number | null) => void
   onVerifyRecovery: (findingId: string, proof: RecoveryVerification) => void
+  /** A recorded return bounced or was reversed. */
+  onReverseSettlement?: (findingId: string, reversal: ReversalInput) => void
   onCloseRecovery: (findingId: string, reason: string) => void
   onReconcileRecovery: (findingId: string, note: string, rootCause: string) => void
 }
@@ -111,7 +117,7 @@ function HistoricalSettlementForm({ findingId, generation, onRecord }: { finding
 }
 
 const CHOICES: Array<{ value: DecisionValue; title: string; detail: string; internal: string; icon: typeof CircleCheck }> = [
-  { value: 'confirmed', title: 'I reviewed this check', detail: 'You believe these records describe a possible duplicate. The evidence and request amount still need review before outreach.', internal: 'You believe this needs an internal review. No supplier request is created.', icon: CircleCheck },
+  { value: 'confirmed', title: 'I reviewed this check', detail: 'You believe these records show a real payment mistake. The evidence and request amount still need review before outreach.', internal: 'You believe this needs an internal review. No supplier request is created.', icon: CircleCheck },
   { value: 'needs_info', title: 'I need more detail', detail: 'Keep it open while you check a PO, statement or the vendor.', internal: 'Keep it open while you gather more context.', icon: CircleHelp },
   { value: 'expected', title: 'Not an issue', detail: 'Expected, or a detection mistake. It leaves the open findings.', internal: 'Expected, or a detection mistake. It leaves the open findings.', icon: CircleX },
 ]
@@ -227,7 +233,7 @@ function RecoveryFacts({ finding, state }: { finding: Finding; state: CaseState 
     const received = verifiedReturned(state)
     const closed = state.recoveryStage === 'recovered' || state.recoveryStage === 'not_recovered'
     const remaining = requested !== null ? Math.max(0, requested - activeReturned(state)) : null
-    const methods = new Set(state.recoverySettlements?.map((entry) => entry.method) ?? [])
+    const methods = new Set(validSettlements(state).map((entry) => entry.method))
     const method = state.recoveredVia ?? state.requestedResolution ?? null
     rows.push(['Flagged value', money(finding.dollarImpact)], ['Status', status])
     if (requested !== null) rows.push(['Requested', money(requested)])
@@ -270,12 +276,15 @@ function stepsDone(state: CaseState): boolean[] {
 
 /** §29 — what happened and the work in front of you, the decision and money alongside. */
 export function CaseDetail(props: CaseDetailProps) {
-  const { finding, findings = [], imports, projectId, onSaveEvidence, state, records, discoveredAt, sender, onDecide, onMarkRequested, onRecordOutcome, onReopen, onReopenBalance, onBeginNewRequestReview, onHistoricalSettlement, onApproveRecovery, onApproveAndSend, onEmailSent, onFollowUpSent, onFollowUpDays, onContactHold, onVendorUpdate, onFollowUp, onVerifyRecovery, onCloseRecovery, onReconcileRecovery } = props
+  const { finding, findings = [], imports, projectId, onSaveEvidence, state, records, discoveredAt, sender, onDecide, onMarkRequested, onRecordOutcome, onReopen, onReopenBalance, onBeginNewRequestReview, onHistoricalSettlement, onApproveRecovery, onApproveAndSend, onEmailSent, onFollowUpSent, onFollowUpDays, onContactHold, onVendorUpdate, onFollowUp, onVerifyRecovery, onReverseSettlement, onCloseRecovery, onReconcileRecovery } = props
   const gate = evaluateEligibility(finding, finding.evidence, findings)
   const entitlements = useEntitlements()
   const [deciding, setDeciding] = useState<DecisionValue | null>(null)
   const internal = !historicalRecoveryClaim(finding, state)
-  const duplicate = finding.type === 'exact_duplicate' || finding.type === 'near_duplicate'
+  // In a team, a bookkeeper (or anyone, when a second approver is required) sends requests for approval.
+  const selfApproves = !props.approval || (props.approval.canApprove && !props.approval.secondApprover)
+  // Duplicates and overpayments become supplier requests through the evidence questions.
+  const duplicate = hasRecoveryGate(finding.type)
   const canChangeDecision = state.decision !== null && (state.recoveryStage === null || state.recoveryStage === 'confirmed')
   const canReopenOutcome = !state.requiresRevalidation && (state.recoveryStage === 'recovered' || state.recoveryStage === 'not_recovered')
   const hasClosedRemainder = !internal && !state.requiresRevalidation && state.recoveryStage === 'recovered' && activeReturned(state) > 0 && Math.round((state.requestedAmount ?? 0) * 100) > Math.round(activeReturned(state) * 100)
@@ -366,6 +375,9 @@ export function CaseDetail(props: CaseDetailProps) {
         onMarkRequested={(pkg) => onMarkRequested(finding.id, pkg)}
         onApprove={(pkg, known, note) => onApproveRecovery(finding.id, pkg, known, note)}
         onApproveAndSend={onApproveAndSend ? (pkg, known, note) => onApproveAndSend(finding.id, pkg, known, note) : undefined}
+        approval={props.approval}
+        onSubmitForApproval={props.onSubmitForApproval ? (pkg, known, note) => props.onSubmitForApproval!(finding.id, pkg, known, note) : undefined}
+        onCancelApprovalRequest={props.onCancelApprovalRequest ? (note) => props.onCancelApprovalRequest!(finding.id, note) : undefined}
         onEmailSent={onEmailSent ? (pkg, receipt) => onEmailSent(finding.id, pkg, receipt) : undefined}
         onContactHold={(reason) => onContactHold(finding.id, reason)}
         recommendation={internal ? undefined : recommendRecoveryMethod(finding, records)}
@@ -375,13 +387,13 @@ export function CaseDetail(props: CaseDetailProps) {
         {!state.requiresRevalidation && onFollowUpSent && onFollowUpDays ? (
           <GmailFollowUp key={`follow-up-${finding.id}`} finding={finding} state={state} projectId={projectId} sender={sender} onSent={(receipt) => onFollowUpSent(finding.id, receipt)} onChangeDays={(days) => onFollowUpDays(finding.id, days)} />
         ) : null}
-        <RecoveryProgressPanel key={finding.id} finding={finding} state={state} onVendorUpdate={onVendorUpdate} onFollowUp={onFollowUp} onVerify={onVerifyRecovery} onClose={onCloseRecovery} />
+        <RecoveryProgressPanel key={finding.id} finding={finding} state={state} onVendorUpdate={onVendorUpdate} onFollowUp={onFollowUp} onVerify={onVerifyRecovery} onReverse={onReverseSettlement} onClose={onCloseRecovery} />
       </>
     ) : state.recoveryStage === 'requested' && internal ? (
       <InternalReviewPanel key={finding.id} onClose={(note) => onRecordOutcome(finding.id, 'not_recovered', null, note, null)} />
     ) : null
 
-  const canEditEvidence = Boolean(onSaveEvidence && !['requested', 'recovered', 'not_recovered'].includes(state.recoveryStage ?? '') && (finding.type === 'exact_duplicate' || finding.type === 'near_duplicate'))
+  const canEditEvidence = Boolean(onSaveEvidence && !['requested', 'recovered', 'not_recovered'].includes(state.recoveryStage ?? '') && hasRecoveryGate(finding.type))
 
   return (
     <>
@@ -481,7 +493,7 @@ export function CaseDetail(props: CaseDetailProps) {
                     {request.recoveryEvidenceAttachment ? <details><summary>Original payment-evidence.txt</summary><pre style={{ whiteSpace: 'pre-wrap' }}>{request.recoveryEvidenceAttachment}</pre></details> : null}
                     {request.vendorUpdates?.map((update, index) => <p key={`${update.at}-${index}`}>{longDate(update.at)} · {update.status.replace(/_/g, ' ')}: {update.note}</p>)}
                     {request.recoveryFollowUps?.map((receipt) => <p key={receipt.messageId}>Follow-up sent {longDate(receipt.sentAt)} to {receipt.to}</p>)}
-                    <p>{formatCurrency((state.recoverySettlements ?? []).filter((entry) => (entry.requestGeneration ?? 1) === request.generation).reduce((sum, entry) => sum + entry.amount, 0))} in customer-recorded returns for this request</p>
+                    <p>{formatCurrency(validSettlements(state).filter((entry) => (entry.requestGeneration ?? 1) === request.generation).reduce((sum, entry) => sum + entry.amount, 0))} in customer-recorded returns for this request</p>
                     {onHistoricalSettlement ? <HistoricalSettlementForm findingId={finding.id} generation={request.generation} onRecord={onHistoricalSettlement} /> : null}
                   </div>
                 ))}
@@ -489,13 +501,13 @@ export function CaseDetail(props: CaseDetailProps) {
             </section>
           ) : null}
 
-          {/* Only duplicate rules have a recovery gate; savings and security findings never collect recovery evidence. */}
+          {/* Only duplicate and overpayment rules have a recovery gate; savings and security findings never collect recovery evidence. */}
           {/* Duplicates ask these checks in the evidence questions below, so the short checklist would repeat them. */}
           <Evidence finding={finding} checklist={!canEditEvidence} />
 
           {canEditEvidence && onSaveEvidence ? <EvidencePanel key={`evidence-${finding.id}`} finding={finding} findings={findings} imports={imports} initialEvidence={props.sampleEvidence} recordedReturns={settlements.map((entry) => entry.reference)} onSave={(evidence) => onSaveEvidence(finding.id, evidence)} /> : null}
 
-          {!internal ? <RecoveryAccountingPanel finding={finding} state={state} onReconcile={onReconcileRecovery} /> : null}
+          {!internal ? <RecoveryAccountingPanel finding={finding} state={state} onReconcile={onReconcileRecovery} onReverse={onReverseSettlement} /> : null}
 
           {moneyEvents.length > 0 ? (
             <section className="wk-panelcard" aria-labelledby="case-money-timeline">
@@ -570,7 +582,7 @@ export function CaseDetail(props: CaseDetailProps) {
             <div className="wk-panelcard-head">
               <div>
                 <h2 id="case-decision">{state.decision === null ? 'Your decision' : 'Decision'}</h2>
-                <p>{state.decision === null ? <>Next: <strong>{nextActionLabel(finding, gate.eligible)}</strong>. {!internal ? 'Nothing is sent to a vendor until you authorize it.' : duplicate ? 'Fill in “Review the evidence” and save, and this becomes money you can ask the vendor for. If it’s clearly not a duplicate, choose Not an issue.' : 'This is checked inside your business. It is not money owed by a vendor.'}</> : 'Recorded on this finding.'}</p>
+                <p>{state.decision === null ? <>Next: <strong>{nextActionLabel(finding, gate.eligible, selfApproves)}</strong>. {!internal ? (selfApproves ? 'Nothing is sent to a vendor until you authorize it.' : 'Nothing is sent to a vendor until someone else approves it.') : duplicate ? `Fill in “Review the evidence” and save, and this becomes money you can ask the vendor for. If it’s clearly not ${finding.type === 'overpayment' ? 'an overpayment' : 'a duplicate'}, choose Not an issue.` : 'This is checked inside your business. It is not money owed by a vendor.'}</> : 'Recorded on this finding.'}</p>
               </div>
             </div>
             <div className="wk-panelcard-body">
@@ -613,6 +625,7 @@ export function CaseDetail(props: CaseDetailProps) {
                 finding={finding}
                 open={deciding !== null}
                 initial={deciding ?? 'confirmed'}
+                selfApproves={selfApproves}
                 onOpenChange={(open) => { if (!open) setDeciding(null) }}
                 onSave={(input) => {
                   setDeciding(null)

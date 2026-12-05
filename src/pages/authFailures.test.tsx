@@ -96,16 +96,33 @@ describe('confirming an email', () => {
   it('offline ends with a message and a retry, which works', async () => {
     answers['/api/auth/verify-email'] = offline
     mount(<VerifyEmailPage />, '/verify-email?token=tok-1')
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'correct-horse-battery' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm my email' }))
     expect(await screen.findByText(UNREACHABLE)).toBeInTheDocument()
     answers['/api/auth/verify-email'] = json(200, { user })
     answers['/api/projects'] = json(200, { projects: [] })
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm my email' }))
     await waitFor(() => expect(redirectTo).toHaveBeenCalledWith('/audit'))
+  })
+
+  it('asks for the password before confirming, and keeps the link usable after a wrong one', async () => {
+    mount(<VerifyEmailPage />, '/verify-email?token=tok-3')
+    // Nothing is sent just by opening the link.
+    expect(screen.getByRole('button', { name: 'Confirm my email' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm my email' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Enter the password you chose/)
+    answers['/api/auth/verify-email'] = json(401, { message: 'That password doesn’t match this account.', code: 'invalid_credentials' })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'wrong' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm my email' }))
+    expect(await screen.findByText(/doesn’t match this account/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Password')).toBeInTheDocument()
   })
 
   it('a used link says why, and offers a new one rather than a retry', async () => {
     answers['/api/auth/verify-email'] = json(400, { message: 'This link has already been used. Request a new one.', code: 'token_used' })
     mount(<VerifyEmailPage />, '/verify-email?token=tok-2')
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'correct-horse-battery' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm my email' }))
     expect(await screen.findByText(/already been used/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
     answers['/api/auth/resend-verification'] = badGateway

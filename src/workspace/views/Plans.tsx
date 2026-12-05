@@ -30,7 +30,10 @@ export function checkoutUrl(plan: Plan): string {
 export function Plans({ onStartAudit }: { onStartAudit: () => void }) {
   const auth = useOptionalAuth()
   const isGuest = auth?.user?.isGuest ?? true
-  const current: Plan = auth?.user && !isGuest ? planOf(auth.user.plan) : 'free'
+  const workspace = auth?.user?.workspace ?? null
+  // In a teammate's workspace the plan is the owner's: only they change it.
+  const teammate = Boolean(workspace && !workspace.personal)
+  const current: Plan = auth?.user && !isGuest ? planOf(teammate ? auth.entitlements?.plan : auth.user.plan) : 'free'
   const [freeConfirmed, setFreeConfirmed] = useState(false)
 
   const continueWith = (plan: Plan) => {
@@ -56,6 +59,11 @@ export function Plans({ onStartAudit }: { onStartAudit: () => void }) {
           <p className="wk-dim">
             Every track runs every check. A finding is a lead for review, not money owed. Paid plans show every finding and add a self-serve case workflow. Prices shown are proposed.
           </p>
+          {teammate && workspace ? (
+            <p className="wk-field-hint" data-testid="plans-teammate-note">
+              {workspace.name} is on {PLAN_LABEL[current]}. {workspace.ownerName} manages its plan, and you work under it while this workspace is open. Your own workspace keeps its own plan.
+            </p>
+          ) : null}
         </div>
       </section>
 
@@ -90,7 +98,7 @@ export function Plans({ onStartAudit }: { onStartAudit: () => void }) {
                   type="button"
                   className="wk-btn wk-plans-cta"
                   data-variant={plan === 'growth' ? 'primary' : 'outline'}
-                  disabled={isCurrent && plan !== 'free'}
+                  disabled={teammate || (isCurrent && plan !== 'free')}
                   onClick={() => continueWith(plan)}
                 >
                   {isCurrent ? (plan === 'free' ? 'You’re on Free' : `You’re on ${PLAN_LABEL[plan]}`) : `Continue with ${PLAN_LABEL[plan]}`}

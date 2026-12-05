@@ -35,6 +35,7 @@ const commandInput = {
   followup_days: z.object({ days: z.number().int().min(1).max(90) }).strict(),
   contact_hold: z.object({ reason: text.nullable() }).strict(),
   settlement: z.object({ amount: money, method: z.enum(['refund', 'credit', 'offset']), source: z.enum(['bank', 'accounting', 'document', 'manual']), reference: text.min(1).max(300), settledAt: z.number().finite().positive(), appliedToBill: text.optional() }).strict(),
+  reverse_settlement: z.object({ key: text.min(1), reason: z.enum(['bounced', 'recalled', 'credit_reversed', 'other']), at: z.number().finite().positive(), reference: text.min(1).max(300), note: text.nullable().optional() }).strict(),
   close: z.object({ reason: text.min(1) }).strict(),
   reconcile: z.object({ note: text.min(1), rootCause: text }).strict(),
 } as const
@@ -53,7 +54,7 @@ export type ProposalPayload = z.infer<typeof ProposalPayloadSchema>
  * What each origin may propose. Text from a supplier or a model can suggest
  * a status or a follow-up date; it can never close a case, record money or
  * send anything by itself. Only Sid's return matcher (or a person) proposes a
- * settlement, and a person still approves it.
+ * settlement or its reversal, and a person still approves it.
  */
 const ALLOWED: Record<ProposalOrigin, ReadonlySet<string>> = {
   user: new Set(['case_command:*', 'approve_request', 'send_request', 'send_follow_up']),
@@ -61,7 +62,8 @@ const ALLOWED: Record<ProposalOrigin, ReadonlySet<string>> = {
   inbound: new Set(['case_command:vendor_update', 'case_command:followup', 'case_command:contact_hold']),
   ai: new Set(['case_command:vendor_update', 'case_command:followup', 'send_follow_up']),
   document: new Set(['case_command:vendor_update']),
-  return_match: new Set(['case_command:settlement']),
+  // The matcher can also spot a recorded return that came back out (a returned item on the bank feed).
+  return_match: new Set(['case_command:settlement', 'case_command:reverse_settlement']),
 }
 const kindKey = (p: ProposalPayload) => (p.kind === 'case_command' ? `case_command:${p.command}` : p.kind)
 export function originMayPropose(origin: ProposalOrigin, payload: ProposalPayload): boolean {
@@ -162,7 +164,7 @@ export class ApprovalService {
     this.getProject = deps.getProject
     this.revision = deps.revision
     this.now = deps.now ?? Date.now
-    this.distinctApprover = deps.distinctApprover ?? ((t) => t.source !== 'single_user_fixture')
+    this.distinctApprover = deps.distinctApprover ?? ((t) => (t.source === 'workspace_member' ? t.distinctApprover === true : t.source !== 'single_user_fixture'))
     migrateApprovals(this.db)
   }
 

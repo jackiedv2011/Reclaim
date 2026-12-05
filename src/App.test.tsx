@@ -23,12 +23,20 @@ describe('App routes', () => {
   })
 
   it('sends a visitor with no session from the workspace to log in, remembering where they were going', async () => {
-    setLocation('/audit?entry=sample')
+    setLocation('/audit?mode=findings')
     render(<App />)
 
     await screen.findByText(/loading reclaim/i)
     // the gate waits for the server to say there is no session before redirecting
-    await waitFor(() => expect(redirectTo).toHaveBeenCalledWith('/login?next=%2Faudit%3Fentry%3Dsample'))
+    await waitFor(() => expect(redirectTo).toHaveBeenCalledWith('/login?next=%2Faudit%3Fmode%3Dfindings'))
+  })
+
+  it('takes a visitor with no session from "Run a free audit" straight into the sample as a guest', async () => {
+    setLocation('/audit?entry=sample')
+    render(<App />)
+
+    expect(await screen.findByText(/80 payments/i, undefined, { timeout: 8000 })).toBeInTheDocument()
+    expect(redirectTo).not.toHaveBeenCalled()
   })
 
   it('opens the scanner upload screen from /scanner for a logged-in session', async () => {
@@ -39,6 +47,23 @@ describe('App routes', () => {
 
     expect(await screen.findByLabelText(/upload a csv ledger/i, undefined, { timeout: 5000 })).toBeInTheDocument()
     expect(redirectTo).not.toHaveBeenCalled()
+  })
+
+  it('sends someone who is already logged in on to the page that asked them to log in', async () => {
+    const { setFetch } = await import('@/lib/auth/apiAuthService')
+    const user = { id: 'user_1', firstName: 'Ada', lastName: 'Test', name: 'Ada Test', email: 'ada@example.com', company: 'Ada Co', createdAt: 1, emailVerified: true, termsAcceptedAt: 1, termsVersion: null, methods: ['password'], plan: 'free', onboardingSeenAt: 1, onboardingProfile: null }
+    setFetch((async (input: RequestInfo | URL) => String(input).endsWith('/api/auth/me')
+      ? Response.json({ user })
+      : new Response('{}', { status: 404, headers: { 'Content-Type': 'application/json' } })) as typeof fetch)
+    try {
+      // Intuit's Connect URL sends a signed-out customer to log in; once they are in, they must reach the connection, not the dashboard.
+      setLocation('/login?next=%2Fapi%2Fintegrations%2Fquickbooks%2Fconnect')
+      render(<App />)
+      await waitFor(() => expect(redirectTo).toHaveBeenCalledWith('/api/integrations/quickbooks/connect'))
+      expect(redirectTo).not.toHaveBeenCalledWith('/audit')
+    } finally {
+      setFetch(fetch)
+    }
   })
 
   it('serves the log-in form to a visitor with no session', async () => {

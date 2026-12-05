@@ -11,6 +11,7 @@ import {
   FolderSearch,
   Globe,
   CreditCard,
+  LifeBuoy,
   LayoutGrid,
   LogOut,
   Menu,
@@ -24,8 +25,10 @@ import {
   X,
 } from 'lucide-react'
 import { useOptionalAuth } from '@/lib/auth/AuthContext'
+import { LEGAL_CONTACT_EMAIL } from '@/legal/terms'
 import { CustomizeSheet } from './Customize'
 import { WorkspaceTour } from './WorkspaceTour'
+import { ROLE_LABEL } from '@/lib/workspace'
 import { PreferencesProvider, usePreferences } from './preferences'
 import { resolveTheme } from './theme'
 import './workspace.css'
@@ -90,6 +93,8 @@ export function WorkspaceShell(props: WorkspaceShellProps) {
 function Shell({ mode, onModeChange, auditCount, findingCount, recoveryCount, workspaceLabel, workspaceId, availableWorkspaces, onOpenWorkspace, searchableFindings = [], onOpenFinding, title, finding = null, actions, tourReady = true, children }: WorkspaceShellProps) {
   const auth = useOptionalAuth()
   const user = auth?.user ?? null
+  const team = user && !user.isGuest ? user.workspace ?? null : null
+  const teamChoices = user && !user.isGuest ? user.workspaces ?? [] : []
   const { prefs, update, theme, setTheme } = usePreferences()
   const [findOpen, setFindOpen] = useState(false)
   const [findQuery, setFindQuery] = useState('')
@@ -121,7 +126,8 @@ function Shell({ mode, onModeChange, auditCount, findingCount, recoveryCount, wo
     ...findingMatches.map((f) => ({ key: f.id, label: f.vendor, detail: f.title, icon: Search, open: () => onOpenFinding?.(f.id) })),
   ]
   const resolvedTheme = resolveTheme(theme)
-  const plan = !user ? 'local' : user.isGuest ? 'guest' : planOf(user.plan)
+  // In a teammate's workspace the plan is the owner's, which the server's entitlements carry.
+  const plan = !user ? 'local' : user.isGuest ? 'guest' : planOf(auth?.entitlements?.plan ?? user.plan)
 
   function openFind() { setFindQuery(''); setActiveIndex(0); setFindOpen(true); setMobileNavOpen(false) }
   function closeFind() { setFindOpen(false); findTrigger.current?.focus() }
@@ -180,6 +186,7 @@ function Shell({ mode, onModeChange, auditCount, findingCount, recoveryCount, wo
         <ul className="wk-nav">{secondary.map(renderItem)}</ul>
       </nav>
       <div className="wk-side-foot" data-tour="side-foot">
+        <a className="wk-side-btn" href={`mailto:${LEGAL_CONTACT_EMAIL}?subject=${encodeURIComponent('Reclaim support')}`} title={`Contact support: ${LEGAL_CONTACT_EMAIL}`} data-tour="side-support"><LifeBuoy aria-hidden="true" /><span>Contact support</span></a>
         <a className="wk-side-btn" href="/" title="Back to the landing page" data-tour="side-landing"><Globe aria-hidden="true" /><span>Back to landing page</span></a>
         <button type="button" className="wk-side-btn" data-tour="side-customize" onClick={() => { setCustomizeOpen(true); setMobileNavOpen(false) }} title="Customize"><SlidersHorizontal aria-hidden="true" /><span>Customize</span></button>
         <button type="button" className="wk-side-btn wk-collapse-btn" data-tour="side-collapse" onClick={() => update({ sidebarCollapsed: !prefs.sidebarCollapsed })} title={prefs.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
@@ -201,7 +208,12 @@ function Shell({ mode, onModeChange, auditCount, findingCount, recoveryCount, wo
               <span className="wk-switcher-icon"><Mark splash={false} /></span><span>{workspaceLabel}</span><ChevronDown aria-hidden="true" />
             </button>
             {switcherOpen ? <div className="wk-menu">
-              <span className="wk-label wk-menu-label">Audits</span>
+              {teamChoices.length > 1 ? <>
+                <span className="wk-label wk-menu-label">Workspaces</span>
+                {teamChoices.map((choice) => <button key={choice.id} type="button" aria-current={choice.id === team?.id ? 'true' : undefined} onClick={() => { setSwitcherOpen(false); if (choice.id !== team?.id) void auth?.switchWorkspace(choice.id) }}><span>{choice.personal ? `${choice.name} (yours)` : choice.name}</span><small>{choice.id === team?.id ? 'Open' : ROLE_LABEL[choice.role]}</small></button>)}
+                <div className="wk-menu-rule" />
+              </> : null}
+              <span className="wk-label wk-menu-label">{team && !team.personal ? `Audits in ${team.name}` : 'Audits'}</span>
               {workspaceId === null ? <div className="wk-menu-current"><span>{workspaceLabel}</span><small>Open</small></div> : null}
               {availableWorkspaces.map((workspace) => <button key={workspace.id} type="button" aria-current={workspace.id === workspaceId ? 'true' : undefined} onClick={() => { onOpenWorkspace(workspace.id); setSwitcherOpen(false) }}><span>{workspace.name}</span>{workspace.id === workspaceId ? <small>Open</small> : null}</button>)}
               <div className="wk-menu-rule" />
@@ -221,6 +233,7 @@ function Shell({ mode, onModeChange, auditCount, findingCount, recoveryCount, wo
       </header>
       <main className="wk-body" id="workspace-main" key={finding ? `finding:${finding}` : mode}>
         {mode === 'dashboard' || finding ? null : <header className="wk-head"><div className="wk-head-copy"><h1>{title}</h1><p>{descriptions[mode]}</p></div></header>}
+        {team && !team.can.write ? <p className="wk-callout" role="note" data-testid="viewer-note" style={{ marginBottom: 16 }}><span>You can look at everything in <strong>{team.name}</strong> but not change it. Ask {team.ownerName} if you need edit access.</span></p> : null}
         {children}
       </main>
     </div>

@@ -19,6 +19,7 @@ import { formatCauseValue } from './amounts'
 import { CoverageNote } from './CoverageNote'
 import { DecidedRing, FlaggedShare, PaymentsChart } from './PaymentsChart'
 import { FlagTape, KindDonut, PaymentHeatmap } from './OverviewBento'
+import { uploadPatterns } from '../prevention'
 
 interface DashboardProps {
   env: LedgerEnvironment
@@ -29,6 +30,8 @@ interface DashboardProps {
   onSeeFindingsKind: (kind: 'recoverable' | 'review' | 'opportunity') => void
   onSearchFindings: (query: string) => void
   onNavigate: (mode: WorkspaceMode) => void
+  /** Opens the file picker for another file in this audit; absent where adding is not allowed. */
+  onAddRecords?: () => void
 }
 
 const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
@@ -59,7 +62,7 @@ function eventIcon(event: CaseEvent): { icon: typeof Clock; tone: StatusTone } {
   return { icon: Clock, tone: 'neutral' }
 }
 
-export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindings, onSeeFindingsKind, onSearchFindings, onNavigate }: DashboardProps) {
+export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindings, onSeeFindingsKind, onSearchFindings, onNavigate, onAddRecords }: DashboardProps) {
   const { prefs } = usePreferences()
   const money = useHeadlineMoney()
   const moneyOf = (o: Pick<Opportunity, 'finding'>, value: number) => money(value, exposureCurrencyOf(o.finding))
@@ -87,8 +90,21 @@ export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindin
   const candidatesNote = l.counts.verified > 0
     ? `${l.counts.verified} ${plural(l.counts.verified, 'finding')} with confirmed evidence · USD only`
     : duplicates.length
-      ? 'Duplicates count here once you confirm their evidence'
+      ? 'Confirm a duplicate\'s records and it counts here'
       : 'Nothing with confirmed evidence yet'
+  // The plain-words lead for an audit nobody has worked through yet: what looks paid twice or
+  // paid over the bill, and how much, before the careful "not money owed yet" detail.
+  const paidTwice = duplicates.filter((o) => visible.has(o.finding.id))
+  const paidOver = undecided.filter((o) => o.finding.type === 'overpayment' && visible.has(o.finding.id))
+  const leadParts = [
+    paidTwice.length ? `${paidTwice.length} ${plural(paidTwice.length, 'bill')} ${paidTwice.length === 1 ? 'looks' : 'look'} paid twice (${money(paidTwice.reduce((sum, o) => sum + o.finding.dollarImpact, 0))})` : null,
+    paidOver.length ? `${paidOver.length} ${paidOver.length === 1 ? 'payment looks' : 'payments look'} bigger than the bill (${money(paidOver.reduce((sum, o) => sum + o.finding.dollarImpact, 0))})` : null,
+  ].filter((part): part is string => part !== null)
+  const leadCount = paidTwice.length + paidOver.length
+  const restCount = undecided.length - leadCount
+  const plainLead = leadParts.length
+    ? `${leadParts.join(', and ')}. Check ${leadCount === 1 ? 'it' : 'those'} first. Nothing counts as owed until you confirm the records behind it.${restCount > 0 ? ` ${restCount} more ${plural(restCount, 'finding')} to look at.` : ''}`
+    : null
   const causes = rootCauses(env)
   const topVendors = vendors(env).filter((v) => v.potential > 0).slice(0, 5)
   const vendorCount = new Set(env.records.map((r) => r.vendor.trim().toLowerCase())).size
@@ -107,6 +123,7 @@ export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindin
   const commitments = vendorCommitments(env)
   const aging = recoveryAging(env, now).filter((bucket) => bucket.count > 0)
   const confirmedCauses = recordedRootCauses(env)
+  const patterns = uploadPatterns(env)
   const latestReturns = recentReturns(env).slice(0, 3)
 
   // Recovery work that is waiting on the customer, soonest due first; internal reviews after.
@@ -129,29 +146,29 @@ export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindin
   const decided = all.filter((o) => o.state.decision !== null && o.state.decision !== 'needs_info').length
 
   const shown = prefs.sections.filter((s) => s.visible).map((s) => s.id)
-  const wide: OverviewSectionId[] = ['tasks', 'next', 'types', 'activity']
+  const wide: OverviewSectionId[] = ['tasks', 'next', 'types', 'prevent', 'activity']
   const side: OverviewSectionId[] = ['pipeline', 'vendors']
 
   const sections: Record<OverviewSectionId, () => React.ReactNode> = {
     totals: () => (
       <section className="wk-totals" aria-label="Totals" key="totals">
         <button type="button" className="wk-total" data-total="ready" data-amount={l.verified} data-emphasis={l.verified > 0 || undefined} onClick={() => (l.verified === 0 && firstDuplicate ? onOpenCase(firstDuplicate.finding.id) : onSeeFindingsKind('recoverable'))}>
-          <span className="wk-total-label"><span className="wk-label">Evidence-supported possible requests</span><ArrowRight aria-hidden="true" /></span>
+          <span className="wk-total-label"><span className="wk-label">Ready to claim</span><ArrowRight aria-hidden="true" /></span>
           <strong className="wk-total-value"><CountUp value={l.verified} format={money} /></strong>
           <span className="wk-total-note">{candidatesNote}</span>
         </button>
         <button type="button" className="wk-total" data-total="review" data-amount={needsContextValue} onClick={() => onSeeFindingsKind('review')}>
-          <span className="wk-total-label"><span className="wk-label">Payments involved in checks</span><ArrowRight aria-hidden="true" /></span>
+          <span className="wk-total-label"><span className="wk-label">Needs more context</span><ArrowRight aria-hidden="true" /></span>
           <strong className="wk-total-value"><CountUp value={needsContextValue} format={money} /></strong>
-          <span className="wk-total-note">{l.flaggedCount} {plural(l.flaggedCount, 'finding')} to check{flaggedElsewhere ? `, plus ${flaggedElsewhere}` : ''} · this is not an amount owed</span>
+          <span className="wk-total-note">{l.flaggedCount} {plural(l.flaggedCount, 'finding')} to check{flaggedElsewhere ? `, plus ${flaggedElsewhere}` : ''} · not money owed yet</span>
         </button>
         <button type="button" className="wk-total" data-total="inRecovery" data-amount={l.inRecovery} data-empty={l.inRecovery === 0 || undefined} onClick={() => onNavigate('recoveries')}>
-          <span className="wk-total-label"><span className="wk-label">Approved outstanding requests</span><ArrowRight aria-hidden="true" /></span>
+          <span className="wk-total-label"><span className="wk-label">In recovery</span><ArrowRight aria-hidden="true" /></span>
           <strong className="wk-total-value"><CountUp value={l.inRecovery} format={money} /></strong>
           <span className="wk-total-note">{requestsNote(l)}</span>
         </button>
         <button type="button" className="wk-total" data-total="recovered" data-amount={l.recovered} data-empty={l.recovered === 0 || undefined} data-accent={l.recovered > 0 || undefined} onClick={() => onNavigate('recoveries')}>
-          <span className="wk-total-label"><span className="wk-label">Returns recorded by your team</span><ArrowRight aria-hidden="true" /></span>
+          <span className="wk-total-label"><span className="wk-label">Recovered</span><ArrowRight aria-hidden="true" /></span>
           <strong className="wk-total-value" style={l.recovered > 0 ? { color: 'var(--accent-ink)' } : undefined}><CountUp value={l.recovered} format={money} /></strong>
           <span className="wk-total-note">{l.counts.recovered === 0 ? 'No returns recorded yet' : `From ${l.counts.recovered} ${plural(l.counts.recovered, 'case')} · not independently bank-matched`}</span>
         </button>
@@ -342,6 +359,88 @@ export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindin
       )
     },
 
+    prevent: () => {
+      const uploadCount = patterns.uploads.length
+      if (uploadCount === 0 || (uploadCount < 2 && !all.length)) return null
+      const first = patterns.uploads[0]
+      const latest = patterns.latest!
+      const redact = !entitlements.limits.advancedReports
+      const warnings = patterns.earlyWarnings.slice(0, 4)
+      const repeats = patterns.repeatVendors.slice(0, 5)
+      const nothingRepeats = !patterns.repeatVendors.length && !patterns.repeatTypes.length
+      const byVendor = (
+        <>
+          {warnings.length ? (
+            <div className="wk-panelcard-body wk-stack" data-testid="prevent-warnings">
+              <h3 className="wk-subhead">New in {latest.label}, from vendors flagged before</h3>
+              <div className="wk-queue">
+                {warnings.map((w, i) => {
+                  const locked = redact || !visible.has(w.findingId)
+                  return (
+                    <button key={redact ? i : w.findingId} type="button" className="wk-queue-row" data-locked={locked || undefined} onClick={locked ? undefined : () => onOpenCase(w.findingId)} aria-label={locked ? `${w.typeLabel}, part of Growth and Flat` : `${w.vendor}, ${w.typeLabel}, ${money(w.amount, w.currency)}, flagged in an earlier upload`}>
+                      <span className="wk-queue-main">
+                        <strong>{locked ? w.typeLabel : w.vendor}</strong>
+                        <span><em>{locked ? null : `${w.typeLabel} · `}{w.confirmedBefore ? 'Confirmed as a mistake before' : w.earlierUploads === 1 ? 'Flagged before' : `Flagged in ${w.earlierUploads} earlier uploads`}</em></span>
+                      </span>
+                      <span className="wk-queue-amount">{locked ? REDACTED_MONEY : money(w.amount, w.currency)}</span>
+                      <span className="wk-queue-go">{locked ? <Lock aria-hidden="true" /> : <>Review<ArrowRight aria-hidden="true" /></>}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ) : null}
+          {repeats.length ? (
+            <div className="wk-panelcard-body wk-stack" data-testid="prevent-vendors">
+              <h3 className="wk-subhead">Vendors flagged in more than one upload</h3>
+              <div className="wk-bars">
+                {repeats.map((v, i) => (
+                  <button type="button" className="wk-bars-row" key={redact ? i : v.vendor} onClick={redact ? undefined : () => onSearchFindings(v.vendor)}>
+                    <span><em>{redact ? REDACTED_VENDOR : v.vendor}</em></span>
+                    <strong>{v.uploads} of {uploadCount} uploads</strong>
+                    <span className="wk-bars-track"><i style={{ width: `${(v.uploads / uploadCount) * 100}%` }} /></span>
+                    <small>{v.findings} {plural(v.findings, 'finding')} · {v.types.join(', ')}{v.flagged !== null && !redact ? ` · ${money(v.flagged)} flagged` : ''}{v.inLatest ? ' · again in the latest' : ''}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </>
+      )
+      return (
+        <section className="wk-panelcard" aria-labelledby="ov-prevent" key="prevent" data-testid="overview-prevent">
+          <div className="wk-panelcard-head">
+            <div>
+              <h2 id="ov-prevent">Where mistakes keep starting</h2>
+              <p>{uploadCount < 2 ? 'Which vendors and mistakes come back from one upload to the next' : uploadCount === 2 ? `Comparing 2 uploads: ${first.label}, then ${latest.label}` : `Comparing ${uploadCount} uploads, from ${first.label} to ${latest.label}`}</p>
+            </div>
+          </div>
+          {uploadCount < 2 ? (
+            <div className="wk-queue-empty" data-testid="prevent-one-upload">
+              <p>This audit has one upload so far. Add the next month’s payments to it, and this shows which vendors and kinds of mistake come back, so the cause can be fixed where it starts.</p>
+              {onAddRecords ? <button type="button" className="wk-btn" data-variant="outline" data-size="sm" onClick={onAddRecords}>Add next month’s payments</button> : null}
+            </div>
+          ) : nothingRepeats ? (
+            <div className="wk-queue-empty" data-testid="prevent-none">
+              <p>No vendor or kind of mistake has come up in more than one upload. Each upload’s findings were new ones.</p>
+            </div>
+          ) : (
+            <>
+              {warnings.length || repeats.length ? (redact ? <Locked title="Repeat vendors are part of Growth and Flat" note="Which vendors keep coming back, and what is new from them in your latest upload.">{byVendor}</Locked> : byVendor) : null}
+              {patterns.repeatTypes.length ? (
+                <div className="wk-panelcard-body wk-subsection wk-stack" data-testid="prevent-types">
+                  <h3 className="wk-subhead">Mistakes that came back</h3>
+                  <dl className="wk-kv">
+                    {patterns.repeatTypes.map((t) => <div key={t.type}><dt>{t.label}</dt><dd>{t.uploads} of {uploadCount} uploads · {t.findings} {plural(t.findings, 'finding')}</dd></div>)}
+                  </dl>
+                </div>
+              ) : null}
+            </>
+          )}
+        </section>
+      )
+    },
+
     vendors: () => {
       if (!topVendors.length) return null
       const biggest = topVendors[0].potential || 1
@@ -426,7 +525,7 @@ export function Dashboard({ env, visible, auditLabel, onOpenCase, onSeeAllFindin
           <p>
             {l.counts.potential === 0
               ? undecided.length
-                ? `${coverage.summary} against ${auditLabel}. ${undecided.length} ${plural(undecided.length, 'finding')} ${undecided.length === 1 ? 'is' : 'are'} waiting on your review; none is a confirmed recovery candidate yet.`
+                ? plainLead ?? `${coverage.summary} against ${auditLabel}. ${undecided.length} ${plural(undecided.length, 'finding')} ${undecided.length === 1 ? 'is' : 'are'} waiting on your review; none is a confirmed recovery candidate yet.`
                 : all.length === 0
                   ? coverage.complete ? `Every check ran against ${auditLabel} and found nothing wrong.` : `${coverage.summary} against ${auditLabel}. They found nothing; the rest could not look.`
                   : `${coverage.summary} against ${auditLabel}. Every finding has a decision.`

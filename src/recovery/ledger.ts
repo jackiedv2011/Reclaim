@@ -1,4 +1,4 @@
-import type { CaseState } from '@/ledger/caseState'
+import { REVERSAL_REASON_LABEL, type CaseState } from '@/ledger/caseState'
 import { activeReturned } from './financials'
 
 export type RecoveryLedgerKind = 'reviewed' | 'approved' | 'requested' | 'acknowledged' | 'vendor_agreed' | 'promised' | 'credit_issued' | 'refund_reported' | 'returned' | 'reversed' | 'unreturned_closed' | 'balance_reopened' | 'reconciled' | 'reconciliation_corrected'
@@ -33,7 +33,7 @@ export function recoveryLedger(state: CaseState): RecoveryLedgerEntry[] {
   const settlements = state.recoverySettlements ?? (state.recoveryVerification ? [state.recoveryVerification] : [])
   for (const update of state.vendorUpdates ?? []) {
     const kind = update.status === 'acknowledged' ? 'acknowledged' : update.status === 'accepted' || update.status === 'partial_acceptance' ? 'vendor_agreed' : update.status === 'promised' ? 'promised' : update.status === 'credit_issued' ? 'credit_issued' : update.status === 'already_refunded' ? 'refund_reported' : null
-    const priorReturnedCents = settlements.filter((settlement) => (settlement.requestGeneration ?? 1) === (state.activeRequestGeneration ?? 1) && settlement.settledAt <= update.at).reduce((sum, settlement) => sum + Math.round(settlement.amount * 100), 0)
+    const priorReturnedCents = settlements.filter((settlement) => (settlement.requestGeneration ?? 1) === (state.activeRequestGeneration ?? 1) && settlement.settledAt <= update.at && !(settlement.reversal && settlement.reversal.at <= update.at)).reduce((sum, settlement) => sum + Math.round(settlement.amount * 100), 0)
     const acceptedBalance = update.status === 'accepted' && state.requestedAmount != null ? Math.max(0, Math.round(state.requestedAmount * 100) - priorReturnedCents) / 100 : null
     if (kind) push(kind, update.at, update.amount ?? acceptedBalance, update.note)
   }
@@ -43,6 +43,7 @@ export function recoveryLedger(state: CaseState): RecoveryLedgerEntry[] {
   for (const event of state.history ?? []) {
     if (historyReturns.includes(event)) push('returned', event.at, event.amount ?? null, event.note ?? null)
     if (event.action === 'recovery:settlement_corrected') push('reversed', event.at, event.amount ?? null, `Entry corrected. ${event.note ?? ''}`.trim())
+    if (event.action === 'recovery:settlement_reversed') push('reversed', event.at, event.amount ?? null, `${event.summary}. ${event.note ?? ''}`.trim())
     if (event.action === 'outcome:reopened' && (event.amount ?? 0) < 0) push('reversed', event.at, event.amount ?? null, 'Prior recorded return reversed')
   }
   for (const settlement of settlements) {
@@ -50,6 +51,10 @@ export function recoveryLedger(state: CaseState): RecoveryLedgerEntry[] {
       event.at === settlement.settledAt && event.amount === settlement.amount && event.note === settlement.reference
     )
     if (!inHistory) push('returned', settlement.settledAt, settlement.amount, settlement.reference)
+    const reversal = settlement.reversal
+    if (reversal && !(state.history ?? []).some((event) => event.action === 'recovery:settlement_reversed' && event.at === reversal.at)) {
+      push('reversed', reversal.at, -settlement.amount, `${REVERSAL_REASON_LABEL[reversal.reason]}. ${reversal.reference}`)
+    }
   }
   if (!settlements.length && !historyReturns.length && state.recoveryStage === 'recovered' && (state.recoveredAmount ?? 0) > 0) {
     push('returned', state.recoveryResolvedAt, state.recoveredAmount ?? 0, state.recoveryOutcomeNote ?? null)

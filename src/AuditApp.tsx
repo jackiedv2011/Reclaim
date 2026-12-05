@@ -22,6 +22,7 @@ import { Plans } from '@/workspace/views/Plans'
 import { SettingsView } from '@/workspace/views/Settings'
 import { CaseDetail } from '@/workspace/views/CaseDetail'
 import { useAuditRoute, loadPersistedContext, type RouteMode } from '@/audit/useAuditRoute'
+import { clearSampleSession, loadSampleSession, saveSampleSession } from '@/ledger/sampleSession'
 import {
   loadEnvironment,
   mergeImport,
@@ -61,13 +62,14 @@ import {
   updateCaseReason,
   updateRecoveryPackage,
   withHistory,
+  type CaseState,
   type DecisionValue,
   type DismissalTag,
   type RecoveryMethod,
   type RecoveryVerification,
   type VendorUpdate,
 } from '@/ledger/caseState'
-import { approveRecovery, beginNewRequestReview, closeWithoutRecovery, recordHistoricalSettlement, recordVendorUpdate, reconcileRecovery, recordEmailSent, recordFollowUpSent, reopenRemainingBalance, setFollowUpAfterDays, setContactHold, setNextFollowUp, startRecoveryRequest, verifyRecovery } from '@/recovery/model'
+import { approveRecovery, beginNewRequestReview, closeWithoutRecovery, recordHistoricalSettlement, recordVendorUpdate, reconcileRecovery, recordEmailSent, recordFollowUpSent, reopenRemainingBalance, setFollowUpAfterDays, setContactHold, setNextFollowUp, startRecoveryRequest, verifyRecovery, reverseSettlement, type ReversalInput } from '@/recovery/model'
 import { activeReturned, verifiedReturned } from '@/recovery/financials'
 import type { GmailSendReceipt } from '@/lib/gmailApi'
 import { assertRecoveryEligible, evaluateEligibility, type RecoveryEvidence } from '@/recovery/eligibility'
@@ -112,22 +114,35 @@ export function AuditApp() {
   // Someone who arrived with a deliberate entry (`?entry=upload`, `?entry=sample`, `?sample=1`)
   // came to do that first. Kept for the whole visit, since running it clears the entry from the route.
   const [arrivedForAudit] = useState(() => route.entry !== null || ['1', 'recovery'].includes(new URLSearchParams(window.location.search).get('sample') ?? ''))
-  // First run: the account (or guest tab) has not been through onboarding. For an arrival
-  // like the above, onboarding waits for their next visit rather than standing in the way.
-  const onboardingOpen =
-    onboardingRequested || (auth !== null && auth.status === 'ready' && auth.user !== null && !auth.user.onboardingSeenAt && !arrivedForAudit)
   const actor = account ? account.name || account.email : null
+  const teamWorkspace = account?.workspace ?? null
+  const approvalRole = useMemo(() => ({
+    canApprove: teamWorkspace ? teamWorkspace.can.approve : true,
+    secondApprover: teamWorkspace?.secondApprover ?? false,
+    userId: account?.id ?? null,
+    team: (teamWorkspace?.memberCount ?? 1) > 1,
+  }), [teamWorkspace, account?.id])
   const sender = useMemo<SenderProfile>(
     () => ({ businessName: account?.onboardingProfile?.businessName || account?.company || '', senderName: account?.name ?? '', senderEmail: account?.email ?? '' }),
     [account]
   )
+  // The sample this tab was in before a reload, unless the address asks for a saved audit.
+  const [restoredSample] = useState(() => (route.projectId ? null : loadSampleSession()))
   const [project, setProject] = useState<LedgerProject | null>(() => {
     migrateLegacyLedger(loadEnvironment)
+    if (restoredSample) return null
     const projectId = route.projectId ?? getActiveProjectId()
     return projectId ? loadProject(projectId) : null
   })
   const [projects, setProjects] = useState<LedgerProjectSummary[]>(() => listProjects())
-  const [environment, setEnvironment] = useState<LedgerEnvironment | null>(() => project?.environment ?? null)
+  const [environment, setEnvironment] = useState<LedgerEnvironment | null>(() => restoredSample ?? project?.environment ?? null)
+  // First run: the account (or guest tab) has not been through onboarding and has nothing to look at
+  // yet, so its last step (upload or try the sample) is the way in. Someone who arrived for an audit,
+  // or already has one or the sample open, is never stopped by it: the questions are in Settings, and
+  // a request to a vendor still signs off properly without them.
+  const onboardingOpen =
+    onboardingRequested ||
+    (auth !== null && auth.status === 'ready' && auth.user !== null && !auth.user.onboardingSeenAt && !arrivedForAudit && !environment && projects.length === 0)
   const [running, setRunning] = useState(false)
   const [entryError, setEntryError] = useState<string | null>(null)
   // `?entry=upload` (and /scanner, which rewrites to it) is a deliberate
@@ -138,7 +153,7 @@ export function AuditApp() {
   const [clearDialogOpen, setClearDialogOpen] = useState(false)
   /** What the last QuickBooks import did ("12 new payments, 1 changed, 30 already in this audit"). */
   const [importNotice, setImportNotice] = useState<string | null>(null)
-  const [sampleSession, setSampleSession] = useState(false)
+  const [sampleSession, setSampleSession] = useState(restoredSample !== null)
   const [legacy, setLegacy] = useState<LegacySummary | null>(() => legacyProjectsPresent())
   const [syncState, setSyncState] = useState(() => ({ pending: projectSync.pending, issues: projectSync.issues }))
 
@@ -348,7 +363,11 @@ export function AuditApp() {
       return
     }
     if (!environmentRef.current) {
-      if (params.get('sample') === '1') void runImport(sampleImportInput(), { replaceEnvironment: true, persist: false })
+      // "Run a free audit" on the site links to `?entry=sample`. A visitor without an account
+      // came to see the sample, so it runs straight away rather than waiting on a second click.
+      if (params.get('sample') === '1' || (params.get('entry') === 'sample' && !account)) {
+        void runImport(sampleImportInput(), { replaceEnvironment: true, persist: false })
+      }
       return
     }
     if (window.location.search === '') {
@@ -541,20 +560,43 @@ export function AuditApp() {
     [persistCaseState, recoveryBlocked, sampleSession]
   )
 
+  // Who approves, as the server records it (the signed-in email); a guest's approvals carry no name.
+  const approverLabel = account?.email ?? null
+  const approvedBy = useCallback((state: CaseState): CaseState => ({ ...state, approvedBy: approverLabel, approvalRequest: null, approvalReturned: null }), [approverLabel])
+
   const handleApproveRecovery = useCallback((findingId: string, pkg: RequestPackage, knownBeforeReclaim: boolean, knownBeforeNote: string | null) => {
     if (recoveryBlocked(findingId, pkg.requestedAmount)) return
-    persistCaseState(findingId, (current) => approveRecovery(updateRecoveryPackage(current, { ...pkg, requestedResolution: pkg.method }), { knownBeforeReclaim, knownBeforeNote }), { type: 'approve', input: { package: pkg, knownBeforeReclaim, knownBeforeNote } })
-  }, [persistCaseState, recoveryBlocked])
+    persistCaseState(findingId, (current) => approvedBy(approveRecovery(updateRecoveryPackage(current, { ...pkg, requestedResolution: pkg.method }), { knownBeforeReclaim, knownBeforeNote })), { type: 'approve', input: { package: pkg, knownBeforeReclaim, knownBeforeNote } })
+  }, [persistCaseState, recoveryBlocked, approvedBy])
+
+  // Shared workspaces: a request prepared for someone who can approve it. The server stamps who and when.
+  const handleSubmitForApproval = useCallback((findingId: string, pkg: RequestPackage, knownBeforeReclaim: boolean, knownBeforeNote: string | null) => {
+    if (recoveryBlocked(findingId, pkg.requestedAmount) || !account) return
+    const note = knownBeforeReclaim ? knownBeforeNote?.trim() || null : null
+    persistCaseState(findingId, (current) => ({
+      ...updateRecoveryPackage(current, { ...pkg, evidenceAttachment: pkg.evidenceAttachment ?? null, requestedResolution: pkg.method }),
+      approvalRequest: { subject: pkg.subject, body: pkg.body, evidenceAttachment: pkg.evidenceAttachment ?? null, recipientEmail: pkg.recipientEmail, requestedAmount: pkg.requestedAmount, method: pkg.method, knownBeforeReclaim, knownBeforeNote: note, preparedBy: account.email, preparedById: account.id, preparedAt: Date.now() },
+      approvalReturned: null,
+    }), { type: 'submit_for_approval', input: { package: pkg, knownBeforeReclaim, knownBeforeNote } })
+  }, [persistCaseState, recoveryBlocked, account])
+
+  const handleCancelApprovalRequest = useCallback((findingId: string, note: string | null) => {
+    if (!account) return
+    persistCaseState(findingId, (current) => {
+      const own = current.approvalRequest?.preparedById === account.id
+      return { ...current, approvalRequest: null, approvalReturned: own ? current.approvalReturned ?? null : { by: account.email, at: Date.now(), note } }
+    }, { type: 'cancel_approval_request', input: { note } })
+  }, [persistCaseState, account])
 
   // For a team where the approver is also the sender: one step, one save, and
   // the history still shows the approval before the request.
   const handleApproveAndSend = useCallback((findingId: string, pkg: RequestPackage, knownBeforeReclaim: boolean, knownBeforeNote: string | null) => {
     if (recoveryBlocked(findingId, pkg.requestedAmount)) return
     persistCaseState(findingId, (current) => {
-      const approved = approveRecovery(updateRecoveryPackage(current, { ...pkg, requestedResolution: pkg.method }), { knownBeforeReclaim, knownBeforeNote })
+      const approved = approvedBy(approveRecovery(updateRecoveryPackage(current, { ...pkg, requestedResolution: pkg.method }), { knownBeforeReclaim, knownBeforeNote }))
       return startRecoveryRequest(approved, pkg.requestedAmount)
     }, { type: 'approve_and_request', input: { package: pkg, knownBeforeReclaim, knownBeforeNote } })
-  }, [persistCaseState, recoveryBlocked])
+  }, [persistCaseState, recoveryBlocked, approvedBy])
 
   // Gmail accepted the message: the request went out, so it is recorded even
   // if the case changed in the meantime. Nothing else marks a Gmail send.
@@ -588,6 +630,10 @@ export function AuditApp() {
 
   const handleVerifyRecovery = useCallback((findingId: string, proof: RecoveryVerification) => {
     persistCaseState(findingId, (current) => verifyRecovery(current, proof), { type: 'settlement', input: proof })
+  }, [persistCaseState])
+
+  const handleReverseSettlement = useCallback((findingId: string, reversal: ReversalInput) => {
+    persistCaseState(findingId, (current) => reverseSettlement(current, reversal), { type: 'reverse_settlement', input: reversal })
   }, [persistCaseState])
 
   const handleCloseRecovery = useCallback((findingId: string, reason: string) => {
@@ -779,6 +825,13 @@ export function AuditApp() {
     window.addEventListener('reclaim:projects-changed', changed)
     return () => window.removeEventListener('reclaim:projects-changed', changed)
   }, [refreshProjects, reloadFromCache, sampleSession, route.entry])
+
+  // The sample is kept for this tab, decisions and all, so a reload or the back button brings it back.
+  // Leaving it for a saved audit, or clearing it, lets it go.
+  useEffect(() => {
+    if (sampleSession && environment) saveSampleSession(environment)
+    else if (!sampleSession) clearSampleSession()
+  }, [sampleSession, environment])
 
   // Closing the tab now would lose the only copy: it fits nowhere in this browser and has not been saved.
   useEffect(() => {
@@ -1014,6 +1067,9 @@ export function AuditApp() {
               onHistoricalSettlement={handleHistoricalSettlement}
               onApproveRecovery={handleApproveRecovery}
               onApproveAndSend={handleApproveAndSend}
+              approval={approvalRole}
+              onSubmitForApproval={account ? handleSubmitForApproval : undefined}
+              onCancelApprovalRequest={account ? handleCancelApprovalRequest : undefined}
               onEmailSent={handleEmailSent}
               onFollowUpSent={handleFollowUpSent}
               onFollowUpDays={handleFollowUpDays}
@@ -1021,6 +1077,7 @@ export function AuditApp() {
               onVendorUpdate={handleVendorUpdate}
               onFollowUp={handleFollowUp}
               onVerifyRecovery={handleVerifyRecovery}
+              onReverseSettlement={handleReverseSettlement}
               onCloseRecovery={handleCloseRecovery}
               onReconcileRecovery={handleReconcileRecovery}
             />
@@ -1034,6 +1091,7 @@ export function AuditApp() {
             onSeeFindingsKind={(kind) => openFindings({ kind })}
             onSearchFindings={(q) => openFindings({ q })}
             onNavigate={(mode) => navigate({ mode, caseId: null, draft: false })}
+            onAddRecords={sampleSession || (teamWorkspace && !teamWorkspace.can.write) ? undefined : () => openImport('add')}
           />
         ) : route.mode === 'audits' ? (
           <Audits

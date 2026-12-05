@@ -57,7 +57,7 @@ async function signUpAndVerify(client: Client, input: typeof alice) {
   expect(res.status).toBe(201)
   expect(res.body.requiresVerification).toBe(true)
   const [mail] = await inbox(input.email)
-  const verified = await client.post('/api/auth/verify-email', { token: tokenFrom(mail.link) })
+  const verified = await client.post('/api/auth/verify-email', { token: tokenFrom(mail.link), password: input.password })
   expect(verified.status).toBe(200)
   return verified.body.user
 }
@@ -108,14 +108,14 @@ describe('email/password accounts', () => {
 
     const [mail] = await inbox(alice.email)
     expect(mail.subject).toMatch(/Confirm your email/)
-    const verified = await c.post('/api/auth/verify-email', { token: tokenFrom(mail.link) })
+    const verified = await c.post('/api/auth/verify-email', { token: tokenFrom(mail.link), password: alice.password })
     expect(verified.status).toBe(200)
     expect(verified.body.user).toMatchObject({ email: 'alice@example.com', firstName: 'Alice', company: 'Ng Co', emailVerified: true, methods: ['password'], termsVersion: '2026-01' })
     expect(c.cookies.has('reclaim_session')).toBe(true)
     expect((await c.get('/api/auth/me')).body.user.email).toBe('alice@example.com')
 
     // the verification link is single-use
-    expect((await new Client().post('/api/auth/verify-email', { token: tokenFrom(mail.link) })).body.code).toBe('token_used')
+    expect((await new Client().post('/api/auth/verify-email', { token: tokenFrom(mail.link), password: alice.password })).body.code).toBe('token_used')
   })
 
   it('validates the signup form field by field', async () => {
@@ -172,7 +172,7 @@ describe('email/password accounts', () => {
     const res = await c.post('/api/auth/signup', alice)
     expect(res.status).toBe(201)
     const [mail] = await inbox(alice.email)
-    const verified = await c.post('/api/auth/verify-email', { token: tokenFrom(mail.link) })
+    const verified = await c.post('/api/auth/verify-email', { token: tokenFrom(mail.link), password: alice.password })
     const cookie = verified.headers.getSetCookie().find((l) => l.startsWith('reclaim_session='))!
     expect(cookie).toMatch(/HttpOnly/)
     expect(cookie).toMatch(/SameSite=Lax/)

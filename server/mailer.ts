@@ -37,6 +37,29 @@ export class DevMailer implements Mailer {
   }
 }
 
+/** Domains reserved for testing (RFC 2606/6761): no real inbox can exist there. */
+const RESERVED_TEST_DOMAIN = /\.(test|example|invalid|localhost)$/i
+
+/**
+ * Away from production, mail for a reserved test address (`someone@reclaim.test`)
+ * goes to the dev mailbox instead of the real provider, so testing an invite or
+ * a sign-up locally never sends mail that bounces back to the sender's inbox.
+ */
+export class TestAddressMailer implements Mailer {
+  readonly kind: Mailer['kind']
+  private readonly real: Mailer
+  private readonly dev: DevMailer
+  constructor(real: Mailer, dev: DevMailer) {
+    this.real = real
+    this.dev = dev
+    this.kind = real.kind
+  }
+  send(mail: OutgoingMail): Promise<void> {
+    const domain = mail.to.trim().split('@').pop() ?? ''
+    return RESERVED_TEST_DOMAIN.test(domain) ? this.dev.send(mail) : this.real.send(mail)
+  }
+}
+
 /** Resend (https://resend.com) over plain HTTPS. The API key comes from the environment and is never logged. */
 export class ResendMailer implements Mailer {
   readonly kind = 'resend' as const
@@ -78,4 +101,14 @@ export class GmailMailer implements Mailer {
       throw new Error('Email delivery failed (gmail)')
     }
   }
+}
+
+/**
+ * What a failed send is logged as. A provider's message often quotes the
+ * recipient's address, and logs are kept and shipped elsewhere: only a code.
+ */
+export function mailErrorCode(err: unknown): string {
+  const code = (err as { code?: unknown; responseCode?: unknown; statusCode?: unknown } | null)
+  const parts = [code?.code, code?.responseCode, code?.statusCode].filter((v) => typeof v === 'string' || typeof v === 'number')
+  return parts.length ? parts.join(' ') : err instanceof Error ? err.name : 'unknown error'
 }

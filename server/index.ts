@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { createApp, type App } from './app.ts'
 import { loadConfig, type ServerConfig } from './config.ts'
@@ -11,7 +11,13 @@ try {
   console.error(err instanceof Error ? err.message : err)
   process.exit(1)
 }
-mkdirSync(dirname(resolve(config.databasePath)), { recursive: true })
+// The database, its WAL and every backup hold customer data: readable by this user only.
+// The umask covers files SQLite creates later (the -wal and -shm files, backups).
+process.umask(0o077)
+mkdirSync(dirname(resolve(config.databasePath)), { recursive: true, mode: 0o700 })
+for (const file of ['', '-wal', '-shm'].map((suffix) => resolve(config.databasePath) + suffix)) {
+  if (existsSync(file)) chmodSync(file, 0o600)
+}
 let app: App
 try {
   app = createApp({

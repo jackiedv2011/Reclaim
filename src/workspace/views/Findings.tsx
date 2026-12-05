@@ -6,7 +6,7 @@ import type { DecisionValue } from '@/ledger/caseState'
 import { evaluateEligibility, type EvidenceState } from '@/recovery/eligibility'
 import { nextActionLabel } from './findingText'
 import type { LedgerEnvironment } from '@/ledger/store'
-import { useEntitlements } from '@/lib/auth/AuthContext'
+import { useEntitlements, useOptionalAuth } from '@/lib/auth/AuthContext'
 import { UpgradeDialog } from '@/components/plan/UpgradeDialog'
 import { checkCoverage, figuresOf, ladder, opportunities, type Opportunity } from '../selectors'
 import { findingMoney, otherCurrencies } from '../money'
@@ -51,11 +51,13 @@ function evidenceStatus(finding: Opportunity['finding'], state: EvidenceState): 
 }
 
 function EvidenceCell({ finding, findings }: { finding: Opportunity['finding']; findings: Opportunity['finding'][] }) {
+  const workspace = useOptionalAuth()?.user?.workspace
+  const selfApproves = !workspace || (workspace.can.approve && !workspace.secondApprover)
   const gate = evaluateEligibility(finding, finding.evidence, findings)
   const reason = finding.suppressionReason ?? gate.contradictoryEvidence[0]
   return <span className="wk-cell-main">
     <strong>{evidenceStatus(finding, gate.evidenceState)}</strong>
-    <small>{reason ?? `Next: ${nextActionLabel(finding, gate.eligible)}`}</small>
+    <small>{reason ?? `Next: ${nextActionLabel(finding, gate.eligible, selfApproves)}`}</small>
   </span>
 }
 

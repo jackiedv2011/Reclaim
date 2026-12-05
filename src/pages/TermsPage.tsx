@@ -44,7 +44,7 @@ export function TermsPage() {
           <li>Reclaim's current adapter only requests accounting data; it does not create, change or delete entries in your books. Intuit's accounting permission also allows writes, so review the requested scope before connecting. See the <a href="/privacy">Privacy Policy</a>.</li>
           <li>You can disconnect at any time from Settings → Connected accounts, or from your QuickBooks account. Disconnecting stops future imports; audits already imported stay until you delete them.</li>
           <li>Your use of QuickBooks remains governed by your agreement with Intuit. Reclaim is not affiliated with or endorsed by Intuit, and is not responsible for QuickBooks being available or for errors in the records it provides.</li>
-          <li>The adapter has automated tests. A live connection to an Intuit sandbox or production company has not been verified in this release review.</li>
+          <li>Until Intuit approves Reclaim for live QuickBooks companies, the connection works only with Intuit's sandbox (test) companies.</li>
           <li>Only connect a Gmail account you are allowed to send from on behalf of your business. Reclaim can only send from it; it never reads your inbox.</li>
           <li><b>You are responsible for every email you send through Reclaim</b>, including its recipients, its content and any amount it asks for. Reclaim sends only after you approve the request and confirm the send, and it sends the text you approved; read it before you send it. The same applies to follow-ups: Reclaim drafts and offers them, but sends one only when you confirm it, and never on its own.</li>
           <li>Your use of Gmail remains governed by your agreement with Google, including Google's sending limits. Reclaim is not affiliated with or endorsed by Google, and is not responsible for whether a vendor receives, reads or acts on an email.</li>
@@ -75,10 +75,12 @@ export function TermsPage() {
       <section>
         <h2>7. Subscription and billing</h2>
         <p>
+          The plans and their prices are on the <a href="/pricing">Pricing</a> page. Payments are handled by Stripe.
+          During the pilot, billing runs in test mode: no card is charged, and Reclaim is provided without charge and
+          without a service-level commitment. The success fee shown for the Growth plan is not charged until Reclaim can
+          confirm that money actually came back to you, and you will be told before it starts.{' '}
           <Placeholder>
-            Pricing, billing frequency, free-tier limits, refund terms, and the payment processor are still being
-            finalised. This section will describe them before any paid plan is offered. Until then, Reclaim is provided
-            without charge and without a service-level commitment.
+            Billing frequency, cancellation and refund terms will be added here before any card is charged.
           </Placeholder>
         </p>
       </section>

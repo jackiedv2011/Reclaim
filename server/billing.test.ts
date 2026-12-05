@@ -415,12 +415,12 @@ describe('deleting an account', () => {
     await client.put('/api/projects/d1', project)
     await app.billingIdle()
     stripe.failNext = new StripeError(500, 'api_error', null, 'down')
-    const refused = await client.post('/api/account/delete', { confirmEmail: 'pilot@example.com' })
+    const refused = await client.post('/api/account/delete', { confirmEmail: 'pilot@example.com', password: 'correct-horse-battery' })
     expect(refused.status).toBe(502)
     expect(refused.body.message).toMatch(/account wasn’t deleted/)
     expect(await plan(client)).toBe('growth')
 
-    const deleted = await client.post('/api/account/delete', { confirmEmail: 'pilot@example.com' })
+    const deleted = await client.post('/api/account/delete', { confirmEmail: 'pilot@example.com', password: 'correct-horse-battery' })
     expect(deleted.status).toBe(200)
     expect([...stripe.subscriptions.values()][0].status).toBe('canceled')
     expect(stripe.invoices).toHaveLength(0)
@@ -577,7 +577,7 @@ describe('one live subscription per account', () => {
       const extra = await stripe.createSubscription({ customerId: tracked.customer, priceId: tracked.priceId, paymentMethodId: 'pm_card_visa', userId: 'someone', plan: 'growth' }, `extra-${status}`)
       stripe.subscriptions.get(extra.id)!.status = status
     }
-    expect((await client.post('/api/account/delete', { confirmEmail: 'pilot@example.com' })).status).toBe(200)
+    expect((await client.post('/api/account/delete', { confirmEmail: 'pilot@example.com', password: 'correct-horse-battery' })).status).toBe(200)
     expect(live()).toEqual([])
   })
 
@@ -585,7 +585,7 @@ describe('one live subscription per account', () => {
     const client = await signedIn()
     await client.post('/api/billing/subscribe', { plan: 'growth', paymentMethodId: 'pm_card_authenticationRequired' })
     stripe.latency = 15
-    const [deleted] = await Promise.all([client.post('/api/account/delete', { confirmEmail: 'pilot@example.com' }), client.post('/api/billing/subscribe', { plan: 'flat', paymentMethodId: 'pm_card_visa' })])
+    const [deleted] = await Promise.all([client.post('/api/account/delete', { confirmEmail: 'pilot@example.com', password: 'correct-horse-battery' }), client.post('/api/billing/subscribe', { plan: 'flat', paymentMethodId: 'pm_card_visa' })])
     expect(deleted.status).toBe(200)
     expect(live()).toEqual([])
   })

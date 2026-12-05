@@ -20,7 +20,7 @@ const config = loadConfig({
 const revoked: string[] = []
 const quickbooks: QuickBooksClient = {
   environment: 'sandbox',
-  authorizationUrl: ({ state }) => `https://appcenter.intuit.test/connect?state=${state}`,
+  authorizationUrl: async ({ state }) => `https://appcenter.intuit.test/connect?state=${state}`,
   exchangeCode: async () => ({ accessToken: 'access-SECRET', refreshToken: 'refresh-SECRET', accessExpiresAt: Date.now() + 3_600_000, refreshExpiresAt: Date.now() + 8_640_000_000 }),
   refresh: async () => {
     throw new Error('not used')
@@ -164,7 +164,7 @@ describe('POST /api/account/delete', () => {
     const alice = await signedUp('Alice', 'alice@example.com')
     await alice.put('/api/projects/a1', audit('a1', 'Acme Supply'))
     for (const confirmEmail of [undefined, '', 'bob@example.com', 'alice@example']) {
-      const res = await alice.post('/api/account/delete', { confirmEmail })
+      const res = await alice.post('/api/account/delete', { confirmEmail, password: 'correct-horse-battery' })
       expect(res.status).toBe(400)
       expect(res.body.fields.confirmEmail).toBeTruthy()
     }
@@ -183,7 +183,7 @@ describe('POST /api/account/delete', () => {
     const aliceId = (await alice.get('/api/auth/me')).body.user.id as string
 
     // Case and spacing don't matter; the address does.
-    const res = await alice.post('/api/account/delete', { confirmEmail: '  alice@example.COM ' })
+    const res = await alice.post('/api/account/delete', { confirmEmail: '  alice@example.COM ', password: 'correct-horse-battery' })
     expect(res.status).toBe(200)
     expect(alice.cookies.size).toBe(0)
     expect(revoked).toEqual(['refresh-SECRET'])
@@ -208,7 +208,7 @@ describe('POST /api/account/delete', () => {
       throw new Error('intuit down')
     }
     try {
-      expect((await alice.post('/api/account/delete', { confirmEmail: 'alice@example.com' })).status).toBe(200)
+      expect((await alice.post('/api/account/delete', { confirmEmail: 'alice@example.com', password: 'correct-horse-battery' })).status).toBe(200)
     } finally {
       quickbooks.revoke = original
     }

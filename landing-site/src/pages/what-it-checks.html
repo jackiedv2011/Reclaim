@@ -5,25 +5,27 @@ folder: what-it-checks
 template: what-it-checks
 ---
   <!-- The eight checks are the finding types in src/lib/detection.ts (FindingType in src/types.ts). Keep this page to
-       what those rules do. Examples are from the bundled sample ledger, except where labeled. The 3D is
-       blender/wc_models.py. Without main.js, or below 1024px, every check simply shows in order. -->
+       what those rules do. Examples are from the bundled sample ledger, except where labeled. Without main.js, or below 1024px, every check simply shows in order. -->
   <section class="wc-hero" theme="black">
     <div class="nav-slot" data-theme="black"></div>
     <div class="wc-hero-copy">
       <div class="eyebrow type-mono">What it checks</div>
       <h1 class="type-h1" data-split="h1">Eight checks.<br>Every payment.</h1>
-      <p class="type-body-large">Pick one to see what it catches. Every result shows the records behind it, and you decide what’s real.</p>
+      <p class="type-body-large">Every result shows the records behind it, and you decide what’s real. Pick a row to see an example.</p>
     </div>
-    <ol class="wc-tiles">
-      <li><a class="wc-tile" data-tone="mint" href="#exact-duplicate"><img src="/media/checks/exact.webp" width="800" height="800" alt="" loading="eager"><span class="type-mono">01</span><b>Exact duplicate payment</b></a></li>
-      <li><a class="wc-tile" data-tone="mint" href="#near-duplicate"><img src="/media/checks/near.webp" width="800" height="800" alt="" loading="eager"><span class="type-mono">02</span><b>Near-duplicate payment</b></a></li>
-      <li><a class="wc-tile" data-tone="mint" href="#overpayment"><img src="/media/checks/over.webp" width="800" height="800" alt="" loading="eager"><span class="type-mono">03</span><b>Overpayment</b></a></li>
-      <li><a class="wc-tile" data-tone="lavender" href="#bank-change"><img src="/media/checks/bank.webp" width="800" height="800" alt="" loading="eager"><span class="type-mono">04</span><b>Vendor bank account change</b></a></li>
-      <li><a class="wc-tile" data-tone="lavender" href="#large-payment"><img src="/media/checks/outlier.webp" width="800" height="800" alt="" loading="eager"><span class="type-mono">05</span><b>Unusually large payment</b></a></li>
-      <li><a class="wc-tile" data-tone="lavender" href="#shared-invoice"><img src="/media/checks/shared.webp" width="800" height="800" alt="" loading="eager"><span class="type-mono">06</span><b>Invoice number shared across vendors</b></a></li>
-      <li><a class="wc-tile" data-tone="peach" href="#unclaimed-discount"><img src="/media/checks/unclaimed.webp" width="800" height="800" alt="" loading="eager"><span class="type-mono">07</span><b>Unclaimed early-payment discount</b></a></li>
-      <li><a class="wc-tile" data-tone="peach" href="#missed-discount"><img src="/media/checks/missed.webp" width="800" height="800" alt="" loading="eager"><span class="type-mono">08</span><b>Missed early-payment discount</b></a></li>
-    </ol>
+    <div class="wc-index">
+      <div class="wc-index-head type-mono" aria-hidden="true"><span>No.</span><span>Check</span><span>What it looks for</span><span>Group</span></div>
+      <ol class="wc-rows">
+      <li><a class="wc-row" href="#exact-duplicate" data-group="mint"><span class="type-mono wc-row-n">01</span><b>Exact duplicate payment</b><span class="wc-row-looks">Same vendor · Same invoice · Same amount</span><span class="type-mono wc-row-group">Paid twice, or too much</span></a></li>
+      <li><a class="wc-row" href="#near-duplicate" data-group="mint"><span class="type-mono wc-row-n">02</span><b>Near-duplicate payment</b><span class="wc-row-looks">Same vendor · Same amount · Different invoice</span><span class="type-mono wc-row-group">Paid twice, or too much</span></a></li>
+      <li><a class="wc-row" href="#overpayment" data-group="mint"><span class="type-mono wc-row-n">03</span><b>Overpayment</b><span class="wc-row-looks">Matches an invoice · Paid more than invoiced</span><span class="type-mono wc-row-group">Paid twice, or too much</span></a></li>
+      <li><a class="wc-row" href="#bank-change" data-group="lavender"><span class="type-mono wc-row-n">04</span><b>Vendor bank account change</b><span class="wc-row-looks">Same vendor · Different bank account</span><span class="type-mono wc-row-group">Worth looking into</span></a></li>
+      <li><a class="wc-row" href="#large-payment" data-group="lavender"><span class="type-mono wc-row-n">05</span><b>Unusually large payment</b><span class="wc-row-looks">Same vendor’s history · Well above typical</span><span class="type-mono wc-row-group">Worth looking into</span></a></li>
+      <li><a class="wc-row" href="#shared-invoice" data-group="lavender"><span class="type-mono wc-row-n">06</span><b>Invoice number shared across vendors</b><span class="wc-row-looks">Same invoice number · Different vendor</span><span class="type-mono wc-row-group">Worth looking into</span></a></li>
+      <li><a class="wc-row" href="#unclaimed-discount" data-group="peach"><span class="type-mono wc-row-n">07</span><b>Unclaimed early-payment discount</b><span class="wc-row-looks">Paid within the window · Discount not applied</span><span class="type-mono wc-row-group">Discounts you could have had</span></a></li>
+      <li><a class="wc-row" href="#missed-discount" data-group="peach"><span class="type-mono wc-row-n">08</span><b>Missed early-payment discount</b><span class="wc-row-looks">Discount was available · Paid after it closed</span><span class="type-mono wc-row-group">Discounts you could have had</span></a></li>
+      </ol>
+    </div>
   </section>
 
   <section class="wc-explorer" id="checks" theme="white">
@@ -54,7 +56,6 @@ template: what-it-checks
             <p>The same invoice from the same vendor was paid more than once.</p>
             <ul class="wc-looks" aria-label="What it looks for"><li>Same vendor</li><li>Same invoice</li><li>Same amount</li></ul>
           </div>
-          <div class="wc-panel-model"><video data-reel data-page-baked src="/media/checks/exact.webm" poster="/media/checks/exact.webp" loop muted playsinline preload="metadata" aria-hidden="true"></video></div>
           <div class="wc-panel-ex"><figure class="wc-ex"><table><thead><tr><th>Invoice</th><th>Paid on</th><th>Amount</th></tr></thead><tbody><tr><td><mark>INV-3305</mark></td><td>Feb 28, 2025</td><td><mark>$6,800.00</mark></td></tr><tr><td><mark>INV-3305</mark></td><td>Mar 15, 2025</td><td><mark>$6,800.00</mark></td></tr></tbody></table><figcaption class="type-mono">Sierra Coffee Supply. From our made-up sample</figcaption></figure></div>
         </article>
         <article class="wc-panel" id="near-duplicate" role="tabpanel" data-tone="mint">
@@ -64,7 +65,6 @@ template: what-it-checks
             <p>The same amount went to the same vendor within 45 days, on a different invoice number. It might be a real second bill, or the same one entered twice.</p>
             <ul class="wc-looks" aria-label="What it looks for"><li>Same vendor</li><li>Same amount</li><li class="is-diff">Different invoice</li></ul>
           </div>
-          <div class="wc-panel-model"><video data-reel data-page-baked src="/media/checks/near.webm" poster="/media/checks/near.webp" loop muted playsinline preload="metadata" aria-hidden="true"></video></div>
           <div class="wc-panel-ex"><figure class="wc-ex"><table><thead><tr><th>Invoice</th><th>Paid on</th><th>Amount</th></tr></thead><tbody><tr><td><mark class="is-diff">INV-4471</mark></td><td>Mar 20, 2025</td><td><mark>$1,450.00</mark></td></tr><tr><td><mark class="is-diff">INV-4471-R</mark></td><td>Apr 7, 2025</td><td><mark>$1,450.00</mark></td></tr></tbody></table><figcaption class="type-mono">Blue Bag Packaging. From our made-up sample</figcaption></figure></div>
         </article>
         <article class="wc-panel" id="overpayment" role="tabpanel" data-tone="mint">
@@ -74,7 +74,6 @@ template: what-it-checks
             <p>A payment came in above the amount on its invoice.</p>
             <ul class="wc-looks" aria-label="What it looks for"><li>Matches an invoice</li><li class="is-diff">Paid more than invoiced</li></ul>
           </div>
-          <div class="wc-panel-model"><video data-reel data-page-baked src="/media/checks/over.webm" poster="/media/checks/over.webp" loop muted playsinline preload="metadata" aria-hidden="true"></video></div>
           <div class="wc-panel-ex"><figure class="wc-ex"><table><thead><tr><th>Invoice</th><th>Invoiced</th><th>Paid</th></tr></thead><tbody><tr><td>INV-9016</td><td>$7,400.00</td><td><mark class="is-diff">$8,200.00</mark></td></tr></tbody></table><figcaption class="type-mono">Golden Bean Exports, $800 over. From our made-up sample</figcaption></figure></div>
         </article>
         <article class="wc-panel" id="bank-change" role="tabpanel" data-tone="lavender">
@@ -84,7 +83,6 @@ template: what-it-checks
             <p>A vendor’s deposit account changed between payments. It can be routine, but it’s also how payment fraud often looks, so confirm it with the vendor.</p>
             <ul class="wc-looks" aria-label="What it looks for"><li>Same vendor</li><li class="is-diff">Different bank account</li></ul>
           </div>
-          <div class="wc-panel-model"><video data-reel data-page-baked src="/media/checks/bank.webm" poster="/media/checks/bank.webp" loop muted playsinline preload="metadata" aria-hidden="true"></video></div>
           <div class="wc-panel-ex"><figure class="wc-ex"><table><thead><tr><th>Paid on</th><th>Account</th><th>Amount</th></tr></thead><tbody><tr><td>Earlier payments</td><td><mark>Ending 5521</mark></td><td>Usual</td></tr><tr><td>Apr 10, 2025</td><td><mark class="is-diff">Ending 8890</mark></td><td>$3,100.00</td></tr></tbody></table><figcaption class="type-mono">CloudPOS Software. From our made-up sample</figcaption></figure></div>
         </article>
         <article class="wc-panel" id="large-payment" role="tabpanel" data-tone="lavender">
@@ -94,7 +92,6 @@ template: what-it-checks
             <p>A payment was well above what this vendor is normally paid. It could be a real one-off, or a pricing or keying mistake.</p>
             <ul class="wc-looks" aria-label="What it looks for"><li>Same vendor’s history</li><li class="is-diff">Well above typical</li></ul>
           </div>
-          <div class="wc-panel-model"><video data-reel data-page-baked src="/media/checks/outlier.webm" poster="/media/checks/outlier.webp" loop muted playsinline preload="metadata" aria-hidden="true"></video></div>
           <div class="wc-panel-ex"><figure class="wc-ex"><table><thead><tr><th></th><th>Amount</th></tr></thead><tbody><tr><td>Typical payment (median of 10)</td><td><mark>$382.50</mark></td></tr><tr><td>Mar 17, 2025</td><td><mark class="is-diff">$2,850.00</mark></td></tr></tbody></table><figcaption class="type-mono">Northwest Pastry Co. From our made-up sample</figcaption></figure></div>
         </article>
         <article class="wc-panel" id="shared-invoice" role="tabpanel" data-tone="lavender">
@@ -104,7 +101,6 @@ template: what-it-checks
             <p>The same invoice number appears under two different vendors. It can be a coincidence, or a sign that a bill was recorded under the wrong vendor.</p>
             <ul class="wc-looks" aria-label="What it looks for"><li>Same invoice number</li><li class="is-diff">Different vendor</li></ul>
           </div>
-          <div class="wc-panel-model"><video data-reel data-page-baked src="/media/checks/shared.webm" poster="/media/checks/shared.webp" loop muted playsinline preload="metadata" aria-hidden="true"></video></div>
           <div class="wc-panel-ex"><figure class="wc-ex"><table><thead><tr><th>Vendor</th><th>Invoice</th></tr></thead><tbody><tr><td>Vendor A</td><td><mark>1042</mark></td></tr><tr><td><mark class="is-diff">Vendor B</mark></td><td><mark>1042</mark></td></tr></tbody></table><figcaption class="type-mono">Illustration, not real records</figcaption></figure></div>
         </article>
         <article class="wc-panel" id="unclaimed-discount" role="tabpanel" data-tone="peach">
@@ -114,7 +110,6 @@ template: what-it-checks
             <p>You paid inside the discount window, but still paid full price. It reads the payment terms on the invoice, like 2/10 net 30.</p>
             <ul class="wc-looks" aria-label="What it looks for"><li>Paid within the window</li><li class="is-diff">Discount not applied</li></ul>
           </div>
-          <div class="wc-panel-model"><video data-reel data-page-baked src="/media/checks/unclaimed.webm" poster="/media/checks/unclaimed.webp" loop muted playsinline preload="metadata" aria-hidden="true"></video></div>
           <div class="wc-panel-ex"><figure class="wc-ex"><table><thead><tr><th>Terms</th><th>Paid</th><th>Amount</th></tr></thead><tbody><tr><td>2/10 net 30</td><td><mark>Day 6</mark></td><td><mark class="is-diff">Full price</mark></td></tr></tbody></table><figcaption class="type-mono">Sierra Coffee Supply, INV-3308. From our made-up sample</figcaption></figure></div>
         </article>
         <article class="wc-panel" id="missed-discount" role="tabpanel" data-tone="peach">
@@ -124,7 +119,6 @@ template: what-it-checks
             <p>The terms offered a discount, but the invoice was paid after the window closed. It’s a process to change next time, not money already lost.</p>
             <ul class="wc-looks" aria-label="What it looks for"><li>Discount was available</li><li class="is-diff">Paid after it closed</li></ul>
           </div>
-          <div class="wc-panel-model"><video data-reel data-page-baked src="/media/checks/missed.webm" poster="/media/checks/missed.webp" loop muted playsinline preload="metadata" aria-hidden="true"></video></div>
           <div class="wc-panel-ex"><figure class="wc-ex"><table><thead><tr><th>Terms</th><th>Paid</th><th>Window</th></tr></thead><tbody><tr><td>2/10 net 30</td><td><mark class="is-diff">Day 22</mark></td><td>10 days</td></tr></tbody></table><figcaption class="type-mono">Golden Bean Exports, INV-9019. From our made-up sample</figcaption></figure></div>
         </article>
       </div>

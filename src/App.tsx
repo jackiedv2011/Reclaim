@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, type ReactElement } from 'react'
 import { AuthProvider, useAuth } from '@/lib/auth/AuthContext'
 import { ErrorBoundary } from '@/pages/ErrorBoundary'
-import { loginUrlFor, redirectTo } from '@/pages/authRedirect'
+import { loginUrlFor, nextAfterAuth, redirectTo } from '@/pages/authRedirect'
 import { TermsUpdateGate } from '@/legal/TermsUpdateGate'
+import { pendingInvite } from '@/lib/workspace'
 
 const SiteLanding = lazy(() =>
   import('@/components/site/SiteLanding').then((module) => ({ default: module.SiteLanding }))
@@ -25,6 +26,7 @@ const VerifyEmailPage = lazy(() =>
 const PrivacyPage = lazy(() => import('@/pages/PrivacyPage').then((module) => ({ default: module.PrivacyPage })))
 const TermsPage = lazy(() => import('@/pages/TermsPage').then((module) => ({ default: module.TermsPage })))
 const CheckoutPage = lazy(() => import('@/pages/CheckoutPage').then((module) => ({ default: module.CheckoutPage })))
+const InvitePage = lazy(() => import('@/pages/InvitePage').then((module) => ({ default: module.InvitePage })))
 
 function Redirect({ to }: { to: string }) {
   useEffect(() => {
@@ -33,19 +35,42 @@ function Redirect({ to }: { to: string }) {
   return <RouteFallback />
 }
 
-/** The workspace needs a session. Anyone without one is sent to log in and brought back afterwards. */
+/** The site's "Run a free audit" and sample links. These open the sample, which needs no account. */
+function isSampleEntry(search: string): boolean {
+  const params = new URLSearchParams(search)
+  return params.get('entry') === 'sample' || ['1', 'recovery'].includes(params.get('sample') ?? '')
+}
+
+/** Starts a guest session for a visitor who came to try the sample, instead of asking them to log in first. */
+function StartGuest() {
+  const { continueAsGuest } = useAuth()
+  useEffect(() => {
+    continueAsGuest()
+  }, [continueAsGuest])
+  return <RouteFallback />
+}
+
+/**
+ * The workspace needs a session. A visitor who came to try the sample gets a guest session;
+ * anyone else without one is sent to log in and brought back afterwards.
+ */
 function RequireAuth({ children }: { children: ReactElement }) {
   const { user, status } = useAuth()
   if (status === 'loading') return <RouteFallback />
+  if (!user && window.location.pathname === '/audit' && isSampleEntry(window.location.search)) return <StartGuest />
   if (!user) return <Redirect to={loginUrlFor(`${window.location.pathname}${window.location.search}`)} />
   return children
 }
 
-/** Someone already logged in has no reason to see the log-in or sign-up forms. */
+/**
+ * Someone already logged in has no reason to see the log-in or sign-up forms.
+ * They go where `next` asked (as the form itself would after logging in, which
+ * this redirect otherwise beats), else the dashboard.
+ */
 function RedirectIfAuthed({ children }: { children: ReactElement }) {
   const { user, status } = useAuth()
   if (status === 'loading') return <RouteFallback />
-  if (user && !user.isGuest) return <Redirect to="/audit" />
+  if (user && !user.isGuest) return <Redirect to={nextAfterAuth()} />
   return children
 }
 
@@ -57,7 +82,7 @@ function ScannerRoute() {
 }
 
 /** Pages drawn in AuthSplit; index.html gives them the same data-route. */
-const AUTH_SPLIT_ROUTES = ['/login', '/signup', '/forgot-password', '/reset-password', '/verify-email']
+const AUTH_SPLIT_ROUTES = ['/login', '/signup', '/forgot-password', '/reset-password', '/verify-email', '/invite']
 
 function RouteFallback() {
   // The account pages are reached from the marketing site's fade-out, so they hold that blank
@@ -98,6 +123,21 @@ const ROUTES: Record<string, () => ReactElement> = {
   '/privacy': () => <PrivacyPage />,
   '/terms': () => <TermsPage />,
   '/checkout': () => <CheckoutPage />,
+  '/invite': () => <InvitePage />,
+}
+
+/**
+ * An invitation opened before the person had an account: once they are signed
+ * in (after sign-up and confirming their email, say), they go back to it.
+ */
+function PendingInvite() {
+  const { user, status } = useAuth()
+  useEffect(() => {
+    if (status !== 'ready' || !user || user.isGuest || window.location.pathname === '/invite') return
+    const token = pendingInvite()
+    if (token) redirectTo(`/invite?token=${encodeURIComponent(token)}`)
+  }, [user, status])
+  return null
 }
 
 function App() {
@@ -109,6 +149,7 @@ function App() {
       <AuthProvider>
         <Suspense fallback={<RouteFallback />}>{page}</Suspense>
         <TermsUpdateGate />
+        <PendingInvite />
       </AuthProvider>
     </ErrorBoundary>
   )

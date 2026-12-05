@@ -1,6 +1,7 @@
 import type { AuthError, AuthOutcome, AuthUser } from '@/lib/auth/types'
 import type { Entitlements, Plan } from '@/lib/plans'
 import type { OnboardingProfile } from '../../../server/onboarding.ts'
+import { withWorkspace, type WorkspaceChoice, type WorkspaceInfo } from '@/lib/workspace'
 
 /**
  * The browser side of the account system. Every call goes to the Reclaim
@@ -51,7 +52,7 @@ export function toAuthUser(user: ServerUser): AuthUser {
 export async function call<T>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<{ status: number; body: T }> {
   const headers = new Headers(init.headers)
   if (init.json !== undefined) headers.set('Content-Type', 'application/json')
-  const res = await fetchImpl(path, { ...init, headers, credentials: 'same-origin', body: init.json !== undefined ? JSON.stringify(init.json) : init.body })
+  const res = await fetchImpl(path, withWorkspace({ ...init, headers, credentials: 'same-origin', body: init.json !== undefined ? JSON.stringify(init.json) : init.body }))
   const text = await res.text()
   let body: unknown = null
   try {
@@ -114,8 +115,8 @@ export async function fetchProviders(): Promise<Providers> {
 
 export async function getSession(): Promise<AuthUser | null> {
   try {
-    const { status, body } = await call<{ user: ServerUser }>('/api/auth/me')
-    return status === 200 ? toAuthUser(body.user) : null
+    const { status, body } = await call<{ user: ServerUser; workspace?: WorkspaceInfo; workspaces?: WorkspaceChoice[] }>('/api/auth/me')
+    return status === 200 ? { ...toAuthUser(body.user), workspace: body.workspace ?? null, workspaces: body.workspaces ?? [] } : null
   } catch {
     return null
   }
@@ -138,8 +139,8 @@ export async function signUp(input: {
   return user ? { ok: true, requiresVerification: false, user: toAuthUser(user) } : TROUBLE
 }
 
-export async function verifyEmail(token: string): Promise<AuthOutcome> {
-  return askForUser('/api/auth/verify-email', { token })
+export async function verifyEmail(token: string, password: string): Promise<AuthOutcome> {
+  return askForUser('/api/auth/verify-email', { token, password })
 }
 
 /** Throws with a message for the reader when the request didn't get through. */
@@ -228,9 +229,9 @@ export async function setDevPlan(plan: Plan): Promise<AuthUser | null> {
 /** Same-origin download of everything the account holds, as JSON (the server sets the filename). */
 export const ACCOUNT_EXPORT_URL = '/api/account/export'
 
-/** Deletes the account and all its data. The server checks the typed email; the session ends with it. */
-export async function deleteAccount(confirmEmail: string): Promise<{ ok: true } | AuthError> {
-  const result = await ask('/api/account/delete', { confirmEmail })
+/** Deletes the account and all its data. The server checks the typed email and the password (or a fresh Google sign-in); the session ends with it. */
+export async function deleteAccount(confirmEmail: string, password?: string): Promise<{ ok: true } | AuthError> {
+  const result = await ask('/api/account/delete', { confirmEmail, ...(password !== undefined ? { password } : {}) })
   return result.ok ? { ok: true } : result
 }
 

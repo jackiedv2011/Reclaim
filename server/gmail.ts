@@ -289,7 +289,10 @@ function safeNext(value: string | null): string {
 const withStatus = (next: string, status: string) => {
   const url = new URL(next, 'http://reclaim.local')
   url.searchParams.set('gmail', status)
-  return `${url.pathname}${url.search}`
+  // Checked again after the URL is normalised: "/audit/..//evil.com" only becomes "//evil.com" here.
+  const path = url.pathname
+  if (url.origin !== 'http://reclaim.local' || !path.startsWith('/audit') || path.startsWith('//')) return `/audit?mode=settings&gmail=${encodeURIComponent(status)}`
+  return `${path}${url.search}`
 }
 
 /** What an account's Gmail connection and sends look like in its data export. Never tokens. */

@@ -6,7 +6,6 @@ import {
   deserializeEnvironment,
   loadEnvironment,
   mergeImport,
-  saveEnvironment,
   serializeEnvironment,
   setCaseState,
   type LedgerEnvironment,
@@ -95,9 +94,10 @@ describe('ledger store', () => {
     expect(revived.records).toHaveLength(env.records.length)
   })
 
-  it('saves to and loads from localStorage, and clears cleanly', () => {
+  it('reads a ledger saved before accounts existed, and clears it cleanly', () => {
     const env = mergeImport(null, { sourceLabel: 'a.csv', mode: 'upload', parsed: parseCsv(csvWithDuplicate('Acme', 'INV-1')) })
-    saveEnvironment(env)
+    // Nothing writes this key any more; only ledgers from older versions are read (and migrated).
+    window.localStorage.setItem('reclaim.ledger.v1', serializeEnvironment(env))
 
     const loaded = loadEnvironment()
     expect(loaded).not.toBeNull()

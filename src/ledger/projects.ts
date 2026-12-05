@@ -213,6 +213,63 @@ export function forgetScope(scope: string): void {
 }
 
 /** Whether leaving the account now would lose work the server does not have. */
+/**
+ * An account that logs out with saves the server hasn't received keeps its
+ * cache, so the next log-in can send them. That cache is plaintext, so it is
+ * kept for a week at most: after that it is wiped from this browser even if
+ * nobody logs back in. Logging back in sooner releases it (and sends it).
+ */
+const STRANDED_KEY = 'reclaim.stranded'
+export const STRANDED_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
+
+function readStranded(): Record<string, number> {
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(STRANDED_KEY) ?? '{}')
+    if (!parsed || typeof parsed !== 'object') return {}
+    return Object.fromEntries(Object.entries(parsed).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1])))
+  } catch {
+    return {}
+  }
+}
+
+function writeStranded(map: Record<string, number>): void {
+  try {
+    if (Object.keys(map).length) window.localStorage.setItem(STRANDED_KEY, JSON.stringify(map))
+    else window.localStorage.removeItem(STRANDED_KEY)
+  } catch {
+    // Storage unavailable: nothing was cached to strand.
+  }
+}
+
+/** Record that this account left unsent saves behind at log-out. The first time counts. */
+export function markStranded(scope: string, now = Date.now()): void {
+  if (typeof window === 'undefined') return
+  const map = readStranded()
+  writeStranded({ ...map, [scope]: map[scope] ?? now })
+}
+
+/** The account is back: its cache is in use again and syncs from here. */
+export function releaseStranded(scope: string): void {
+  if (typeof window === 'undefined') return
+  const map = readStranded()
+  if (!(scope in map)) return
+  delete map[scope]
+  writeStranded(map)
+}
+
+/** Wipe every stranded cache older than the limit, except the account signing in now. Returns the wiped scopes. */
+export function sweepStranded(now = Date.now(), keep?: string | null): string[] {
+  if (typeof window === 'undefined') return []
+  const map = readStranded()
+  const expired = Object.entries(map).filter(([scope, at]) => scope !== keep && now - at > STRANDED_MAX_AGE_MS).map(([scope]) => scope)
+  for (const scope of expired) {
+    forgetScope(scope)
+    delete map[scope]
+  }
+  if (expired.length) writeStranded(map)
+  return expired
+}
+
 export function hasUnsavedWork(): boolean {
   return projectSync.unsent > 0 || pendingIds().length > 0
 }

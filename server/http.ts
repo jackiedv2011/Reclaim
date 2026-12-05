@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { createHash } from 'node:crypto'
 import { promisify } from 'node:util'
 import { gunzip, gzip } from 'node:zlib'
 
@@ -35,8 +36,9 @@ export interface Response {
  * pages and index.html still use inline scripts, so script-src keeps
  * 'unsafe-inline'; the rest pins every source to what the pages actually load
  * (Google Fonts, the landing site's cdnjs/jsDelivr libraries, Stripe).
- * Sent report-only until it has been checked in a browser on every page: the
- * browser console then names anything it would have blocked.
+ * Enforced since 2026-11-27, after every page of a production build was loaded
+ * with no violation (the browser build runs Zod without its eval probe,
+ * src/zodConfig.ts). No 'unsafe-eval': a page that needs it is a bug to fix.
  */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
@@ -54,13 +56,12 @@ export const CONTENT_SECURITY_POLICY = [
   "base-uri 'self'",
 ].join('; ')
 
-/** Sent on every response. The enforced CSP holds only directives no page relies on breaking. */
+/** Sent on every response. */
 const HARDENING_HEADERS: Record<string, string> = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Content-Security-Policy': "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
-  'Content-Security-Policy-Report-Only': CONTENT_SECURITY_POLICY,
+  'Content-Security-Policy': CONTENT_SECURITY_POLICY,
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(self "https://js.stripe.com")',
 }
@@ -116,6 +117,15 @@ export function serializeCookie(name: string, value: string, options: { maxAge?:
 export const MAX_BODY = 25 * 1024 * 1024
 /** How much of an over-limit body is read and thrown away, so the client is done sending and can read the 413. */
 const MAX_DISCARD = 100 * 1024 * 1024
+/** Forms that carry a few fields (sign-up, log-in, contact, team): nothing legitimate comes close. */
+export const SMALL_BODY = 64 * 1024
+/**
+ * Request bodies held in memory at once, across every request. A handful of
+ * parallel 25 MB uploads would otherwise be enough to run the process out of
+ * memory and take the service down for every customer.
+ */
+export const MAX_BUFFERED = 160 * 1024 * 1024
+let buffered = 0
 
 /**
  * The client's address. Behind a proxy or load balancer the socket address is
@@ -135,29 +145,57 @@ export function clientIp(req: Pick<IncomingMessage, 'headers' | 'socket'>, trust
   return candidate && /^[\da-fA-F.:]{2,45}$/.test(candidate) ? candidate : socketIp
 }
 
-export async function toRequest(req: IncomingMessage, options: { trustProxy?: number } = {}): Promise<Request> {
+export async function toRequest(req: IncomingMessage, options: { trustProxy?: number; maxBody?: (path: string) => number } = {}): Promise<Request> {
   const url = new URL(req.url ?? '/', 'http://localhost')
+  const maxBody = Math.min(MAX_BODY, options.maxBody?.(url.pathname) ?? MAX_BODY)
   const tooLarge = (options?: BodyOptions) => new HttpError(413, options?.tooLarge ?? 'Request too large', 'too_large')
   const bytes = (options?: BodyOptions) =>
     new Promise<Buffer>((resolve, reject) => {
       let chunks: Buffer[] = []
       let size = 0
+      let held = 0
+      let busy = false
+      const release = () => {
+        buffered -= held
+        held = 0
+      }
       req.on('data', (chunk: Buffer) => {
         size += chunk.length
-        if (size <= MAX_BODY) {
+        if (size <= maxBody && !busy) {
+          if (buffered + chunk.length > MAX_BUFFERED) {
+            // The server is already holding as much as it safely can: refuse this one, keep the rest alive.
+            busy = true
+            release()
+            chunks = []
+            reject(new HttpError(503, 'The server is busy. Try again in a minute.', 'busy'))
+            setTimeout(() => req.destroy(), 1000).unref()
+            return
+          }
+          buffered += chunk.length
+          held += chunk.length
           chunks.push(chunk)
           return
         }
         // Keep reading without keeping it: closing the socket now would reach the
         // browser as a network failure instead of the 413, and it would retry forever.
+        release()
         chunks = []
         if (size > MAX_DISCARD) {
           reject(tooLarge(options))
           setTimeout(() => req.destroy(), 1000).unref()
         }
       })
-      req.on('end', () => (size > MAX_BODY ? reject(tooLarge(options)) : resolve(Buffer.concat(chunks))))
-      req.on('error', reject)
+      req.on('end', () => {
+        release()
+        if (busy) return
+        if (size > maxBody) reject(tooLarge(options))
+        else resolve(Buffer.concat(chunks))
+      })
+      req.on('close', release)
+      req.on('error', (err) => {
+        release()
+        reject(err)
+      })
     })
   let raw: Promise<string> | null = null
   const text = (options?: BodyOptions) =>
@@ -232,6 +270,7 @@ export function isCrossSiteWrite(req: Pick<Request, 'method' | 'headers'>, appOr
 
 /** Tiny fixed-window rate limiter for the credential endpoints. In-memory: one process, one map. */
 export class RateLimiter {
+  static readonly MAX_KEYS = 100_000
   private hits = new Map<string, { count: number; resetAt: number }>()
   private readonly limit: number
   private readonly windowMs: number
@@ -240,7 +279,20 @@ export class RateLimiter {
     this.limit = limit
     this.windowMs = windowMs
   }
+  /** Counts one hit and says whether the key is still within its limit. */
   check(key: string): boolean {
+    return this.record(key) <= this.limit
+  }
+
+  /** Whether the key is already over its limit, without counting this look. */
+  blocked(key: string): boolean {
+    const entry = this.hits.get(this.keyOf(key))
+    return !!entry && entry.resetAt >= Date.now() && entry.count >= this.limit
+  }
+
+  /** Counts one hit (a failure, for limits that only count failures) and returns the count in this window. */
+  record(key: string): number {
+    key = this.keyOf(key)
     const now = Date.now()
     // Expired windows are dropped once per window, so keys from many addresses can't grow the map forever.
     if (now >= this.nextSweep) {
@@ -249,10 +301,17 @@ export class RateLimiter {
     }
     const entry = this.hits.get(key)
     if (!entry || entry.resetAt < now) {
+      // A flood of distinct keys inside one window: forget the oldest rather than grow without end.
+      if (this.hits.size >= RateLimiter.MAX_KEYS) this.hits.delete(this.hits.keys().next().value!)
       this.hits.set(key, { count: 1, resetAt: now + this.windowMs })
-      return true
+      return 1
     }
     entry.count += 1
-    return entry.count <= this.limit
+    return entry.count
+  }
+
+  /** Keys often carry an address the client typed: keep a fixed-size digest, never the string itself. */
+  private keyOf(key: string): string {
+    return key.length > 128 ? `h:${createHash('sha256').update(key).digest('base64url')}` : key
   }
 }

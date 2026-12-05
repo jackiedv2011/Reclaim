@@ -5,13 +5,13 @@ import { openDatabase } from './db.ts'
 import { ProjectStore } from './projectStore.ts'
 import { CaseCommands } from './caseCommands.ts'
 import { accountRoutes } from './account.ts'
-import { AuthService, normalizeEmail } from './auth.ts'
-import { DevMailer, GmailMailer, ResendMailer, type Mailer } from './mailer.ts'
+import { AuthService, MAX_EMAIL_LENGTH, isValidEmail, normalizeEmail } from './auth.ts'
+import { DevMailer, GmailMailer, ResendMailer, TestAddressMailer, type Mailer } from './mailer.ts'
 import { createGoogleClient, type GoogleClient } from './google.ts'
 import { DraftRequestSchema, type DraftService } from './ai.ts'
 import { answerCaseQuestion } from './assistant.ts'
 import type { ServerConfig } from './config.ts'
-import { HttpError, RateLimiter, compressed, isCrossSiteWrite, json, redirect, serializeCookie, toRequest, writeResponse, type Request, type Response } from './http.ts'
+import { HttpError, RateLimiter, SMALL_BODY, compressed, isCrossSiteWrite, json, redirect, serializeCookie, toRequest, writeResponse, type Request, type Response } from './http.ts'
 import { newToken, openSecret, sealSecret } from './crypto.ts'
 import { createQuickBooksClient, migrateQuickBooksLink, syncLedger, QuickBooksReconnectError, QuickBooksUnauthorizedError, type QuickBooksClient, type QuickBooksTokens } from './quickbooks.ts'
 import { entitlementsFor, isPlan, monthStart, planOf, PLAN_LIMITS, type Plan } from './plans.ts'
@@ -28,8 +28,8 @@ import { resealLedger } from './ledger.ts'
 import { OnboardingProfileSchema } from './onboarding.ts'
 import { serveStatic } from './staticFiles.ts'
 // Recovery automation and secure AI workstream (docs/workstream-recovery-ai).
-import { tenantForUser } from './tenant.ts'
 import { createSealer } from './sealedJson.ts'
+import { resealRows } from './resealRows.ts'
 import { AiExecutionService } from './aiGateway/service.ts'
 import { createAnthropicProvider, type AiProvider } from './aiGateway/providers.ts'
 import { draftServiceProvider } from './aiGateway/legacyDraft.ts'
@@ -40,6 +40,8 @@ import { createJobRoutes } from './jobs/routes.ts'
 import { createInboundRoutes } from './inbound/routes.ts'
 import { createDocumentRoutes } from './documents/routes.ts'
 import { DEFAULT_WORKSTREAM_SETTINGS, type WorkstreamDeps, type WorkstreamSettings } from './workstream.ts'
+import { canApprove, canDeleteAudits, canManageIntegrations, canWrite, createTeam, requireWrite, type Workspace } from './team.ts'
+import { GMAIL_PATH } from './gmail.ts'
 
 const SESSION_COOKIE = 'reclaim_session'
 const OAUTH_STATE_COOKIE = 'reclaim_oauth_state'
@@ -88,7 +90,8 @@ export function createApp(deps: AppDependencies): App {
   if (sealedLedger) console.log(`  sealed ${sealedLedger} server ledger rows at rest`)
   const caseCommands = new CaseCommands(db, projects)
   caseCommands.migrateLegacy()
-  const mailer = deps.mailer ?? (config.resend ? new ResendMailer(config.resend.apiKey, config.resend.from) : config.gmail ? new GmailMailer(config.gmail.user, config.gmail.appPassword) : new DevMailer(db))
+  const providerMailer = config.resend ? new ResendMailer(config.resend.apiKey, config.resend.from) : config.gmail ? new GmailMailer(config.gmail.user, config.gmail.appPassword) : null
+  const mailer = deps.mailer ?? (providerMailer === null ? new DevMailer(db) : config.devMailbox ? new TestAddressMailer(providerMailer, new DevMailer(db)) : providerMailer)
   const google = deps.google !== undefined ? deps.google : config.google ? createGoogleClient(config.google.clientId, config.google.clientSecret) : null
   const aiProvider = deps.aiProvider !== undefined ? deps.aiProvider : config.anthropicApiKey ? createAnthropicProvider(config.anthropicApiKey, config.anthropicModel) : null
   const ai = registerAiTasks(new AiExecutionService({ db, providers: [deps.drafts ? draftServiceProvider(deps.drafts) : null, aiProvider], getProject: (tenantId, projectId) => projects.get(tenantId, projectId), now: deps.now }))
@@ -99,17 +102,23 @@ export function createApp(deps: AppDependencies): App {
     sessionMs: config.sessionDays * 24 * 60 * 60 * 1000,
     rememberMeMs: config.rememberMeDays * 24 * 60 * 60 * 1000,
   })
+  /** For modules keyed by account id (Gmail, intelligence): the workspace's owner id, the signed-in person's name. Null when signed out. */
+  function workspaceUserFor(req: Request) {
+    const user = auth.userForSession(req.cookies[SESSION_COOKIE])
+    return user ? team.dataUser(team.workspaceFor(user, team.requestedWorkspace(req))) : null
+  }
   const credentialLimiter = new RateLimiter(20, 60 * 1000)
   // Per address, whatever IP asks: stops password guessing spread over many IPs,
   // and stops anyone using Reclaim to flood someone's inbox with its emails.
-  const loginEmailLimiter = new RateLimiter(10, 15 * 60 * 1000)
+  const loginEmailLimiter = new RateLimiter(50, 15 * 60 * 1000)
+  const loginFailLimiter = new RateLimiter(10, 15 * 60 * 1000)
   const mailLimiter = new RateLimiter(5, 60 * 60 * 1000)
   const draftLimiter = new RateLimiter(30, 60 * 60 * 1000)
   const contactLimiter = new RateLimiter(5, 60 * 60 * 1000)
   const quickbooksSyncLimiter = new RateLimiter(20, 60 * 60 * 1000)
   const gmailSendLimiter = new RateLimiter(30, 60 * 60 * 1000)
   const gmailClient = deps.gmail !== undefined ? deps.gmail : config.gmailSend ? createGmailClient(config.gmailSend.clientId, config.gmailSend.clientSecret) : null
-  const gmailRoutes = createGmailRoutes({ db, appOrigin: config.appOrigin, production: config.production, gmail: gmailClient && config.gmailSend ? { client: gmailClient, tokenKey: config.gmailSend.tokenKey } : null, userFor: (req) => auth.userForSession(req.cookies[SESSION_COOKIE]), getProject: (userId, projectId) => projects.get(userId, projectId), listProjects: (userId) => projects.list(userId), allowSend: (id) => gmailSendLimiter.check(`gmail:${id}`), now: deps.now })
+  const gmailRoutes = createGmailRoutes({ db, appOrigin: config.appOrigin, production: config.production, gmail: gmailClient && config.gmailSend ? { client: gmailClient, tokenKey: config.gmailSend.tokenKey } : null, userFor: (req) => workspaceUserFor(req), getProject: (userId, projectId) => projects.get(userId, projectId), listProjects: (userId) => projects.list(userId), allowSend: (id) => gmailSendLimiter.check(`gmail:${id}`), now: deps.now })
 
   const intelligenceReadLimiter = new RateLimiter(300, 60 * 60 * 1000)
   // Product intelligence (off unless RECLAIM_INTELLIGENCE_API=1). The approval queue and job system
@@ -119,7 +128,7 @@ export function createApp(deps: AppDependencies): App {
   let intelligenceJobs: JobSystem | null = null
   const intelligenceRoutes = config.intelligenceApi ? createIntelligenceRoutes({
     projects, db, keys: config.dataKeys, serverLedger: config.serverLedger === true,
-    userFor: (req) => auth.userForSession(req.cookies[SESSION_COOKIE]),
+    userFor: (req) => workspaceUserFor(req),
     allowRead: (id) => intelligenceReadLimiter.check(`intelligence:${id}`), now: deps.now,
     ai, approvals: () => intelligenceApprovals, jobs: () => intelligenceJobs, snapshots: insightSnapshots,
   }) : null
@@ -181,6 +190,9 @@ export function createApp(deps: AppDependencies): App {
       throw err
     }
   }
+  /** Routes that only ever take a few form fields get a small body limit; audits, imports and documents keep the large one. */
+  const bodyLimitFor = (path: string) =>
+    path.startsWith('/api/auth/') || path === '/api/contact' || path.startsWith('/api/team') || (path.startsWith('/api/billing') && path !== '/api/billing/webhook') || path.startsWith('/api/account/') ? SMALL_BODY : Number.POSITIVE_INFINITY
   const requireJson = (req: Request) => {
     if (!(req.headers['content-type'] ?? '').includes('application/json')) throw new HttpError(415, 'Send JSON.')
   }
@@ -192,8 +204,31 @@ export function createApp(deps: AppDependencies): App {
   const limit = (limiter: RateLimiter, key: string) => {
     if (!limiter.check(key)) throw new HttpError(429, `Too many attempts. Wait ${waits.get(limiter) ?? 'an hour'} and try again.`, 'rate_limited')
   }
+  // ---------- teams (server/team.ts) ----------
+  const inviteLimiter = new RateLimiter(20, 60 * 60 * 1000)
+  const team = createTeam({ db, mailer, appOrigin: config.appOrigin, findUser: (id) => auth.findUserById(id), requireUser, limitInvites: (id) => limit(inviteLimiter, `invite:${id}`), now: deps.now })
+  team.ensure()
+  /** The workspace this request acts in: the browser's choice, checked against the person's memberships. */
+  const requireWorkspace = (req: Request): Workspace => team.workspaceFor(requireUser(req), team.requestedWorkspace(req))
+  const casePolicy = (ws: Workspace) => ({ actorId: ws.actor.id, canWrite: canWrite(ws.role), canApprove: canApprove(ws.role), secondApprover: ws.secondApprover })
+  const forbidden = (message: string) => new HttpError(403, message, 'forbidden')
   const ledgerImportLimiter = new RateLimiter(60, 60 * 60 * 1000)
-  const ledgerRoutes = createLedgerRoutes({ db, keys: config.dataKeys, enabled: config.serverLedger === true, requireUser, requireJson, limitImport: (userId) => limit(ledgerImportLimiter, `ledger-import:${userId}`) })
+  const ledgerMappingLimiter = new RateLimiter(120, 60 * 60 * 1000)
+  /**
+   * The ledger and intelligence routes resolve their organisation from the workspace owner's memberships.
+   * Pin them to the workspace this person chose: a teammate must never reach another organisation the
+   * owner happens to belong to by naming it in `?tenant=`.
+   */
+  const pinTenant = (req: Request, ws: Workspace) => {
+    const requested = req.url.searchParams.get('tenant')
+    if (requested !== null && requested !== ws.orgId) throw new HttpError(404, 'Organisation not found.', 'tenant_not_found')
+  }
+  const ledgerRoutes = createLedgerRoutes({ db, keys: config.dataKeys, enabled: config.serverLedger === true, requireUser: (req) => {
+    const ws = requireWorkspace(req)
+    pinTenant(req, ws)
+    if (req.method !== 'GET') requireWrite(ws)
+    return { id: ws.dataUserId }
+  }, requireJson, limitImport: (userId) => limit(ledgerImportLimiter, `ledger-import:${userId}`), limitMapping: (userId) => limit(ledgerMappingLimiter, `ledger-mapping:${userId}`) })
 
   // QuickBooks Online (GET-only adapter, write-capable OAuth scope; sandbox or production per QBO_ENVIRONMENT). Tokens are sealed at rest under a
   // key from the environment; they are never logged and never sent to the browser.
@@ -228,7 +263,18 @@ export function createApp(deps: AppDependencies): App {
     await revokeQuickBooks(userId)
     await gmailRoutes.revoke(userId)
   }
-  const accountContext = { db, projects, requireUser, publicUser, clearSessionCookie, revokeIntegrations, endSubscription: billing.closeAccount }
+  const accountContext = {
+    db, projects, requireUser, publicUser, clearSessionCookie, revokeIntegrations, endSubscription: billing.closeAccount,
+    // Wrong passwords here count like failed log-ins, so this can't be used to guess one.
+    async confirmIdentity(req: Request, user: NonNullable<ReturnType<AuthService['findUserById']>>, password: unknown) {
+      const key = `login:${user.email}:${req.ip}`
+      if (loginFailLimiter.blocked(key)) throw new HttpError(429, 'Too many attempts. Wait 15 minutes and try again.', 'rate_limited')
+      await auth.confirmIdentity(user, password, req.cookies[SESSION_COOKIE]).catch((err) => {
+        if (err instanceof HttpError && err.code === 'invalid_credentials') loginFailLimiter.record(key)
+        throw err
+      })
+    },
+  }
   /** A usable access token, refreshed and re-sealed when it is about to expire (or when `force`d after a 401). */
   async function qboAccessToken(userId: string, row: ConnectionRow, force = false): Promise<string> {
     const tokens = qboTokens(userId, row)
@@ -302,8 +348,16 @@ export function createApp(deps: AppDependencies): App {
 
     if (path === '/api/auth/verify-email' && method === 'POST') {
       requireJson(req)
-      const { token } = await req.json<{ token?: string }>()
-      const user = auth.verifyEmail(token ?? '')
+      limit(credentialLimiter, `verify:${req.ip}`)
+      const { token, password } = await req.json<{ token?: string; password?: string }>()
+      if (typeof token !== 'string' || typeof password !== 'string' || !password) throw new HttpError(400, 'Enter your password to confirm this address.', 'validation')
+      // Wrong passwords on one account's link count like failed log-ins.
+      const owner = auth.verifyTokenOwner(token)
+      if (owner && loginEmailLimiter.blocked(`verify:${owner}`)) throw new HttpError(429, 'Too many attempts. Wait 15 minutes and try again.', 'rate_limited')
+      const user = await auth.verifyEmail(token, password).catch((err) => {
+        if (owner && err instanceof HttpError && err.code === 'invalid_credentials') loginEmailLimiter.record(`verify:${owner}`)
+        throw err
+      })
       const session = auth.createSession(user.id, false)
       return json(200, { user: publicUser(user) }, { 'Set-Cookie': sessionCookie(session.token, session.maxAgeSeconds) })
     }
@@ -313,7 +367,7 @@ export function createApp(deps: AppDependencies): App {
       limit(credentialLimiter, `resend:${req.ip}`)
       const { email } = await req.json<{ email?: string }>()
       // Over the per-address limit nothing is sent, and the answer is the same.
-      if (typeof email === 'string' && mailLimiter.check(`resend:${normalizeEmail(email)}`)) await auth.resendVerification(email)
+      if (isValidEmail(email) && mailLimiter.check(`resend:${normalizeEmail(email)}`)) await auth.resendVerification(email)
       return json(200, { ok: true })
     }
 
@@ -322,8 +376,19 @@ export function createApp(deps: AppDependencies): App {
       limit(credentialLimiter, `login:${req.ip}`)
       const { email, password, rememberMe } = await req.json<{ email?: string; password?: string; rememberMe?: boolean }>()
       if (typeof email !== 'string' || typeof password !== 'string') throw new HttpError(400, 'Enter your email and password.')
-      limit(loginEmailLimiter, `login:${normalizeEmail(email)}`)
-      const user = await auth.logIn(email, password)
+      if (email.length > MAX_EMAIL_LENGTH) throw new HttpError(401, "That email and password don't match.", 'invalid_credentials')
+      // Only failures count, so nobody can lock an owner out by logging in as them with the right password.
+      // Per address and IP is tight; per address alone is a higher ceiling for guessing spread over many IPs.
+      const who = normalizeEmail(email)
+      const failKeys = [`login:${who}:${req.ip}`, `login:${who}`]
+      if (loginFailLimiter.blocked(failKeys[0]) || loginEmailLimiter.blocked(failKeys[1])) throw new HttpError(429, 'Too many attempts. Wait 15 minutes and try again.', 'rate_limited')
+      const user = await auth.logIn(email, password).catch((err) => {
+        if (err instanceof HttpError && err.code === 'invalid_credentials') {
+          loginFailLimiter.record(failKeys[0])
+          loginEmailLimiter.record(failKeys[1])
+        }
+        throw err
+      })
       const session = auth.createSession(user.id, rememberMe === true)
       return json(200, { user: publicUser(user) }, { 'Set-Cookie': sessionCookie(session.token, session.maxAgeSeconds) })
     }
@@ -336,14 +401,24 @@ export function createApp(deps: AppDependencies): App {
     if (path === '/api/auth/me' && method === 'GET') {
       const user = auth.userForSession(req.cookies[SESSION_COOKIE])
       if (!user) return json(401, { message: 'Not logged in.', code: 'unauthenticated' }, { 'Set-Cookie': clearSessionCookie() })
-      return json(200, { user: publicUser(user) })
+      // A workspace the browser remembers but the person has left: answer with the one they can use, and say so.
+      let workspaceReset = false
+      let ws: Workspace
+      try {
+        ws = team.workspaceFor(user, team.requestedWorkspace(req))
+      } catch (err) {
+        if (!(err instanceof HttpError) || err.code !== 'workspace_unavailable') throw err
+        ws = team.workspaceFor(user, null)
+        workspaceReset = true
+      }
+      return json(200, { user: publicUser(user), workspace: team.describe(ws), workspaces: team.workspacesOf(user), ...(workspaceReset ? { workspaceReset } : {}) })
     }
 
     if (path === '/api/auth/forgot-password' && method === 'POST') {
       requireJson(req)
       limit(credentialLimiter, `forgot:${req.ip}`)
       const { email } = await req.json<{ email?: string }>()
-      if (typeof email === 'string' && email.trim() && mailLimiter.check(`forgot:${normalizeEmail(email)}`)) await auth.requestPasswordReset(email)
+      if (isValidEmail(email) && mailLimiter.check(`forgot:${normalizeEmail(email)}`)) await auth.requestPasswordReset(email)
       // Same answer whether or not the address is registered.
       return json(200, { ok: true })
     }
@@ -390,28 +465,34 @@ export function createApp(deps: AppDependencies): App {
 
     // ---------- QuickBooks Online (GET-only adapter; OAuth permission also permits writes) ----------
     if (path === QBO_PATH && method === 'GET') {
-      const user = requireUser(req)
+      const ws = requireWorkspace(req)
       if (!qbo) return json(200, { available: false })
-      const row = qboConnection(user.id)
+      const row = qboConnection(ws.dataUserId)
       return json(200, { available: true, environment: qbo.client.environment, connected: Boolean(row), companyName: row?.company_name ?? null, connectedAt: row?.connected_at ?? null, lastSyncAt: row?.last_sync_at ?? null, linkedAuditId: row?.linked_project_id ?? null })
     }
 
     if (path === `${QBO_PATH}/connect` && method === 'GET') {
+      // Also Intuit's "Connect/Reconnect URL": someone arriving signed out logs in and comes straight back here.
       const user = auth.userForSession(req.cookies[SESSION_COOKIE])
-      if (!user) return redirect('/login?next=%2Faudit%3Fentry%3Dupload')
+      if (!user) return redirect(`/login?next=${encodeURIComponent(`${QBO_PATH}/connect`)}`)
       if (!qbo) return redirect('/audit?entry=upload&quickbooks=unavailable')
+      const ws = team.workspaceFor(user, null)
+      if (!canManageIntegrations(ws.role)) return redirect('/audit?entry=upload&quickbooks=not_allowed')
       const { token: state } = newToken()
-      const url = qbo.client.authorizationUrl({ redirectUri: qboRedirectUri, state })
-      // The state names the account that started, so a callback can only finish its own user's connection.
-      return redirect(url, { 'Set-Cookie': serializeCookie(QBO_STATE_COOKIE, `${state}.${user.id}`, { maxAge: 600, secure: config.production, path: QBO_PATH }) })
+      const url = await qbo.client.authorizationUrl({ redirectUri: qboRedirectUri, state })
+      // The state names the workspace that started, so a callback can only finish its own connection.
+      return redirect(url, { 'Set-Cookie': serializeCookie(QBO_STATE_COOKIE, `${state}.${ws.dataUserId}`, { maxAge: 600, secure: config.production, path: QBO_PATH }) })
     }
 
     if (path === `${QBO_PATH}/callback` && method === 'GET') {
       const clearState = serializeCookie(QBO_STATE_COOKIE, '', { maxAge: 0, secure: config.production, path: QBO_PATH })
       const back = (status: string) => redirect(`/audit?entry=upload&quickbooks=${status}`, { 'Set-Cookie': clearState })
       if (!qbo) return back('unavailable')
-      const user = auth.userForSession(req.cookies[SESSION_COOKIE])
-      if (!user) return back('signed_out')
+      const signedIn = auth.userForSession(req.cookies[SESSION_COOKIE])
+      if (!signedIn) return back('signed_out')
+      const ws = team.workspaceFor(signedIn, null)
+      if (!canManageIntegrations(ws.role)) return back('not_allowed')
+      const user = { id: ws.dataUserId }
       const params = req.url.searchParams
       if (params.get('error') === 'access_denied') return back('cancelled')
       if (params.get('error')) return back('failed')
@@ -440,7 +521,9 @@ export function createApp(deps: AppDependencies): App {
     }
 
     if (path === `${QBO_PATH}/sync` && method === 'POST') {
-      const user = requireUser(req)
+      const ws = requireWorkspace(req)
+      requireWrite(ws)
+      const user = { id: ws.dataUserId }
       if (!qbo) throw new HttpError(503, 'QuickBooks is not set up on this server.', 'quickbooks_unavailable')
       limit(quickbooksSyncLimiter, user.id)
       const row = qboConnection(user.id)
@@ -474,7 +557,9 @@ export function createApp(deps: AppDependencies): App {
 
     // Which audit this connection keeps up to date when the user signs in.
     if (path === `${QBO_PATH}/link` && method === 'POST') {
-      const user = requireUser(req)
+      const ws = requireWorkspace(req)
+      requireWrite(ws)
+      const user = { id: ws.dataUserId }
       requireJson(req)
       const { auditId } = await req.json<{ auditId?: unknown }>()
       if (typeof auditId !== 'string' || !/^[\w-]{1,100}$/.test(auditId)) throw new HttpError(400, 'Send the audit to link.')
@@ -485,12 +570,41 @@ export function createApp(deps: AppDependencies): App {
       return json(200, { ok: true, linkedAuditId: auditId })
     }
 
+    // Intuit's "Disconnect URL": where QuickBooks sends a customer who disconnected Reclaim from QuickBooks' side.
+    // Intuit doesn't say which company, so check the stored connection: a refused refresh means it really is gone.
+    if (path === `${QBO_PATH}/disconnected` && method === 'GET') {
+      const back = (status: string | null) => redirect(status ? `/audit?entry=upload&quickbooks=${status}` : '/audit?entry=upload')
+      const signedIn = auth.userForSession(req.cookies[SESSION_COOKIE])
+      if (!signedIn) return redirect(`/login?next=${encodeURIComponent(`${QBO_PATH}/disconnected`)}`)
+      const user = { id: team.workspaceFor(signedIn, null).dataUserId }
+      if (!qbo) return back('unavailable')
+      const row = qboConnection(user.id)
+      if (!row) return back('disconnected')
+      if (!quickbooksSyncLimiter.check(user.id)) return back('disconnect_unchecked')
+      try {
+        await qboAccessToken(user.id, row, true)
+        return back('still_connected')
+      } catch (err) {
+        if (err instanceof QuickBooksReconnectError) {
+          dropQboConnection(user.id)
+          return back('disconnected')
+        }
+        console.error('quickbooks disconnect check failed:', err instanceof Error ? err.message : 'unknown error')
+        return back('disconnect_unchecked')
+      }
+    }
+
     if (path === `${QBO_PATH}/disconnect` && method === 'POST') {
-      const user = requireUser(req)
-      await revokeQuickBooks(user.id)
-      dropQboConnection(user.id)
+      const ws = requireWorkspace(req)
+      if (!canManageIntegrations(ws.role)) throw forbidden('Only the owner or an admin can disconnect QuickBooks.')
+      await revokeQuickBooks(ws.dataUserId)
+      dropQboConnection(ws.dataUserId)
       return json(200, { ok: true })
     }
+
+    // ---------- teams: members, invitations, switching workspace ----------
+    const teamResponse = await team.route(req)
+    if (teamResponse) return teamResponse
 
     // ---------- billing (server/billing.ts) ----------
     const billed = await billing.route(req)
@@ -502,8 +616,8 @@ export function createApp(deps: AppDependencies): App {
 
     // ---------- plan / entitlements ----------
     if (path === '/api/account/entitlements' && method === 'GET') {
-      const user = requireUser(req)
-      return json(200, entitlements(user))
+      // A teammate works under the workspace owner's plan.
+      return json(200, entitlements(requireWorkspace(req).owner))
     }
 
     if (path === '/api/account/onboarding-seen' && method === 'POST') {
@@ -547,7 +661,7 @@ export function createApp(deps: AppDependencies): App {
 
     // ---------- account data ----------
     if (path === '/api/projects' && method === 'GET') {
-      const user = requireUser(req)
+      const user = { id: requireWorkspace(req).dataUserId }
       // The index: enough for a browser to tell which of its copies are current, then fetch the others one at a time.
       if (req.url.searchParams.get('index') === '1') return json(200, { revisions: projects.revisions(user.id) })
       const { projects: saved, unreadable } = projects.listAll(user.id)
@@ -557,23 +671,26 @@ export function createApp(deps: AppDependencies): App {
 
     const commandMatch = path.match(/^\/api\/projects\/([\w-]+)\/case-commands$/)
     if (commandMatch && method === 'POST') {
-      const user = requireUser(req)
+      const ws = requireWorkspace(req)
       requireJson(req)
-      const result = caseCommands.execute(user.id, user.email, commandMatch[1], await req.json())
-      billing.recordRecoveries(user.id, result.project)
+      const result = caseCommands.execute(ws.dataUserId, ws.actor.email, commandMatch[1], await req.json(), casePolicy(ws))
+      billing.recordRecoveries(ws.dataUserId, result.project)
       if (wantsMinimal(req)) return json(200, { revision: result.revision, replayed: result.replayed, ...changedCase(result.project, await req.json()) })
       return json(200, result)
     }
 
     const projectMatch = path.match(/^\/api\/projects\/([\w-]+)$/)
     if (projectMatch && method === 'GET') {
-      const user = requireUser(req)
+      const user = { id: requireWorkspace(req).dataUserId }
       const revision = projects.revision(user.id, projectMatch[1])
       if (revision === null) throw new HttpError(404, 'That audit is not in this account.', 'project_not_found')
       return json(200, { project: projects.get(user.id, projectMatch[1]), revision })
     }
     if (projectMatch && method === 'PUT') {
-      const user = requireUser(req)
+      const ws = requireWorkspace(req)
+      requireWrite(ws)
+      // Stored under, counted against and billed to the workspace owner.
+      const user = ws.owner
       requireJson(req)
       const project = await req.json<Record<string, unknown>>(auditBody)
       if (project.id !== projectMatch[1] || !isProjectShape(project)) throw new HttpError(400, 'Malformed project.')
@@ -609,13 +726,16 @@ export function createApp(deps: AppDependencies): App {
       return json(200, wantsMinimal(req) ? { ok: true, revision } : { ok: true, revision, project })
     }
     if (projectMatch && method === 'DELETE') {
-      const user = requireUser(req)
-      projects.delete(user.id, projectMatch[1])
+      const ws = requireWorkspace(req)
+      if (!canDeleteAudits(ws.role)) throw forbidden('Only the owner or an admin can delete an audit.')
+      projects.delete(ws.dataUserId, projectMatch[1])
       return json(200, { ok: true })
     }
 
     if (path === '/api/projects/import' && method === 'POST') {
-      const user = requireUser(req)
+      const ws = requireWorkspace(req)
+      requireWrite(ws)
+      const user = ws.owner
       requireJson(req)
       const { projects: incoming } = await req.json<{ projects?: Array<Record<string, unknown>> }>(auditBody)
       if (!Array.isArray(incoming)) throw new HttpError(400, 'Send projects to import.')
@@ -654,7 +774,7 @@ export function createApp(deps: AppDependencies): App {
 
     // ---------- ai drafting ----------
     if (path === '/api/assistant/ask' && method === 'POST') {
-      const user = requireUser(req)
+      const user = { id: requireWorkspace(req).dataUserId }
       requireJson(req)
       limit(draftLimiter, `assistant:${user.id}`)
       const body = await req.json<{ projectId?: unknown; findingId?: unknown; question?: unknown }>()
@@ -662,7 +782,9 @@ export function createApp(deps: AppDependencies): App {
       return json(200, answerCaseQuestion(db, projects, user.id, body.projectId, body.findingId, body.question))
     }
     if (path === '/api/ai/draft' && method === 'POST') {
-      const user = requireUser(req)
+      const ws = requireWorkspace(req)
+      requireWrite(ws)
+      const user = team.dataUser(ws)
       if (!entitlements(user).limits.aiDrafts) throw new HttpError(402, 'AI recovery drafts are part of the Pro plan.', 'plan_limit', { feature: 'ai' })
       if (!ai.providerFor('draft_recovery_request')) throw new HttpError(503, 'AI drafting is not configured on this server.', 'ai_unavailable')
       requireJson(req)
@@ -683,8 +805,23 @@ export function createApp(deps: AppDependencies): App {
       return json(200, { messages: rows })
     }
 
+    if (path.startsWith(`${GMAIL_PATH}/`) && auth.userForSession(req.cookies[SESSION_COOKIE])) {
+      const ws = requireWorkspace(req)
+      const action = path.slice(GMAIL_PATH.length + 1)
+      if ((action === 'connect' || action === 'callback' || action === 'disconnect') && !canManageIntegrations(ws.role)) throw forbidden('Only the owner or an admin can connect or disconnect Gmail.')
+      if (method !== 'GET') requireWrite(ws)
+      // A follow-up is free text sent from the owner's own mailbox to a supplier. Members can't send one
+      // directly: it would skip the approval (and second-approver) rule the queue enforces for the same thing.
+      if (action === 'follow-up' && method === 'POST' && !canApprove(ws.role)) throw forbidden('Only the owner or an admin can send a follow-up from the workspace’s Gmail. Send it for approval instead.')
+    }
     const gmailResponse = await gmailRoutes.route(req)
     if (gmailResponse) return gmailResponse
+    if (intelligenceRoutes && path.startsWith('/api/intelligence') && auth.userForSession(req.cookies[SESSION_COOKIE])) {
+      const ws = requireWorkspace(req)
+      pinTenant(req, ws)
+      // Viewers read; asking the assistant or changing anything needs edit access.
+      if (method !== 'GET') requireWrite(ws)
+    }
     const intelligenceResponse = intelligenceRoutes ? await intelligenceRoutes.route(req) : null
     if (intelligenceResponse) return intelligenceResponse
 
@@ -707,7 +844,7 @@ export function createApp(deps: AppDependencies): App {
   approvals.recoverInterrupted()
   const workstream: WorkstreamDeps = {
     db, projects, caseCommands, ai, approvals, sealer: createSealer(config.dataKeys),
-    requireUser, tenantFor: tenantForUser,
+    requireUser: (req) => team.dataUser(requireWorkspace(req)), tenantFor: (user) => team.tenantFor(user),
     afterCaseCommand: (userId, project) => billing.recordRecoveries(userId, project),
     // An internal call to this server's own routes, as the same signed-in person and with the same checks.
     dispatch: (req, method, path, payload) => route({ ...req, method, url: new URL(path, req.url), headers: { ...req.headers, 'content-type': 'application/json' }, json: async <T>() => payload as T, text: async () => JSON.stringify(payload) }),
@@ -716,6 +853,9 @@ export function createApp(deps: AppDependencies): App {
   }
   const recovery = createRecoveryRoutes(workstream)
   const workstreamRoutes = [recovery.route, createJobRoutes(workstream), createInboundRoutes(workstream), createDocumentRoutes(workstream)]
+  // Every store above has created its tables; seal leftovers and finish any DATA_KEY rotation.
+  const resealed = resealRows(db, config.dataKeys)
+  if (resealed) console.log(`  re-sealed ${resealed} documents, replies and proposals at rest`)
   if (config.intelligenceApi) {
     intelligenceApprovals = approvals
     intelligenceJobs = jobSystemFor(db)
@@ -726,7 +866,7 @@ export function createApp(deps: AppDependencies): App {
   const server = createServer(async (rawReq, rawRes) => {
     const options = { noStore: (rawReq.url ?? '').startsWith('/api/'), hsts: config.production }
     try {
-      const req = await toRequest(rawReq, { trustProxy: config.trustProxy })
+      const req = await toRequest(rawReq, { trustProxy: config.trustProxy, maxBody: bodyLimitFor })
       // Every route reads its body as an object; `null`, a list or a bare value is the caller's mistake, not a crash.
       const readJson = req.json
       req.json = async <T>(...limits: Parameters<typeof readJson>) => {
@@ -754,7 +894,9 @@ export function createApp(deps: AppDependencies): App {
     mailer,
     billingIdle: () => billing.idle(),
     listen(port = config.port) {
-      return new Promise((resolve) => server.listen(port, () => resolve((server.address() as { port: number }).port)))
+      // With the dev mailbox on, reset links can be read over HTTP: only this machine may connect.
+      const host = config.devMailbox ? '127.0.0.1' : undefined
+      return new Promise((resolve) => server.listen(port, host, () => resolve((server.address() as { port: number }).port)))
     },
     close() {
       return new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())))

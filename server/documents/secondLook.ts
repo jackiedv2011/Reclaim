@@ -10,7 +10,7 @@
  * finding, dismiss a case or promote one. Only a person, through the case
  * commands, can.
  */
-import { EVIDENCE_CHECKS, evaluateEligibility, type EvidenceCheck } from '../../src/recovery/eligibility.ts'
+import { EVIDENCE_CHECK_LABELS, evaluateEligibility, type EvidenceCheck } from '../../src/recovery/eligibility.ts'
 import { storedCase } from '../recoveryFacts.ts'
 import type { FactView } from './facts.ts'
 import { ruleLabel } from './summary.ts'
@@ -56,7 +56,7 @@ const cents = (v: unknown) => { const n = num(v); return n === null ? null : Mat
 const norm = (v: unknown) => str(v).toLowerCase().replace(/\s+/g, ' ')
 const kindOf = (r: Rec) => norm(r.transactionType).replace(/[ -]/g, '_')
 const cap = (ids: string[], n = 10) => [...new Set(ids)].slice(0, n)
-const CHECK_LABEL = Object.fromEntries(EVIDENCE_CHECKS) as Record<EvidenceCheck, string>
+const CHECK_LABEL = EVIDENCE_CHECK_LABELS
 
 export function buildSecondLook(input: { project: Record<string, unknown> | null; projectId: string; findingId: string; revision: number; facts: FactView[] }): SecondLook | null {
   const c = storedCase(input.project, input.findingId)

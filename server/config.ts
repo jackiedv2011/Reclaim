@@ -184,6 +184,8 @@ function productionProblems(env: NodeJS.ProcessEnv, appOrigin: string): string[]
   if (set('DEV_MAILBOX') && env.DEV_MAILBOX !== 'false') problems.push('DEV_MAILBOX must be unset or false in production.')
 
   // Every stored audit is sealed under this key.
+  // Without it anyone can register someone else's address and take the team invites sent to it.
+  if (env.REQUIRE_EMAIL_VERIFICATION === 'false') problems.push('REQUIRE_EMAIL_VERIFICATION=false is for local development only. In production every address must be confirmed by its owner.')
   if (!set('DATA_KEY')) problems.push('DATA_KEY is not set. Stored audits are encrypted with it: openssl rand -base64 32, and keep a copy apart from the database backups.')
   // One key per purpose, so rotating (or leaking) one never touches the others.
   const keyNames = ['DATA_KEY', 'QBO_TOKEN_KEY', 'GMAIL_TOKEN_KEY'].filter(set)

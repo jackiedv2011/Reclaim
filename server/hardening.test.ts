@@ -116,10 +116,24 @@ describe('per-address limits', () => {
   it('stops password guessing on one account spread across many addresses', async () => {
     await start(devConfig({ TRUST_PROXY: '1' }))
     const statuses: number[] = []
-    for (let i = 0; i < 12; i++) statuses.push((await new Client({ 'X-Forwarded-For': `198.51.100.${i}` }).post('/api/auth/login', { email: 'victim@example.com', password: 'wrong-password' })).status)
+    for (let i = 0; i < 52; i++) statuses.push((await new Client({ 'X-Forwarded-For': `198.51.${100 + (i >> 4)}.${i}` }).post('/api/auth/login', { email: 'victim@example.com', password: 'wrong-password' })).status)
+    expect(statuses.slice(0, 50).every((s) => s === 401)).toBe(true)
+    expect(statuses.slice(50).every((s) => s === 429)).toBe(true)
+  }, 60_000)
+
+  it('stops guessing from one address sooner, and only failures count', async () => {
+    await start(devConfig({ TRUST_PROXY: '1' }))
+    await new Client().post('/api/auth/signup', person('owner@example.com'))
+    app!.db.prepare("UPDATE users SET email_verified = 1 WHERE email = 'owner@example.com'").run()
+    // Logging in with the right password, again and again, never locks the owner out.
+    for (let i = 0; i < 15; i++) expect((await new Client({ 'X-Forwarded-For': '203.0.113.9' }).post('/api/auth/login', { email: 'owner@example.com', password: 'correct-horse-battery' })).status).toBe(200)
+    const statuses: number[] = []
+    for (let i = 0; i < 11; i++) statuses.push((await new Client({ 'X-Forwarded-For': '203.0.113.7' }).post('/api/auth/login', { email: 'owner@example.com', password: 'wrong-password' })).status)
     expect(statuses.slice(0, 10).every((s) => s === 401)).toBe(true)
-    expect(statuses.slice(10).every((s) => s === 429)).toBe(true)
-  }, 20_000)
+    expect(statuses[10]).toBe(429)
+    // A guesser on one address doesn't lock the owner out from theirs.
+    expect((await new Client({ 'X-Forwarded-For': '203.0.113.9' }).post('/api/auth/login', { email: 'owner@example.com', password: 'correct-horse-battery' })).status).toBe(200)
+  }, 60_000)
 
   it('won’t flood someone’s inbox with reset emails, and answers the same either way', async () => {
     await start(devConfig({ TRUST_PROXY: '1' }))
@@ -158,11 +172,13 @@ describe('cross-site writes', () => {
 })
 
 describe('security headers', () => {
-  it('include a CSP (enforced basics, full policy report-only) and isolation headers', async () => {
+  it('enforce the full CSP, with no eval, and send isolation headers', async () => {
     await start(devConfig())
     const res = await new Client().get('/api/auth/providers')
-    expect(res.headers.get('content-security-policy')).toBe("frame-ancestors 'none'; object-src 'none'; base-uri 'self'")
-    expect(res.headers.get('content-security-policy-report-only')).toContain("default-src 'self'")
+    expect(res.headers.get('content-security-policy')).toContain("default-src 'self'")
+    expect(res.headers.get('content-security-policy')).toContain("frame-ancestors 'none'")
+    expect(res.headers.get('content-security-policy')).not.toContain('unsafe-eval')
+    expect(res.headers.get('content-security-policy-report-only')).toBeNull()
     expect(res.headers.get('cross-origin-opener-policy')).toBe('same-origin')
     expect(res.headers.get('strict-transport-security')).toBeNull()
   })
@@ -229,5 +245,37 @@ describe('rate limiter memory', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('an attacker probing the edges', () => {
+  it('a 50,000-character email is turned away at once, and an oversized sign-in body is cut off', async () => {
+    await start(devConfig())
+    const c = new Client()
+    const started = Date.now()
+    const long = await c.post('/api/auth/login', { email: `${'a'.repeat(50_000)}@example.com`, password: 'whatever-whatever' })
+    expect(long.status).toBe(401)
+    expect(Date.now() - started).toBeLessThan(2000)
+    const huge = await c.post('/api/auth/signup', { ...person('big@example.com'), padding: 'x'.repeat(200 * 1024) })
+    expect(huge.status).toBe(413)
+  })
+
+  it('the Gmail return address never leaves the site, however it is dressed up', async () => {
+    await start(devConfig())
+    const c = new Client()
+    expect((await c.post('/api/auth/signup', person('owner@example.com'))).status).toBe(201)
+    for (const next of ['/audit/..//evil.example/x', '/audit/../..//evil.example', '/audit\\@evil.example', '//evil.example/audit']) {
+      const res = await c.get(`/api/integrations/gmail/connect?next=${encodeURIComponent(next)}`)
+      expect(res.status).toBe(302)
+      const location = res.headers.get('location')!
+      expect(location.startsWith('/audit')).toBe(true)
+      expect(location.startsWith('//')).toBe(false)
+      expect(new URL(location, 'https://app.reclaim.example').host).toBe('app.reclaim.example')
+    }
+  })
+
+  it('production refuses to start with email verification switched off', () => {
+    const env = { NODE_ENV: 'production', DATABASE_PATH: ':memory:', APP_ORIGIN: 'https://app.reclaim.example', RESEND_API_KEY: 're_test', EMAIL_FROM: 'no-reply@reclaim.example', TRUST_PROXY: '1', DATA_KEY: randomBytes(32).toString('base64'), REQUIRE_EMAIL_VERIFICATION: 'false' }
+    expect(() => loadConfig(env)).toThrow(/REQUIRE_EMAIL_VERIFICATION/)
   })
 })
