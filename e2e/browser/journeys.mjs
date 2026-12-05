@@ -1,0 +1,258 @@
+// The browser journeys. Each runs in its own fresh Chrome profile(s) against the disposable stack and records
+// named checks through ctx.check(id, ok, detail). Every account, ledger and email address is synthetic.
+import { randomBytes } from 'node:crypto'
+import { sleep } from './cdp.mjs'
+import { confirmFinding, draftRequest, freshHome, importLedger, openSample, runImportDialog, saveEvidence, writesSince } from './flows.mjs'
+
+const nbsp = (s) => s.replace(/ /g, ' ')
+
+/** Guest: opens the sample, reviews a finding, then imports a synthetic file and confirms its duplicate. */
+export async function guest(ctx) {
+  const b = await ctx.browser('guest')
+  await openSample(b, ctx.app)
+  const home = await b.flat('main')
+  ctx.check('sample Home names the sample', /sample/i.test(home) && !/your uploaded files/i.test(home), home.match(/[^.]*sample[^.]*/i)?.[0])
+
+  await b.hashTo('#/findings', 1500)
+  await b.evaluate('document.querySelector(".mf-tr[aria-label]").click()')
+  await sleep(900)
+  await b.click('^Open as page$')
+  await sleep(1200)
+  const at = await b.where()
+  const page = await b.flat('main')
+  ctx.check('a sample finding opens as a page', /#\/findings\/[^/?]+$/.test(at) && /\bProof\b/.test(page) && /Reclaim checked/.test(page), at)
+  ctx.check('the finding page offers a decision', /Confirm/.test((await b.buttons('main')).join(' | ')), null)
+  await b.shot('sample-finding')
+
+  await importLedger(b, ctx.fixture('owner-ledger.csv'))
+  const own = await freshHome(b)
+  ctx.check('own file replaces the sample', /Northwind/.test(own), own.slice(0, 160))
+  await confirmFinding(b, 'exact_duplicate-rec_0-rec_1')
+  await b.hashTo('#/findings/exact_duplicate-rec_0-rec_1', 1500)
+  const next = await b.evaluate(`[...document.querySelectorAll('main a')].find((a) => /Add evidence to start a recovery|Open the full case/.test(a.innerText))?.getAttribute('href')`)
+  ctx.check('confirming offers the next step', !!next, next)
+  await b.shot('confirmed')
+  return [b]
+}
+
+/** Guest: a confirmed duplicate goes through evidence, approval and sending, then $500 of $1,250 comes back. */
+export async function partialReturn(ctx) {
+  const b = await ctx.browser('guest-recovery')
+  await openSample(b, ctx.app)
+  await importLedger(b, ctx.fixture('owner-ledger.csv'))
+  await confirmFinding(b, 'exact_duplicate-rec_0-rec_1')
+  await b.hashTo('#/case/exact_duplicate-rec_0-rec_1', 1800)
+  await saveEvidence(b, { company: 'Test Co LLC', person: 'Test Bookkeeper' })
+  await draftRequest(b, { amount: '1250.00', vendorEmail: 'ap@northwind.example.test' })
+  await b.click('^Approve recovery request$', { within: 'main' })
+  await sleep(1500)
+  await b.click('^Mark request sent$', { within: 'main' })
+  await sleep(1800)
+  const waiting = await freshHome(b)
+  ctx.check('Home counts the sent request as on the vendor', Number(waiting.match(/On vendors\s*(\d+)/)?.[1]) === 1, waiting.match(/All \d+ On you \d+.{0,60}On vendors \d+/)?.[0])
+
+  await b.hashTo('#/case/exact_duplicate-rec_0-rec_1', 1800)
+  await b.click('^Record money back$', { within: 'main' })
+  await sleep(900)
+  await b.setByLabel('Amount settled', '500.00', 'main')
+  await b.setByLabel('Checked against', 'bank', 'main')
+  await b.setByLabel('Settlement reference', 'TEST-REFUND-001', 'main')
+  await b.click('^Record settled value$', { within: 'main' })
+  await sleep(1800)
+  const home = await freshHome(b)
+  const block = home.slice(home.indexOf('Money coming back'), home.indexOf('Money coming back') + 260)
+  ctx.check('Returned shows $500.00', /Returned \$500\.00/.test(block), block)
+  ctx.check('Outstanding shows $750.00', /Outstanding \$750\.00/.test(block), null)
+  ctx.check('the money-back figures are labelled All time', /Money coming back All time/.test(home), home.match(/Money coming back \S+ \S+/)?.[0])
+  await b.reload(3000)
+  const again = await freshHome(b)
+  ctx.check('the partial return survives a reload', /Returned \$500\.00/.test(again) && /Outstanding \$750\.00/.test(again), null)
+  await b.shot('partial-return-home')
+  return [b]
+}
+
+/** Owner and bookkeeper on a real (disposable) account: stale approval refused, company name shown, viewer refused. */
+export async function team(ctx) {
+  const tag = randomBytes(4).toString('hex')
+  const owner = { email: `owner.${tag}@example.test`, password: `T-${randomBytes(12).toString('base64url')}` }
+  const keeper = { email: `bookkeeper.${tag}@example.test`, password: `T-${randomBytes(12).toString('base64url')}` }
+  ctx.secret(owner.password, keeper.password)
+  const company = 'Test Co E2E'
+  const entity = 'Test Co E2E LLC'
+  const O = await ctx.browser('owner')
+  const K = await ctx.browser('bookkeeper')
+
+  const signUp = async (b, who, first, last) => {
+    await b.setByLabel('First name', first); await b.setByLabel('Last name', last)
+    if (!(await b.evaluate('(document.querySelector("input[type=email]") || {}).value'))) await b.setByLabel('Work email', who.email)
+    await b.setByLabel('Company name', company)
+    await b.setByLabel('Password', who.password); await b.setByLabel('Confirm password', who.password)
+    await b.tick('I agree')
+    await b.click('^Create account$')
+    await sleep(2500)
+    const mail = (await ctx.mailbox(who.email)).find((m) => /Confirm your email/i.test(m.subject))
+    if (!mail) throw new Error('no confirmation email in the dev mailbox')
+    await b.goto(mail.link, 2500)
+    await b.setByLabel('Password', who.password)
+    await b.click('^Confirm my email$')
+    await sleep(3500)
+  }
+
+  // Owner: sign up, skip setup, upload the synthetic ledger.
+  await O.goto(`${ctx.app}/signup`, 1500)
+  await signUp(O, owner, 'Owner', 'Test')
+  await O.click('^Skip setup$').catch(() => {})
+  await sleep(1500)
+  if (!(await O.evaluate('!!document.querySelector("input[type=file]")'))) { await O.click('^Upload a ledger$').catch(() => {}); await sleep(1500) }
+  await O.upload('input[type=file]', [ctx.fixture('owner-ledger.csv')])
+  await runImportDialog(O)
+  const ownerHome = await O.flat('main')
+  ctx.check('owner sees the imported ledger', /Northwind/.test(ownerHome), ownerHome.slice(0, 120))
+
+  // Owner invites the bookkeeper.
+  await O.hashTo('#/settings?tab=team', 2000)
+  await O.setByLabel('Their work email', keeper.email, 'main')
+  await O.setByLabel('Role', 'member', 'main')
+  await O.click('^Send invitation$', { within: 'main' })
+  await sleep(2000)
+  const invite = (await ctx.mailbox(keeper.email)).find((m) => /invited you/i.test(m.subject))
+  ctx.check('the invitation reaches the dev mailbox', !!invite, invite?.subject)
+
+  // Bookkeeper: open the invite, create an account, confirm, join.
+  await K.goto(invite.link, 2500)
+  await K.click('^Create an account$')
+  await sleep(1500)
+  await signUp(K, keeper, 'Book', 'Keeper')
+  await K.click(`^Join ${company}$`)
+  await sleep(4000)
+  const keeperHome = await K.flat('main')
+  ctx.check('bookkeeper joins and sees the same ledger', /Northwind/.test(keeperHome), keeperHome.slice(0, 120))
+
+  // Owner turns on "a second person approves".
+  await O.reload(3000)
+  await O.hashTo('#/settings?tab=team', 2000)
+  await O.click('^A second person approves', { within: 'main' })
+  await sleep(1500)
+  const policy = await O.flat('main')
+  ctx.check('second-person approval is on', /someone other than the person who prepared a request has to approve it/i.test(policy), null)
+
+  // Bookkeeper confirms the USD duplicate, saves evidence naming the entity, and sends for approval.
+  await K.reload(3000)
+  await confirmFinding(K, 'exact_duplicate-rec_0-rec_1')
+  await K.hashTo('#/case/exact_duplicate-rec_0-rec_1', 2000)
+  await saveEvidence(K, { company: entity, person: 'Book Keeper' })
+  await draftRequest(K, { amount: '1250.00', vendorEmail: 'ap@northwind.example.test' })
+  await K.click('^Send for approval$', { within: 'main' })
+  await sleep(2500)
+
+  // Owner opens the request for approval and leaves the page as it is. An open tab picks up a teammate's change on
+  // focus or reload; a headless tab never gets focus, so it reloads, as the owner arriving later would.
+  await O.reload(3000)
+  await O.hashTo('#/approvals', 2000)
+  await O.click('^Review$', { within: 'main' })
+  await sleep(1500)
+  const review = await O.flat('main')
+  ctx.check('the approver sees $1,250.00 and the confirmed company name', /\$1,250\.00/.test(review) && review.includes(`Entity ${entity}`), review.match(/Entity .{0,40}/)?.[0])
+
+  // Bookkeeper edits the amount and sends again; the owner's open page is now stale.
+  await K.setByLabel('Amount to request', '1000.00', 'main')
+  await sleep(800)
+  await K.click('^Send for approval$', { within: 'main' })
+  await sleep(2500)
+  const before = O.log.network.length
+  await O.click('^Approve$', { within: 'main' })
+  await sleep(2500)
+  const stale = await O.flat('main')
+  const writes = writesSince(O, before)
+  ctx.check('the stale approval is refused with 409', writes.some((w) => /case-commands 409$/.test(w)) && !writes.some((w) => /case-commands 200$/.test(w)), writes)
+  ctx.check('the approver is told the request changed', /The request changed after it was sent for approval/.test(stale), stale.match(/The request changed[^.]*\./)?.[0])
+  ctx.check('the approver now sees the edited $1,000.00', /\$1,000\.00 for Northwind Supply/.test(stale), null)
+  await O.shot('stale-approval')
+
+  // Owner approves the current version.
+  await O.click('^Dismiss$').catch(() => {})
+  const approveFrom = O.log.network.length
+  await O.click('^Approve$', { within: 'main' })
+  await sleep(2500)
+  ctx.check('the current version can be approved', writesSince(O, approveFrom).some((w) => /case-commands 200$/.test(w)), writesSince(O, approveFrom))
+  await O.hashTo('#/approvals', 1500)
+  ctx.check('nothing is left waiting for approval', /Waiting for approval 0/.test(await O.flat('main')), null)
+
+  // Owner demotes the bookkeeper to Viewer.
+  await O.hashTo('#/settings?tab=team', 2000)
+  const demoted = await O.evaluate(`(() => { const s = [...document.querySelectorAll('main select')].find((e) => (e.labels && e.labels[0] && /Role for Book/.test(e.labels[0].innerText)) || /Role for Book/.test(e.getAttribute('aria-label') || '')); if (!s) return false;
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, 'viewer'); s.dispatchEvent(new Event('change', { bubbles: true })); return true })()`)
+  await sleep(2000)
+  ctx.check('the bookkeeper is now a Viewer', demoted && /Book Keeper is now viewer/i.test(await O.flat('main')), null)
+
+  // The demoted user reloads, opens an undecided finding and tries the "needs info" shortcut.
+  await K.reload(3500)
+  await K.hashTo('#/findings/exact_duplicate-rec_2-rec_3', 2000)
+  const head = async () => (await K.flat('main')).slice(0, 300)
+  const beforeState = await head()
+  ctx.check('the Viewer sees a read-only line and no decision buttons', /You can view this finding\. Only an owner or bookkeeper can decide it\./.test(beforeState + await K.flat('main')) && !(await K.buttons('main')).some((n) => /^(Confirm|Needs info|Dismiss)$/.test(n)), null)
+  const shortcutFrom = K.log.network.length
+  // Every toast shown is recorded, because one can be replaced or closed before a single read of the page catches it.
+  await K.evaluate(`document.activeElement && document.activeElement.blur && document.activeElement.blur(); window.__keys = []; window.__toasts = [];
+    window.addEventListener('keydown', (e) => window.__keys.push(e.key + '@' + e.target.tagName), true);
+    new MutationObserver(() => { const t = document.querySelector('.toast'); if (t && !window.__toasts.includes(t.innerText)) window.__toasts.push(t.innerText) }).observe(document.body, { subtree: true, childList: true, characterData: true })`)
+  await K.key('i')
+  await sleep(1500)
+  const toasts = JSON.parse(await K.evaluate('JSON.stringify(window.__toasts)'))
+  ctx.check('the shortcut is refused with a message', toasts.some((t) => /You can view this workspace but not change findings/.test(t)), { toasts, keys: await K.evaluate('JSON.stringify(window.__keys)') })
+  ctx.check('the shortcut sends no change to the server', writesSince(K, shortcutFrom).length === 0, writesSince(K, shortcutFrom))
+  await K.reload(3500)
+  await K.hashTo('#/findings/exact_duplicate-rec_2-rec_3', 2000)
+  const afterState = await head()
+  ctx.check('the finding is unchanged after reload', afterState === beforeState, afterState === beforeState ? null : { beforeState, afterState })
+  await K.shot('viewer-finding')
+  return [O, K]
+}
+
+/** QA Q8 and Q16 as a user sees them: a KWD duplicate keeps its fils; two seats billed together are not flagged. */
+export async function precision(ctx) {
+  const b = await ctx.browser('precision')
+  await openSample(b, ctx.app)
+  await importLedger(b, ctx.fixture('precision-ledger.csv'))
+  await b.hashTo('#/findings', 2000)
+  const list = nbsp(await b.flat('main'))
+  ctx.check('Q8: the KWD duplicate is listed at KWD 1.234', /Gulf Trading/.test(list) && /KWD 1\.234\b/.test(list), list.match(/.{0,40}KWD[^A-Z]{0,20}/)?.[0])
+  ctx.check('Q8: no KWD 1.23 rounded to hundredths', !/KWD 1\.23(?!\d)/.test(list), null)
+  ctx.check('Q8 control: the USD duplicate is $100.25', /\$100\.25/.test(list), null)
+  ctx.check('Q16: the two-seat subscription raises no finding', !/Seat Co/.test(list), list.match(/.{0,30}Seat Co.{0,60}/)?.[0])
+  const home = nbsp(await freshHome(b))
+  ctx.check('Q8: the USD headline holds only USD; KWD is listed beside it', /Flagged for review \$100\.25/.test(home) && /KWD 1\.234/.test(home), home.match(/Flagged for review .{0,60}/)?.[0])
+  await b.shot('precision-findings')
+  return [b]
+}
+
+/** Every public path and every V4 route in the sample, with what each rendered and any errors. */
+export async function routes(ctx) {
+  const b = await ctx.browser('routes')
+  const rows = []
+  const record = async (label) => {
+    const mark = { c: b.log.console.length, e: b.log.exceptions.length, f: b.log.failed.length }
+    await sleep(900)
+    const text = (await b.text('main').catch(() => '')) || (await b.text())
+    const a = await b.a11y()
+    rows.push({ label, at: await b.where(), h1: a.h1, chars: text.length, head: text.replace(/\s+/g, ' ').slice(0, 100), exceptions: b.log.exceptions.slice(mark.e), failed: b.log.failed.slice(mark.f), consoleErrors: b.log.console.slice(mark.c).filter((c) => c.startsWith('error')), dupIds: a.dupIds, overflowX: a.overflowX })
+  }
+  for (const p of ['/', '/login', '/signup', '/forgot-password', '/privacy', '/terms', '/checkout', '/invite', '/does-not-exist', '/audit']) { await b.goto(ctx.app + p, 1500); await record(`path ${p}`) }
+  await openSample(b, ctx.app)
+  await record('sample landing')
+  for (const h of ['home', 'findings', 'recoveries', 'approvals', 'payments', 'vendors', 'insights', 'ask', 'system', 'reports', 'nonsense']) { await b.hashTo(`#/${h}`, 300); await record(`#/${h}`) }
+  for (const [list, prefix] of [['findings', '#/findings/'], ['recoveries', '#/recoveries/'], ['vendors', '#/vendors/']]) {
+    await b.hashTo(`#/${list}`, 900)
+    const href = await b.evaluate(`[...document.querySelectorAll('a[href^="${prefix}"]')].map((a) => a.getAttribute('href')).find((h) => h.split('/').length > 2 && !h.includes('?'))`)
+    if (href) { await b.hashTo(href, 300); await record(`detail ${href}`) } else rows.push({ label: `detail ${list}`, skipped: 'no detail link in the sample' })
+  }
+  for (const id of ['approve', 'findings', 'vendors', 'recoveries']) { await b.hashTo(`#/${id}/does-not-exist`, 300); await record(`#/${id}/does-not-exist`) }
+  ctx.note('routes', rows)
+  const ran = rows.filter((r) => !r.skipped)
+  ctx.check('every route rendered without a page exception', ran.every((r) => r.exceptions.length === 0), ran.filter((r) => r.exceptions.length).map((r) => r.label))
+  ctx.check('every route rendered something', ran.every((r) => r.chars > 20), ran.filter((r) => r.chars <= 20).map((r) => r.label))
+  ctx.check('no duplicate element ids', ran.every((r) => r.dupIds.length === 0), ran.filter((r) => r.dupIds.length).map((r) => `${r.label}: ${r.dupIds.join(',')}`))
+  return [b]
+}
+
+export const JOURNEYS = { guest, partialReturn, team, precision, routes }

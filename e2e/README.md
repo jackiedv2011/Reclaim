@@ -1,0 +1,51 @@
+# Browser journeys
+
+Headless Chrome drives the real app through the Chrome DevTools Protocol, against a disposable local stack. No Playwright or other test dependency is needed: the runner uses Node 24's built-in `WebSocket` and `fetch`.
+
+## Run
+
+```sh
+npm ci                      # once, from a clean checkout
+npm run test:browser        # every default journey (about 4 minutes)
+node e2e/browser/run.mjs guest team        # only these journeys
+node e2e/browser/run.mjs network           # QA Q12 outside-request inventory (not in the default run)
+```
+
+Chrome or Chromium must be installed. The runner looks in the usual Windows, macOS and Linux locations; set `CHROME_PATH` to point at another executable.
+
+The exit code is 0 only if every check passed and no journey threw.
+
+## What each journey does
+
+| Journey | Checks |
+|---|---|
+| `guest` | Opens the sample as a guest (`/audit?sample=1`) and opens a finding as a page, showing the proof table, "Reclaim checked" and a Confirm action. It then imports its own synthetic ledger, which replaces the sample, confirms a duplicate, and checks that the next step is offered. |
+| `partialReturn` | Guest: confirms a recovery, records a $500.00 partial return on a $1,250.00 case, and checks the outstanding amount and the "All time" label, before and after a reload. |
+| `team` | Owner signs up and invites a bookkeeper. The bookkeeper prepares a request and the owner approves it. The request is then edited, and the stale approval is refused (409). The confirmed company name appears on the request. The bookkeeper is demoted to Viewer and presses the decide shortcut: the shortcut is refused with a message, and the case is unchanged after a reload. |
+| `precision` | QA Q16 and Q8, as a user sees them, on `precision-ledger.csv`. A KWD duplicate is listed as KWD 1.234, not rounded to 1.23. The control: the USD duplicate is $100.25. The home headline holds only USD, with KWD listed beside it. A two-seat subscription billed together raises no finding. The KWD request gate is covered by unit tests, not here. |
+| `routes` | Loads each public and signed-in route and records which ones rendered and which redirected. |
+| `network` | QA Q12. Records the outside domains contacted, listed separately for the public pages, the signed-in app and the guest sample. Each request is recorded with its cause and with whether it carried a body. |
+
+Every journey uses its own fresh browser profile in a temp folder; profiles are deleted when the run ends.
+
+## What it touches
+
+- **Stack:**
+  - `e2e/browser/stack.mjs` starts the API on a new SQLite file in a temp folder, plus a Vite dev server on free ports. Both are stopped and the folder is deleted at the end.
+  - Every provider variable is removed from both processes' environment: email, Google, Stripe, QuickBooks, AI, database and origin.
+  - The API does not read `.env`.
+  - Mail goes to the dev mailbox, which the journeys read through the API.
+  - Nothing is sent, charged or synced, and no AI model is called.
+- **Data:**
+  - The ledgers in `e2e/browser/fixtures/` are synthetic.
+  - Accounts use `@example.test` addresses.
+  - Passwords are generated per run, never printed, and scrubbed from everything written.
+- **Artifacts:**
+  - Results go to `e2e/.artifacts/<timestamp>/`, which is git-ignored: `results.json`, screenshots, and the console and request log for each browser.
+  - They contain only the synthetic data above.
+
+## Caveats
+
+- **Vite still reads `.env` from disk.** A `VITE_*` value in your local `.env` (for example `VITE_STRIPE_PUBLISHABLE_KEY`) is still bundled into the app the journeys load. With a real publishable key, the `/checkout` route in `routes` would load Stripe.js with that key. No card is typed in any journey, so nothing is charged. Run from a checkout without `.env`, or without `VITE_*` values in it, if you want no real key involved.
+- **The dev server rebuilds `landing-site/**/index.html` on start** (`scripts/landingSitePlugin.ts`). From a clean checkout, the rebuilt pages are identical to the committed ones (QA Q9). If `git status` shows them changed after a run, their sources were edited and not rebuilt.
+- **An open teammate tab updates only on focus or reload.** A headless tab never gets focus, so the `team` journey reloads the owner's tab before reading approvals. That is how a person sees the change too.
