@@ -6,7 +6,8 @@ import type { CaseState } from '@/ledger/caseState';
 import { activeReturned, settlementsOf } from '@/recovery/financials';
 import { claimContext } from '@/recovery/claimLinks';
 import { isAtRisk } from '@/lib/claims';
-import { figuresOf, ladder } from '@/workspace/selectors';
+import { caseAmount, figuresOf, ladder, recoveries as liveRecoveries } from '@/workspace/selectors';
+import { currencyOf, exposureCurrencyOf } from '@/workspace/money';
 import { buildRuleChecklist, evidenceStrength } from '@/audit/ruleChecklist';
 import { buildEvidenceGaps } from '@/audit/evidenceGaps';
 import { money } from '../format';
@@ -63,12 +64,13 @@ export function trackOf(f: LiveFinding): Track {
   return isAtRisk(f) ? 'Risk' : f.type === 'unclaimed_discount' || f.type === 'missed_discount' || f.class === 'opportunity' ? 'Prevention' : 'Recoverable';
 }
 
-/** V4's one status, from the live decision, recovery stage, approvals, vendor replies and settlements. */
-export function statusOf(f: LiveFinding, s: CaseState): Status {
+/** V4's one status, from the live decision, recovery stage, approvals, vendor replies and settlements.
+ *  `vendorCase`: the case is a vendor recovery (selectors.ts recoveries); otherwise it is an internal review. */
+export function statusOf(f: LiveFinding, s: CaseState, vendorCase = trackOf(f) === 'Recoverable'): Status {
   if (s.decision === null) return 'Needs review';
   if (s.decision === 'needs_info') return 'Needs info';
   if (s.decision === 'expected') return 'Dismissed';
-  if (trackOf(f) !== 'Recoverable') return s.recoveryStage === 'recovered' || s.recoveryStage === 'not_recovered' ? 'Resolved' : 'Investigating';
+  if (!vendorCase) return s.recoveryStage === 'recovered' || s.recoveryStage === 'not_recovered' ? 'Resolved' : 'Investigating';
   const returned = activeReturned(s);
   switch (s.recoveryStage) {
     case 'recovered': return 'Returned';
@@ -218,14 +220,18 @@ export function buildLive(input: LiveInput): LiveData {
   const approvals: Approval[] = [];
   // Carried state: a finding re-raised by a later import keeps what its earlier case decided, sent and got back.
   const context = claimContext(env.result.findings, env.caseStates);
+  // Vendor recoveries are the cases the live Recoveries view lists; a confirmed finding whose evidence hasn't passed stays an internal review.
+  const vendorCases = new Set(liveRecoveries(env).map((o) => o.finding.id));
   for (const f of findings) {
     const s = context.state(f);
-    const fig = figuresOf({ finding: context.finding(f), state: s }, env.result.findings);
-    const status = statusOf(f, s);
+    const cf = context.finding(f);
+    const fig = figuresOf({ finding: cf, state: s }, env.result.findings);
+    const usd = exposureCurrencyOf(f) === 'USD';
+    const inRecovery = vendorCases.has(f.id);
+    const status = statusOf(f, s, inRecovery);
     const track = trackOf(f);
     const d = discovered.get(f.id);
     const importName = d?.name ?? batchName.get(f.relatedRecords[0]?.importBatchId ?? '') ?? 'import';
-    const inRecovery = track === 'Recoverable' && s.decision === 'confirmed' && s.recoveryStage != null;
     const recoveryId = inRecovery ? `r-${f.id}` : undefined;
     const date = f.relatedRecords.length ? iso(f.relatedRecords.reduce((m, r) => (toDate(r.paymentDate) > m ? toDate(r.paymentDate) : m), toDate(f.relatedRecords[0]!.paymentDate))) : iso(f.createdAt ?? now);
     v4Findings.push({
@@ -234,18 +240,20 @@ export function buildLive(input: LiveInput): LiveData {
       risk: f.type === 'bank_account_change' ? { headline: f.title, lines: [{ text: f.explanation }] } : undefined,
       activity: activityOf(f, s, importName, d?.at ?? null),
       counts: {
-        flagged: fig.flagged === null ? undefined : cents(fig.flagged), atRisk: fig.atRisk === null ? undefined : cents(fig.atRisk),
-        verified: fig.verified === null ? undefined : cents(fig.verified), inRecovery: fig.inRecovery === null ? undefined : cents(fig.inRecovery),
-        returned: fig.returned ? cents(fig.returned) : undefined,
+        // USD only, as the headline totals are (ladder); other currencies are never added into a dollar figure.
+        flagged: fig.flagged === null || !usd ? undefined : cents(fig.flagged), atRisk: fig.atRisk === null || !usd ? undefined : cents(fig.atRisk),
+        verified: fig.verified === null || !usd ? undefined : cents(fig.verified), inRecovery: fig.inRecovery === null || !usd ? undefined : cents(fig.inRecovery),
+        returned: fig.returned && currencyOf(f) === 'USD' ? cents(fig.returned) : undefined,
       },
     });
 
     if (!inRecovery) continue;
     const vendor = f.vendor;
-    const requested = cents(s.requestedAmount ?? f.dollarImpact);
-    const returned = cents(activeReturned(s));
-    // Approved and still open; a recovery closed short owes nothing more (figuresOf).
-    const outstanding = cents(fig.inRecovery ?? 0);
+    // Row amounts as the live Recoveries view shows them (caseAmount): what the records support until a request names an amount.
+    const amt = caseAmount({ finding: cf, state: s }, env.result.findings);
+    const requested = cents(s.requestedAmount ?? (amt.label === 'to request' ? amt.amount : f.dollarImpact));
+    const returned = cents(fig.returned);
+    const outstanding = amt.label === 'outstanding' || amt.label === 'approved, not sent' ? cents(amt.amount) : 0;
     const draftId = s.recoverySubject || s.recoveryDraft || s.approvalRequest ? `d-${f.id}` : undefined;
     if (draftId) {
       const req = s.approvalRequest;

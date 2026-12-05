@@ -71,8 +71,9 @@ export const useStore = () => useContext(StoreContext);
 
 /* ---------- host: the live app V4 runs inside. Every change to a case goes through it, never V4 state. */
 export type Host = {
-  /** Writes a triage decision to the live case (confirm, needs info, dismiss, resolve, or back to review). */
-  decide: (findingId: string, to: Status, reason?: string) => void;
+  /** Writes a triage decision to the live case (confirm, needs info, dismiss, resolve, or back to review).
+   *  False when the case can't take it from triage (a request is out, or it isn't an internal review). */
+  decide: (findingId: string, to: Status, reason?: string) => boolean;
   canImport: boolean;
   importPayments: () => void;
   /** Live screens V4 does not draw itself yet, by top-level route ('recoveries', 'audits', 'case', …). */

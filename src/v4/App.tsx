@@ -73,11 +73,14 @@ export function App() {
       setToast({ id: Date.now(), message: 'This request has gone to the vendor. Change it from its recovery.' });
       return -1;
     }
+    if (!host.decide(findingId, to, reason)) {
+      setToast({ id: Date.now(), message: 'This finding can’t change from here. Open its full case to change it.' });
+      return -1;
+    }
     const seq = seqRef.current++;
     const next = [...l, { findingId, from: s[findingId], to, reason, seq }];
     ref.current = { statuses: { ...s, [findingId]: to }, log: next };
     setLog(next);
-    host.decide(findingId, to, reason);
     return seq;
   }, [host]);
 

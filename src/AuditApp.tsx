@@ -688,18 +688,22 @@ export function AuditApp() {
     const stage = current?.recoveryStage ?? null
     // As on the server (caseCommands 'decision') and the case page: once a claim's request has gone out, triage
     // can't change it; that happens on its recovery. A closed internal review can still be reopened.
-    if (claim && (stage === 'requested' || stage === 'recovered' || stage === 'not_recovered')) return
+    if (!finding || (claim && (stage === 'requested' || stage === 'recovered' || stage === 'not_recovered'))) return false
     const closedReview = stage === 'recovered' || stage === 'not_recovered'
-    if (to === 'Needs review' || ((to === 'Investigating' || to === 'Ready to request') && closedReview)) return handleReopen(findingId)
-    if (to === 'Needs info') return handleDecide(findingId, 'needs_info', reason ?? null)
-    if (to === 'Dismissed') return handleDecide(findingId, 'expected', reason ?? null, V4_DISMISSAL_TAG[reason ?? ''] ?? 'other')
+    if (to === 'Needs review' || ((to === 'Investigating' || to === 'Ready to request') && closedReview)) { handleReopen(findingId); return true }
+    if (to === 'Needs info') { handleDecide(findingId, 'needs_info', reason ?? null); return true }
+    if (to === 'Dismissed') { handleDecide(findingId, 'expected', reason ?? null, V4_DISMISSAL_TAG[reason ?? ''] ?? 'other'); return true }
     if (to === 'Resolved') {
-      // Undoing a Dismiss on a resolved review: confirm it again, then close it.
+      // Closes an internal review the way the case page does: confirm, file it, close it. A vendor claim closes on its recovery.
+      if (finding.class === 'recoverable' || closedReview) return false
       if (current?.decision !== 'confirmed') handleDecide(findingId, 'confirmed', null)
-      return handleRecordOutcome(findingId, 'not_recovered', null, reason ?? 'Resolved', null)
+      if (stage !== 'requested') handleMarkRequested(findingId, { subject: 'Internal review', body: reason ?? 'Resolved', requestedAmount: 0, method: 'refund', recipientEmail: '', recipientConfirmed: false, evidenceAttachment: null })
+      handleRecordOutcome(findingId, 'not_recovered', null, reason ?? 'Resolved', null)
+      return true
     }
     handleDecide(findingId, 'confirmed', reason ?? null)
-  }, [handleDecide, handleReopen, handleRecordOutcome])
+    return true
+  }, [handleDecide, handleReopen, handleRecordOutcome, handleMarkRequested])
 
   /**
    * Where a QuickBooks import of this company goes: the open audit when adding

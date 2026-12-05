@@ -175,7 +175,7 @@ export function Home() {
           <div className="h-foot">
             <div>
               <span className="h-label">To review</span>
-              <span className="h-value" title={describeTypes(byFigure['Flagged for review']) || undefined}>{byFigure['Flagged for review'].length ? count(byFigure['Flagged for review'].length, 'finding') : 'None open'}</span>
+              <span className="h-value" title={describeTypes(byFigure['Flagged for review']) || undefined}>{byFigure['Flagged for review'].length ? count(byFigure['Flagged for review'].length, 'finding') : 'None open'}{host.lockedCount > 0 && ` · ${host.lockedCount} locked`}</span>
             </div>
             <a className="h-link" href="#/findings">View <Icon name="chev" /></a>
           </div>

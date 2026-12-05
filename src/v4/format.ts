@@ -12,7 +12,11 @@ export const day = (iso: string) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Nu
 
 export const MONTH_LABELS = MONTHS;
 
-export const csvCell = (v: string | number) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+// Imported text (vendor names, bills) could start a spreadsheet formula, so such cells get a leading ' (negative amounts stay numbers).
+export const csvCell = (v: string | number) => {
+  const s = typeof v === 'string' && /^[=+@\t\r]|^-(?!\d)/.test(v) ? `'${v}` : String(v);
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
 
 /** Downloads rows (header first) as a CSV file, client-side. */
 export function downloadCsv(name: string, rows: (string | number)[][]) {

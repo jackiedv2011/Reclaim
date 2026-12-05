@@ -45,6 +45,7 @@ export function useTriage(opts: {
     const i = ids.indexOf(current);
     const seq = store.decide(current, to, reason);
     setMenuOpen(false);
+    if (seq < 0) return; // refused: decide already said why
     const message = `${decisionLabel({ findingId: current, to })}${kind === 'dismiss' && reason ? ` · ${reason}` : ''}`;
     store.showToast({ message, undo: () => store.undo(seq) });
     // Auto-advance (D4): the row stays still, the selection moves to the next one in the queue.

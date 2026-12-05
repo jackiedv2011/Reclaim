@@ -22,7 +22,8 @@ export function LiveWorkspace({ host, ...input }: LiveInput & { host: Host }) {
   // V4 screens read module bindings (data/sample.ts), so they are set before this render's children read them.
   // AuditApp hands over a new Set and new person objects every render, so rebuild only when their contents change.
   const { env, visible, workspaceName, planLabel, user, approver } = input;
-  const key = [...visible].join(',') + '|' + JSON.stringify([user, approver]);
+  // The day is in the key so "waiting N days" moves on past midnight.
+  const key = [...visible].join(',') + '|' + JSON.stringify([user, approver]) + new Date().toDateString();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useMemo(() => applyLive({ env, visible, workspaceName, planLabel, user, approver }), [env, key, workspaceName, planLabel]);
   return (
