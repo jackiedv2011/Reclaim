@@ -106,8 +106,8 @@ export function Ask() {
     return (
       <div className="v4-ask is-new">
         <div className="hello">
-          <h1 className="greet" aria-label={`${greeting()}, ${me.name}`}><BrandMark size={34} />
-            <span aria-hidden="true">{`${greeting()}, ${me.name}`.split(' ').map((w, i, a) => <span key={i} className="w" style={{ '--i': i } as CSSProperties}>{w}{i < a.length - 1 ? ' ' : ''}</span>)}</span>
+          <h1 className="greet" aria-label={`${greeting()}${me.email ? `, ${me.name}` : ''}`}><BrandMark size={34} />
+            <span aria-hidden="true">{`${greeting()}${me.email ? `, ${me.name}` : ''}`.split(' ').map((w, i, a) => <span key={i} className="w" style={{ '--i': i } as CSSProperties}>{w}{i < a.length - 1 ? ' ' : ''}</span>)}</span>
           </h1>
           {compose('What do you want to know about your payments?')}
           <div className="starters">

@@ -24,6 +24,8 @@ const last3 = () => {
   return [2, 1, 0].map((back) => { const d = new Date(y, m - 1 - back, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; });
 };
 
+const count = (k: number, word: string) => `${k.toLocaleString('en-US')} ${word}${k === 1 ? '' : 's'}`;
+
 export function Home() {
   const { statuses, figures, counts, recoveries } = useStore();
   const host = useHost();
@@ -90,7 +92,7 @@ export function Home() {
       </div>
       <div className="h-acts">
         <Button kind="primary" onClick={() => navigate(lead ? `#/findings?open=${lead.id}` : '#/findings')}>
-          <Icon name="findings" />Review {counts.findings} findings
+          <Icon name="findings" />Review {count(counts.findings, 'finding')}
         </Button>
         <Button onClick={host.importPayments} disabled={!host.canImport}>
           <Icon name="inbox" className="ink-hue hue-slate" />Import payments
@@ -143,7 +145,7 @@ export function Home() {
                 </li>
               ))}
             </ul>
-            <a className="h-create" href="#/vendors"><span className="h-btn-circ"><Icon name="vendors" /></span>All {company.source.vendors} vendors</a>
+            <a className="h-create" href="#/vendors"><span className="h-btn-circ"><Icon name="vendors" /></span>All {count(company.source.vendors, 'vendor')}</a>
           </div>
           {lead && (
             <a className="h-auto" href={`#/findings?open=${lead.id}`}>
@@ -173,7 +175,7 @@ export function Home() {
           <div className="h-foot">
             <div>
               <span className="h-label">To review</span>
-              <span className="h-value" title={describeTypes(byFigure['Flagged for review']) || undefined}>{byFigure['Flagged for review'].length ? `${byFigure['Flagged for review'].length} findings` : 'None open'}</span>
+              <span className="h-value" title={describeTypes(byFigure['Flagged for review']) || undefined}>{byFigure['Flagged for review'].length ? count(byFigure['Flagged for review'].length, 'finding') : 'None open'}</span>
             </div>
             <a className="h-link" href="#/findings">View <Icon name="chev" /></a>
           </div>
@@ -193,7 +195,7 @@ export function Home() {
           <div className="h-foot">
             <div>
               <span className="h-label">Not reviewed</span>
-              <span className="h-value">{leaks.length} patterns</span>
+              <span className="h-value">{count(leaks.length, 'pattern')}</span>
             </div>
             <a className="h-link" href="#/insights">View <Icon name="chev" /></a>
           </div>
@@ -289,7 +291,7 @@ export function Home() {
       </div>
 
       <p className="h-dataline">
-        {company.source.name} · synced {company.source.synced} · covers {company.source.covers} · {company.source.payments.toLocaleString('en-US')} payments · {company.source.vendors} vendors
+        {company.source.name} · synced {company.source.synced} · covers {company.source.covers} · {count(company.source.payments, 'payment')} · {count(company.source.vendors, 'vendor')}
       </p>
     </div>
   );

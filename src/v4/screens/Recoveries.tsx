@@ -118,7 +118,7 @@ export function Recoveries() {
                   <div key={r.id} role="row" className="rc-row" tabIndex={0} aria-label={`${v.name}, ${r.title}`} onClick={open}
                     onKeyDown={(e) => { if (e.key === 'Enter') open(); }}>
                     <span className="rc-check" aria-hidden="true" />
-                    <span role="cell" className="rc-id t-mono">{billOf(r)}</span>
+                    <span role="cell" className="rc-id t-mono" title={billOf(r)}>{billOf(r)}</span>
                     <span role="cell" className="rc-title"><b>{v.name}</b><Icon name="chevR" /><span className="par">{t.line}</span></span>
                     <span role="cell"><StatusGlyph status={r.status} /></span>
                     <span role="cell" className="rc-amt"><Amount cents={r.requested} /></span>

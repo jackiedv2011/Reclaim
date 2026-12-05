@@ -49,9 +49,11 @@ export function App() {
     if (!location.hash) history.replaceState(null, '', '#/home');
     // A view transition lets the sidebar's highlight slide to the new page (motion.css); the page itself animates live.
     const still = matchMedia('(prefers-reduced-motion: reduce)');
-    const on = () => 'startViewTransition' in document && !still.matches
-      ? document.startViewTransition(() => flushSync(() => setHash(location.hash)))
-      : setHash(location.hash);
+    const on = () => {
+      if (!('startViewTransition' in document) || still.matches) return setHash(location.hash);
+      // A quick second navigation skips the first transition; that rejection is expected, not an error.
+      document.startViewTransition(() => flushSync(() => setHash(location.hash))).ready.catch(() => {});
+    };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
