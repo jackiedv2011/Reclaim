@@ -290,3 +290,140 @@ New `fonts` journey (`e2e/browser/fonts.mjs`, in the default run). On each page 
   - Production build, `network` plus `fonts` (`…19-38-57-356Z`): network **5/5**. The signed-in app reaches no outside host on page load, import, finding detail, Home, Reports or Settings. Checkout with billing off requests nothing from Stripe or any other host. Fonts: **48/48**. Public site outside hosts: cdn.jsdelivr.net and cdnjs.cloudflare.com only.
   - `npm run build` changed no tracked file (Q9). `tsc -b` is clean. oxlint shows 0 errors on the changed files.
 - **Not verified here.** Whether Stripe.js and the card form work with Reclaim's own keys: that needs a Stripe sandbox, which this run does not have (see §5).
+
+#### §4: the pilot journey on a production build
+
+**How it was run.**
+- `npm run build`, then `E2E_STACK=prod node e2e/browser/run.mjs …`, which starts the real Node server (`server/index` through `e2e/browser/prodServer.ts`) on the built `dist/`. That gives the production CSP and security headers from `server/http.ts`, the production static routing from `server/staticFiles.ts`, and the production cookie and session code.
+- Each run gets a fresh SQLite file in a temp folder. Email goes to the harness's capture mailbox: nothing leaves the machine. Google sign-in, QuickBooks, Stripe and AI are not configured (see §5). Test users are created by the journey through the sign-up page.
+- Reproduced here: routing, CSP, headers, sessions, invitations, roles, the server's refusals, imports, case commands, and what each page shows.
+- Staging only, not reproduced here:
+  - the real host and TLS
+  - Vercel or Docker routing in front of the Node server (`vercel.json` is `{}`, and the Dockerfile runs this same server)
+  - real email delivery and its links
+  - a managed database
+  - more than one server instance
+  - real devices
+
+**Replay** (`team` journey, extended this run; the `partialReturn`, `guest`, `routes` and `network` journeys alongside):
+1. The owner signs up and imports a synthetic USD ledger. They invite a bookkeeper, and the invitation arrives in the capture mailbox. The bookkeeper signs up from the link with the address filled in, and lands in the owner's workspace seeing the same ledger.
+2. With second-person approval on, the bookkeeper opens the duplicate finding, fills in the evidence and prepares the request.
+3. The owner opens it at $1,250.00. The bookkeeper changes it to $1,000.00. The owner's stale approval is refused with 409 and says the request changed. The owner then approves the $1,000.00 version.
+4. The approved request previews the vendor address and $1,000.00. The case says it must be sent by hand. Marking it sent is recorded, and nothing goes to the vendor's mailbox.
+5. The bookkeeper is told only the owner or an admin records money, and sends nothing. The owner records $500.00 back (refund, checked against the bank, reference TEST-REFUND-001). Home then shows Returned $500.00 and Outstanding $500.00 of the $1,000.00 request under "All time", and that survives a reload.
+6. The owner makes the bookkeeper a Viewer. The Viewer sees a read-only line and no decision buttons. The keyboard shortcut is refused with a message and sends nothing, and the finding is unchanged after a reload.
+
+**Browsers and window sizes** (production build, journeys `team partialReturn guest routes network`, each in a fresh browser profile):
+
+| Browser | Window | team | partialReturn | guest | routes | network | Artifacts |
+|---|---|---|---|---|---|---|---|
+| Chrome (default install) | desktop, harness default | 30/30 | 5/5 | 5/5 | 4/4 | 5/5 | `e2e/.artifacts/2026-12-05T20-02-02-880Z` |
+| Chrome | 390×844 | 30/30 | 5/5 | 5/5 | 4/4 | 5/5 | `…/2026-12-05T20-07-29-950Z` |
+| Microsoft Edge 158 | desktop, harness default | 30/30 | 5/5 | 5/5 | 4/4 | 5/5 | `…/2026-12-05T20-12-49-245Z` |
+| Microsoft Edge 158 | 390×844 | 30/30 | 5/5 | 5/5 | 4/4 | 5/5 | `…/2026-12-05T20-18-12-038Z` |
+
+- No failures and no retries. The finding page did not flake in any of the four runs, so there was no first failure to preserve. In every run, `run.json` `outboundRefused` is empty: the server tried to reach no outside host.
+- Skips, and what this does not cover:
+  - Firefox and Safari were not run. The harness drives Chromium-family browsers over CDP, and both browsers here are Chromium-based.
+  - 390×844 is a phone-sized window in a desktop browser, with no touch input, mobile browser engine or real network. It is not a device test.
+  - `precision`, `limits` and `fonts` ran on the production build in Chrome only (§2, §3, and the final checks below).
+- These four runs used a build made before the last one-line change (the earlier-request return form). No journey reaches that form; its unit test covers it, and the final checks rebuild and rerun the full suite.
+- Screenshots: `shots/team-bookkeeper-team-approved-preview.png` (preview to the vendor, $1,000.00), `team-bookkeeper-team-bookkeeper-money-tab.png`, `team-owner-team-partial-return-home.png`, `team-owner-stale-approval.png`, `team-bookkeeper-viewer-finding.png`.
+
+##### Invitation links opened the marketing home page in production
+
+- **Observation.**
+  - The first production-build run of `team` failed at "click: nothing matches ^Create an account$" (`e2e/.artifacts/2026-12-05T19-45-17-839Z`).
+  - Screenshot `team-bookkeeper-error.png` shows the marketing home page at `/invite?token=…`.
+  - The dev stack passed the same journey, because Vite serves the React app at every address.
+- **Expected behaviour.** An invitation link opens the invite page in production exactly as in development.
+- **Options.**
+  1. Have the Node server fall back to the React page for unknown paths. Rejected: it changes what every other unknown address shows (the marketing site owns `/`), and it would not help a static host.
+  2. Add `invite` to the list of app pages the build writes. Chosen. It is the smallest change, and it is the mechanism every other app route already uses.
+- **Decision.**
+  - `scripts/landingSitePlugin.ts` exports `APP_PAGES`, the app routes the build writes, now including `invite`.
+  - New test `scripts/landingSitePlugin.test.ts` reads the routes from `src/App.tsx` and fails if any app route is missing from `APP_PAGES`, so the next new route cannot repeat this.
+- **Verification.**
+  - The new test failed before the change (`invite` missing) and passes after.
+  - After the rebuild, `dist/invite/index.html` is the React page.
+  - The `team` journey on the production build passes the invite steps (runs below).
+  - `npm run build` changed no tracked file (Q9).
+
+##### A bookkeeper was offered a money-back form the server refuses
+
+- **Observation.**
+  - The bookkeeper saw "Record money back" with a full form. Saving it was refused with 403 (`server/caseCommands.ts` `MONEY_COMMANDS`: only the owner or an admin records money received).
+  - The client then undid the entry and reported it in the sync notice at the top of the page, out of view of the form (`…19-56-06-746Z/shots/team-bookkeeper-team-bookkeeper-money-refused.png`).
+  - On the owner's Home: Returned $0.00, Outstanding $1,000.00. The refusal was correct; the pilot user would only see their entry disappear.
+  - The same applied to the "Correct" and "Reverse" actions on a recorded return, and to "Record earlier return" on an earlier request.
+- **Expected behaviour.** Someone who may not record money is told who can, before filling anything in. Nothing is sent that the server will refuse. The server rule stays as it is.
+- **Options.**
+  1. Let bookkeepers record returns. Rejected: it changes the role rule and is a founder decision.
+  2. Keep the form and show the refusal next to it. Rejected: the person still does the work for nothing.
+  3. Hide the money actions from a bookkeeper and say who records money. Chosen.
+- **Decision.**
+  - `RecoveryProgressPanel` takes `canRecordMoney`. When it is false, the money tab says "Only the owner or an admin can record money received", with what remains, and has no form. Recorded returns show without Correct or Reverse.
+  - `CaseDetail` and the v4 `LiveWork` compute `canRecordMoney = !approval || approval.canApprove`. They pass `onReverse` only when it is true, and `CaseDetail` shows the earlier-request return form only when it is true.
+  - Solo and guest workspaces have no `approval`, so nothing changes for them.
+  - The server rule, the amounts, and the money model are unchanged.
+- **Verification.**
+  - `RecoveryJourney.test.tsx`, 2 new tests: the bookkeeper sees the message, no amount field, no save, no Correct action, the existing $300.00 return, and the other tabs; the owner, admin, solo or guest gets the form.
+  - `coverage.test.tsx`, 1 new test: the earlier-request return form is absent for a bookkeeper and present for an owner and for a solo workspace. It failed before the change.
+  - The `team` journey now checks that the bookkeeper is told who records money, sees no form, and sends no money change. It then has the owner record the $500.00.
+- **Still open.** When the server refuses any other change, the notice still appears at the top of the page, not next to what was refused. It is not fixed here; it is the founder's call whether pilot users need it (see HANDOFF).
+
+##### Two different "outstanding" figures on a case (observation, not changed)
+
+- **Observation.** On the bookkeeper's case after the request, "Amount — Outstanding" reads $1,250.00 and "With the vendor" reads "Asked for $1,000.00 · $1,000.00 outstanding" (`…20-02-02-880Z/shots/team-bookkeeper-team-bookkeeper-money-tab.png`).
+  - The first is the whole overpayment, less confirmed returns (`CaseDetail.tsx` `openAmount`).
+  - The second is what is left of this request.
+  - Both are right, but they share a word.
+- **Expected behaviour.** A pilot user can tell "not yet returned of the overpayment" from "not yet returned of this request".
+- **Options.** Rename one label (copy-only), or leave it for pilot feedback.
+- **Decision.** Not changed this run (no new scope). It is recorded as a founder decision in HANDOFF, recommending renaming the first to "Not yet returned" with "of the overpayment" beneath.
+- **Verification.** None needed; nothing changed.
+
+#### §5: integrations inventory
+
+**What this machine has.** No provider credentials are set:
+- the `reclaim-pilot` worktree has no `.env` or `.env.local`
+- the main checkout's `.env` sets none of `GOOGLE_*`, `GMAIL_*`, `RESEND_*`, `QBO_*`, `STRIPE_*` or `ANTHROPIC_*`
+- nothing is set in the shell environment
+
+`docs/launch-accounts.md` says the Intuit sandbox keys were in `.env.local`. That file is not on this machine now. Only names were checked; no values were read or printed. So no provider was called this run, and none could be sandbox-verified.
+
+| Integration | Status this run | What the tests prove | What they do not prove | Needed before real use |
+|---|---|---|---|---|
+| Google sign-in | **Simulated.** Not configured, so the sign-in pages show no Google button and the pilot uses email and password. | `server/app.test.ts` "google sign-in" (fake Google at `accounts.google.test`): 5 tests: identity-only scopes and a state cookie; a first-time user gets a verified, password-less account; an existing email account is linked, not duplicated; cancelled, denied, tampered and unverified-email outcomes return to `/login` with no session; it reports itself unavailable when not configured. | Google's real consent screen, the real token exchange, the redirect URI on the staging host, and how a Google account joins an invited workspace. | An OAuth client with the staging redirect URI, the consent screen published (`docs/before-first-pilot.md` item 13), then one live sign-in on staging. |
+| QuickBooks Online | **Sandbox-verified before this run, not now.** The live sandbox test passed on 2026-11-27 (`docs/intuit-app-assessment.md`: connect, import of 43 payments, checks, sync, reconnect, disconnect revoked at Intuit). Since then `c04a7d6` (2026-11-28) changed `server/quickbooks.ts` by +81/−9 lines, and that change has not been run against Intuit. | `server/quickbooks.test.ts`, 27 tests against a fake Intuit: sealed tokens; connect, callback and state; incremental reads; the Disconnect URL; the discovery document; read-only client surface. | The post-11-27 code against Intuit; a production Intuit app; real company data volumes. | Restore the sandbox keys and rerun the 11-27 sandbox steps on this branch. Production keys and Intuit's app assessment come before any real company connects. |
+| Email (invitations, verification, password reset) | **Simulated.** The dev mailbox captured every message in the browser runs; the production startup check refuses to run without Resend or Gmail SMTP. | The `team` journey: the invitation reaches the capture mailbox and its link works on the production build. `server/mailer.test.ts` (Gmail SMTP, 3 tests) and `authFailures.test.ts` (a mail outage during sign-up or reset, 9 tests). | Real delivery, spam placement, the sending domain (SPF/DKIM/DMARC), links built from the staging `APP_ORIGIN`. Resend has no direct test of its HTTP call. | `RESEND_API_KEY` with a verified sending domain and `EMAIL_FROM`, then one invite and one reset to a mailbox we own on staging. |
+| Gmail sending of recovery requests | **Simulated.** Not configured; the pilot sends requests by hand ("Mark request sent"), and the `team` journey proves nothing reaches the vendor's mailbox. | `server/gmail.test.ts`, 36 tests against a fake Google: send-only scope, a refused unticked permission, send once, follow-ups, crash recovery, sample projects blocked. | Google's real `gmail.send`, which needs Google verification of the scope. | Out of scope for the pilot: manual sending is the pilot path. Before turning it on: Google verification, then one live send to a mailbox we own. |
+| Stripe (paid plans) | **Off, and never run against Stripe.** Billing is not configured. Checkout says paid plans aren't switched on and loads nothing from Stripe (§3, network 5/5). | `server/billing.test.ts`, 43 tests against `FakeStripe`: webhook signatures, plan transitions, no keys, one live subscription, card update, the REST client's encoding. Client tests `checkoutBillingOff`, `CheckoutPage`, `updateCard`, `planSwitch` (fake Stripe server). | Stripe's real API, Stripe.js and Elements with Reclaim's keys, real webhooks, 3-D Secure, the prices `npm run stripe:setup` creates. | The test below, in Stripe test mode, before any paid plan is offered. |
+| AI | **Off.** `ANTHROPIC_API_KEY` is unset, and the signed-in app reached no outside host. | Run 2 and the network journey. | — | Stays off for the pilot (brief). |
+
+**Smallest end-to-end test for paid checkout.** Not run: it needs a Stripe test-mode account.
+1. On staging (or locally), with `STRIPE_SECRET_KEY=sk_test_…`, `STRIPE_WEBHOOK_SECRET` from `stripe listen --forward-to <origin>/api/billing/webhook`, and `VITE_STRIPE_PUBLISHABLE_KEY=pk_test_…`, run `npm run stripe:setup` once.
+2. A fresh test user opens `/checkout?plan=growth`. Expect the card form, from js.stripe.com only.
+3. Pay with Stripe's published test card `4242 4242 4242 4242`. Expect the webhook to arrive and `/api/billing` to show Growth active with the same subscription id as the Stripe dashboard.
+4. Repeat with `4000 0027 6000 3184` (3-D Secure). Expect the challenge, then active.
+5. Repeat with `4000 0000 0000 0002` (declined). Expect a plain refusal, no plan change, and no second subscription.
+6. Cancel from Settings. Expect the webhook to set the plan back to Free.
+
+Pass when steps 3–6 match the dashboard and no step charges outside test mode. One run is about 15 minutes. The browser half can reuse `planSwitch` against the real test-mode Stripe.
+
+**Smallest end-to-end test for non-USD recovery.** Not run, and not built: the brief keeps recovery USD-only. Today `src/recovery/eligibility.ts:77` `supportedCurrency` allows only USD. A EUR finding shows its figures in euros, says recovery is USD-only (§2), and offers no request.
+
+Before EUR recovery could be offered, the smallest test is:
+1. Import a synthetic EUR ledger with one duplicate of €1,000.00.
+2. Open the finding. Expect every figure in € and none in $.
+3. Prepare the request. Expect € in the draft, the preview and the evidence attachment.
+4. Have a second person approve it.
+5. Record €500.00 back.
+6. Expect Home and Reports to show €500.00 returned and €500.00 outstanding, separate from any USD totals and never added to them, under "All time".
+7. Reload and expect the same.
+8. In a workspace holding both USD and EUR cases, expect no combined total.
+
+It needs:
+- the eligibility gate opened for EUR, behind a test that states the new expectation (`claims.ts` / `src/recovery/model.ts` rules)
+- the `partialReturn` journey copied with a EUR fixture
+- a founder decision on how mixed-currency totals read

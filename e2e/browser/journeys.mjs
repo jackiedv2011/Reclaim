@@ -7,6 +7,12 @@ import { confirmFinding, draftRequest, freshHome, importLedger, openSample, runI
 
 const nbsp = (s) => s.replace(/ /g, ' ')
 
+/** Screenshots only: brings Home's "Money coming back" card into view, so the picture shows the figures the checks read. */
+async function showMoneyBack(b) {
+  await b.evaluate(`[...document.querySelectorAll('main *')].filter((e) => e.textContent.trim().startsWith('Money coming back')).pop()?.scrollIntoView({ block: 'center' })`)
+  await sleep(500)
+}
+
 /** Guest: opens the sample, reviews a finding, then imports a synthetic file and confirms its duplicate. */
 export async function guest(ctx) {
   const b = await ctx.browser('guest')
@@ -68,6 +74,7 @@ export async function partialReturn(ctx) {
   await b.reload(3000)
   const again = await freshHome(b)
   ctx.check('the partial return survives a reload', /Returned \$500\.00/.test(again) && /Outstanding \$750\.00/.test(again), null)
+  await showMoneyBack(b)
   await b.shot('partial-return-home')
   return [b]
 }
@@ -193,6 +200,56 @@ export async function team(ctx) {
   ctx.check('the current version can be approved', writesSince(O, approveFrom).some((w) => /case-commands 200$/.test(w)), writesSince(O, approveFrom))
   await O.hashTo('#/approvals', 1500)
   ctx.check('nothing is left waiting for approval', /Waiting for approval 0/.test(await O.flat('main')), null)
+
+  // Run 3 §4 pilot replay: the bookkeeper previews the approved request, sends it "by hand" (no email leaves Reclaim:
+  // this stack has no mail provider, and the vendor's address must stay empty in the dev mailbox), marks it sent, and
+  // records $500 of the $1,000 coming back. The owner's Home then shows the partial return.
+  await K.reload(3000)
+  await K.hashTo('#/case/exact_duplicate-rec_0-rec_1', 2000)
+  const preview = await K.evaluate(`(() => { const d = [...document.querySelectorAll('main details')].find((e) => /Preview request/.test(e.querySelector('summary')?.innerText || '')); if (!d) return null; d.open = true; return d.innerText.replace(/\\s+/g, ' ') })()`)
+  ctx.check('the approved request previews the vendor address and $1,000.00', !!preview && preview.includes('To ap@northwind.example.test') && /\$1,000\.00/.test(preview), preview?.slice(0, 200))
+  ctx.check('the case says it is approved and must be sent by hand', (await K.buttons('main')).some((n) => /^Approved for outreach/.test(n)) && /Now send it from your email/.test(await K.flat('main')), null)
+  await K.shot('team-approved-preview')
+  const sentFrom = K.log.network.length
+  await K.click('^Mark request sent$', { within: 'main' })
+  await sleep(2000)
+  ctx.check('marking it sent is recorded', writesSince(K, sentFrom).some((w) => /case-commands 200$/.test(w)), writesSince(K, sentFrom))
+  ctx.check('no email was sent to the vendor', (await ctx.mailbox('ap@northwind.example.test')).length === 0, null)
+
+  // Money received is recorded by the owner or an admin (server/caseCommands.ts MONEY_COMMANDS). Run 3 §4 first run:
+  // the bookkeeper was shown the form, the server refused it (403), the entry was wiped and the reason appeared out of
+  // view. Now the bookkeeper is told who records it, and offered no form.
+  const keeperFrom = K.log.network.length
+  await K.click('^Record money back$', { within: 'main' })
+  await sleep(900)
+  const keeperPanel = await K.evaluate(`document.querySelector('[role=tabpanel][aria-label="Record money back"]')?.innerText.replace(/\\s+/g, ' ') ?? null`)
+  ctx.check('the bookkeeper is told only the owner or an admin records money received, with no form to fill in',
+    /Only the owner or an admin can record money received/.test(keeperPanel ?? '') && !(await K.evaluate('!!document.querySelector("#settled-amount")')) && !(await K.buttons('main')).includes('Record settled value'), keeperPanel)
+  ctx.check('the bookkeeper sends no money change to the server', writesSince(K, keeperFrom).length === 0, writesSince(K, keeperFrom))
+  await K.shot('team-bookkeeper-money-tab')
+
+  await O.reload(3000)
+  await O.hashTo('#/case/exact_duplicate-rec_0-rec_1', 2000)
+  await O.click('^Record money back$', { within: 'main' })
+  await sleep(900)
+  await O.setByLabel('Amount settled', '500.00', 'main')
+  await O.setByLabel('Checked against', 'bank', 'main')
+  await O.setByLabel('Settlement reference', 'TEST-REFUND-001', 'main')
+  const ownerFrom = O.log.network.length
+  await O.click('^Record settled value$', { within: 'main' })
+  await sleep(1800)
+  ctx.check('the owner records $500.00 back', writesSince(O, ownerFrom).some((w) => /case-commands 200$/.test(w)), writesSince(O, ownerFrom))
+  await O.reload(3000)
+  const ownerMoney = await freshHome(O)
+  const moneyBlock = ownerMoney.slice(ownerMoney.indexOf('Money coming back'), ownerMoney.indexOf('Money coming back') + 260)
+  ctx.check('the owner sees Returned $500.00', /Returned \$500\.00/.test(moneyBlock), moneyBlock)
+  ctx.check('the owner sees Outstanding $500.00 of the $1,000.00 request', /Outstanding \$500\.00/.test(moneyBlock), null)
+  ctx.check('the owner sees the money-back figures labelled All time', /Money coming back All time/.test(ownerMoney), ownerMoney.match(/Money coming back \S+ \S+/)?.[0])
+  await O.reload(3000)
+  const ownerAgain = await freshHome(O)
+  ctx.check('the partial return survives a reload', /Returned \$500\.00/.test(ownerAgain) && /Outstanding \$500\.00/.test(ownerAgain), null)
+  await showMoneyBack(O)
+  await O.shot('team-partial-return-home')
 
   // Owner demotes the bookkeeper to Viewer.
   await O.hashTo('#/settings?tab=team', 2000)

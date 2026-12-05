@@ -79,6 +79,27 @@ describe('the case page', () => {
     expect(onReopenBalance).toHaveBeenCalledWith(id)
   })
 
+  // Run 3 §4: the server refuses money commands from a bookkeeper in a team, so the earlier-request return form is
+  // offered only to someone who may record money (the owner or an admin; solo and guest workspaces have no roles).
+  it('offers the earlier-request return form only to someone who may record money', () => {
+    let env = load(null, 'a.csv', [HEADER, 'Acme,A-100,2025-01-10,1000,1000,USD', 'Acme,A-100,2025-01-20,1000,1000,USD'])
+    const id = env.result.findings[0].id
+    const earlier = { ...confirmCase(null), recoveryStage: 'requested' as const, requestedAmount: 400, generation: 1, archivedAt: 200, returnedAmountAtArchive: 0 }
+    env = setCaseState(env, id, { ...confirmCase(null), archivedRequests: [earlier] })
+    const view = findCaseView(env, id)!
+    const show = (approval?: { canApprove: boolean; secondApprover: boolean; userId: string | null; team: boolean }) => {
+      cleanup()
+      render(<CaseDetail finding={view.finding} findings={env.result.findings} state={view.state} records={env.records} imports={env.imports} discoveredAt={null} sender={{ businessName: '', senderName: '', senderEmail: '' }} approval={approval}
+        onSaveEvidence={noop} onDecide={noop} onMarkRequested={noop} onRecordOutcome={noop} onReopen={noop} onReopenBalance={noop} onApproveRecovery={noop} onContactHold={noop} onVendorUpdate={noop} onFollowUp={noop} onVerifyRecovery={noop} onCloseRecovery={noop} onReconcileRecovery={noop} onHistoricalSettlement={noop} />)
+      expect(screen.getByRole('heading', { name: 'Earlier requests' })).toBeInTheDocument()
+      return screen.queryByRole('button', { name: 'Record earlier return' })
+    }
+    expect(show({ canApprove: false, secondApprover: true, userId: 'bookkeeper', team: true })).toBeNull()
+    expect(screen.queryByText('Record a later return for request 1')).toBeNull()
+    expect(show({ canApprove: true, secondApprover: true, userId: 'owner', team: true })).not.toBeNull()
+    expect(show(undefined)).not.toBeNull()
+  })
+
   it('says why a carried-over dismissal applies', () => {
     let env = load(null, 'a.csv', [HEADER, 'Acme,JOB-7,2025-01-10,,500,USD', 'Acme,JOB-7,2025-01-20,,500,USD'])
     env = setCaseState(env, env.result.findings[0].id, markExpected('Paid in instalments', 'intentional'))

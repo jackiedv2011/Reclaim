@@ -186,3 +186,26 @@ it('records a refund that bounced after the case closed as paid, and shows a rev
   expect(screen.getByTestId('return-reversed')).toHaveTextContent('The refund bounced')
   expect(screen.queryByRole('button', { name: /Correct the \$1,000.00 return/ })).not.toBeInTheDocument()
 })
+
+// Run 3 §4: only the owner or an admin may record money received (server/caseCommands.ts MONEY_COMMANDS). A bookkeeper
+// was shown the whole form; the server refused it, the entry was wiped and the reason appeared out of view at the top.
+it('tells a bookkeeper who records money back instead of offering a form the server refuses', () => {
+  const state = verifyRecovery(open(), { amount: 300, method: 'refund', source: 'bank', reference: 'ACH-1', settledAt: Date.now() })
+  const onVerify = vi.fn()
+  render(<RecoveryProgressPanel finding={finding} state={state} canRecordMoney={false} onVendorUpdate={vi.fn()} onFollowUp={vi.fn()} onVerify={onVerify} onReverse={vi.fn()} onClose={vi.fn()} />)
+  fireEvent.click(screen.getByRole('tab', { name: 'Record money back' }))
+  expect(screen.getByRole('tabpanel', { name: 'Record money back' })).toHaveTextContent('Only the owner or an admin can record money received.')
+  expect(screen.queryByLabelText('Amount settled')).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Record settled value' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /Correct the \$300\.00 return/ })).not.toBeInTheDocument()
+  // What has come back is still shown, and replies can still be logged.
+  expect(screen.getAllByText(/\$300\.00/).length).toBeGreaterThan(0)
+  expect(screen.getByRole('tab', { name: 'Log a reply' })).toBeInTheDocument()
+  expect(onVerify).not.toHaveBeenCalled()
+})
+
+it('offers the money-back form when the person may record money (owner, admin, solo or guest)', () => {
+  moneyTab()
+  expect(screen.getByLabelText('Amount settled')).toBeInTheDocument()
+  expect(screen.queryByText('Only the owner or an admin can record money received.')).not.toBeInTheDocument()
+})

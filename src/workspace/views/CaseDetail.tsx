@@ -284,6 +284,8 @@ export function CaseDetail(props: CaseDetailProps) {
   const internal = !historicalRecoveryClaim(finding, state)
   // In a team, a bookkeeper (or anyone, when a second approver is required) sends requests for approval.
   const selfApproves = !props.approval || (props.approval.canApprove && !props.approval.secondApprover)
+  // Money received is recorded by the owner or an admin; the server refuses anyone else (server/caseCommands.ts).
+  const canRecordMoney = !props.approval || props.approval.canApprove
   // Duplicates and overpayments become supplier requests through the evidence questions.
   const duplicate = hasRecoveryGate(finding.type)
   // Recovery requests are USD-only (QA Q8); the gate refuses the rest, and this says why up front.
@@ -390,7 +392,7 @@ export function CaseDetail(props: CaseDetailProps) {
         {!state.requiresRevalidation && onFollowUpSent && onFollowUpDays ? (
           <GmailFollowUp key={`follow-up-${finding.id}`} finding={finding} state={state} projectId={projectId} sender={sender} onSent={(receipt) => onFollowUpSent(finding.id, receipt)} onChangeDays={(days) => onFollowUpDays(finding.id, days)} />
         ) : null}
-        <RecoveryProgressPanel key={finding.id} finding={finding} state={state} onVendorUpdate={onVendorUpdate} onFollowUp={onFollowUp} onVerify={onVerifyRecovery} onReverse={onReverseSettlement} onClose={onCloseRecovery} />
+        <RecoveryProgressPanel key={finding.id} finding={finding} state={state} canRecordMoney={canRecordMoney} onVendorUpdate={onVendorUpdate} onFollowUp={onFollowUp} onVerify={onVerifyRecovery} onReverse={canRecordMoney ? onReverseSettlement : undefined} onClose={onCloseRecovery} />
       </>
     ) : state.recoveryStage === 'requested' && internal ? (
       <InternalReviewPanel key={finding.id} onClose={(note) => onRecordOutcome(finding.id, 'not_recovered', null, note, null)} />
@@ -498,7 +500,7 @@ export function CaseDetail(props: CaseDetailProps) {
                     {request.vendorUpdates?.map((update, index) => <p key={`${update.at}-${index}`}>{longDate(update.at)} · {update.status.replace(/_/g, ' ')}: {update.note}</p>)}
                     {request.recoveryFollowUps?.map((receipt) => <p key={receipt.messageId}>Follow-up sent {longDate(receipt.sentAt)} to {receipt.to}</p>)}
                     <p>{formatCurrency(validSettlements(state).filter((entry) => (entry.requestGeneration ?? 1) === request.generation).reduce((sum, entry) => sum + entry.amount, 0))} in customer-recorded returns for this request</p>
-                    {onHistoricalSettlement ? <HistoricalSettlementForm findingId={finding.id} generation={request.generation} onRecord={onHistoricalSettlement} /> : null}
+                    {canRecordMoney && onHistoricalSettlement ? <HistoricalSettlementForm findingId={finding.id} generation={request.generation} onRecord={onHistoricalSettlement} /> : null}
                   </div>
                 ))}
               </div>
@@ -511,7 +513,7 @@ export function CaseDetail(props: CaseDetailProps) {
 
           {canEditEvidence && onSaveEvidence ? <EvidencePanel key={`evidence-${finding.id}`} finding={finding} findings={findings} imports={imports} initialEvidence={props.sampleEvidence} recordedReturns={settlements.map((entry) => entry.reference)} onSave={(evidence) => onSaveEvidence(finding.id, evidence)} /> : null}
 
-          {!internal ? <RecoveryAccountingPanel finding={finding} state={state} onReconcile={onReconcileRecovery} onReverse={onReverseSettlement} /> : null}
+          {!internal ? <RecoveryAccountingPanel finding={finding} state={state} onReconcile={onReconcileRecovery} onReverse={canRecordMoney ? onReverseSettlement : undefined} /> : null}
 
           {moneyEvents.length > 0 ? (
             <section className="wk-panelcard" aria-labelledby="case-money-timeline">
