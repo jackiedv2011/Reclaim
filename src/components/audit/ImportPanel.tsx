@@ -12,6 +12,7 @@ import { currencyIssues, recoveryCurrencyNotice } from '@/lib/currencyCheck'
 import { QuickBooksImport } from './QuickBooksSource'
 import type { QuickBooksFacts } from '../../../server/quickbooksFacts.ts'
 import { describeQuickBooksSync, type QuickBooksSyncSummary } from '@/ledger/quickbooksSync'
+import { DEMO_LEDGER_FILE } from '@/data/demoLedgerEvidence'
 
 /** What the app knows about QuickBooks imports: when a company was last pulled, and what an import would change. */
 export interface QuickBooksImportContext {
@@ -229,6 +230,24 @@ export function ImportPanel({ allowSample, animateEntry = false, autoFocusUpload
     } catch (error) {
       if (reads.current !== read) return
       setParseError(error instanceof WorkbookError ? error.message : 'Could not read that file. Please upload a valid CSV or Excel (.xlsx) file.')
+    }
+  }
+
+  const [demoLoading, setDemoLoading] = useState(false)
+  /** Fetches the fictional demo ledger the site serves and reads it exactly as if it had been uploaded. */
+  async function loadDemoLedger() {
+    setParseError(null)
+    setDemoLoading(true)
+    try {
+      const response = await fetch(`/${DEMO_LEDGER_FILE}`)
+      const text = response.ok ? await response.text() : ''
+      // A host that answers a missing file with the app's own page must not be read as a ledger.
+      if (!text.trimStart().toLowerCase().startsWith('vendor,')) throw new Error('demo ledger missing')
+      await handleFile(new File([text], DEMO_LEDGER_FILE, { type: 'text/csv' }))
+    } catch {
+      setParseError('The demo ledger couldn’t be loaded. Check the connection and try again.')
+    } finally {
+      setDemoLoading(false)
     }
   }
 
@@ -460,6 +479,14 @@ export function ImportPanel({ allowSample, animateEntry = false, autoFocusUpload
         <button type="button" className="wk-btn" data-variant="primary" autoFocus={autoFocusUpload}>
           <Upload aria-hidden="true" />
           Upload file
+        </button>
+      </div>
+
+      <div className="wk-import-demo" data-testid="demo-ledger">
+        <span>No ledger to hand? Try the fictional demo ledger: it goes through the same steps as an upload.</span>
+        <button type="button" className="wk-btn" data-variant="outline" data-size="sm" onClick={() => void loadDemoLedger()} disabled={demoLoading}>
+          <FileText aria-hidden="true" />
+          {demoLoading ? 'Loading demo ledger…' : 'Try the demo ledger'}
         </button>
       </div>
 
