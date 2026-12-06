@@ -1,322 +1,282 @@
-// #/home: the welcome actions, the largest vendor's monthly payments, vendors with open findings, the open figures,
-// money coming back (Returned and Outstanding, never summed) and what is waiting on whom.
-import { useState, type ReactNode } from 'react';
+// #/home: a dashboard for one audit (DEMO_SIMPLIFICATION.md, visual restoration 2026-12-06). Title and one button, the
+// audit named once with its coverage notes, four figure cards (findings to review, ready to request, returned, awaiting
+// vendor; never summed), findings by check as a donut of counts (seven groups, data/checks.ts) beside findings over time
+// by month (or the most flagged vendors when the audit spans too few months for a trend), then Next actions and the
+// active recoveries or recent findings. Everything is read from the open audit: no invented figures or activity.
+import type { ReactNode } from 'react';
 import { Icon } from '../components/Icon';
-import { AreaChart, MiniBars } from '../v4/shell/HomeCharts';
-import { creep, leakInsights } from '../data/insights-extra';
-import { Amount, Button, CountAmount, Monogram, WithAmounts, vendorHue, type Hue, LEAK_HUE } from '../components/primitives';
-import { VerdictWord } from '../components/VerdictWord';
-import { RECOVERING, describeTypes, figureFindings, isOpen, queue, type FigureName } from '../data/derive';
-import { company, findings, me, payments, people, today, totals, vendorById, type Vendor } from '../data/sample';
+import { Amount, Button, CountAmount, Monogram, vendorHue, type Hue } from '../components/primitives';
 import { OtherCurrencies } from '../components/OtherCurrencies';
+import { VerdictWord } from '../components/VerdictWord';
+import { AreaChart } from '../v4/shell/HomeCharts';
+import { countByCheck, type CheckGroup } from '../data/checks';
+import { isOpen, queue } from '../data/derive';
+import { company, findings, people, totals, vendorById, type Finding, type Vendor } from '../data/sample';
+import { decisionFor, turn } from '../data/recoveries-extra';
 import { MONTH_LABELS, day } from '../format';
 import { navigate, useHost, useStore } from '../store';
-import { decisionFor, turn } from '../data/recoveries-extra';
 import { approvalRows, isOpenRecovery, liveOf, openDraft, useRecoveryState } from './recoveryStore';
 
-type Who = 'you' | 'approver' | 'vendor';
-const WHO_LABEL = (): Record<Who, string> => ({ you: 'You', approver: 'Approver', vendor: 'Vendor' });
-const CHIPS = (): Record<'all' | Who, string> => ({ all: 'All', you: 'On you', approver: `On ${people.approver.name}`, vendor: 'On vendors' });
-/** Each figure and leak kind keeps one hue (system.css): clay to review, risk to verify, ochre prevention, plum patterns. */
-const FIGURE_HUE: Partial<Record<FigureName, Hue>> = { 'Flagged for review': 'clay', 'Payments to verify': 'risk', Prevention: 'ochre' };
-/** The three months ending at `anchor` (an ISO date; the newest payment by default) as 'YYYY-MM'. */
-const last3 = (anchor: string = payments[0]?.date ?? today) => {
-  const [y, m] = anchor.split('-').map(Number) as [number, number];
-  return [2, 1, 0].map((back) => { const d = new Date(y, m - 1 - back, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; });
-};
+const count = (k: number, word: string, plural = `${word}s`) => `${k.toLocaleString('en-US')} ${k === 1 ? word : plural}`;
 
-const count = (k: number, word: string) => `${k.toLocaleString('en-US')} ${word}${k === 1 ? '' : 's'}`;
+type Action = { key: string; v?: Vendor; text: ReactNode; amount?: number; currency?: string; href: string; tone?: 'you' | 'wait' };
+
+/** One colour per check group, from the system hues (the seventh uses the chart ink). */
+const GROUP_HUE: Record<string, Hue | 'ink'> = {
+  duplicates: 'clay', overpayments: 'plum', unusual: 'slate', bank: 'risk', 'shared-invoice': 'ink',
+  'discount-not-taken': 'ochre', 'discount-missed': 'green',
+};
+const hueClass = (g: CheckGroup) => (GROUP_HUE[g.id] === 'ink' ? 'hue-ink' : `hue-${GROUP_HUE[g.id] ?? 'slate'}`);
+
+/** Findings per calendar month, from the first dated finding's month to the last (empty months stay as zero). */
+function byMonth(list: Pick<Finding, 'date'>[]): { key: string; label: string; n: number }[] {
+  const keys = list.map((f) => f.date?.slice(0, 7)).filter((k): k is string => !!k && /^\d{4}-\d{2}$/.test(k)).sort();
+  if (!keys.length) return [];
+  const [y0, m0] = keys[0].split('-').map(Number) as [number, number];
+  const [y1, m1] = keys[keys.length - 1].split('-').map(Number) as [number, number];
+  const span = (y1 - y0) * 12 + (m1 - m0) + 1;
+  const years = y0 !== y1;
+  return Array.from({ length: span }, (_, i) => {
+    const d = new Date(y0, m0 - 1 + i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    return { key, label: `${MONTH_LABELS[d.getMonth()]}${years ? ` ’${String(d.getFullYear()).slice(2)}` : ''}`, n: keys.filter((k) => k === key).length };
+  });
+}
+
+/** Donut of finding counts (not dollars) by check; the centre shows the total. Each nonzero group links to its filter. */
+function ChecksDonut({ rows }: { rows: { group: CheckGroup; count: number }[] }) {
+  const total = rows.reduce((a, r) => a + r.count, 0);
+  const R = 52, C = 2 * Math.PI * R, GAP = rows.filter((r) => r.count).length > 1 ? 1.5 : 0;
+  let at = 0;
+  return (
+    <div className="hd-donut">
+      <div className="hd-ring">
+        <svg viewBox="0 0 128 128" role="img" aria-label={`Findings by check: ${rows.filter((r) => r.count).map((r) => `${r.group.label} ${r.count}`).join(', ') || 'none'}`}>
+          <circle cx="64" cy="64" r={R} className="hd-track" />
+          {total > 0 && rows.filter((r) => r.count).map((r) => {
+            const len = (r.count / total) * C;
+            const seg = <circle key={r.group.id} cx="64" cy="64" r={R} className={`hd-seg ${hueClass(r.group)}`} strokeDasharray={`${Math.max(len - GAP, 0.5)} ${C}`}
+              strokeDashoffset={-at} transform="rotate(-90 64 64)"><title>{`${r.group.label}: ${count(r.count, 'finding')}`}</title></circle>;
+            at += len;
+            return seg;
+          })}
+        </svg>
+        <div className="hd-centre" aria-hidden="true"><b>{total}</b><span>{total === 1 ? 'finding' : 'findings'}</span></div>
+      </div>
+      <ul className="hd-legend">
+        {rows.map(({ group, count: n }) => {
+          const inner = <><span className={`dot ${hueClass(group)}`} /><span className="nm">{group.label}</span><b>{n}</b></>;
+          return (
+            <li key={group.id} title={group.what}>
+              {n ? <a href={`#/findings?tab=all&check=${group.id}`} aria-label={`${group.label}: ${count(n, 'finding')}`}>{inner}</a>
+                : <span className="zero" aria-label={`${group.label}: no findings`}>{inner}</span>}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
 
 export function Home() {
   const { statuses, figures, counts, recoveries } = useStore();
   const host = useHost();
-  const LAST3 = last3();
-  const year = (payments[0]?.date ?? today).slice(0, 4);
-  const [chip, setChip] = useState<'all' | Who>('all');
+  const rs = useRecoveryState();
   const toReview = queue(statuses, (s) => s === 'Needs review');
   const lead = [...toReview].filter((f) => f.track === 'Recoverable').sort((a, b) => b.amount - a.amount)[0] ?? toReview[0];
-  const leadVendor = lead && vendorById(lead.vendorId);
+  const noFile = !company.source.payments;
+  const open = findings.filter((f) => isOpen(statuses[f.id]));
 
-  // Live from the recovery store, so Home agrees with Approvals and Recoveries after each action (amendment 4).
-  const rs = useRecoveryState();
+  // Next actions by kind, over the findings still open (to review or needing info).
+  const byTrack = (t: string) => open.filter((f) => f.track === t);
+  const risk = byTrack('Risk');
+  const riskWord = risk.every((f) => f.check === 'bank_account_change') ? ['bank details alert', 'bank details alerts'] : ['payment risk alert', 'payment risk alerts'];
+  const kinds = [
+    { key: 'errors', n: byTrack('Recoverable').length, label: ['possible payment error', 'possible payment errors'], href: '#/findings?tab=all&track=Recoverable', hue: 'clay' },
+    { key: 'risk', n: risk.length, label: riskWord, href: '#/findings?tab=risk', hue: 'risk' },
+    { key: 'discounts', n: byTrack('Prevention').length, label: ['discount opportunity', 'discount opportunities'], href: '#/findings?tab=prevention', hue: 'ochre' },
+  ].filter((k) => k.n > 0);
+
+  // Recovery steps waiting on someone, live from the recovery store so Home agrees with Recoveries and Approvals.
   const waitingApprovals = approvalRows(rs, recoveries).filter((a) => a.state === 'waiting');
-  const yourTurn = recoveries.filter(isOpenRecovery).map((r) => ({ r, draft: !!openDraft(rs, r) }))
-    .map((x) => ({ ...x, t: turn(x.r, liveOf(rs, x.r.id), x.draft) })).filter((x) => x.t.who === 'you');
-  const needsInfo = findings.find((f) => statuses[f.id] === 'Needs info');
-  const bank = findings.find((f) => f.risk && isOpen(statuses[f.id]));
-
-  const waiting = [
-    // On you when you may approve it (the case page's own rule, decisionFor); on the approver otherwise (Q25).
-    ...waitingApprovals.map((a) => ({ a, mineToApprove: !!decisionFor(host?.caseProps(a.findingId) ?? null)?.canApprove }))
-      .map(({ a, mineToApprove }) => ({ v: vendorById(a.rec.vendorId), who: (mineToApprove ? 'you' : 'approver') as Who, amount: a.rec.requested, currency: a.rec.currency,
-        text: `${mineToApprove ? 'Request waiting on your approval' : `Request waiting on ${people.approver.name}`} · ${a.days ? `${a.days} days` : 'asked today'}`, since: a.askedOn, href: `#/approvals?tab=waiting&id=${a.id}` })),
-    ...yourTurn.map(({ r, t }) => ({ v: vendorById(r.vendorId), who: 'you' as Who, amount: r.requested, currency: r.currency, text: t.line,
-      since: r.activity[0]?.date ?? findings.find((f) => f.id === r.findingId)!.date, href: `#/recoveries/${r.id}` })),
-    // Requests out with a vendor, waiting on their reply or payment (Q22).
-    ...recoveries.filter(isOpenRecovery).map((r) => ({ r, t: turn(r, liveOf(rs, r.id), !!openDraft(rs, r)) })).filter((x) => x.t.who === 'vendor')
-      .map(({ r, t }) => ({ v: vendorById(r.vendorId), who: 'vendor' as Who, amount: r.outstanding || r.requested, currency: r.currency, text: t.line,
-        since: r.activity[0]?.date ?? findings.find((f) => f.id === r.findingId)!.date, href: `#/recoveries/${r.id}` })),
-    needsInfo && { v: vendorById(needsInfo.vendorId), who: 'vendor' as Who, amount: needsInfo.amount, currency: needsInfo.currency, text: `${needsInfo.type} · needs information`,
-      since: needsInfo.date, href: `#/findings?tab=info&open=${needsInfo.id}` },
-    bank && { v: vendorById(bank.vendorId), who: 'you' as Who, amount: bank.amount, currency: bank.currency, text: <>Bank details changed, then <Amount cents={bank.amount} currency={bank.currency} /> went to the new account</>,
-      since: bank.date, href: `#/findings?tab=risk&open=${bank.id}` },
-  ].filter(Boolean) as { v: Vendor; who: Who; amount: number; currency: string; text: ReactNode; since: string; href: string }[];
-  waiting.sort((a, b) => b.since.localeCompare(a.since)); // Since ↓, as 48's Date ↓
-  const shown = waiting.filter((w) => chip === 'all' || w.who === chip);
-
-  const byFigure = figureFindings(statuses);
-  // A count of findings, not money, so every currency is in it; the dollar figure above stays USD only (Q17).
-  const toReviewCount = findings.filter((f) => f.flaggedAnyCurrency ?? f.counts?.flagged !== undefined).length;
-  const found: { name: FigureName; href: string }[] = [
-    { name: 'Flagged for review', href: '#/findings' },
-    { name: 'Payments to verify', href: '#/findings?tab=risk' },
-    { name: 'Prevention', href: '#/findings?tab=prevention' },
+  const live = recoveries.filter(isOpenRecovery).map((r) => ({ r, t: turn(r, liveOf(rs, r.id), !!openDraft(rs, r)) }));
+  const actions: Action[] = [
+    ...waitingApprovals.map((a) => {
+      const mine = !!decisionFor(host?.caseProps(a.findingId) ?? null)?.canApprove;
+      return { key: `a-${a.id}`, v: vendorById(a.rec.vendorId), amount: a.rec.requested, currency: a.rec.currency, href: `#/approvals?tab=waiting&id=${a.id}`, tone: 'you' as const,
+        text: mine ? 'Approve the refund request' : `Waiting on ${people.approver.name} to approve` };
+    }),
+    ...live.filter((x) => x.t.who === 'you' || x.t.who === 'approved').map(({ r, t }) => ({ key: `r-${r.id}`, v: vendorById(r.vendorId), amount: r.outstanding || r.requested,
+      currency: r.currency, href: `#/recoveries/${r.id}`, tone: 'you' as const, text: t.line })),
+    ...live.filter((x) => x.t.who === 'vendor').map(({ r, t }) => ({ key: `v-${r.id}`, v: vendorById(r.vendorId), amount: r.outstanding || r.requested,
+      currency: r.currency, href: `#/recoveries/${r.id}`, tone: 'wait' as const, text: t.line })),
   ];
-  const leaks = leakInsights.filter((i) => !i.reviewed);
 
-  // Vendors with open findings (24's Accounts rows): each shows its count, never a total across tracks.
-  const openBy = new Map<string, number>();
-  findings.filter((f) => isOpen(statuses[f.id])).forEach((f) => openBy.set(f.vendorId, (openBy.get(f.vendorId) ?? 0) + 1));
-  const openVendors = [...openBy].sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ v: vendorById(id), n }));
-  const [view, setView] = useState<'chart' | 'table'>('chart');
-  const months = creep.months;
-  const n = months.length;
-  const lastVsPrev = n > 1 ? months[n - 1]! - months[n - 2]! : 0;
-  const span = n ? `${MONTH_LABELS[0]} – ${MONTH_LABELS[n - 1]} ${year}` : year;
-
-  // 48's "Last 3 months" bars: Returned by the month its credit was matched; Ready to request by the month the finding was paid.
-  // USD only, like the Returned figure above it; other currencies are listed beside it, never added in.
-  // Each chart ends at its own newest date: money returned this month on a ledger from last year still shows (Q21).
-  const returnedUsd = recoveries.filter((r) => r.returned > 0 && r.currency === 'USD');
-  const newestReturn = returnedUsd.map((r) => r.returnedOn ?? '').sort().at(-1);
-  const RETURNED3 = newestReturn && newestReturn > (payments[0]?.date ?? '') ? last3(newestReturn) : LAST3;
-  const returnedByMonth = RETURNED3.map((m) => returnedUsd.filter((r) => r.returnedOn?.startsWith(m)).reduce((a, r) => a + r.returned, 0));
-  // The same findings the Ready to request figure counts (figuresOf verified), by the month they were paid.
-  const readyByMonth = LAST3.map((m) => findings.filter((f) => f.counts?.verified && f.date.startsWith(m)).reduce((a, f) => a + f.counts!.verified!, 0));
-  const labelsOf = (ms: string[]) => ms.map((m) => MONTH_LABELS[Number(m.slice(5, 7)) - 1]);
-  const last3Labels = labelsOf(LAST3);
-  const returned3Labels = labelsOf(RETURNED3);
-
-  const returnedBy = recoveries.filter((r) => r.returned > 0);
-  const withVendors = recoveries.filter((r) => RECOVERING.includes(r.status));
+  const checks = countByCheck(findings);
+  const months = byMonth(findings);
+  const trend = months.length >= 3;
+  // Fallback when the audit covers too few months for a trend: the vendors with the most findings.
+  const flaggedVendors = [...findings.reduce((m, f) => m.set(f.vendorId, (m.get(f.vendorId) ?? 0) + 1), new Map<string, number>())]
+    .sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, n]) => ({ v: vendorById(id), n }));
+  const recent = [...findings].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')).slice(0, 5);
 
   return (
-    <div className="page home">
+    <div className="page home hv">
       <div className="phead">
-        <div className="trow"><h1>{me.email ? `Welcome, ${me.name}` : 'Welcome'}</h1></div>
-      </div>
-      <div className="h-acts">
-        <Button kind="primary" onClick={() => navigate(lead ? `#/findings?open=${lead.id}` : '#/findings')}>
-          <Icon name="findings" />Review {count(counts.findings, 'finding')}
-        </Button>
-        <Button onClick={host.importPayments} disabled={!host.canImport}>
-          <Icon name="inbox" className="ink-hue hue-slate" />Import payments
-        </Button>
-        <Button onClick={() => navigate('#/recoveries')}><Icon name="recoveries" className="ink-hue hue-green" />Recoveries</Button>
-        <Button onClick={() => navigate('#/insights')}><Icon name="insights" className="ink-hue hue-plum" />Insights</Button>
-        <span className="h-date">{company.todayLabel}</span>
-      </div>
-
-      <section className="h-big">
-        {creep.vendor && (
-        <article className="h-card h-bal hue-plum">
-          <div className="h-bal-head">
-            <div>
-              <p className="h-bal-name">Paid to {creep.vendor.name}</p>
-              <p className="h-bal-fig"><CountAmount cents={creep.vendor.paidThisYear} currency={creep.vendor.currency} /></p>
-            </div>
-            <div className="h-seg" role="group" aria-label="View">
-              <button type="button" className="btn icon" aria-pressed={view === 'chart'} onClick={() => setView('chart')} aria-label="Chart"><Icon name="insights" /></button>
-              <button type="button" className="btn icon" aria-pressed={view === 'table'} onClick={() => setView('table')} aria-label="Table"><Icon name="payments" /></button>
-            </div>
-          </div>
-          <div className="h-bal-period">
-            <span>{span}</span>
-            {n > 1 && <span className="h-delta" title={`${MONTH_LABELS[n - 1]} against ${MONTH_LABELS[n - 2]}`}><Icon name="arrowUR" /><Amount cents={lastVsPrev} currency={creep.vendor.currency} /></span>}
-          </div>
-          {view === 'chart'
-            ? <AreaChart values={months} labels={MONTH_LABELS.slice(0, n).map((m, i) => (n > 6 && i % 2 ? '' : m))} title={`Paid to ${creep.vendor.name} each month, ${span}`} />
-            : (
-              <ul className="h-months">
-                {months.map((c, i) => <li key={i}><span>{MONTH_LABELS[i]}</span><Amount cents={c} currency={creep.vendor!.currency} /></li>)}
-              </ul>
-            )}
-        </article>
-        )}
-
-        <article className="h-card h-acc">
-          <div className="h-acc-in">
-            <div className="h-cardhead">Vendors with open findings
-              <a className="h-btn-circ" href="#/vendors" aria-label="Open vendors"><Icon name="arrowUR" /></a>
-            </div>
-            <ul className="h-acc-rows">
-              {openVendors.slice(0, 4).map(({ v, n }) => (
-                <li key={v.id}>
-                  <a className="h-acc-row" href={`#/vendors/${v.id}`}>
-                    <Monogram initials={v.initials} hue={vendorHue(v.id)} />
-                    <span className="nm">{v.name}</span>
-                    <span className="h-acc-n">{n} open</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <a className="h-create" href="#/vendors"><span className="h-btn-circ"><Icon name="vendors" /></span>All {count(company.source.vendors, 'vendor')}</a>
-          </div>
-          {lead && (
-            <a className="h-auto" href={`#/findings?open=${lead.id}`}>
-              <div>
-                <p className="h-auto-t">{leadVendor.name} · {lead.type} · <Amount cents={lead.amount} currency={lead.currency} /></p>
-                <p className="h-auto-p"><VerdictWord word={lead.verdict.word} unconfirmed={false} /> <WithAmounts text={lead.verdict.sentence} /></p>
-              </div>
-              <span className="h-btn-circ"><Icon name="chev" /></span>
-            </a>
+        <div className="trow">
+          <h1>Payment review</h1>
+          {!noFile && counts.findings > 0 && (
+            <span className="acts">
+              <Button kind="primary" onClick={() => navigate(lead ? `#/findings?open=${lead.id}` : '#/findings')}>Review findings<Icon name="arrowR" /></Button>
+            </span>
           )}
-        </article>
-      </section>
-
-      <section className="h-low">
-        <article className="h-card h-lowcard">
-          <div className="h-cardhead">Found to review
-            <a className="h-btn-circ" href="#/findings" aria-label="Open findings"><Icon name="arrowUR" /></a>
-          </div>
-          <div className="h-stats three">
-            {found.map((r) => (
-              <a key={r.name} href={r.href}>
-                <span className={`h-label hue-${FIGURE_HUE[r.name]}`}><span className="dot" />{r.name}</span>
-                <span className="h-value"><CountAmount cents={figures[r.name]} currency="USD" /></span>
-                {r.name === 'Flagged for review' && <OtherCurrencies list={totals.others.flagged} />}
-                {r.name === 'Payments to verify' && <OtherCurrencies list={totals.others.atRisk} />}
-              </a>
-            ))}
-          </div>
-          <div className="h-foot">
-            <div>
-              <span className="h-label">To review</span>
-              <span className="h-value" title={describeTypes(byFigure['Flagged for review']) || undefined}>{toReviewCount ? count(toReviewCount, 'finding') : 'None open'}{host.lockedCount > 0 && ` · ${host.lockedCount} locked`}</span>
-            </div>
-            <a className="h-link" href="#/findings">View <Icon name="chev" /></a>
-          </div>
-        </article>
-        <article className="h-card h-lowcard">
-          <div className="h-cardhead">Leaks to watch
-            <a className="h-btn-circ" href="#/insights" aria-label="Open insights"><Icon name="arrowUR" /></a>
-          </div>
-          <div className="h-stats three">
-            {leaks.slice(0, 3).map((i) => (
-              <a key={i.id} href="#/insights" title={i.sentence}>
-                <span className={`h-label hue-${LEAK_HUE[i.kind] ?? 'slate'}`}><span className="dot" />{i.kind}</span>
-                <span className="h-value">{i.vendorId ? vendorById(i.vendorId).short : 'Several vendors'}</span>
-              </a>
-            ))}
-          </div>
-          <div className="h-foot">
-            <div>
-              <span className="h-label">Not reviewed</span>
-              <span className="h-value">{count(leaks.length, 'pattern')}</span>
-            </div>
-            <a className="h-link" href="#/insights">View <Icon name="chev" /></a>
-          </div>
-        </article>
-      </section>
-
-      <h2 className="h-sec">Money coming back
-        {/* The figures below are every recovery to date, not one year's: a ledger year here put money returned this
-            month under last year's label. No stepper until the figures can be filtered by year. */}
-        <span className="h-period">All time</span>
-      </h2>
-      <section className="h-move">
-        <article className="h-card hue-green">
-          <div className="h-top">
-            <span className="h-label2">Returned</span>
-            <span className={`h-fig${figures.Returned > 0 ? ' returned-ink' : ''}`}><CountAmount cents={figures.Returned} currency="USD" /></span>
-            <OtherCurrencies list={totals.others.returned} />
-          </div>
-          <div className="h-list">
-            <p className="h-listhead">Returned by</p>
-            {returnedBy.map((r) => (
-              <a key={r.id} className="h-row" href={`#/recoveries/${r.id}`}>
-                <Monogram initials={vendorById(r.vendorId).initials} hue={vendorHue(r.vendorId)} />
-                <span className="nm">{vendorById(r.vendorId).name}</span>
-                <Amount cents={r.returned} currency={r.currency} />
-              </a>
-            ))}
-            <a className="h-row" href="#/recoveries"><span className="h-arrow"><Icon name="arrowUR" /></span><span className="nm">View all</span></a>
-          </div>
-          <div className="h-bottom">
-            <div>
-              <p className="h-label2">Last 3 months</p>
-              <p className="h-sm"><Amount cents={returnedByMonth.reduce((x, y) => x + y, 0)} currency="USD" /></p>
-            </div>
-            <MiniBars values={returnedByMonth} labels={returned3Labels} title="Returned by month" currency="USD" />
-          </div>
-        </article>
-        <article className="h-card hue-clay">
-          <div className="h-top">
-            <span className="h-label2">Outstanding</span>
-            <span className="h-fig"><CountAmount cents={figures.Outstanding} currency="USD" /></span>
-          </div>
-          <div className="h-list">
-            <p className="h-listhead">With vendors</p>
-            {withVendors.map((r) => (
-              <a key={r.id} className="h-row" href={`#/recoveries/${r.id}`}>
-                <Monogram initials={vendorById(r.vendorId).initials} hue={vendorHue(r.vendorId)} />
-                <span className="nm">{vendorById(r.vendorId).name}</span>
-                <Amount cents={r.outstanding} currency={r.currency} />
-              </a>
-            ))}
-            <a className="h-row" href="#/recoveries"><span className="h-arrow"><Icon name="arrowUR" /></span><span className="nm">View all</span></a>
-          </div>
-          <div className="h-bottom">
-            <div>
-              <p className="h-label2">Ready to request</p>
-              <p className="h-sm"><Amount cents={figures['Ready to request']} currency="USD" /></p>
-            </div>
-            <MiniBars values={readyByMonth} labels={last3Labels} title="Ready to request by month paid" currency="USD" />
-          </div>
-        </article>
-      </section>
-
-      <h2 className="h-sec h-sec-t">Waiting <a className="h-link" href="#/approvals">View all <Icon name="chev" /></a></h2>
-      <nav className="tabs h-chips">
-        {(['all', 'you', 'approver', 'vendor'] as const).filter((c) => c !== 'approver' || people.approver.email !== people.preparer.email).map((c) => {
-          const n = c === 'all' ? waiting.length : waiting.filter((w) => w.who === c).length;
-          return (
-            <a key={c} href="#/home" className={chip === c ? 'on' : ''} aria-current={chip === c ? 'true' : undefined}
-              onClick={(e) => { e.preventDefault(); setChip(c); }}>
-              {CHIPS()[c]}
-              <span className="ct">{n}</span>
-            </a>
-          );
-        })}
-      </nav>
-      <div className="h-table">
-        <div className="h-tr h-th">
-          <span>Since <span aria-hidden="true">↓</span></span><span>To/From</span>
-          <span className="r">Amount</span><span>What</span><span>Waiting on</span>
         </div>
-        {shown.map((w) => (
-          <a key={w.href} className="h-tr" href={w.href}>
-            <span>{day(w.since)}</span>
-            <span className="h-who"><Monogram initials={w.v.initials} hue={vendorHue(w.v.id)} /><span className="nm">{w.v.name}</span></span>
-            <span className="r"><Amount cents={w.amount} currency={w.currency} /></span>
-            <span className="tx" title={typeof w.text === 'string' ? w.text : undefined}>{w.text}</span>
-            <span className="tx">{WHO_LABEL()[w.who]}</span>
-          </a>
-        ))}
+        {!noFile && (
+          <p className="hv-meta">
+            {company.name} · {company.source.covers} · {count(company.source.payments, 'payment')} · {count(company.source.vendors, 'vendor')} · from {company.source.name}
+          </p>
+        )}
+        {/* What the checks could not cover stays in view: a reader should not have to open a fold to learn a limit. */}
+        {!noFile && !!company.source.coverageNotes?.length && (
+          <ul className="hv-limits" aria-label="Coverage notes">{company.source.coverageNotes.map((t) => <li key={t}>{t}</li>)}</ul>
+        )}
       </div>
 
-      <p className="h-dataline">
-        {company.source.name} · synced {company.source.synced} · covers {company.source.covers} · {count(company.source.payments, 'payment')} · {count(company.source.vendors, 'vendor')}
-      </p>
-      {!!company.source.currencyNotes?.length && (
-        <ul className="h-dataline h-currency-notes" aria-label="Currency notes">
-          {company.source.currencyNotes.map((t) => <li key={t}>{t}</li>)}
-        </ul>
-      )}
-      {!!company.source.coverageNotes?.length && (
-        <ul className="h-dataline h-currency-notes" aria-label="Coverage notes">
-          {company.source.coverageNotes.map((t) => <li key={t}>{t}</li>)}
-        </ul>
+      {noFile ? (
+        <section className="h-card hv-empty">
+          <p className="t-heading">No payments yet</p>
+          <p className="ink-2">Import a CSV of payments. Reclaim checks it for duplicate payments, overpayments, bank detail changes and missed discounts.</p>
+          <Button kind="primary" onClick={host.importPayments} disabled={!host.canImport}><Icon name="plus" />Import payments</Button>
+        </section>
+      ) : (
+        <>
+          <section className="hv-money" aria-label="Money coming back">
+            <a href={lead ? `#/findings?open=${lead.id}` : '#/findings'} className="h-card hv-fig">
+              <span className="lbl">Findings to review</span>
+              <span className="val">{counts.findings.toLocaleString('en-US')}</span>
+              <span className="sub">{counts.findings ? `of ${count(findings.length, 'finding')}` : findings.length ? 'All reviewed' : 'Nothing flagged'}</span>
+            </a>
+            <a href="#/recoveries" className="h-card hv-fig">
+              <span className="lbl">Ready to request</span>
+              <span className="val"><CountAmount cents={figures['Ready to request']} currency="USD" /></span>
+              <span className="sub">Evidence verified</span>
+            </a>
+            <a href="#/recoveries" className="h-card hv-fig">
+              <span className="lbl">Returned</span>
+              <span className={`val${figures.Returned > 0 ? ' returned-ink' : ''}`}><CountAmount cents={figures.Returned} currency="USD" /></span>
+              <OtherCurrencies list={totals.others.returned} />
+            </a>
+            <a href="#/recoveries" className="h-card hv-fig">
+              <span className="lbl">Awaiting vendor</span>
+              <span className="val"><CountAmount cents={figures.Outstanding} currency="USD" /></span>
+              <span className="sub">Requested, not yet back</span>
+            </a>
+            <p className="hv-money-note ink-3">Every recovery to date. Ready to request means the evidence is verified; flagged amounts aren’t counted until then.</p>
+          </section>
+
+          <section className="hv-charts">
+            <article className="h-card hv-card" aria-labelledby="hv-checks">
+              <h2 id="hv-checks" className="hv-h2">Findings by check</h2>
+              <p className="hv-cap">Number of findings, not dollars</p>
+              <ChecksDonut rows={checks} />
+            </article>
+
+            {trend ? (
+              <article className="h-card hv-card hv-trend hue-plum" aria-labelledby="hv-time">
+                <h2 id="hv-time" className="hv-h2">Findings over time</h2>
+                <p className="hv-cap">By month of the flagged payment · peak {Math.max(...months.map((m) => m.n))} in a month</p>
+                <AreaChart values={months.map((m) => m.n)} labels={months.map((m, i) => (months.length > 8 && i % 2 ? '' : m.label))}
+                  title={`Findings by month: ${months.map((m) => `${m.label} ${m.n}`).join(', ')}`} />
+              </article>
+            ) : (
+              <article className="h-card hv-card" aria-labelledby="hv-vendors">
+                <h2 id="hv-vendors" className="hv-h2">Most flagged vendors</h2>
+                <p className="hv-cap">{months.length ? `This audit covers ${count(months.length, 'month')}, too few for a trend` : 'Findings by vendor'}</p>
+                {flaggedVendors.length ? (
+                  <ul className="hv-rows">
+                    {flaggedVendors.map(({ v, n }) => (
+                      <li key={v.id}>
+                        <a href={`#/vendors/${v.id}`}>
+                          <Monogram initials={v.initials} hue={vendorHue(v.id)} />
+                          <span className="nm">{v.name}</span>
+                          <span className="hv-n">{count(n, 'finding')}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="ink-3">No vendor has a finding.</p>}
+              </article>
+            )}
+          </section>
+
+          <section className="hv-grid">
+            <article className="h-card hv-card" aria-labelledby="hv-next">
+              <h2 id="hv-next" className="hv-h2">Next actions</h2>
+              {kinds.length > 0 && (
+                <ul className="hv-kinds">
+                  {kinds.map((k) => (
+                    <li key={k.key}><a href={k.href}><span className={`dot hue-${k.hue}`} /><b>{k.n}</b> {k.n === 1 ? k.label[0] : k.label[1]}<Icon name="chevR" /></a></li>
+                  ))}
+                </ul>
+              )}
+              {actions.length > 0 && (
+                <ul className="hv-acts">
+                  {actions.slice(0, 4).map((a) => (
+                    <li key={a.key}>
+                      <a href={a.href}>
+                        {a.v && <Monogram initials={a.v.initials} hue={vendorHue(a.v.id)} />}
+                        <span className="tx"><b>{a.v?.name}</b><span>{a.text}</span></span>
+                        {a.amount !== undefined && <Amount cents={a.amount} currency={a.currency ?? 'USD'} />}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {!kinds.length && !actions.length && <p className="ink-3">Nothing is waiting on you.</p>}
+            </article>
+
+            {live.length > 0 ? (
+              <article className="h-card hv-card" aria-labelledby="hv-recent">
+                <h2 id="hv-recent" className="hv-h2">Active recoveries <a className="h-link" href="#/recoveries">All<Icon name="chevR" /></a></h2>
+                <ul className="hv-rows">
+                  {live.slice(0, 5).map(({ r, t }) => (
+                    <li key={r.id}>
+                      <a href={`#/recoveries/${r.id}`}>
+                        <Monogram initials={vendorById(r.vendorId).initials} hue={vendorHue(r.vendorId)} />
+                        <span className="tx"><b>{vendorById(r.vendorId).name}</b><span>{t.line && t.line !== r.status ? `${r.status} · ${t.line}` : r.status}</span></span>
+                        <Amount cents={r.outstanding || r.requested} currency={r.currency} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ) : recent.length > 0 && (
+              <article className="h-card hv-card" aria-labelledby="hv-recent">
+                <h2 id="hv-recent" className="hv-h2">Recent findings <a className="h-link" href="#/findings?tab=all">All<Icon name="chevR" /></a></h2>
+                <ul className="hv-rows">
+                  {recent.map((f) => {
+                    const v = vendorById(f.vendorId);
+                    return (
+                      <li key={f.id}>
+                        <a href={`#/findings?open=${f.id}`}>
+                          <Monogram initials={v.initials} hue={vendorHue(v.id)} />
+                          <span className="tx"><b>{v.name}</b><span>{f.type} · {day(f.date)} · <VerdictWord word={f.verdict.word} unconfirmed={false} /></span></span>
+                          <Amount cents={f.amount} currency={f.currency} />
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </article>
+            )}
+          </section>
+
+          <details className="hv-notes">
+            <summary>About this data</summary>
+            <p>{company.source.name} · last import {company.source.synced}{host.lockedCount > 0 && ` · ${host.lockedCount} more findings locked on your plan`}</p>
+            {!!company.source.currencyNotes?.length && <ul aria-label="Currency notes">{company.source.currencyNotes.map((t) => <li key={t}>{t}</li>)}</ul>}
+          </details>
+        </>
       )}
     </div>
   );

@@ -48,10 +48,13 @@ export function starters(scopeVendorId?: string): string[] {
   const top = [...vendors].sort((a, b) => currencyRank(a.currency, b.currency) || b.paidThisYear - a.paidThisYear)[0];
   const name = scoped ? scoped.name : top ? supplierName(top) : undefined;
   return [
-    'Which vendors did we pay the most this year?',
-    'Have we paid anything twice?',
-    'What is waiting on someone else?',
+    // The demo's three first (demo simplification, 2026-12-06), then the rest.
+    'Why was this payment flagged?',
+    'Which invoices look like duplicates?',
+    'How much is still outstanding?',
     'What did we get back so far?',
+    'What is waiting on someone else?',
+    'Which vendors did we pay the most this year?',
     'What findings are open, by type?',
     ...(name ? [`How much did we pay ${name} this year?`] : []),
   ];
@@ -129,6 +132,42 @@ function openByType(s?: Scope): Body {
 }
 
 const RECOVERING = ['Approved', 'With vendor', 'Vendor agreed', 'Partly returned'];
+/** Why open findings were flagged: each finding's own one-sentence reason (the check that raised it), largest first. */
+function whyFlagged(s?: Scope): Body {
+  const open = findings.filter((f) => isOpenFinding(f) && inScope(s, f.vendorId)).sort(byCurrencyThen((f) => f.amount));
+  const where = s ? ` for ${s.name}` : '';
+  if (!open.length) return { lead: `Nothing is flagged${where} in this audit.`, paragraphs: [], sources: [paymentsSource()] };
+  const shown = open.slice(0, 3);
+  const reason = (f: Finding) => f.verdict.sentence.trim().replace(/\.$/, '');
+  return {
+    lead: open.length === 1
+      ? `One payment is flagged${where}: ${vname(open[0].vendorId)}, ${money(open[0].amount, open[0].currency)}, ${open[0].type.toLowerCase()}.`
+      : `${plural(open.length, 'payment is', 'payments are')} flagged${where}. The reason for each, largest first:`,
+    paragraphs: shown.map((f) => ({ ...findingSentence(f), text: open.length === 1 ? reason(f) : `${vname(f.vendorId)}, ${money(f.amount, f.currency)}: ${reason(f)}` })),
+    table: { heads: ['Vendor', 'Check', 'Flagged', 'Signal'], rows: open.map((f) => [vname(f.vendorId), f.type, money(f.amount, f.currency), f.verdict.word]), moneyCols: [2] },
+    sources: [paymentsSource(), ...open.slice(0, 10).map(findingSource)],
+  };
+}
+
+/** What is still outstanding on requests already made: requested less returned, per currency. Figures are read from
+ *  the recoveries as they stand; nothing is recomputed. */
+function outstanding(s?: Scope): Body {
+  const rs = recoveries.filter((r) => inScope(s, r.vendorId));
+  const where = s ? ` from ${s.name}` : '';
+  const out = rs.filter((r) => RECOVERING.includes(r.status) && r.requested > r.returned);
+  const back = rs.filter((r) => r.returned > 0);
+  if (!out.length) {
+    return { lead: `Nothing is outstanding${where}: no request is waiting on money back.`, paragraphs: [], sources: [{ label: 'Recoveries', meta: plural(rs.length, 'recovery', 'recoveries'), href: '#/recoveries' }] };
+  }
+  const paragraphs: Sentence[] = out.slice(0, 3).map((r) => ({ text: `${vname(r.vendorId)}: ${money(r.requested, r.currency)} requested, ${money(r.returned, r.currency)} returned, ${money(r.requested - r.returned, r.currency)} still outstanding`, action: { label: 'Open', href: `#/recoveries/${r.id}` } }));
+  if (back.length) paragraphs.push({ text: `Returned so far: ${totalOf(back, (r) => r.returned)}`, action: { label: 'Recoveries', href: '#/recoveries' } });
+  return {
+    lead: `${totalOf(out, (r) => r.requested - r.returned)} is still outstanding${where}, on ${plural(out.length, 'request')}.`,
+    paragraphs,
+    table: { heads: ['Vendor', 'Status', 'Requested', 'Returned', 'Outstanding'], rows: out.map((r) => [vname(r.vendorId), r.status, money(r.requested, r.currency), money(r.returned, r.currency), money(r.requested - r.returned, r.currency)]), moneyCols: [2, 3, 4] },
+    sources: out.map((r) => ({ label: r.title, meta: `${vname(r.vendorId)} · ${r.status}`, href: `#/recoveries/${r.id}` })),
+  };
+}
 function cameBack(s?: Scope): Body {
   const rs = recoveries.filter((r) => inScope(s, r.vendorId));
   const where = s ? ` from ${s.name}` : '';
@@ -193,6 +232,36 @@ function vendorTotal(s: Scope): Body {
   };
 }
 
+type Kind = 'twice' | 'why' | 'outstanding' | 'back' | 'waiting' | 'byType' | 'top' | 'vendor';
+/** Which answer a question gets, or null when the engine has none. */
+function kindOf(q: string, named: Scope | undefined, v: Scope | undefined): Kind | null {
+  if (/twice|duplicate|double|two times|same (bill|invoice)/.test(q)) return 'twice';
+  if (/\bwhy\b.*\b(flag|flagged|found|raised)\b/.test(q)) return 'why';
+  if (/outstanding|still owed|owed to us|not (yet )?(back|returned)/.test(q)) return 'outstanding';
+  if (/\bback\b|returned|recovered|refund|credit/.test(q)) return 'back';
+  if (/wait|pending|on whom|approv|who .*(hold|owe)/.test(q)) return 'waiting';
+  if (/finding|flagged|by type/.test(q)) return 'byType';
+  if (/\b(most|largest|biggest|top)\b/.test(q) && !named) return 'top';
+  if (named || (v && /how much|total|spen[dt]|paid|pay|bill/.test(q))) return 'vendor';
+  return null;
+}
+
+const TITLES: Record<Kind, string> = {
+  twice: 'Possible duplicate payments', why: 'Why payments were flagged', outstanding: 'Still outstanding', back: 'Money returned',
+  waiting: 'Waiting on someone', byType: 'Open findings by type', top: 'Top vendors', vendor: 'Payments to a vendor',
+};
+/** A short title for a conversation, derived here from the question (nothing leaves the browser): the topic the engine
+ *  answers it with, the vendor's name for a vendor question, or "New chat" when it has no answer. */
+export function titleOf(question: string, scopeVendorId?: string): string {
+  const q = question.trim().toLowerCase().replace(/’/g, "'");
+  const named = namedVendor(q);
+  const scoped = vendors.find((x) => x.id === scopeVendorId);
+  const v = named ?? (scoped ? rowScope(scoped) : undefined);
+  const kind = q && payments.length ? kindOf(q, named, v) : null;
+  if (!kind) return 'New chat';
+  return kind === 'vendor' && v ? `Payments to ${v.name}` : TITLES[kind];
+}
+
 /** Answers a question from the live data, or null when it can't be answered from your payments. */
 export function answer(question: string, scopeVendorId?: string): Thread | null {
   const q = question.trim().toLowerCase().replace(/’/g, "'");
@@ -200,13 +269,9 @@ export function answer(question: string, scopeVendorId?: string): Thread | null 
   const named = namedVendor(q);
   const scoped = vendors.find((x) => x.id === scopeVendorId);
   const v = named ?? (scoped ? rowScope(scoped) : undefined);
-  let body: Body | null = null;
-  if (/twice|duplicate|double|two times|same (bill|invoice)/.test(q)) body = paidTwice(v);
-  else if (/\bback\b|returned|recovered|refund|credit/.test(q)) body = cameBack(v);
-  else if (/wait|pending|on whom|approv|who .*(hold|owe)/.test(q)) body = waiting(v);
-  else if (/finding|flagged|by type/.test(q)) body = openByType(v);
-  else if (/\b(most|largest|biggest|top)\b/.test(q) && !named) body = topVendors();
-  else if (named || (v && /how much|total|spen[dt]|paid|pay|bill/.test(q))) body = vendorTotal(v!);
+  const kind = kindOf(q, named, v);
+  const body: Body | null = !kind ? null : kind === 'twice' ? paidTwice(v) : kind === 'why' ? whyFlagged(v) : kind === 'outstanding' ? outstanding(v)
+    : kind === 'back' ? cameBack(v) : kind === 'waiting' ? waiting(v) : kind === 'byType' ? openByType(v) : kind === 'top' ? topVendors() : vendorTotal(v!);
   if (!body) return null;
 
   const open = findings.filter(isOpenFinding).length;
@@ -216,7 +281,7 @@ export function answer(question: string, scopeVendorId?: string): Thread | null 
       { text: `Read ${company.source.name}`, read: `${plural(payments.length, 'payment')} · ${plural(vendors.length, 'vendor')}` },
       { text: 'Read findings and recoveries', read: `${open} open · ${plural(recoveries.length, 'recovery', 'recoveries')}` },
     ],
-    worked: `Checked ${plural(payments.length, 'payment')} · ${plural(findings.length, 'finding')}${company.locked ? ` · ${company.locked} more locked on your plan, not read` : ''}`,
+    worked: `From the current audit · checked ${plural(payments.length, 'payment')} · ${plural(findings.length, 'finding')}${company.locked ? ` · ${company.locked} more locked on your plan, not read` : ''}`,
     ...body,
     followUps: starters(scopeVendorId).filter((s) => s.toLowerCase() !== q).slice(0, 3),
   };

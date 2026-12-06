@@ -8,6 +8,7 @@ import { Sidebar } from './components/Sidebar';
 import { Toast as ToastView } from './components/Toast';
 import { TopBand } from './components/TopBand';
 import { Icon } from './components/Icon';
+import { SectionTabs, sectionOf } from './components/SectionTabs';
 import { counts, figures, initialStatuses } from './data/derive';
 import type { Status } from './data/sample';
 import { resolve } from './routes';
@@ -159,6 +160,7 @@ export function App() {
   // Full-window pages, as their references are: Linear 36 settings, and Mercury 34's payment review for a finding page.
   const bare = route.path[0] === 'settings' || (route.path[0] === 'findings' && !!route.path[1]);
   const noband = route.path[0] === 'ask'; // Claude's chat has no search band: the page owns the full height
+  const section = sectionOf(route.path[0], route.path[1]);
   return (
     <StoreContext.Provider value={store}>
       <div className="v4">
@@ -174,7 +176,7 @@ export function App() {
           {!bare && navOpen && <div className="nav-scrim" aria-hidden="true" onClick={() => setNavOpen(false)} />}
           {!bare && <Sidebar />}
           {!centred && !bare && !noband && <TopBand />}
-          <main className="main" key={route.path.join('/')}>{centred && <TopBand />}{host.notices}{node}</main>
+          <main className="main" key={route.path.join('/')}>{centred && <TopBand />}{host.notices}{section && <SectionTabs section={section} />}{node}</main>
           {askShown && <AskPanel leaving={!ask.open} />}
           <ToastView />
         </div>

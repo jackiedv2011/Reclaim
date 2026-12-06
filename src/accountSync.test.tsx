@@ -25,7 +25,7 @@ import { findingRows, go, openFindingId, setupV4Dom, settle } from '@/test/v4'
 let live: LiveServer
 
 /** V4 Home, the first page an open audit shows. */
-const findHome = () => screen.findByRole('heading', { level: 1, name: /^Welcome/ })
+const findHome = () => screen.findByRole('heading', { level: 1, name: /^Payment review/ })
 
 /** Opens a V4 Findings row on the live case page: the first one unless `pick` chooses. */
 async function openCase(pick: (rows: HTMLElement[]) => HTMLElement = (rows) => rows[0]) {
@@ -178,7 +178,7 @@ describe('an audit larger than browser storage', () => {
     const input = await screen.findByLabelText(/upload a csv ledger/i)
     fireEvent.change(input, { target: { files: [new File([bigCsv(50_001)], 'huge.csv', { type: 'text/csv' })] } })
     await screen.findByText('huge.csv', {}, { timeout: 20_000 })
-    fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
+    fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
     expect((await screen.findAllByText(/This file has 50,001 payments\. One audit can hold up to 50,000\./)).length).toBeGreaterThan(0)
     expect(listProjects()).toEqual([])
     expect(projectSync.unsent).toBe(0)
@@ -200,7 +200,7 @@ describe('decisions', () => {
     fireEvent.click(await screen.findByRole('button', { name: /upload a ledger/i }))
     fireEvent.change(await screen.findByLabelText(/upload a csv ledger/i), { target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] } })
     await screen.findByText('ledger.csv')
-    fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
+    fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
     await findHome()
     await waitFor(() => expect(projectSync.pending).toBe(0))
     const puts: string[] = []
@@ -295,7 +295,7 @@ describe('a refused save', () => {
     fireEvent.click(await screen.findByRole('button', { name: /upload a ledger/i }))
     fireEvent.change(await screen.findByLabelText(/upload a csv ledger/i), { target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] } })
     await screen.findByText('ledger.csv')
-    fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
+    fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
     const notice = await screen.findByTestId('sync-notice')
     await waitFor(() => expect(notice).toHaveTextContent('too large to save'))
     expect(checkRepeatUpload(getSampleLedger().records, null).repeat).toBe(true)

@@ -11,7 +11,8 @@ import { Icon, type IconName } from '../components/Icon';
 import { Amount, Button, WithAmounts, LEAK_HUE } from '../components/primitives';
 import { creep, discountCapture, leakInsights, otherCurrencyVendors, otherVendors, paidCurrency, paidToVendors, topVendors, type LeakInsight } from '../data/insights-extra';
 import { flaggedParts, type FlagPart } from '../data/vendors-extra';
-import { company, me, payments, vendorById, vendors, type Vendor } from '../data/sample';
+import { company, findings, me, payments, vendorById, vendors, type Finding, type Status, type Vendor } from '../data/sample';
+import { checkGroupOf, countByCheck } from '../data/checks';
 import { day, money, moneyAxis, MONTH_LABELS } from '../format';
 import { useStore } from '../store';
 import '../styles/insights.css';
@@ -138,6 +139,64 @@ function Brush({ from, label, year, LAST }: { from: number; label: string; year:
   );
 }
 
+/** Statuses a reviewer reaches only by confirming the finding (Recoverable: Ready to request onward). Everything else the
+ *  checks raised is flagged, not a confirmed mistake. Dismissed findings are left out of both. */
+const CONFIRMED: Status[] = ['Ready to request', 'Approved', 'With vendor', 'Vendor agreed', 'Partly returned', 'Returned', 'Closed (nothing returned)'];
+const top = <K,>(xs: K[], n: number) => [...xs.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map<K, number>())].sort((a, b) => b[1] - a[1]).slice(0, n);
+const plural = (k: number, w: string) => `${k.toLocaleString('en-US')} ${k === 1 ? w : `${w}s`}`;
+
+/** "Your payment patterns" (visual restoration 2026-12-06): the open audit's findings dated in the selected range, by
+ *  type, by check and by vendor, with flagged and confirmed kept apart. Counts only; nothing is projected. */
+function PaymentPatterns({ from, year, latest }: { from: number; year: string; latest: string }) {
+  const { statuses } = useStore();
+  const start = `${year}-${String(from + 1).padStart(2, '0')}-01`;
+  const inRange = findings.filter((f) => f.date >= start && f.date <= latest && statuses[f.id] !== 'Dismissed');
+  const confirmed = (list: Finding[]) => list.filter((f) => CONFIRMED.includes(statuses[f.id])).length;
+  const [lead] = top(inRange.map((f) => f.type), 1);
+  const checks = countByCheck(inRange).filter((c) => c.count > 0).sort((a, b) => b.count - a.count).slice(0, 3);
+  const flagged = top(inRange.map((f) => f.vendorId), 3);
+  const nConfirmed = confirmed(inRange);
+  return (
+    <section className="patterns" aria-labelledby="ins-patterns">
+      <div className="pt-head">
+        <h2 id="ins-patterns">Your payment patterns</h2>
+        <span className="ink-3">{plural(inRange.length, 'finding')} flagged · {nConfirmed.toLocaleString('en-US')} confirmed as {nConfirmed === 1 ? 'a mistake' : 'mistakes'}</span>
+      </div>
+      {inRange.length === 0 ? <p className="ink-3">No findings are dated in this range.</p> : (
+        <div className="pt-grid">
+          <div className="card pt-card">
+            <p className="t-label ink-3">Most common finding</p>
+            <p className="pt-lead">{lead[0]}</p>
+            <p className="ink-2">{plural(lead[1], 'finding')} flagged · {confirmed(inRange.filter((f) => f.type === lead[0]))} confirmed</p>
+          </div>
+          <div className="card pt-card">
+            <p className="t-label ink-3">Top recurring issues</p>
+            <ul className="pt-rows">
+              {checks.map(({ group, count }) => {
+                const c = confirmed(inRange.filter((f) => checkGroupOf(f) === group));
+                return (
+                  <li key={group.id}><a href={`#/findings?tab=all&check=${group.id}`}><span className="nm">{group.label}</span>
+                    <span className="ink-3">{c ? `${c} confirmed · ` : ''}{count} flagged</span></a></li>
+                );
+              })}
+            </ul>
+          </div>
+          <div className="card pt-card">
+            <p className="t-label ink-3">Vendors with the most flags</p>
+            <ul className="pt-rows">
+              {flagged.map(([id, n]) => (
+                <li key={id}><a href={`#/vendors/${id}`}><span className="nm">{vendorById(id).name}</span>
+                  <span className="ink-3">{n} flagged</span></a></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+      <p className="pt-note ink-3">Flagged means a check raised it; confirmed means a reviewer agreed it is a payment mistake. Dismissed findings are left out.</p>
+    </section>
+  );
+}
+
 /** Insights reads the largest vendor's months; with no payments yet there is nothing to read. */
 export function Insights() {
   return creep.vendor ? <InsightsBody lead={creep.vendor} /> : <div className="page"><div className="phead"><div className="trow"><h1>Insights</h1></div></div><p className="ink-3">Insights appear once your payments are imported.</p></div>;
@@ -198,6 +257,8 @@ function InsightsBody({ lead }: { lead: Vendor }) {
       </div>
 
       <Brush from={range.from} label={range.label} year={year} LAST={LAST} />
+
+      <PaymentPatterns from={range.from} year={year} latest={payments[0]?.date ?? ''} />
 
       <div className="figures">
         {/* Three of the vendor's figures in Mercury's Net / in / out slots: side by side, never added up. */}

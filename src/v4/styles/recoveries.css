@@ -123,6 +123,11 @@ a.rc-pchip:hover { background: var(--hover); text-decoration: none; }
 .rc-prog .legend > span { position: relative; padding-left: var(--s-3); }
 .rc-prog .legend b { font-weight: var(--w-medium); color: var(--ink-1); }
 .rc-prog .legend b.returned { color: var(--returned); }
+.rc-prog .bar { margin-top: var(--s-4); }
+.rc-prog .bar .track { height: 6px; overflow: hidden; border-radius: 3px; background: var(--fill); }
+.rc-prog .bar .track > i { display: block; height: 100%; border-radius: inherit; background: var(--returned); }
+.rc-prog .bar p { margin-top: var(--s-2); color: var(--ink-1); }
+.rc-prog .bar b { font-weight: var(--w-medium); }
 .rc-prog .chart { margin-top: var(--s-6); }
 .rc-prog .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .rc-prog .grid { stroke: var(--line-1); stroke-width: 1; }
@@ -137,3 +142,68 @@ a.rc-pchip:hover { background: var(--hover); text-decoration: none; }
 .rc-prog .who li { height: var(--row); display: flex; align-items: center; gap: var(--s-2); }
 .rc-prog .who .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rc-prog .who .pct { width: 96px; flex: none; color: var(--ink-3); }
+
+/* Demo simplification (2026-12-06): a larger title and a summary that answers "how much did we ask for, get back, and
+   still wait on, and what happens next" without scrolling. Returned and Still outstanding are Home's figures. */
+.v4-rc .rc-head { height: auto; padding-top: var(--s-5); padding-bottom: var(--s-2); }
+.v4-rc .rc-head h1 { font: var(--t-title); letter-spacing: var(--tr-title); }
+.rc-summary { display: grid; grid-template-columns: repeat(3, minmax(120px, auto)) minmax(200px, 1fr); gap: var(--s-6);
+  padding: 12px 24px 20px; border-bottom: 1px solid var(--line-1, var(--border)); }
+.rc-summary .rc-fig { font: var(--t-figure); letter-spacing: var(--tr-figure); color: var(--ink-1); font-variant-numeric: tabular-nums; }
+.rc-summary .rc-next a { display: block; margin-top: 6px; color: var(--ink-1); }
+.rc-summary .rc-next a:hover { text-decoration: underline; }
+.rc-amt { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.rc-orig { white-space: nowrap; }
+@media (max-width: 768px) {
+  .rc-summary { grid-template-columns: repeat(3, 1fr); gap: var(--s-3); padding: var(--s-3) var(--s-4); }
+  .rc-summary .rc-next { grid-column: 1 / -1; }
+  .rc-summary .rc-fig { font: var(--t-heading); letter-spacing: var(--tr-heading); }
+}
+.rc-row:has(.rc-orig) { height: auto; min-height: var(--row); padding-top: 4px; padding-bottom: 4px; }
+
+/* Recoveries › Messages and Calendar (demo simplification, 2026-12-06) */
+.v4-inbox .ib-note { margin: 0 24px 12px; max-width: 72ch; color: var(--ink-3, #6b6b6b); font-size: 13px; line-height: 1.5; }
+.v4-inbox .ib-list { list-style: none; margin: 0; padding: 0 12px 24px; }
+.v4-inbox .ib-row { display: grid; grid-template-columns: 112px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 8px; color: inherit; text-decoration: none; }
+.v4-inbox .ib-row:hover { background: var(--bg-hover, rgba(127,127,127,.08)); }
+.v4-inbox .ib-row:focus-visible { outline: 2px solid var(--accent, #1f7a4d); outline-offset: -2px; }
+.v4-inbox .ib-main { display: flex; flex-wrap: wrap; gap: 2px 10px; min-width: 0; }
+.v4-inbox .ib-sub { flex-basis: 100%; font-size: 12px; }
+.v4-inbox .ib-dir { justify-self: start; font-size: 12px; padding: 2px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); }
+.v4-inbox .ib-dir[data-dir="in"], .v4-inbox .ib-dir[data-state="due"] { background: rgba(31,122,77,.12); box-shadow: none; }
+.v4-inbox .ib-dir[data-kind="check-evidence"] { background: rgba(196,120,0,.14); box-shadow: none; }
+.v4-inbox .ib-date { font-size: 12px; white-space: nowrap; }
+@media (max-width: 768px) {
+  .v4-inbox .ib-note { margin: 0 16px 12px; }
+  .v4-inbox .ib-row { grid-template-columns: 1fr auto; }
+  .v4-inbox .ib-dir { grid-column: 1 / -1; }
+}
+.v4-inbox .ib-thread { margin: 0 24px 16px; border: 1px solid rgba(127,127,127,.22); border-radius: 12px; padding: 8px 0 4px; }
+.v4-inbox .ib-thead { display: flex; align-items: center; gap: 10px; padding: 6px 16px 8px; flex-wrap: wrap; }
+.v4-inbox .ib-thread .ib-list { padding: 0 4px 4px; }
+.v4-inbox .ib-tag { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: rgba(127,127,127,.16); }
+.v4-inbox .ib-open { margin-left: auto; font-size: 13px; }
+.v4-inbox .ib-msg:hover { background: none; }
+.v4-inbox .ib-sim { margin: 4px 16px 8px; }
+@media (max-width: 768px) { .v4-inbox .ib-thread { margin: 0 12px 12px; } }
+
+/* Visual restoration (2026-12-06): Recoveries' title sits above its section tabs, aligned with Findings (24 in), about 24
+   above the title row and 16 below the tabs; "N waiting on you" beside it as quiet text (under it on phones). The
+   Messages, Calendar and Approvals tabs then carry a section heading, not a second page title. */
+.sec-tabs.sec-rc { padding: var(--s-6) var(--s-6) 0; }
+.sec-rc .sec-title { min-height: var(--control); display: flex; align-items: baseline; flex-wrap: wrap; column-gap: var(--s-3); row-gap: var(--s-1); }
+.sec-rc .sec-title h1 { font: var(--t-title); letter-spacing: var(--tr-title); color: var(--ink-1); white-space: nowrap; }
+.sec-rc .sec-title .sub { color: var(--ink-3); font: var(--t-ui); letter-spacing: var(--tr-ui); }
+.sec-tabs.sec-rc .tabs { margin: var(--s-4) 0 var(--s-4); }
+.v4-rc > .rc-summary { padding-top: var(--s-4); }
+.v4-rc > .rc-head h2 { font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1); }
+.v4-inbox > .rc-head { padding-top: var(--s-4); }
+.ap-listpage .ap-ptitle { font: var(--t-heading); letter-spacing: var(--tr-heading); }
+.ap-listpage { padding-top: var(--s-4); }
+.v4-rc .rc-empty a { color: var(--ink-1); text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 600px) {
+  .sec-tabs.sec-rc { padding: var(--s-4) var(--s-4) 0; }
+  .sec-rc .sec-title { flex-direction: column; align-items: flex-start; }
+  /* The case filters wrap on a phone; a fixed row height let the second line spill over the list. */
+  .v4-rc .rc-tabrow { height: auto; min-height: var(--panel-head); padding-block: var(--s-2); }
+}

@@ -21,7 +21,7 @@ const COPY: Record<ImportIntent, { title: string; description: string; intro: st
     title: 'Start an audit',
     description: 'Upload a payment ledger. Reclaim runs every check it can against the columns it finds.',
     intro: 'A CSV export of payments from QuickBooks, Xero, or your own AP ledger.',
-    confirm: 'Run the audit',
+    confirm: 'Check payments',
   },
   add: {
     title: 'Add records to this audit',

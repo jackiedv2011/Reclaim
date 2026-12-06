@@ -1,10 +1,9 @@
-// Sidebar, copied from Mercury 24: workspace switcher on the band row, seven destinations, a grey group label,
-// then the workspace group (Ask Reclaim takes Mercury 48's "Command" slot and icon), then Claude's Recents as "Recent questions". Counts sit right, as Mercury 48's Tasks "1".
+// Sidebar: workspace switcher, four destinations (Home · Findings · Recoveries · Ledger), then a compact Workspace
+// menu (Ask Reclaim, Audits, Reports). Past Ask conversations are listed inside Ask, not here. Counts sit right.
 import { useOptionalAuth } from '@/lib/auth/AuthContext';
 import { ROLE_LABEL } from '@/lib/workspace';
-import { threads } from '../data/ask-extra';
-import { useAsked } from '../data/askHistory';
-import { company, me, people } from '../data/sample';
+import { useState } from 'react';
+import { company } from '../data/sample';
 import { liveCounts, useRecoveryState } from '../screens/recoveryStore';
 import { useStore } from '../store';
 import { Icon, type IconName } from './Icon';
@@ -57,48 +56,60 @@ function CompanyMenu() {
 }
 
 export type NavEntry = { id: string; label: string; icon: IconName; count?: 'findings' | 'recoveries' | 'approvals' };
+/** The main destinations (demo brief, visual restoration 2026-12-06): the overview, the review queue, the money coming
+ *  back, the payment patterns (Insights), and the ledger behind them. Approvals, Messages and Calendar live inside
+ *  Recoveries (SectionTabs); Payments and Vendors show as secondary links under Ledger. Every old route still resolves. */
 export const NAV: NavEntry[] = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'findings', label: 'Findings', icon: 'findings', count: 'findings' },
   { id: 'recoveries', label: 'Recoveries', icon: 'recoveries', count: 'recoveries' },
-  { id: 'approvals', label: 'Approvals', icon: 'approvals', count: 'approvals' },
-  { id: 'vendors', label: 'Vendors', icon: 'vendors' },
-  { id: 'payments', label: 'Payments', icon: 'payments' },
   { id: 'insights', label: 'Insights', icon: 'insights' },
+  { id: 'ledger', label: 'Ledger', icon: 'payments' },
 ];
-/** The workspace group, under NAV. */
+/** Ledger's pages, shown under it as secondary links (the same routes as its tabs, not copies). */
+export const LEDGER_SUB = [{ id: 'payments', label: 'Payments' }, { id: 'vendors', label: 'Vendors' }];
+/** The compact Workspace menu under NAV (Settings is in the account menu). */
 export const WORKSPACE_NAV: NavEntry[] = [
   { id: 'ask', label: 'Ask Reclaim', icon: 'ask' },
   { id: 'audits', label: 'Audits', icon: 'database' },
   { id: 'reports', label: 'Reports', icon: 'doc' },
-  { id: 'settings', label: 'Settings', icon: 'settings' },
 ];
-/** Every page, for search: both groups and Plans (reached from the menus). */
-export const PAGES: NavEntry[] = [...NAV, ...WORKSPACE_NAV, { id: 'plans', label: 'Plans', icon: 'card' }];
+/** Every page, for search: the nav, the pages inside its sections, and the menus' pages. */
+export const PAGES: NavEntry[] = [
+  ...NAV.filter((n) => n.id !== 'ledger'),
+  { id: 'approvals', label: 'Approvals', icon: 'approvals', count: 'approvals' },
+  { id: 'payments', label: 'Payments', icon: 'payments' },
+  { id: 'vendors', label: 'Vendors', icon: 'vendors' },
+  ...WORKSPACE_NAV,
+  { id: 'settings', label: 'Settings', icon: 'settings' },
+  { id: 'plans', label: 'Plans', icon: 'card' },
+];
+
+/** The nav item a route belongs to (Ledger and Recoveries hold several routes). */
+export const navOf = (top: string | undefined) =>
+  top === 'payments' || top === 'vendors' || top === 'ledger' ? 'ledger'
+    : top === 'approvals' || top === 'inbox' ? 'recoveries' : top;
 
 /** What each nav count counts; each matches a list on its page (amendment 4). */
 const countMeans = (id: string) => ({
   findings: 'Findings to review',
   recoveries: 'Recoveries waiting on you',
-  // Without a named approver, people.approver is a copy of you.
-  approvals: people.approver && people.approver.email !== me.email ? `Requests waiting on ${people.approver.name}` : 'Requests waiting for approval',
 } as Record<string, string>)[id];
 
 export function Sidebar() {
   const { route, counts: findingCounts, recoveries } = useStore();
   const counts = { ...findingCounts, ...liveCounts(useRecoveryState(), recoveries) };
-  const here = route.path[0];
-  const asked = useAsked();
-  // Claude's Recents: every question, newest first, plain text rows that open the thread.
-  const recents = [...asked.map((a) => ({ id: a.id, question: a.question })).reverse(), ...threads.map((t) => ({ id: t.id, question: t.question }))];
-  const openT = here === 'ask' ? route.query.get('t') : null;
-  const item = (id: string, label: string, icon: IconName, count?: number) => (
+  const here = navOf(route.path[0]);
+  const inWorkspace = WORKSPACE_NAV.some((n) => n.id === here);
+  const [more, setMore] = useState(inWorkspace);
+  const item = (id: string, label: string, icon: IconName, count?: number, badge?: number) => (
     <li key={id}>
-      <a href={`#/${id}`} className={`nav-item ${here === id && !(id === 'ask' && openT) ? 'on' : ''}`} aria-current={here === id && !(id === 'ask' && openT) ? 'page' : undefined}>
+      <a href={`#/${id}`} className={`nav-item ${here === id ? 'on' : ''}`} aria-current={here === id ? 'page' : undefined}>
         <Icon name={icon} />
         {label}
-        {here === id && !(id === 'ask' && openT) && <span className="nav-hl" aria-hidden="true" />}
+        {here === id && <span className="nav-hl" aria-hidden="true" />}
         {!!count && <span className="ct" title={countMeans(id)}>{count}</span>}
+        {!!badge && <span className="nav-badge" title={`${badge} waiting for approval`}>{badge}</span>}
       </a>
     </li>
   );
@@ -106,15 +117,23 @@ export function Sidebar() {
     <aside className="side">
       <CompanyMenu />
       <ul className="nav">
-        {NAV.map((n) => item(n.id, n.label, n.icon, n.count && counts[n.count]))}
-        <li className="nav-group">Workspace</li>
-        {WORKSPACE_NAV.map((n) => item(n.id, n.label, n.icon))}
-        {recents.length > 0 && <li className="nav-group">Recent questions</li>}
-        {recents.map((q) => (
-          <li key={q.id}>
-            <a href={`#/ask?t=${q.id}`} className={`nav-recent ${openT === q.id ? 'on' : ''}`} aria-current={openT === q.id ? 'page' : undefined} title={q.question}>{openT === q.id && <span className="nav-hl" aria-hidden="true" />}{q.question}</a>
-          </li>
-        ))}
+        {NAV.map((n) => [
+          item(n.id, n.label, n.icon, n.count && counts[n.count], n.id === 'recoveries' ? counts.approvals : undefined),
+          n.id === 'ledger' && LEDGER_SUB.map((s) => {
+            const on = route.path[0] === s.id || (s.id === 'payments' && route.path[0] === 'ledger');
+            return (
+              <li key={s.id}>
+                <a href={`#/${s.id}`} className={`nav-sub ${on ? 'on' : ''}`} aria-current={on ? 'page' : undefined}>{s.label}</a>
+              </li>
+            );
+          }),
+        ])}
+        <li>
+          <button type="button" className="nav-group nav-more" aria-expanded={more || inWorkspace} onClick={() => setMore((m) => !m)}>
+            Workspace <Icon name={more || inWorkspace ? 'chevU' : 'chevD'} />
+          </button>
+        </li>
+        {(more || inWorkspace) && WORKSPACE_NAV.map((n) => item(n.id, n.label, n.icon))}
       </ul>
     </aside>
   );

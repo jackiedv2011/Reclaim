@@ -16,7 +16,9 @@ export type Status =
   | 'Needs review' | 'Needs info' | 'Ready to request' | 'Approved' | 'With vendor'
   | 'Vendor agreed' | 'Partly returned' | 'Returned' | 'Closed (nothing returned)' | 'Dismissed'
   | 'Investigating' | 'Resolved';
-export type VerdictWord = 'Holds up' | 'Doubtful' | "Can't tell";
+/** How strongly the rule's own checks support a finding (ruleChecklist evidenceStrength: the share of the rule's
+ *  conditions that matched, with severity). A signal-quality reading, not a probability, and never recovery eligibility. */
+export type VerdictWord = 'Stronger signal' | 'Needs more evidence' | 'Weak signal';
 
 /** A sentence that ends in at most one record chip: an invoice, payment, check or bill (amendment 8). `missing` draws dashed. */
 export type Sentence = { text: string; chips?: string[]; missing?: string[]; action?: { label: string; href?: string } };
@@ -58,7 +60,10 @@ export type Proof = ProofPair | ProofFacts;
 export type Event = { date: string; who: string; verb: string; quote?: string };
 
 export type Finding = {
-  id: string; vendorId: string; type: string; track: Track; amount: Cents; currency: CurrencyCode; date: string; status: Status;
+  id: string; vendorId: string; type: string;
+  /** The rule that raised it (FindingType, e.g. exact_duplicate); groups findings by check (data/checks.ts). */
+  check?: string;
+  track: Track; amount: Cents; currency: CurrencyCode; date: string; status: Status;
   importName: string; recoveryId?: string;
   verdict: { word: VerdictWord; sentence: string; reasons: Sentence[]; checksPassed: number; checks: string[] };
   /** Bank details changed: the one bordered risk box; its decision is "Call to confirm". */

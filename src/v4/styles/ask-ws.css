@@ -120,3 +120,12 @@
 
 /* on this page the composer owns the bottom: lift the shared toast above it */
 .app:has(.v4-ask) .toast { bottom: 150px; }
+
+/* Recent chats on the new-chat page (demo simplification, 2026-12-06): one row per conversation, its local title over the question. */
+.v4-ask .recents { margin-top: var(--s-6); width: 100%; max-width: 560px; text-align: left; }
+.v4-ask .recents h2 { margin: 0 0 var(--s-2); }
+.v4-ask .recents ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-1); }
+.v4-ask .recents li a { display: flex; flex-direction: column; gap: 2px; padding: var(--s-2) 0; border-bottom: 1px solid var(--line-1); color: inherit; text-decoration: none; }
+.v4-ask .recents li a:hover .rt, .v4-ask .recents li a:focus-visible .rt { text-decoration: underline; }
+.v4-ask .recents .rt { font-weight: 500; }
+.v4-ask .recents .rq { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

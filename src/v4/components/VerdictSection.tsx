@@ -8,20 +8,20 @@ import { Icon } from './Icon';
 import { VerdictWord } from './VerdictWord';
 import { WithAmounts } from './primitives';
 
-export function VerdictSection({ finding, unconfirmed }: { finding: Finding; unconfirmed: boolean }) {
+export function VerdictSection({ finding, unconfirmed, hideSentence = false }: { finding: Finding; unconfirmed: boolean; hideSentence?: boolean }) {
   const [open, setOpen] = useState(false);
   const v = finding.verdict;
   return (
     <section className="mf-group">
       <dl className="fields">
-        <div><dt>Reclaim’s check</dt><dd><VerdictWord word={v.word} unconfirmed={unconfirmed} /></dd></div>
+        <div><dt>Confidence</dt><dd><VerdictWord word={v.word} unconfirmed={unconfirmed} /></dd></div>
         <div><dt>Checked</dt><dd>
           <button type="button" className="mf-link" aria-expanded={open} onClick={() => setOpen(!open)}>
             {v.checksPassed} of {v.checks.length} passed<Icon name={open ? 'chevD' : 'chevR'} />
           </button>
         </dd></div>
       </dl>
-      <p className="t-ui ink-2"><WithAmounts text={v.sentence} /></p>
+      {!hideSentence && <p className="t-ui ink-2"><WithAmounts text={v.sentence} /></p>}
       {finding.risk && <p className="t-ui w-medium ink-risk mf-riskhead"><WithAmounts text={finding.risk.headline} /></p>}
       {open && (
         <div className={`mf-why ${finding.risk ? 'risk' : ''}`}>

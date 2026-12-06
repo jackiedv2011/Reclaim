@@ -7,6 +7,7 @@ import { Fragment, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { StatusGlyph } from '../components/StatusGlyph';
 import { Amount, Avatar, Chip, Tabs, vendorHue } from '../components/primitives';
+import { RECOVERING } from '../data/derive';
 import { approverName, turn, type Turn } from '../data/recoveries-extra';
 import { people, vendorById, type Recovery, type Status } from '../data/sample';
 import { day } from '../format';
@@ -39,6 +40,9 @@ const byTurn = (): Group[] => [
 /** The All tab groups by the other tabs, so "With vendor" counts the same rows (With vendor, Vendor agreed, Partly returned) in both. */
 const BY_STATUS: Group[] = TABS.slice(1).map((t) => ({ key: t.id, name: t.label, test: (x) => t.has.includes(x.r.status) }));
 
+/** Asked for: approved or further, so the request amount is real and the outstanding figure means something. */
+const sentOf = (r: Recovery) => ([...RECOVERING, 'Returned'] as Status[]).includes(r.status);
+
 const href = (tab: string) => `#/recoveries${tab === 'all' ? '' : `?tab=${tab}`}`;
 
 const whoAvatar = (t: Turn, r: Recovery) =>
@@ -48,7 +52,7 @@ const whoAvatar = (t: Turn, r: Recovery) =>
 export function Recoveries() {
   const s = useRecoveryState();
   const host = useHost();
-  const { route, recoveries } = useStore();
+  const { route, recoveries, figures } = useStore();
   const [grouped, setGrouped] = useState(true);
   const [vendor, setVendor] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
@@ -56,18 +60,29 @@ export function Recoveries() {
   const all = recoveries.map((r) => ({ r, t: turn(r, liveOf(s, r.id, host.caseProps(r.findingId)?.state), !!openDraft(s, r)) }));
   const tab = TABS.find((t) => t.id === route.query.get('tab')) ?? TABS[0];
   const rows = all.filter((x) => tab.has.includes(x.r.status) && (!vendor || x.r.vendorId === vendor));
-  const yours = all.filter((x) => x.t.who === 'you' || x.t.who === 'approved').length; // the sidebar's Recoveries count
   const groupSet = tab.id === 'all' ? BY_STATUS : byTurn();
   const groups = grouped ? groupSet.map((g) => ({ ...g, list: rows.filter(g.test) })) : [{ ...groupSet[0], name: '', list: rows }];
   const vendorIds = [...new Set(all.map((x) => x.r.vendorId))];
   const by = tab.id === 'all' ? 'status' : 'whose turn';
+  // The summary: what was asked for, what came back, what is still owed (the same figures Home shows), and the next step.
+  const asked = all.filter((x) => x.r.currency === 'USD' && sentOf(x.r));
+  const requested = asked.reduce((a, x) => a + x.r.requested, 0);
+  const nextUp = all.find((x) => x.t.who === 'you' || x.t.who === 'approved') ?? all.find((x) => x.t.who === 'approver') ?? all.find((x) => x.t.who === 'vendor');
 
   return (
     <div className="v4-rc">
-      <header className="rc-head">
-        <h1>Recoveries</h1>
-        <span className="ink-3">{yours} waiting on you</span>
-      </header>
+      {/* The page title and "N waiting on you" sit above the section tabs (SectionTabs), aligned with Findings. */}
+      {all.length > 0 && (
+        <section className="rc-summary" aria-label="Recovery summary">
+          <div><p className="t-label ink-3">Requested</p><p className="rc-fig"><Amount cents={requested} currency="USD" /></p></div>
+          <div><p className="t-label ink-3">Returned</p><p className="rc-fig"><Amount cents={figures.Returned ?? 0} currency="USD" /></p></div>
+          <div><p className="t-label ink-3">Still outstanding</p><p className="rc-fig"><Amount cents={figures.Outstanding ?? 0} currency="USD" /></p></div>
+          <div className="rc-next"><p className="t-label ink-3">Next step</p>
+            {nextUp ? <a href={`#/recoveries/${nextUp.r.id}`}><b>{vendorById(nextUp.r.vendorId).name}</b> · {nextUp.t.line}</a>
+              : <p className="ink-2">Nothing waiting.</p>}
+          </div>
+        </section>
+      )}
 
       <div className="rc-tabrow">
         <Tabs label="Recovery status" current={tab.id} items={TABS.map((t) => {
@@ -121,7 +136,10 @@ export function Recoveries() {
                     <span role="cell" className="rc-id t-mono" title={billOf(r)}>{billOf(r)}</span>
                     <span role="cell" className="rc-title"><b>{v.name}</b><Icon name="chevR" /><span className="par">{t.line}</span></span>
                     <span role="cell"><StatusGlyph status={r.status} /></span>
-                    <span role="cell" className="rc-amt"><Amount cents={r.requested} currency={r.currency} /></span>
+                    <span role="cell" className="rc-amt" title={sentOf(r) ? 'Still outstanding' : 'To request'}>
+                      <Amount cents={sentOf(r) ? r.outstanding : r.requested} currency={r.currency} />
+                      {sentOf(r) && r.outstanding !== r.requested && <span className="rc-orig t-label ink-3">Original request <Amount cents={r.requested} currency={r.currency} /></span>}
+                    </span>
                     <span role="cell">{whoAvatar(t, r)}</span>
                     <span role="cell" className="rc-date">{r.activity[0] ? day(r.activity[0].date) : ''}</span>
                   </div>
@@ -131,8 +149,13 @@ export function Recoveries() {
           ))}
         </div>
       ) : (
-        <p className="rc-empty">{vendor ? `No recoveries with ${vendorById(vendor).name} here.`
-          : tab.id === 'all' ? 'No recoveries yet.' : `No recoveries are ${tab.label.toLowerCase()}${tab.id === 'returned' || tab.id === 'closed' ? ' yet' : ''}.`}</p>
+        !all.length ? (
+          <p className="rc-empty">A recovery starts when you confirm a finding and choose to ask the vendor for the money back.{' '}
+            <a href="#/findings">Review findings</a></p>
+        ) : (
+          <p className="rc-empty">{vendor ? `No recoveries with ${vendorById(vendor).name} here.`
+            : tab.id === 'all' ? 'No recoveries yet.' : `No recoveries are ${tab.label.toLowerCase()}${tab.id === 'returned' || tab.id === 'closed' ? ' yet' : ''}.`}</p>
+        )
       )}
     </div>
   );

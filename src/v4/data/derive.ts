@@ -88,3 +88,14 @@ export function describeTypes(list: Finding[]): string {
   return [...n].map(([t, k]) => `${k} ${k === 1 ? t.toLowerCase() : PLURAL[t] ?? t.toLowerCase()}`).join(' · ');
 }
 
+
+/* ---------------------------------------------------------------- plain figure names (demo simplification) */
+
+/** What each finding-level figure is called on screen. The money and what it counts are unchanged; the third name
+ *  follows what the figure actually holds (bank details only, or bank details and shared invoice numbers). */
+export function figureLabel(name: FigureName, statuses: Statuses): string {
+  if (name === 'Flagged for review') return 'Possible payment errors flagged';
+  if (name === 'Prevention') return 'Possible discount savings';
+  const risk = figureFindings(statuses)['Payments to verify'];
+  return risk.every((f) => f.check === 'bank_account_change') ? 'Payments with changed bank details' : 'Payments to verify (bank details, shared invoice numbers)';
+}

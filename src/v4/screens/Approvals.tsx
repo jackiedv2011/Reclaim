@@ -55,7 +55,7 @@ export function Approvals() {
 }
 
 /** Check results (waiting) or decisions (decided): filter chips beside the search. */
-const CHIPS = { waiting: ['Holds up', 'Doubtful', 'Can’t tell'], decided: ['Approved', 'Sent back'] } as const;
+const CHIPS = { waiting: ['Stronger signal', 'Needs more evidence', 'Weak signal'], decided: ['Approved', 'Sent back'] } as const;
 
 type ListProps = { tab: 'waiting' | 'decided'; waiting: ApprovalRow[]; decided: ApprovalRow[]; href: (t: string, id?: string) => string };
 
@@ -67,7 +67,7 @@ function List({ tab, waiting, decided, href }: ListProps) {
   const [kebab, setKebab] = useState<string | null>(null);
   useEscape(() => setKebab(null), kebab !== null);
   const match = (r: Recovery) => !q.trim() || `${vendorById(r.vendorId).name} ${r.title}`.toLowerCase().includes(q.trim().toLowerCase());
-  const verdictOf = (r: Recovery) => findingById(r.findingId)!.verdict.word.replace("'", '’');
+  const verdictOf = (r: Recovery) => findingById(r.findingId)!.verdict.word;
   const w = waiting.filter((a) => match(a.rec) && (!chips.length || chips.includes(verdictOf(a.rec))));
   const d = decided.filter((x) => match(x.rec) && (!chips.length || chips.includes(x.state === 'approved' ? 'Approved' : 'Sent back')));
   const rows = tab === 'waiting' ? w : d;
@@ -96,7 +96,7 @@ function List({ tab, waiting, decided, href }: ListProps) {
   const nPicked = picked.filter((i) => ids.includes(i)).length;
   return (
     <div className="v4-ap ap-listpage">
-      <h1 className="ap-ptitle">Approvals</h1>
+      <h2 className="ap-ptitle">Approvals</h2>
       <Tabs className="ap-ptabs" label="Approvals" current={tab} items={[
         { id: 'waiting', label: 'Waiting for approval', count: waiting.length, href: href('waiting') },
         { id: 'decided', label: 'Decided', count: decided.length, href: href('decided') },

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { setLive, type Finding, type LiveData, type Payment, type Recovery, type Vendor } from './sample';
 import { creep, discountCapture, leakInsights, priceTrend, vendorReadings } from './insights-extra';
-import { answer, starters } from './askEngine';
+import { answer, starters, titleOf } from './askEngine';
+import { addAsked, askedById, resetAsked } from './askHistory';
 
 const vendor = (id: string, name: string, monthly: number[], extra: Partial<Vendor> = {}): Vendor => ({
   id, currency: 'USD', name, short: name.split(' ')[0], initials: 'X', category: 'Supplies', since: 2025,
@@ -12,7 +13,7 @@ const pay = (id: string, vendorId: string, date: string, amount: number, bill: s
   ({ id, date, vendorId, method: 'Check', bill, amount, currency: 'USD', account: '', findingId: findingIds?.[0], findingIds });
 const finding = (id: string, vendorId: string, type: string, amount: number, date: string, status: Finding['status'] = 'Needs review'): Finding => ({
   id, vendorId, type, track: 'Recoverable', amount, currency: 'USD', date, status, importName: 'import',
-  verdict: { word: 'Holds up', sentence: '', reasons: [], checksPassed: 0, checks: [] },
+  verdict: { word: 'Stronger signal', sentence: '', reasons: [], checksPassed: 0, checks: [] },
   proof: { kind: 'facts', rows: [], sentence: '' }, quickCheck: { tier: 'Quick check', items: [] }, activity: [],
 });
 
@@ -121,5 +122,49 @@ describe('ask engine', () => {
 
   it('returns null for what it cannot answer', () => {
     expect(answer('What is the weather tomorrow?')).toBeNull();
+  });
+
+  // The demo's three questions (demo simplification, 2026-12-06): first among the starters, each answered from the
+  // current audit with the records behind it.
+  it('offers the demo questions first', () => {
+    expect(starters().slice(0, 3)).toEqual(['Why was this payment flagged?', 'Which invoices look like duplicates?', 'How much is still outstanding?']);
+  });
+
+  it('says why payments were flagged, in each finding’s own words, with its record', () => {
+    findings[0].verdict.sentence = 'INV-6 was paid twice, on Jun 10 and Jun 20, for $1,300.00 each.';
+    const t = answer('Why was this payment flagged?')!;
+    expect(t.lead).toBe('3 payments are flagged. The reason for each, largest first:');
+    expect(t.paragraphs[0].text).toBe('Acme Paper, $1,300.00: INV-6 was paid twice, on Jun 10 and Jun 20, for $1,300.00 each');
+    expect(t.paragraphs[0].action?.href).toBe('#/findings?tab=all&open=f-dup');
+    expect(t.sources.map((s) => s.label)).toContain('Duplicate payment · Acme Paper');
+    expect(t.worked).toMatch(/^From the current audit · /);
+  });
+
+  it('lists the invoices that look like duplicates', () => {
+    expect(answer('Which invoices look like duplicates?')!.lead).toBe('1 duplicate payment, $1,300.00 flagged.');
+  });
+
+  it('reads what is still outstanding from the recoveries as they stand', () => {
+    const t = answer('How much is still outstanding?')!;
+    expect(t.lead).toBe('$1,000.00 is still outstanding, on 1 request.');
+    expect(t.paragraphs[0].text).toBe('Acme Paper: $1,300.00 requested, $300.00 returned, $1,000.00 still outstanding');
+    expect(t.sources[0].href).toBe('#/recoveries/r-1');
+  });
+
+  it('titles a conversation locally, and "New chat" when there is no answer', () => {
+    expect(titleOf('Which invoices look like duplicates?')).toBe('Possible duplicate payments');
+    expect(titleOf('How much is still outstanding?')).toBe('Still outstanding');
+    expect(titleOf('How much did we pay Acme Paper?')).toBe('Payments to Acme Paper');
+    expect(titleOf('What is the weather tomorrow?')).toBe('New chat');
+  });
+
+  it('keeps one entry per conversation: asking again reopens it', () => {
+    resetAsked();
+    const q = 'Which invoices look like duplicates?';
+    const a = addAsked(q, answer(q));
+    const b = addAsked(' which invoices look like duplicates? ', answer(q));
+    expect(b).toBe(a);
+    expect(askedById(a)?.title).toBe('Possible duplicate payments');
+    expect(addAsked('What is the weather?', null)).not.toBe(a);
   });
 });

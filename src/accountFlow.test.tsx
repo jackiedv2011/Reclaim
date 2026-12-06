@@ -22,8 +22,8 @@ import { findingRows, go, openFindingId, setupV4Dom, settle } from '@/test/v4'
 let live: LiveServer
 
 /** V4 Home, the first page an open audit shows. */
-const findHome = () => screen.findByRole('heading', { level: 1, name: /^Welcome/ })
-const homeHeading = () => screen.queryByRole('heading', { level: 1, name: /^Welcome/ })
+const findHome = () => screen.findByRole('heading', { level: 1, name: /^Payment review/ })
+const homeHeading = () => screen.queryByRole('heading', { level: 1, name: /^Payment review/ })
 
 /** Opens a V4 Findings row (the first, or the one for this vendor) on the live case page. */
 async function openCase(vendor?: string) {
@@ -97,7 +97,7 @@ async function uploadSampleLedger() {
   const input = await screen.findByLabelText(/upload a csv ledger/i)
   fireEvent.change(input, { target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] } })
   await screen.findByText('ledger.csv')
-  fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
+  fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
   await findHome()
   await waitFor(() => expect(projectSync.pending).toBe(0))
 }
@@ -247,7 +247,7 @@ describe('what the screen saves, the account keeps', () => {
     fireEvent.click(await screen.findByRole('button', { name: /upload a ledger/i }))
     fireEvent.change(await screen.findByLabelText(/upload a csv ledger/i), { target: { files: [new File([CSV], 'small.csv', { type: 'text/csv' })] } })
     await screen.findByText('small.csv')
-    fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
+    fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
     await findHome()
     await saved()
 
@@ -522,7 +522,7 @@ describe('onboarding and plans', () => {
     const input = await screen.findByLabelText(/upload a csv ledger/i)
     fireEvent.change(input, { target: { files: [new File([sampleLedgerCsv], 'ledger-final-v2.csv', { type: 'text/csv' })] } })
     await screen.findByText('ledger-final-v2.csv')
-    fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
+    fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
     expect(await screen.findByTestId('import-flag')).toHaveTextContent('already uploaded')
     expect((await live.api('/api/projects')).body.projects).toHaveLength(1)
     // the plans say what they cost, and choosing one is "coming soon"

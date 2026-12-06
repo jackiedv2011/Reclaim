@@ -70,7 +70,7 @@ async function signedInAt(path: string, page: (id: string) => ReactNode) {
 
 /** V4 Findings lists only what the plan opens and counts the rest in its footer. */
 const locked = () => /more locked on your plan/.test(document.querySelector('.mf-foot')?.textContent ?? '')
-const findHome = () => screen.findByRole('heading', { level: 1, name: /^Welcome/ })
+const findHome = () => screen.findByRole('heading', { level: 1, name: /^Payment review/ })
 async function openFindings() {
   await go('findings')
   await screen.findByRole('heading', { name: 'Findings', level: 1 })
@@ -108,7 +108,7 @@ describe('the workspace follows the plan', () => {
     fireEvent.click(await screen.findByRole('button', { name: /upload a ledger/i }))
     fireEvent.change(await screen.findByLabelText(/upload a csv ledger/i), { target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] } })
     await screen.findByText('ledger.csv')
-    fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
+    fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
     await findHome()
     await openFindings()
     expect(locked()).toBe(true)

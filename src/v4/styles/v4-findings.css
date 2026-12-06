@@ -138,3 +138,41 @@
 .mf-other { display: block; margin-top: 2px; white-space: normal; }
 .mf-notes { margin: 4px 0 12px; padding-left: 1.2em; list-style: disc; }
 .mf-rvnote { margin: 0 0 12px; }
+
+/* ===== demo simplification (2026-12-06): the review panel is a centred dialog on desktop, a full sheet on a phone ===== */
+.mf-scrim { position: fixed; inset: 0; z-index: 20; background: rgb(4 8 6 / .55); animation: m-fade var(--dur-base) var(--ease-out); }
+@keyframes m-fade { from { opacity: 0; } }
+.panel.mf-review-panel { width: clamp(760px, 64vw, 920px); max-width: calc(100vw - 2 * var(--s-4)); left: 50%; right: auto;
+  top: calc(var(--band) + var(--s-4)); bottom: var(--s-4); transform: translateX(-50%); }
+.app.dock .panel.mf-review-panel { right: auto; }
+.mf-review-panel:focus { outline: none; }
+.mf-review-panel .mf-sect { padding: var(--s-6) var(--s-8); }
+.mf-review-panel .mf-composer { padding: var(--s-4) var(--s-8); }
+.mf-why1 { margin-top: var(--s-2); font: var(--t-heading); letter-spacing: var(--tr-heading); }
+.mf-detail .mf-sect > .mf-label { margin-bottom: var(--s-3); }
+.mf-history summary { cursor: pointer; }
+.mf-history[open] summary { margin-bottom: var(--s-3); }
+.mf-intro { margin-top: var(--s-1); }
+.mf-caption { margin: calc(-1 * var(--s-2)) 0 var(--s-3); }
+.mf-stat .t-ui { display: block; }
+@media (max-width: 768px) {
+  .panel.mf-review-panel { width: 100vw; max-width: none; left: 0; right: 0; top: 0; bottom: 0; transform: none; border-radius: 0; z-index: 60; }
+  .mf-scrim { z-index: 59; }
+  .mf-review-panel .mf-sect { padding: var(--s-4); }
+  .mf-review-panel .mf-composer { padding: var(--s-3) var(--s-4); }
+}
+.drawer.mf-review-panel { animation: mf-pop var(--dur-enter) var(--ease-out); }
+@keyframes mf-pop { from { opacity: 0; transform: translateX(-50%) translateY(12px); filter: blur(6px); } }
+@media (max-width: 768px) { .drawer.mf-review-panel { animation: mf-sheet var(--dur-enter) var(--ease-out); } }
+@keyframes mf-sheet { from { opacity: 0; transform: translateY(24px); } }
+@media (prefers-reduced-motion: reduce) { .drawer.mf-review-panel, .mf-scrim { animation: none; } }
+.mf-filters { width: 280px; padding: var(--s-3); display: flex; flex-direction: column; gap: var(--s-3); }
+.mf-filter { display: flex; flex-direction: column; gap: var(--s-1); }
+.mf-filter select { width: 100%; height: var(--control); }
+.mf-toolbar .chip-set .chip-main { cursor: default; }
+.v4-findings .mf-head { border-bottom: 0; padding-bottom: 0; }
+.v4-findings .mf-strip { border-bottom: 0; padding-bottom: var(--s-2); }
+.v4-findings > .mf-caption { margin: 0; padding: 0 var(--s-6) var(--s-4); border-bottom: 1px solid var(--line-1); }
+.v4-findings > .mf-toolbar { padding: var(--s-3) var(--s-6); flex-wrap: wrap; }
+.v4-findings > .mf-toolbar .mf-tools { margin-left: auto; }
+.mf-filters .mf-filter > span { display: block; line-height: 16px; }

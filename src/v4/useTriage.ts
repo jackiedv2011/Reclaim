@@ -48,9 +48,11 @@ export function useTriage(opts: {
     if (seq < 0) return; // refused: decide already said why
     const message = `${decisionLabel({ findingId: current, to })}${kind === 'dismiss' && reason ? ` · ${reason}` : ''}`;
     store.showToast({ message, undo: () => store.undo(seq) });
-    // Auto-advance (D4): the row stays still, the selection moves to the next one in the queue.
+    // Auto-advance (D4): the row stays still, the selection moves to the next one in the queue. A confirm with nothing
+    // left to advance to stays on the finding, so its confirmed state and next step (CaseNextStep) are in view, on
+    // every tab alike, instead of closing onto an empty list.
     const rest = ids.filter((id) => id !== current || kind === 'info');
-    const next = kind === 'info' ? ids[i + 1] ?? current : rest[i] ?? rest[i - 1] ?? null;
+    const next = kind === 'info' ? ids[i + 1] ?? current : rest[i] ?? rest[i - 1] ?? (kind === 'confirm' ? current : null);
     onMove(next);
   }, [current, ids, store, onMove]);
 

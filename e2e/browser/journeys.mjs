@@ -9,7 +9,7 @@ const nbsp = (s) => s.replace(/ /g, ' ')
 
 /** Screenshots only: brings Home's "Money coming back" card into view, so the picture shows the figures the checks read. */
 async function showMoneyBack(b) {
-  await b.evaluate(`[...document.querySelectorAll('main *')].filter((e) => e.textContent.trim().startsWith('Money coming back')).pop()?.scrollIntoView({ block: 'center' })`)
+  await b.evaluate(`[...document.querySelectorAll('main *')].filter((e) => e.textContent.trim().startsWith('Ready to request')).pop()?.scrollIntoView({ block: 'center' })`)
   await sleep(500)
 }
 
@@ -33,7 +33,7 @@ export async function guest(ctx) {
 
   await importLedger(b, ctx.fixture('owner-ledger.csv'))
   const own = await freshHome(b)
-  ctx.check('own file replaces the sample', /Northwind/.test(own), own.slice(0, 160))
+  ctx.check('own file replaces the sample', /owner-ledger/.test(own) && /8 payments/.test(own) && !/Sample payment ledger/.test(own), own.slice(0, 160))
   await confirmFinding(b, 'exact_duplicate-rec_0-rec_1')
   await b.hashTo('#/findings/exact_duplicate-rec_0-rec_1', 1500)
   const next = await b.evaluate(`[...document.querySelectorAll('main a')].find((a) => /Add evidence to start a recovery|Open the full case/.test(a.innerText))?.getAttribute('href')`)
@@ -56,24 +56,27 @@ export async function partialReturn(ctx) {
   await b.click('^Mark request sent$', { within: 'main' })
   await sleep(1800)
   const waiting = await freshHome(b)
-  ctx.check('Home counts the sent request as on the vendor', Number(waiting.match(/On vendors\s*(\d+)/)?.[1]) === 1, waiting.match(/All \d+ On you \d+.{0,60}On vendors \d+/)?.[0])
+  // Demo simplification (2026-12-06): Home shows Awaiting vendor as a figure and the case under Next actions.
+  ctx.check('Home counts the sent request as on the vendor', /Awaiting vendor \$1,250\.00/.test(waiting) && /Waiting on the vendor/.test(waiting), waiting.match(/Awaiting vendor .{0,20}/)?.[0])
 
   await b.hashTo('#/case/exact_duplicate-rec_0-rec_1', 1800)
   await b.click('^Record money back$', { within: 'main' })
   await sleep(900)
   await b.setByLabel('Amount settled', '500.00', 'main')
+  // The request asked for the recommended vendor credit; this return arrived as cash, so say so (a credit needs a bill).
+  await b.setByLabel('Came back as', 'refund', 'main')
   await b.setByLabel('Checked against', 'bank', 'main')
   await b.setByLabel('Settlement reference', 'TEST-REFUND-001', 'main')
   await b.click('^Record settled value$', { within: 'main' })
   await sleep(1800)
   const home = await freshHome(b)
-  const block = home.slice(home.indexOf('Money coming back'), home.indexOf('Money coming back') + 260)
+  const block = home.slice(home.indexOf('Ready to request $'), home.indexOf('Ready to request $') + 260)
   ctx.check('Returned shows $500.00', /Returned \$500\.00/.test(block), block)
-  ctx.check('Outstanding shows $750.00', /Outstanding \$750\.00/.test(block), null)
-  ctx.check('the money-back figures are labelled All time', /Money coming back All time/.test(home), home.match(/Money coming back \S+ \S+/)?.[0])
+  ctx.check('Awaiting vendor shows $750.00', /Awaiting vendor \$750\.00/.test(block), null)
+  ctx.check('the money-back figures say they cover every recovery to date', /Every recovery to date/.test(block), null)
   await b.reload(3000)
   const again = await freshHome(b)
-  ctx.check('the partial return survives a reload', /Returned \$500\.00/.test(again) && /Outstanding \$750\.00/.test(again), null)
+  ctx.check('the partial return survives a reload', /Returned \$500\.00/.test(again) && /Awaiting vendor \$750\.00/.test(again), null)
   await showMoneyBack(b)
   await b.shot('partial-return-home')
   return [b]
@@ -115,7 +118,7 @@ export async function team(ctx) {
   await O.upload('input[type=file]', [ctx.fixture('owner-ledger.csv')])
   await runImportDialog(O)
   const ownerHome = await O.flat('main')
-  ctx.check('owner sees the imported ledger', /Northwind/.test(ownerHome), ownerHome.slice(0, 120))
+  ctx.check('owner sees the imported ledger', /owner-ledger/.test(ownerHome) && /8 payments/.test(ownerHome), ownerHome.slice(0, 120))
 
   // Owner invites the bookkeeper.
   await O.hashTo('#/settings?tab=team', 2000)
@@ -138,7 +141,7 @@ export async function team(ctx) {
   await K.click(`^Join ${company}$`)
   await sleep(4000)
   const keeperHome = await K.flat('main')
-  ctx.check('bookkeeper joins and sees the same ledger', /Northwind/.test(keeperHome), keeperHome.slice(0, 120))
+  ctx.check('bookkeeper joins and sees the same ledger', /owner-ledger/.test(keeperHome) && /8 payments/.test(keeperHome), keeperHome.slice(0, 120))
 
   // Q24: the same link, once used, opened signed out: it says so on both pages and nothing claims success.
   const late = await ctx.browser('late')
@@ -233,6 +236,7 @@ export async function team(ctx) {
   await O.click('^Record money back$', { within: 'main' })
   await sleep(900)
   await O.setByLabel('Amount settled', '500.00', 'main')
+  await O.setByLabel('Came back as', 'refund', 'main')
   await O.setByLabel('Checked against', 'bank', 'main')
   await O.setByLabel('Settlement reference', 'TEST-REFUND-001', 'main')
   const ownerFrom = O.log.network.length
@@ -241,13 +245,13 @@ export async function team(ctx) {
   ctx.check('the owner records $500.00 back', writesSince(O, ownerFrom).some((w) => /case-commands 200$/.test(w)), writesSince(O, ownerFrom))
   await O.reload(3000)
   const ownerMoney = await freshHome(O)
-  const moneyBlock = ownerMoney.slice(ownerMoney.indexOf('Money coming back'), ownerMoney.indexOf('Money coming back') + 260)
+  const moneyBlock = ownerMoney.slice(ownerMoney.indexOf('Ready to request $'), ownerMoney.indexOf('Ready to request $') + 260)
   ctx.check('the owner sees Returned $500.00', /Returned \$500\.00/.test(moneyBlock), moneyBlock)
-  ctx.check('the owner sees Outstanding $500.00 of the $1,000.00 request', /Outstanding \$500\.00/.test(moneyBlock), null)
-  ctx.check('the owner sees the money-back figures labelled All time', /Money coming back All time/.test(ownerMoney), ownerMoney.match(/Money coming back \S+ \S+/)?.[0])
+  ctx.check('the owner sees $500.00 of the $1,000.00 request still awaiting the vendor', /Awaiting vendor \$500\.00/.test(moneyBlock), null)
+  ctx.check('the owner sees the money-back figures cover every recovery to date', /Every recovery to date/.test(moneyBlock), null)
   await O.reload(3000)
   const ownerAgain = await freshHome(O)
-  ctx.check('the partial return survives a reload', /Returned \$500\.00/.test(ownerAgain) && /Outstanding \$500\.00/.test(ownerAgain), null)
+  ctx.check('the partial return survives a reload', /Returned \$500\.00/.test(ownerAgain) && /Awaiting vendor \$500\.00/.test(ownerAgain), null)
   await showMoneyBack(O)
   await O.shot('team-partial-return-home')
 
@@ -293,8 +297,10 @@ export async function precision(ctx) {
   ctx.check('Q8: no KWD 1.23 rounded to hundredths', !/KWD 1\.23(?!\d)/.test(list), null)
   ctx.check('Q8 control: the USD duplicate is $100.25', /\$100\.25/.test(list), null)
   ctx.check('Q16: the two-seat subscription raises no finding', !/Seat Co/.test(list), list.match(/.{0,30}Seat Co.{0,60}/)?.[0])
+  // Demo simplification (2026-12-06): Home no longer repeats the flagged amount; the Findings strip carries it.
+  ctx.check('Q8: the USD figure holds only USD; KWD is listed beside it', /Possible payment errors flagged \$100\.25 Also KWD 1\.234/.test(list), list.match(/Possible payment errors flagged .{0,60}/)?.[0])
   const home = nbsp(await freshHome(b))
-  ctx.check('Q8: the USD headline holds only USD; KWD is listed beside it', /Flagged for review \$100\.25/.test(home) && /KWD 1\.234/.test(home), home.match(/Flagged for review .{0,60}/)?.[0])
+  ctx.check('Q8: Home adds no KWD into a dollar figure', !/\$101\.4\d/.test(home), home.match(/.{0,40}\$101\.4\d.{0,20}/)?.[0])
   await b.shot('precision-findings')
   return [b]
 }
@@ -319,11 +325,11 @@ export async function limits(ctx) {
   await b.shot('limits-import')
   await runImportDialog(b)
   const home = nbsp(await freshHome(b))
-  ctx.check('Q6: Home keeps the blank-currency duplicate out of the USD headline', /Flagged for review \$250\.00 Also €300\.00 \+ 100\.00 \(currency not known\)/.test(home), home.match(/Flagged for review .{0,90}/)?.[0])
+  ctx.check('Q6: Home adds no other or blank currency into a dollar figure', !/\$(350|550|650)\.00/.test(home), home.match(/.{0,40}\$(350|550|650)\.00.{0,20}/)?.[0])
   ctx.check('Q31: Home states the reference limit for the same 16 payments', /16 payments/.test(home) && /10 payments have no usable invoice reference/.test(home) && !/Routine Fuel/.test(home), null)
   await b.hashTo('#/findings', 2000)
   const list = nbsp(await b.flat('main'))
-  ctx.check('Q6: the Findings strip lists the other currencies beside the USD figure', /Flagged for review \$250\.00 Also €300\.00 \+ 100\.00 \(currency not known\)/.test(list), list.match(/Flagged for review .{0,90}/)?.[0])
+  ctx.check('Q6: the Findings strip lists the other currencies beside the USD figure', /Possible payment errors flagged \$250\.00 Also €300\.00 \+ 100\.00 \(currency not known\)/.test(list), list.match(/Possible payment errors flagged .{0,90}/)?.[0])
   ctx.check('Q31: the routine same-day pairs raise no finding', !/Routine Fuel/.test(list), list.match(/.{0,30}Routine Fuel.{0,60}/)?.[0])
   await b.hashTo('#/findings/exact_duplicate-rec_2-rec_3', 2000)
   const blank = nbsp(await b.flat('main'))

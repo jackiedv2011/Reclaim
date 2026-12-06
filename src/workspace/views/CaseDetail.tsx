@@ -366,10 +366,12 @@ export function CaseDetail(props: CaseDetailProps) {
   )
 
   // Vendor outreach needs a passed evidence gate; internal reviews keep their note-to-team flow.
+  // The key names the mode: saving evidence on a confirmed case turns the internal note into a vendor request, and
+  // the request must start from the evidence's amount and contact, as it does on Recoveries, not the note's blanks.
   const workPanel =
     state.recoveryStage === 'confirmed' && (internal || (gate.eligible && !state.requiresRevalidation)) ? (
       <RecoveryRequestPanel
-        key={`${finding.id}-${state.activeRequestGeneration ?? 1}`}
+        key={`${finding.id}-${state.activeRequestGeneration ?? 1}-${internal ? 'internal' : 'vendor'}`}
         projectId={projectId}
         sample={props.sample}
         finding={finding}

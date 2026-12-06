@@ -100,10 +100,15 @@ export function statusOf(f: LiveFinding, s: CaseState, vendorCase = trackOf(f) =
 
 /* ---------------------------------------------------------------- per-finding words, from the rule checklist and records */
 
+/** Strong → Stronger signal, Moderate → Needs more evidence, Limited → Weak signal. Display words only: the
+ *  strength and every detection threshold are unchanged. */
+export const confidenceLabel = (strength: string): Finding['verdict']['word'] =>
+  strength === 'Strong' ? 'Stronger signal' : strength === 'Moderate' ? 'Needs more evidence' : 'Weak signal';
+
 function verdictOf(f: LiveFinding): Finding['verdict'] {
   const checks = buildRuleChecklist(f);
   const strength = evidenceStrength(f);
-  const word = strength === 'Strong' ? 'Holds up' : strength === 'Moderate' ? 'Doubtful' : "Can't tell";
+  const word = confidenceLabel(strength);
   const reasons = f.explanation.split(/(?<=\.)\s+/).filter(Boolean).slice(0, 3).map((text) => ({ text: text.replace(/\.$/, '') }));
   return {
     word, sentence: f.title, reasons,
@@ -273,7 +278,7 @@ export function buildLive(input: LiveInput): LiveData {
     const recoveryId = inRecovery ? `r-${f.id}` : undefined;
     const date = f.relatedRecords.length ? iso(f.relatedRecords.reduce((m, r) => (toDate(r.paymentDate) > m ? toDate(r.paymentDate) : m), toDate(f.relatedRecords[0]!.paymentDate))) : iso(f.createdAt ?? now);
     v4Findings.push({
-      id: f.id, vendorId: vendorIdOf(f), type: TYPE_LABEL[f.type] ?? f.type, track, amount: minor(f.dollarImpact, currency), currency, date, status,
+      id: f.id, vendorId: vendorIdOf(f), type: TYPE_LABEL[f.type] ?? f.type, check: f.type, track, amount: minor(f.dollarImpact, currency), currency, date, status,
       importName, recoveryId, verdict: verdictOf(f), proof: proofOf(f, currencyOfRecord, currency, sampleBatches), quickCheck: quickCheckOf(f),
       risk: f.type === 'bank_account_change' ? { headline: f.title, lines: [{ text: f.explanation }] } : undefined,
       activity: activityOf(f, s, importName, d?.at ?? null),

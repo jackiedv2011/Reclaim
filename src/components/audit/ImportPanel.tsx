@@ -119,6 +119,20 @@ async function workbookTables(bytes: Uint8Array): Promise<CsvTable[]> {
   return tables.map((table) => ({ table, rank: rank(table) })).sort((a, b) => b.rank - a.rank).map(({ table }) => table)
 }
 
+/** Where the reader is in an import: Choose file → Review rows → Check payments (demo simplification, 2026-12-06). */
+function ImportSteps({ at }: { at: 0 | 1 }) {
+  const labels = ['Choose file', 'Review rows', 'Check payments']
+  return (
+    <ol className="wk-steps4 wk-import-steps" aria-label="Import steps">
+      {labels.map((label, i) => (
+        <li key={label} data-state={i < at ? 'done' : i === at ? 'current' : 'next'} aria-current={i === at ? 'step' : undefined}>
+          <span className="n" aria-hidden="true">{i < at ? '✓' : i + 1}</span>{label}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 /**
  * The one piece of UI that turns a CSV or Excel export into ledger-ready records — reused as
  * the full-page first-time entry (AuditEntry) and as a lightweight "Add
@@ -233,6 +247,8 @@ export function ImportPanel({ allowSample, animateEntry = false, autoFocusUpload
 
   if (matching) {
     return (
+      <>
+      <ImportSteps at={1} />
       <ColumnMatch
         key={`${reads.current}-${matching.table.sheet?.name ?? ''}`}
         table={matching.table}
@@ -247,6 +263,7 @@ export function ImportPanel({ allowSample, animateEntry = false, autoFocusUpload
           setPending({ file: matching.file, parsed, table: matching.table, sheets: matching.sheets, choices })
         }}
       />
+      </>
     )
   }
 
@@ -264,7 +281,8 @@ export function ImportPanel({ allowSample, animateEntry = false, autoFocusUpload
     return (
       <div className="wk wk-import" data-state="confirmed">
         <h2 className="wk-sr" ref={confirmRef} tabIndex={-1}>Confirm before adding to the ledger</h2>
-        <p className="wk-import-intro">Reclaim read this file. Review it, then add it to the ledger.</p>
+        <ImportSteps at={1} />
+        <p className="wk-import-intro">Reclaim read this file. Review the rows, then check the payments.</p>
 
         <div className="wk-import-file">
           <span className="wk-import-file-icon" aria-hidden="true">
@@ -402,6 +420,7 @@ export function ImportPanel({ allowSample, animateEntry = false, autoFocusUpload
   return (
     <div className="wk wk-import" data-reveal={animateEntry}>
       <h2 className="wk-sr">Add records</h2>
+      <ImportSteps at={0} />
       <p className="wk-import-intro">{intro}</p>
 
       <div

@@ -8,7 +8,7 @@ export async function openSample(b, app) {
   await b.waitFor('document.querySelector("main") && document.querySelector("main").innerText.length > 200', 15000)
 }
 
-/** From the V4 Home: Import payments → upload → Run the audit (stepping through the column check if asked). */
+/** From the V4 Home: Import payments → upload → Check payments (stepping through the column check if asked). */
 export async function importLedger(b, file) {
   await b.hashTo('#/home', 800)
   await b.click('^Import payments$', { within: 'main' })
@@ -17,12 +17,12 @@ export async function importLedger(b, file) {
   await runImportDialog(b)
 }
 
-/** Steps through the import dialog until it closes: Continue, then Run the audit. */
+/** Steps through the import dialog until it closes: Continue, then Check payments. */
 export async function runImportDialog(b) {
   await b.waitFor('document.querySelector("[role=dialog]")', 10000)
   for (let i = 0; i < 4; i++) {
     const names = await b.buttons('[role=dialog]')
-    const next = names.find((n) => /^(Run the audit|Continue|Use these matches)$/.test(n))
+    const next = names.find((n) => /^(Check payments|Continue|Use these matches)$/.test(n))
     if (!next) throw new Error(`import dialog: no way forward among ${names.join(' | ')}`)
     await b.click(next, { within: '[role=dialog]', exact: true })
     await sleep(2500)
