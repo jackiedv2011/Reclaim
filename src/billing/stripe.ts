@@ -1,4 +1,7 @@
-import { loadStripe, type Stripe } from '@stripe/stripe-js'
+// The /pure entry does not inject Stripe.js when this module is imported; it is fetched on the first getStripe()
+// call, which checkout makes only after the server reports billing is configured (Run 3 §3).
+import { loadStripe } from '@stripe/stripe-js/pure'
+import type { Stripe } from '@stripe/stripe-js'
 
 /**
  * Stripe's own publicly documented test-mode publishable key — the same one

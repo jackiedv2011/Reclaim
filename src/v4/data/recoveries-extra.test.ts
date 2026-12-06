@@ -21,7 +21,7 @@ describe('threadOf', () => {
       vendorUpdates: [{ at: at('2025-03-05'), status: 'promised', note: 'Refund next week', amount: 120 }],
       recoverySettlements: [{ amount: 120, method: 'refund', source: 'bank', reference: 'BNK-1', settledAt: at('2025-03-12'), reversal: { reason: 'bounced', at: at('2025-03-14'), reference: 'R', recordedAt: at('2025-03-14') } }],
     }
-    const t = threadOf('Vendor Co', s)
+    const t = threadOf('Vendor Co', s, 'USD')
     expect(t.map((m) => m.date)).toEqual(['2025-03-01', '2025-03-05', '2025-03-09', '2025-03-12'])
     expect(t[0]).toMatchObject({ dir: 'out', from: 'me@example.com', to: 'ap@vendor.test', body: ['Hello.', 'Please refund.'], attachments: ['payment-evidence.txt'] })
     expect(t[0]!.note).toMatch(/Gmail accepted/)
@@ -31,15 +31,15 @@ describe('threadOf', () => {
   })
 
   it('has nothing before the request goes out, and says a hand-recorded send is one', () => {
-    expect(threadOf('V', { ...base, recoverySubject: 'Draft', recoveryDraft: 'Not sent' })).toEqual([])
-    const manual = threadOf('V', { ...base, recoveryStage: 'requested', recoveryRequestedAt: at('2025-03-01'), recoveryRecipientEmail: 'ap@v.test' })
+    expect(threadOf('V', { ...base, recoverySubject: 'Draft', recoveryDraft: 'Not sent' }, 'USD')).toEqual([])
+    const manual = threadOf('V', { ...base, recoveryStage: 'requested', recoveryRequestedAt: at('2025-03-01'), recoveryRecipientEmail: 'ap@v.test' }, 'USD')
     expect(manual).toHaveLength(1)
     expect(manual[0]).toMatchObject({ to: 'ap@v.test', note: 'Recorded as sent by hand' })
   })
 })
 
 const rec = (id: string, status: Recovery['status']): Recovery => ({
-  id: `r-${id}`, vendorId: 'v', findingId: id, status, title: id, sub: '', requested: 100, returned: 0, outstanding: 0, steps: [], activity: [], nextStep: '',
+  id: `r-${id}`, vendorId: 'v', findingId: id, status, title: id, sub: '', requested: 100, returned: 0, outstanding: 0, currency: 'USD', steps: [], activity: [], nextStep: '',
 })
 
 describe('turn and approval rows', () => {

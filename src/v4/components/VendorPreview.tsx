@@ -26,7 +26,7 @@ export function VendorPreview({ id, list, onMove, onClose }: Props) {
   const ps = vendorPayments(id);
   const recent = ps[0];
   const facts: [string, ReactNode][] = [
-    ['Paid this year', <Amount cents={v.paidThisYear} />],
+    ['Paid this year', <Amount cents={v.paidThisYear} currency={v.currency} />],
     ['Payments', `${v.payments} for ${v.bills} bills`],
     ['Last paid', recent ? `${day(recent.date)} · ${recent.method}` : day(v.lastPaid)],
     ['Terms', v.terms],
@@ -52,14 +52,14 @@ export function VendorPreview({ id, list, onMove, onClose }: Props) {
             {fs.map((f) => (
               <a className="rec-mr" role="row" key={f.id} href={`#/findings?tab=all&open=${f.id}`}>
                 <span role="cell" className={`ell ${f.risk ? 'risk-words' : ''}`}>{f.type}</span>
-                <span role="cell" className="r"><Amount cents={f.amount} /></span>
+                <span role="cell" className="r"><Amount cents={f.amount} currency={f.currency} /></span>
                 <span role="cell"><StatusGlyph status={statuses[f.id]} /></span>
               </a>
             ))}
             {rs.map((r) => (
               <a className="rec-mr" role="row" key={r.id} href={`#/recoveries/${r.id}`}>
                 <span role="cell" className="ell">{r.title}<span className="muted">&nbsp;· {recoveryFigure(r).name}</span></span>
-                <span role="cell" className="r"><span className={recoveryFigure(r).returned ? 'returned-words' : ''}><Amount cents={recoveryFigure(r).amount} /></span></span>
+                <span role="cell" className="r"><span className={recoveryFigure(r).returned ? 'returned-words' : ''}><Amount cents={recoveryFigure(r).amount} currency={r.currency} /></span></span>
                 <span role="cell"><StatusGlyph status={r.status} /></span>
               </a>
             ))}
@@ -81,7 +81,7 @@ export function VendorPreview({ id, list, onMove, onClose }: Props) {
           <div className="rec-mr" role="row"><span role="columnheader">Bill</span><span role="columnheader" className="r">Amount</span><span role="columnheader">Paid</span></div>
           {ps.slice(0, 8).map((p) => (
             <a className="rec-mr" role="row" key={p.id} href={`#/payments?vendor=${id}&open=${p.id}`}>
-              <span role="cell" className="t-mono">{p.bill}</span><span role="cell" className="r"><Amount cents={p.amount} /></span><span role="cell">{day(p.date)} · {p.method}</span>
+              <span role="cell" className="t-mono">{p.bill}</span><span role="cell" className="r"><Amount cents={p.amount} currency={p.currency} /></span><span role="cell">{day(p.date)} · {p.method}</span>
             </a>
           ))}
         </div>
@@ -93,5 +93,5 @@ export function VendorPreview({ id, list, onMove, onClose }: Props) {
 /** A recovery row shows one D2 figure under its D2 name; Returned is set in the --returned ink. */
 export function RecoveryAmount({ r }: { r: Recovery }) {
   const f = recoveryFigure(r);
-  return <span className={f.returned ? 'returned-words' : ''}><Amount cents={f.amount} /> {f.name}</span>;
+  return <span className={f.returned ? 'returned-words' : ''}><Amount cents={f.amount} currency={f.currency} /> {f.name}</span>;
 }

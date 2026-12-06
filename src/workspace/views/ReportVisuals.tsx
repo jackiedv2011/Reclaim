@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { APRecord, Finding, FindingType } from '@/types'
 import { normalizeVendor, plural } from '@/lib/format'
 import { categoryOf, type FindingCategory } from '../findingsExport'
+import { recordExposureCurrency } from '../money'
 import type { RootCause } from '../selectors'
 
 /** Short ledger codes, matching the Overview flag tape. */
@@ -39,7 +40,8 @@ export interface VendorSlice { vendor: string; paid: number; share: number }
 export function vendorConcentration(records: APRecord[], top = 5): { slices: VendorSlice[]; rest: VendorSlice | null; total: number; vendorCount: number } {
   const byVendor = new Map<string, VendorSlice>()
   for (const r of records) {
-    if ((r.currency || 'USD').toUpperCase() !== 'USD' || !Number.isFinite(r.amountPaid)) continue
+    // A blank cell in a file with a currency column is not USD (Q18; exposureCurrencyOf's rule).
+    if (recordExposureCurrency(r) !== 'USD' || !Number.isFinite(r.amountPaid)) continue
     const key = normalizeVendor(r.vendor)
     const row = byVendor.get(key) ?? { vendor: r.vendor, paid: 0, share: 0 }
     row.paid += r.amountPaid

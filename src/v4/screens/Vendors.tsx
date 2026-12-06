@@ -9,7 +9,7 @@ import { Amount, Avatar, Button, Chip, IconButton, Tag, vendorHue } from '../com
 import { VendorPreview } from '../components/VendorPreview';
 import { openFindings, bankOf, vendorOrder, vendorRecoveries } from '../data/vendors-extra';
 import { company } from '../data/sample';
-import { day, downloadCsv } from '../format';
+import { csvAmount, day, downloadCsv } from '../format';
 import { navigate, useStore } from '../store';
 import '../styles/records.css';
 
@@ -43,8 +43,8 @@ export function Vendors() {
       {label}{on && <Icon name="x" />}
     </Chip>
   );
-  const exportCsv = () => downloadCsv('vendors.csv', [['Vendor', 'Category', 'Last paid', 'Paid this year', 'Payments', 'Open findings', 'Open recoveries', 'Bank changed'],
-    ...list.map((v) => [v.name, v.category, v.lastPaid, (v.paidThisYear / 100).toFixed(2), v.payments,
+  const exportCsv = () => downloadCsv('vendors.csv', [['Vendor', 'Category', 'Last paid', 'Paid this year', 'Currency', 'Payments', 'Open findings', 'Open recoveries', 'Bank changed'],
+    ...list.map((v) => [v.name, v.category, v.lastPaid, csvAmount(v.paidThisYear, v.currency), v.currency, v.payments,
       openFindings(v.id, (f) => statuses[f]).length, vendorRecoveries(v.id).length, bankOf(v.id).change?.on ?? ''])]);
   const toPage = (n: number) => navigate(href({ page: n > 1 ? String(n) : null, open: null }), true);
 
@@ -99,7 +99,7 @@ export function Vendors() {
               <span className="c-date">{day(v.lastPaid)}</span>
               <span className="c-logo"><Avatar initials={v.initials} hue={vendorHue(v.id)} /></span>
               <span className="c-name"><span className="ell ink-1">{v.name}</span>{bank.change && <span className="tagwrap" title={`Bank details changed ${day(bank.change.on)}`}><Tag tone="risk">Bank changed</Tag></span>}</span>
-              <span className="c-amt amt-r"><Amount cents={v.paidThisYear} /></span>
+              <span className="c-amt amt-r"><Amount cents={v.paidThisYear} currency={v.currency} /></span>
               <span className="c-acct ell">{v.category}</span>
               <span className="c-meth">{plural(v.payments, 'payment', 'payments')}</span>
               <span className="c-cat">

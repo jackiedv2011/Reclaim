@@ -25,7 +25,7 @@ import { findingRows, go, openFindingId, setupV4Dom, settle } from '@/test/v4'
 let live: LiveServer
 
 /** V4 Home, the first page an open audit shows. */
-const findHome = () => screen.findByRole('heading', { level: 1, name: /^Welcome/ })
+const findHome = () => screen.findByRole('heading', { level: 1, name: /^Payment review/ })
 
 /** Opens a V4 Findings row on the live case page: the first one unless `pick` chooses. */
 async function openCase(pick: (rows: HTMLElement[]) => HTMLElement = (rows) => rows[0]) {
@@ -174,11 +174,11 @@ describe('an audit larger than browser storage', () => {
 
   it('a file with more payments than an audit can hold is refused before anything is imported', async () => {
     await signedIn()
-    fireEvent.click(await screen.findByRole('button', { name: /import payments/i }))
+    fireEvent.click((await screen.findAllByRole('button', { name: /import payments/i }))[0])
     const input = await screen.findByLabelText(/upload a csv ledger/i)
     fireEvent.change(input, { target: { files: [new File([bigCsv(50_001)], 'huge.csv', { type: 'text/csv' })] } })
     await screen.findByText('huge.csv', {}, { timeout: 20_000 })
-    fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
+    fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
     expect((await screen.findAllByText(/This file has 50,001 payments\. One audit can hold up to 50,000\./)).length).toBeGreaterThan(0)
     expect(listProjects()).toEqual([])
     expect(projectSync.unsent).toBe(0)
@@ -197,10 +197,10 @@ describe('decisions', () => {
 
   it('opening Findings right after one neither sends a save nor costs the decision', async () => {
     await signedIn()
-    fireEvent.click(await screen.findByRole('button', { name: /import payments/i }))
+    fireEvent.click((await screen.findAllByRole('button', { name: /import payments/i }))[0])
     fireEvent.change(await screen.findByLabelText(/upload a csv ledger/i), { target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] } })
     await screen.findByText('ledger.csv')
-    fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
+    fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
     await findHome()
     await waitFor(() => expect(projectSync.pending).toBe(0))
     const puts: string[] = []
@@ -292,10 +292,10 @@ describe('a refused save', () => {
   it('of an audit that was never saved offers to remove it, and its ledger can then be uploaded again', async () => {
     await signedIn()
     intercept((_url, init) => (init?.method === 'PUT' ? new Response(JSON.stringify({ message: 'This audit is too large to save to your account.', code: 'too_large' }), { status: 413 }) : undefined))
-    fireEvent.click(await screen.findByRole('button', { name: /import payments/i }))
+    fireEvent.click((await screen.findAllByRole('button', { name: /import payments/i }))[0])
     fireEvent.change(await screen.findByLabelText(/upload a csv ledger/i), { target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] } })
     await screen.findByText('ledger.csv')
-    fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
+    fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
     const notice = await screen.findByTestId('sync-notice')
     await waitFor(() => expect(notice).toHaveTextContent('too large to save'))
     expect(checkRepeatUpload(getSampleLedger().records, null).repeat).toBe(true)
@@ -316,7 +316,7 @@ describe('when the account can’t be read', () => {
     const problem = await screen.findByTestId('audits-problem')
     expect(problem).toHaveTextContent('couldn’t be loaded')
     expect(screen.queryByText(/No audit yet|Start your first audit/)).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /import payments|try the sample ledger/i })).not.toBeInTheDocument()
+    expect(screen.queryAllByRole('button', { name: /import payments|try the sample ledger/i }).filter((b) => !(b as HTMLButtonElement).disabled)).toEqual([])
     expect(screen.queryByText(/0 audits/i)).not.toBeInTheDocument()
     down = false
     await act(async () => {

@@ -1,5 +1,5 @@
 // Shared pieces drawn with the system classes in styles/system.css (SYSTEM.md "Components").
-import { useEffect, useState, useSyncExternalStore, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useState, useSyncExternalStore, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
 import { money } from '../format';
 import { Icon, type IconName } from './Icon';
 
@@ -125,21 +125,21 @@ export const trackHue = (f: { track: string; risk?: unknown }): Hue => f.risk ||
 export const LEAK_HUE: Record<string, Hue> = { 'Price creep': 'plum', 'Missed discounts': 'ochre', 'Unusual amount': 'clay', 'Changed vendor': 'risk', 'Bank details changed': 'risk', Concentration: 'slate', 'Duplicate risk': 'clay', 'Discount window missed': 'ochre', 'Discounts not taken': 'ochre' };
 export const vendorHue = (id: string): Hue => VENDOR_HUES[[...id].reduce((a, c) => (a * 46 + c.charCodeAt(0)) % 1000003, 0) % VENDOR_HUES.length];
 
-/** Money. Cents are raised (--cents, --cents-raise); `raised` is kept for callers and changes nothing. */
-export function Amount({ cents, className = '' }: { cents: number; raised?: boolean; className?: string }) {
-  const s = money(cents);
-  const dot = s.lastIndexOf('.');
+/** Money, in its own currency (required: there is no default). The minor units are raised (--cents, --cents-raise);
+ *  `raised` is kept for callers and changes nothing. A zero-decimal currency (JPY) has nothing to raise. */
+export function Amount({ cents, currency, className = '' }: { cents: number; currency: string; raised?: boolean; className?: string }) {
+  const s = money(cents, currency);
+  const m = /^(.*?\d)(\.\d+)(.*)$/.exec(s);
   return (
     <span className={`amt ${className}`}>
-      {s.slice(0, dot)}
-      <span className="cents">{s.slice(dot)}</span>
+      {m ? <>{m[1]}<span className="cents">{m[2]}</span>{m[3]}</> : s}
     </span>
   );
 }
 
 /** Amount that counts up to its value on arrival and to any new value after (Apple's counters: expo-out, ~1.1 s).
  *  Home's headline figures only; tables keep plain <Amount>. */
-export function CountAmount({ cents, className }: { cents: number; className?: string }) {
+export function CountAmount({ cents, currency, className }: { cents: number; currency: string; className?: string }) {
   const [shown, setShown] = useState(() => (matchMedia('(prefers-reduced-motion: reduce)').matches ? cents : 0));
   useEffect(() => {
     const from = shown, t0 = performance.now() + 180, dur = 1100;
@@ -153,13 +153,14 @@ export function CountAmount({ cents, className }: { cents: number; className?: s
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [cents]); // eslint-disable-line react-hooks/exhaustive-deps -- counts from wherever it is now
-  return <Amount cents={shown} className={className} />;
+  return <Amount cents={shown} currency={currency} className={className} />;
 }
 
-/** A money string from the data ("$2,180.00", "−$40.00") drawn as <Amount>; any other text as it is. */
+/** A USD money string from the data ("$2,180.00", "−$40.00") drawn as <Amount>; any other text (other currencies
+ *  included, already formatted in their own currency) as it is. */
 export function MoneyText({ text }: { text: string }) {
   const cents = parseMoney(text);
-  return cents === undefined ? <>{text}</> : <Amount cents={cents} />;
+  return cents === undefined ? <>{text}</> : <Amount cents={cents} currency="USD" />;
 }
 
 /** "$2,180.00" → 218000, "−$40.05" → −4005; anything else → undefined. */
@@ -170,7 +171,7 @@ export function parseMoney(text: string): number | undefined {
   return m[1] ? -cents : cents;
 }
 console.assert(parseMoney('$2,180.00') === 218000 && parseMoney('−$40.05') === -4005 && parseMoney('43 of 44') === undefined
-  && money(parseMoney('$9,950.00')!) === '$9,950.00', 'parseMoney');
+  && money(parseMoney('$9,950.00')!, 'USD') === '$9,950.00', 'parseMoney');
 
 /** Prose with money in it ("…paid $6,800.00 twice"): each amount drawn as <Amount>, the words as they are. */
 export const WithAmounts = ({ text }: { text: string }) => (
@@ -180,11 +181,14 @@ export const WithAmounts = ({ text }: { text: string }) => (
 /** Placeholder brand mark (no final logo yet). */
 /** The Reclaim mark from the landing page (landing-site/assets/favicon.svg): three stacked ledger slabs, the R cut
  *  through the top, the recovered layer in green. Ink slabs follow currentColor. */
-export const BrandMark = ({ size = 24, word = false }: { size?: number; small?: boolean; word?: boolean }) => (
+export const BrandMark = ({ size = 24, word = false }: { size?: number; small?: boolean; word?: boolean }) => {
+  // One mask id per mark: the mark appears more than once on some screens (Q13, duplicate id).
+  const mask = `brand-r-${useId().replace(/[^\w-]/g, '')}`;
+  return (
   <span className="brand" aria-label={word ? undefined : 'Reclaim'}>
     <svg className="brand-mark" viewBox="7 7 106 98" width={size} height={Math.round(size * 98 / 106)} aria-hidden="true">
-      <mask id="brand-r" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><rect width="120" height="120" fill="#fff" /><path transform="matrix(.5 -.25 .5 .25 10 35)" d="M29 80V22h22a15.5 15.5 0 0 1 0 31H29m20 0 22 27" fill="none" stroke="#000" strokeWidth="17" strokeLinecap="round" strokeLinejoin="round" /></mask>
-      <g strokeWidth="5" strokeLinejoin="round" mask="url(#brand-r)">
+      <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><rect width="120" height="120" fill="#fff" /><path transform="matrix(.5 -.25 .5 .25 10 35)" d="M29 80V22h22a15.5 15.5 0 0 1 0 31H29m20 0 22 27" fill="none" stroke="#000" strokeWidth="17" strokeLinecap="round" strokeLinejoin="round" /></mask>
+      <g strokeWidth="5" strokeLinejoin="round" mask={`url(#${mask})`}>
         <path d="M10 35 60 10l50 25-50 25Z" fill="currentColor" stroke="currentColor" />
         <path d="M10 45 60 70l50-25v4L60 74 10 49Z" fill="currentColor" stroke="currentColor" />
         <path d="M10 59 60 84l50-25v4L60 88 10 63Z" fill="#00E487" stroke="#00E487" />
@@ -193,4 +197,5 @@ export const BrandMark = ({ size = 24, word = false }: { size?: number; small?: 
     </svg>
     {word && <span className="brand-word">Reclaim</span>}
   </span>
-);
+  );
+};

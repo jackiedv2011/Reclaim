@@ -12,7 +12,7 @@ import { PaymentsTable } from '../components/PaymentsTable';
 import { Button, IconButton, Tabs, Tag } from '../components/primitives';
 import { findingsForPayment, ledger } from '../data/vendors-extra';
 import { company, vendorById } from '../data/sample';
-import { downloadCsv } from '../format';
+import { csvAmount, downloadCsv } from '../format';
 import { navigate, useHost, useStore } from '../store';
 import '../styles/records.css';
 
@@ -45,8 +45,9 @@ export function Payments() {
   /** A filter change starts again at page 1 and closes the panel. */
   const setFilter = (k: string) => (v: string | undefined) => navigate(href({ [k]: v ?? null, open: null, page: null }), true);
 
+  // "Over $1,000" is a dollar threshold: it holds USD payments only, as no other currency is converted to compare.
   const list = ledger.filter((p) =>
-    (!vendor || p.vendorId === vendor) && (!date || p.date.startsWith(date)) && (!min || p.amount > Number(min) * 100)
+    (!vendor || p.vendorId === vendor) && (!date || p.date.startsWith(date)) && (!min || (p.currency === 'USD' && p.amount > Number(min) * 100))
     && (!method || p.method === method) && (!inFinding || findingsForPayment(p.id).length > 0));
   const filtered = !!(vendor || date || min || method || inFinding);
   // A deep link to one payment (?open=) without ?page= lands on the page that holds it.
@@ -58,8 +59,8 @@ export function Payments() {
   const more = page * PAGE < list.length;
   const onMove = (id: string | null) => navigate(href({ open: id, page: null }), true);
   const toPage = (n: number) => navigate(href({ page: n > 1 ? String(n) : null, open: null }), true);
-  const exportCsv = () => downloadCsv('payments.csv', [['Date', 'Vendor', 'Method', 'Bill', 'Amount', 'Account', 'Payment id'],
-    ...list.map((p) => [p.date, vendorById(p.vendorId)?.name ?? p.vendorId, p.method, p.bill, (p.amount / 100).toFixed(2), p.account, p.id])]);
+  const exportCsv = () => downloadCsv('payments.csv', [['Date', 'Vendor', 'Method', 'Bill', 'Amount', 'Currency', 'Account', 'Payment id'],
+    ...list.map((p) => [p.date, vendorById(p.vendorId)?.name ?? p.vendorId, p.method, p.bill, csvAmount(p.amount, p.currency), p.currency, p.account, p.id])]);
 
   return (
     <div className={`page rec v4-pay ${open ? 'split' : ''}`}>

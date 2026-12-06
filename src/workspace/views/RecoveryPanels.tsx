@@ -240,6 +240,23 @@ export function RecoveryRequestPanel({
         </div>
       </div>
 
+      {isVendorLetter ? (() => {
+        // The four steps of a request, so a first-time reader sees where this one is (demo simplification, 2026-12-06).
+        // Evidence is verified before this panel shows; the rest follow the approval state as it stands.
+        const sent = Boolean(state.recoveryRequestedAt)
+        const at = sent ? 4 : approvedForCurrent ? 3 : pending ? 2 : 1
+        const labels = ['Verify evidence', 'Review request', 'Approve', 'Send or simulate']
+        return (
+          <ol className="wk-steps4" aria-label="Request steps">
+            {labels.map((label, i) => (
+              <li key={label} data-state={i < at ? 'done' : i === at ? 'current' : 'next'} aria-current={i === at ? 'step' : undefined}>
+                <span className="n">{i < at ? '✓' : i + 1}</span>{label}
+              </li>
+            ))}
+          </ol>
+        )
+      })() : null}
+
       <div className="wk-panelcard-body wk-stack">
         {isVendorLetter && recommendation ? (
           <div className="wk-callout">

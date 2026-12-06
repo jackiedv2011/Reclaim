@@ -1,0 +1,9 @@
+vendor,invoice_number,invoice_date,payment_date,invoice_amount,amount_paid,currency,payment_method
+Northwind Supply,NW-1001,2025-03-01,2025-03-10,1250.00,1250.00,USD,ACH
+Northwind Supply,NW-1001,2025-03-01,2025-03-24,1250.00,1250.00,USD,ACH
+Northwind Supply,NW-2001,2025-03-02,2025-03-12,100.00,100.00,CAD,Wire
+Northwind Supply,NW-2001,2025-03-02,2025-03-26,100.00,100.00,CAD,Wire
+Euro Parts GmbH,EP-77,2025-04-01,2025-04-15,840.50,840.50,EUR,Wire
+Harbor Freight Co,HF-9,2025-04-03,2025-04-20,410.00,410.00,,Check
+Harbor Freight Co,HF-10,2025-05-03,2025-05-20,395.00,395.00,USD,Check
+Office Depot Test,OD-1,2025-02-03,2025-02-10,75.00,75.00,USD,Card

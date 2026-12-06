@@ -49,3 +49,6 @@ demo-dist
 .film30/
 .tmp-frames/
 *.MOV
+
+# Browser journey output (screenshots, request logs): local only
+e2e/.artifacts/

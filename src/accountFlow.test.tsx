@@ -22,8 +22,8 @@ import { findingRows, go, openFindingId, setupV4Dom, settle } from '@/test/v4'
 let live: LiveServer
 
 /** V4 Home, the first page an open audit shows. */
-const findHome = () => screen.findByRole('heading', { level: 1, name: /^Welcome/ })
-const homeHeading = () => screen.queryByRole('heading', { level: 1, name: /^Welcome/ })
+const findHome = () => screen.findByRole('heading', { level: 1, name: /^Payment review/ })
+const homeHeading = () => screen.queryByRole('heading', { level: 1, name: /^Payment review/ })
 
 /** Opens a V4 Findings row (the first, or the one for this vendor) on the live case page. */
 async function openCase(vendor?: string) {
@@ -93,11 +93,11 @@ async function logOut() {
 }
 
 async function uploadSampleLedger() {
-  fireEvent.click(await screen.findByRole('button', { name: /import payments/i }))
+  fireEvent.click((await screen.findAllByRole('button', { name: /import payments/i }))[0])
   const input = await screen.findByLabelText(/upload a csv ledger/i)
   fireEvent.change(input, { target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] } })
   await screen.findByText('ledger.csv')
-  fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
+  fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
   await findHome()
   await waitFor(() => expect(projectSync.pending).toBe(0))
 }
@@ -189,7 +189,7 @@ describe('accounts, data isolation and persistence', () => {
     // Bob, same browser: nothing there
     await logIn(bob)
     expect((await live.api('/api/projects')).body.projects).toHaveLength(0)
-    expect(await screen.findByRole('button', { name: /import payments/i })).toBeInTheDocument()
+    expect((await screen.findAllByRole('button', { name: /import payments/i }))[0]).toBeInTheDocument()
     expect(homeHeading()).not.toBeInTheDocument()
     await logOut()
 
@@ -244,10 +244,10 @@ describe('what the screen saves, the account keeps', () => {
     mountWorkspace()
     await screen.findByText('ready:nobody')
     await logIn(alice)
-    fireEvent.click(await screen.findByRole('button', { name: /import payments/i }))
+    fireEvent.click((await screen.findAllByRole('button', { name: /import payments/i }))[0])
     fireEvent.change(await screen.findByLabelText(/upload a csv ledger/i), { target: { files: [new File([CSV], 'small.csv', { type: 'text/csv' })] } })
     await screen.findByText('small.csv')
-    fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
+    fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
     await findHome()
     await saved()
 
@@ -509,7 +509,7 @@ describe('setup and plans', () => {
     const input = await screen.findByLabelText(/upload a csv ledger/i)
     fireEvent.change(input, { target: { files: [new File([sampleLedgerCsv], 'ledger-final-v2.csv', { type: 'text/csv' })] } })
     await screen.findByText('ledger-final-v2.csv')
-    fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
+    fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
     expect(await screen.findByTestId('import-flag')).toHaveTextContent('already uploaded')
     expect((await live.api('/api/projects')).body.projects).toHaveLength(1)
     // the plans say what they cost, and choosing one is "coming soon"

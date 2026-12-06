@@ -57,7 +57,7 @@ html[data-surface='workspace'] .wk {
   --st-neutral-ink: #5c5c5c; --st-neutral-soft: #efefef; --st-neutral-dot: #a3a3a3;
 
   /* V4's stacks; each ends in a system face, because the self-hosted Geist is a Latin subset. */
-  --f-display: 'Schibsted Grotesk', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --f-display: 'Schibsted Grotesk Variable', 'Schibsted Grotesk', 'Geist', ui-sans-serif, system-ui, sans-serif;
   --f-text: 'Geist', ui-sans-serif, system-ui, sans-serif;
   --f-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
@@ -753,6 +753,7 @@ html[data-surface='workspace'] .wk-flow-list span { overflow: hidden; min-width:
 .wk-months { display: flex; flex-direction: column; gap: 20px; }
 .wk-months-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
 .wk-months-head p { margin-top: 4px; color: var(--text-dim); font-size: 14px; }
+.wk-months-note { margin: 4px 0 8px; color: var(--text-dim); font-size: 13px; }
 .wk-months-head b { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
 .wk-months-head b[data-kind='review'] { color: var(--kind-review-dot); }
 .wk-months-plot { display: flex; align-items: stretch; gap: 12px; height: 200px; border-bottom: 1px dashed var(--line); }
@@ -850,3 +851,12 @@ html[data-surface='workspace'] .wk :is(.wk-panelcard, .wk-card-flat) { --pad: 0p
   .wk-docs-row { grid-template-columns: 18px minmax(0, 1fr); }
   .wk-docs-row .wk-approvals-actions { grid-column: 2; flex-wrap: wrap; }
 }
+
+/* Demo simplification (2026-12-06): the four steps of a recovery request */
+.wk-steps4 { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 12px 20px; list-style: none; border-bottom: 1px solid var(--wk-border, rgba(127,127,127,.2)); font-size: 13px; }
+.wk-steps4 li { display: inline-flex; align-items: center; gap: 8px; opacity: .6; }
+.wk-steps4 li[data-state="current"] { opacity: 1; font-weight: 600; }
+.wk-steps4 li[data-state="done"] { opacity: .85; }
+.wk-steps4 .n { width: 20px; height: 20px; display: inline-grid; place-items: center; border-radius: 50%; font-size: 11px; box-shadow: inset 0 0 0 1px currentColor; }
+.wk-steps4 li[data-state="current"] .n { background: #1f7a4d; color: #fff; box-shadow: none; }
+.wk-import-steps { padding: 0 0 12px; margin-bottom: 4px; }

@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { AuditApp } from '@/AuditApp'
-import { getSampleLedger, sampleLedgerCsv } from '@/data/sampleLedger'
+import { getRecoverySampleEvidence, getSampleLedger, sampleLedgerCsv } from '@/data/sampleLedger'
 import { detectFindings } from '@/lib/detection'
 import { formatCurrency } from '@/lib/format'
 import { formatMoney } from '@/workspace/money'
@@ -11,7 +11,8 @@ import { attestDuplicate } from '@/recovery/testEvidence'
 import { confirmCase, markRecoveryRequested } from '@/ledger/caseState'
 import { createProject, listProjects } from '@/ledger/projects'
 import type { Finding } from '@/types'
-import { findHome, findingRows, go, homeFigure, homeHeading, navLabels, openFindingId, setupV4Dom, reviewCount, settle } from '@/test/v4'
+import { resetAsked } from '@/v4/data/askHistory'
+import { findHome, findingRows, go, findingPanel, findingsFigure, homeFigure, homeHeading, navLabels, openFindingId, setupV4Dom, reviewCount, settle } from '@/test/v4'
 
 function setLocation(path: string) {
   window.history.pushState({}, '', path)
@@ -204,13 +205,13 @@ async function runSampleFromLaunch() {
 async function importLedgerFromLaunch() {
   setLocation('/audit')
   render(<AuditApp />)
-  fireEvent.click(screen.getByRole('button', { name: /import payments/i }))
+  fireEvent.click(screen.getAllByRole('button', { name: /import payments/i })[0])
   const input = await screen.findByLabelText(/upload a csv ledger/i)
   fireEvent.change(input, {
     target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] },
   })
   await screen.findByText('ledger.csv')
-  fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
+  fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
   await findHome()
 }
 
@@ -232,7 +233,7 @@ describe('AuditApp', () => {
     expect(openAuditName()).toBe('No audit yet')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Start your first audit')
     expect(homeHeading()).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /import payments/i })).toBeEnabled()
+    expect(screen.getAllByRole('button', { name: /import payments/i })[0]).toBeEnabled()
     expect(screen.getByRole('button', { name: /try the sample ledger/i })).toBeEnabled()
     expect(screen.getByText(`${getSampleLedger().records.length} payments to ${new Set(getSampleLedger().records.map((r) => r.vendor)).size} vendors`, { exact: false })).toBeInTheDocument()
     // A guest has no QuickBooks connection to make.
@@ -251,7 +252,7 @@ describe('AuditApp', () => {
 
     // The import dialog opens over the same V4 page.
     await go('home')
-    fireEvent.click(screen.getByRole('button', { name: /import payments/i }))
+    fireEvent.click(screen.getAllByRole('button', { name: /import payments/i })[0])
     expect(await screen.findByRole('dialog', { name: 'Start an audit' })).toBeInTheDocument()
   })
 
@@ -285,7 +286,7 @@ describe('AuditApp', () => {
       target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] },
     })
     await screen.findByText('ledger.csv')
-    fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
+    fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
     // Wait for the new audit itself (the running screen also hides the sample for a moment).
     await waitFor(() => expect(openAuditName()).toBe('ledger'))
     cleanup()
@@ -313,21 +314,17 @@ describe('AuditApp', () => {
     expect(findings.some((f) => f.classification === 'recovery_candidate')).toBe(false)
     expect(homeFigure('Ready to request')).toBe(formatCurrency(0))
     expect(homeFigure('Outstanding')).toBe(formatCurrency(0))
-    expect(homeFigure('Flagged for review')).toBe(formatCurrency(sumFlagged(findings)))
     expect(reviewCount()).toBe(findings.length)
+    expect(await findingsFigure('Possible payment errors flagged')).toBe(formatCurrency(sumFlagged(findings)))
     await go('audits')
     expect(sectionTableRows('Your audits')).toHaveLength(1)
   })
 
-  it('Home, Findings and Reports show the same flagged-for-review total for the sample', async () => {
+  it('Findings and Reports show the same flagged-for-review total for the sample', async () => {
     await runSampleFromLaunch()
     const expected = formatCurrency(sumFlagged(sampleFindings()))
     expect(expected).not.toBe(formatCurrency(0))
-    expect(homeFigure('Flagged for review')).toBe(expected)
-
-    await go('findings')
-    const stat = Array.from(document.querySelectorAll('.mf-stat')).find((node) => node.firstElementChild?.textContent === 'Flagged for review')
-    expect(stat?.lastElementChild?.textContent).toBe(expected)
+    expect(await findingsFigure('Possible payment errors flagged')).toBe(expected)
 
     await go('reports')
     // Reports' summary is a headline figure: whole dollars.
@@ -337,7 +334,7 @@ describe('AuditApp', () => {
 
   it('offers the workspace’s pages in the sidebar, in order', async () => {
     await runSampleFromLaunch()
-    expect(navLabels()).toEqual(['Home', 'Findings', 'Recoveries', 'Approvals', 'Vendors', 'Payments', 'Insights', 'Ask Reclaim', 'Audits', 'Reports', 'Settings'])
+    expect(navLabels()).toEqual(['Home', 'Findings', 'Recoveries', 'Insights', 'Ledger'])
   })
 
   // Found money and returned money are different numbers. The stages are
@@ -364,7 +361,7 @@ describe('AuditApp', () => {
     await openAttestedCase()
     await go('home')
     expect(homeFigure('Returned')).toBe(formatCurrency(0))
-    const term = Array.from(document.querySelectorAll('.home .h-label2')).find((node) => node.textContent === 'Returned')!
+    const term = Array.from(document.querySelectorAll('.home .hv-fig .lbl')).find((node) => node.textContent === 'Returned')!
     expect(term.nextElementSibling).not.toHaveClass('returned-ink')
   })
 
@@ -396,7 +393,7 @@ describe('AuditApp', () => {
     expect(recordCount).toBeGreaterThan(0)
 
     const id = await openRow(topRow)
-    expect(screen.getByRole('complementary', { name: 'Finding' })).toHaveTextContent(vendor)
+    expect(findingPanel()).toHaveTextContent(vendor)
 
     await go(`case/${id}`)
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Evidence' })).toBeInTheDocument())
@@ -478,14 +475,14 @@ describe('AuditApp', () => {
     const dismissed = findingOfRow(row)
     expect(dismissed.type).toBe('exact_duplicate')
     await openRow(row)
-    const drawer = screen.getByRole('complementary', { name: 'Finding' })
+    const drawer = findingPanel()
     fireEvent.click(within(drawer).getByRole('button', { name: /^Dismiss/ }))
     fireEvent.click(within(drawer).getAllByRole('menuitem')[0])
     await settle()
 
     await go('home')
-    expect(homeFigure('Flagged for review')).toBe(formatCurrency(sumFlagged(sampleFindings().filter((f) => f.id !== dismissed.id))))
     expect(reviewCount()).toBe(sampleFindings().length - 1)
+    expect(await findingsFigure('Possible payment errors flagged')).toBe(formatCurrency(sumFlagged(sampleFindings().filter((f) => f.id !== dismissed.id))))
     await go('reports')
     expect(fact('Potential recovery (USD)')).toBe(headline(0))
     const values = sectionTableRows('By check').map((r) => r.querySelector('td:last-child')?.textContent)
@@ -562,10 +559,10 @@ describe('AuditApp', () => {
     expect(homeFigure('Returned')).toBe(formatCurrency(partial))
     expect(homeFigure('Outstanding')).toBe(formatCurrency(impact - partial))
     expect(homeFigure('Ready to request')).toBe(formatCurrency(0))
-    const returnedBy = Array.from(document.querySelectorAll<HTMLElement>('.home .h-row[href^="#/recoveries/"]'))
-      .filter((row) => row.closest('.h-card')?.querySelector('.h-label2')?.textContent === 'Returned')
-    expect(returnedBy).toHaveLength(1)
-    expect(returnedBy[0]).toHaveTextContent(formatCurrency(partial))
+    // Home's Next actions lists the recovery with what is still out with the vendor (the rest is in the figures above).
+    const next = Array.from(document.querySelectorAll<HTMLElement>('.home .hv-acts a')).find((a) => a.textContent?.includes(vendor))!
+    expect(next).toHaveTextContent('Partly returned')
+    expect(next).toHaveTextContent(formatCurrency(impact - partial))
     await go('reports')
     expect(fact('Recovered')).toBe(headline(partial))
     expect(fact('Potential recovery (USD)')).toBe(headline(impact - partial))
@@ -799,10 +796,10 @@ describe('AuditApp', () => {
     await runSampleFromLaunch()
 
     const pages: Array<[string, RegExp]> = [
-      ['home', /^Welcome/],
+      ['home', /^Payment review/],
       ['findings', /^Findings$/],
       ['recoveries', /^Recoveries$/],
-      ['approvals', /^Approvals$/],
+      ['approvals', /^Recoveries$/], // Approvals is a tab inside Recoveries: the section title is the page's h1
       ['vendors', /^Vendors$/],
       ['payments', /^Payments$/],
       ['insights', /^Insights$/],
@@ -863,8 +860,8 @@ describe('AuditApp', () => {
 
     const findings = sampleFindings()
     expect(homeFigure('Ready to request')).toBe(formatCurrency(0))
-    expect(homeFigure('Flagged for review')).toBe(formatCurrency(sumFlagged(findings)))
     expect(reviewCount()).toBe(findings.length)
+    expect(await findingsFigure('Possible payment errors flagged')).toBe(formatCurrency(sumFlagged(findings)))
 
     // One import, not three: the record count is the sample's, not a multiple.
     await go('audits')
@@ -938,6 +935,156 @@ describe('non-claim findings in the recovery flow', () => {
   })
 })
 
+// The pitch demo's path: confirm in the Findings panel first, then add evidence on the full case.
+describe('the recovery demo, confirmed before evidence', () => {
+  afterEach(() => {
+    cleanup()
+    clearEnvironment()
+    window.localStorage.clear()
+    window.sessionStorage.clear()
+    window.history.pushState({}, '', '/audit')
+  })
+
+  /** Opens the sample's one finding in the Findings panel on `tab`, finishes its checks and confirms it. */
+  async function confirmFrom(tab: 'review' | 'all') {
+    setLocation('/audit?sample=recovery')
+    render(<AuditApp />)
+    await findHome()
+    await go(tab === 'all' ? 'findings?tab=all' : 'findings')
+    const id = await openRow(await waitFor(() => { const [row] = findingRows(); expect(row).toBeTruthy(); return row }))
+    const panel = await screen.findByRole('dialog', { name: /^Review: / })
+    for (const box of within(panel).getAllByRole('checkbox')) if (!(box as HTMLInputElement).checked) fireEvent.click(box)
+    fireEvent.click(within(panel).getByRole('button', { name: 'Confirm' }))
+    await settle()
+    return id
+  }
+
+  for (const tab of ['review', 'all'] as const) {
+    it(`confirming from ${tab === 'review' ? 'To review' : 'All'} keeps the finding open on its next step`, async () => {
+      const id = await confirmFrom(tab)
+      expect(openFindingId()).toBe(id)
+      expect(await screen.findByRole('link', { name: 'Add evidence to start a recovery' })).toHaveAttribute('href', `#/case/${id}`)
+      expect(document.body.textContent).not.toMatch(/next check runs|syncs at/i)
+    })
+  }
+
+  // What the sample's evidence supports: the bill less the return already recorded, to its supplier record's address.
+  const evidence = getRecoverySampleEvidence({ type: 'exact_duplicate', relatedRecords: [{ invoiceNumber: 'SAMPLE-4280' }] } as Finding)!
+  const supported = (evidence.obligation!.amountMinor - (evidence.priorReturns ?? []).reduce((sum, r) => sum + r.amountMinor, 0)) / 100
+
+  /** Confirms from To review, follows the next step to the case and saves the sample's evidence there. */
+  async function confirmAndSaveEvidence() {
+    const id = await confirmFrom('review')
+    fireEvent.click(await screen.findByRole('link', { name: 'Add evidence to start a recovery' }))
+    await go(`case/${id}`)
+    const who = await screen.findByLabelText('Person confirming these facts')
+    if (!(who as HTMLInputElement).value) fireEvent.change(who, { target: { value: 'Demo presenter' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save evidence' }))
+    // The vendor request replaces the internal note once the evidence passes.
+    await screen.findByLabelText('Amount to request')
+    return id
+  }
+
+  it('fills the request from the evidence as soon as it is saved on the case page', async () => {
+    await confirmAndSaveEvidence()
+    const request = screen.getByTestId('recovery-request')
+    expect(within(request).getByLabelText('Amount to request')).toHaveValue(supported.toFixed(2))
+    expect(within(request).getByText(`The evidence supports up to ${formatCurrency(supported)}.`)).toBeInTheDocument()
+    expect(within(request).getByLabelText('Vendor email')).toHaveValue(evidence.supplier!.contact!.email)
+    expect(within(request).queryByText('Enter the amount to request.')).not.toBeInTheDocument()
+  })
+
+  it('fills the recovery progress bar with the share returned, after a partial return', async () => {
+    await confirmAndSaveEvidence()
+    // Approve with the evidence's own address, then the sample's simulated send (no mail leaves the browser).
+    const panel = screen.getByTestId('recovery-request')
+    fireEvent.click(within(panel).getByLabelText('I confirmed this supplier billing address'))
+    fireEvent.click(within(panel).getByLabelText('No, Reclaim surfaced it'))
+    fireEvent.click(within(panel).getByRole('button', { name: 'Approve recovery request' }))
+    await waitFor(() => expect(within(panel).getByRole('button', { name: 'Simulate sending request' })).toBeEnabled())
+    fireEvent.click(within(panel).getByRole('button', { name: 'Simulate sending request' }))
+    await screen.findByTestId('recovery-progress')
+    const back = Math.round(supported * 0.46 * 100) / 100
+    await recordSettled(back)
+    await go('recoveries')
+    fireEvent.click(screen.getAllByRole('row', { name: /^Example Supply Co\., / })[0])
+    await settle()
+    const bar = await screen.findByRole('progressbar', { name: 'Returned of the amount requested' })
+    const pct = Math.round((100 * Math.round(back * 100)) / Math.round(supported * 100))
+    const said = `${pct}% returned · ${formatCurrency(back)} returned · ${formatCurrency(supported - back)} outstanding`
+    expect(bar).toHaveAttribute('aria-valuenow', String(pct))
+    expect(bar).toHaveAttribute('aria-valuetext', said)
+    expect((bar.firstElementChild as HTMLElement).style.width).toBe(`${pct}%`)
+    expect(bar.parentElement).toHaveTextContent(said)
+    await go('home')
+    expect(homeFigure('Returned')).toBe(formatCurrency(back))
+    expect(homeFigure('Outstanding')).toBe(formatCurrency(supported - back))
+  }, 20_000)
+
+  it('Ask: the demo questions are one click, answered from the current audit, and listed once each under Recent chats', async () => {
+    resetAsked()
+    setLocation('/audit?sample=recovery')
+    render(<AuditApp />)
+    await findHome()
+    await go('ask')
+    expect(screen.queryByRole('navigation', { name: 'Recent chats' })).not.toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'Which invoices look like duplicates?' }))
+    await settle()
+    expect(await screen.findByText(/^From the current audit · checked /)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /sources/ })).toBeInTheDocument()
+    await go('ask')
+    fireEvent.click(await screen.findByRole('button', { name: 'Which invoices look like duplicates?' }))
+    await settle()
+    await go('ask')
+    fireEvent.click(await screen.findByRole('button', { name: 'How much is still outstanding?' }))
+    await settle()
+    await go('ask')
+    const recents = await screen.findByRole('navigation', { name: 'Recent chats' })
+    expect(within(recents).getAllByRole('link').map((a) => a.querySelector('.rt')?.textContent)).toEqual(['Still outstanding', 'Possible duplicate payments'])
+    // An answer is plain text: no markdown markers leak into it.
+    await go(within(recents).getByRole('link', { name: /Possible duplicate payments/ }).getAttribute('href')!.slice(2))
+    expect(document.querySelector('.v4-ask .prose')?.textContent).not.toMatch(/\*\*|__|^#|```/m)
+  }, 20_000)
+
+  it('Messages: a simulated send, one simulated vendor reply that moves no money, and the calendar pauses', async () => {
+    const id = await confirmAndSaveEvidence()
+    // Confirmed with evidence, but nothing sent: no conversation and nothing to follow up.
+    await go('inbox')
+    expect(await screen.findByText(/No messages yet/)).toBeInTheDocument()
+    await go('inbox?tab=calendar')
+    expect(await screen.findByText(/Nothing to follow up/)).toBeInTheDocument()
+
+    await go(`case/${id}`)
+    const panel = await screen.findByTestId('recovery-request')
+    fireEvent.click(within(panel).getByLabelText('I confirmed this supplier billing address'))
+    fireEvent.click(within(panel).getByLabelText('No, Reclaim surfaced it'))
+    fireEvent.click(within(panel).getByRole('button', { name: 'Approve recovery request' }))
+    await waitFor(() => expect(within(panel).getByRole('button', { name: 'Simulate sending request' })).toBeEnabled())
+    fireEvent.click(within(panel).getByRole('button', { name: 'Simulate sending request' }))
+    await screen.findByTestId('recovery-progress')
+
+    await go('inbox?tab=calendar')
+    expect(await screen.findByText('Suggested follow-up · 7 days after the last message')).toBeInTheDocument()
+
+    await go('inbox')
+    const thread = await screen.findByRole('region', { name: 'Conversation with Example Supply Co.' })
+    expect(within(thread).getByText('Simulated')).toBeInTheDocument()
+    expect(within(thread).getByText(/a simulated send, nothing reached the vendor/)).toBeInTheDocument()
+    fireEvent.click(within(thread).getByRole('button', { name: 'Simulate vendor reply' }))
+    expect(await within(thread).findByText(/We received your request and are checking the invoice\./)).toBeInTheDocument()
+    // Once only, and the case is still with the vendor with nothing returned.
+    expect(within(thread).queryByRole('button', { name: 'Simulate vendor reply' })).not.toBeInTheDocument()
+    expect(within(thread).getAllByText('Received')).toHaveLength(1)
+    expect(within(thread).getByText('With vendor')).toBeInTheDocument()
+    await go('home')
+    expect(homeFigure('Returned')).toBe(formatCurrency(0))
+
+    await go('inbox?tab=calendar')
+    expect(await screen.findByText(/^Paused · the vendor replied/)).toBeInTheDocument()
+    expect(screen.queryByText(/^Suggested follow-up ·/)).not.toBeInTheDocument()
+  }, 20_000)
+})
+
 describe('correcting an upload', () => {
   const upload = async (name: string, text: string) => {
     fireEvent.change(await screen.findByLabelText(/upload a csv ledger/i), { target: { files: [new File([text], name, { type: 'text/csv' })] } })
@@ -948,7 +1095,7 @@ describe('correcting an upload', () => {
     render(<AuditApp />)
     const header = 'vendor,invoice_number,payment_date,amount_paid'
     await upload('first.csv', `${header}\nAcme,INV-1,2025-01-10,500\nSolo,S-1,2025-01-11,5`)
-    fireEvent.click(await screen.findByRole('button', { name: 'Run the audit' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Check payments' }))
     await screen.findAllByText(/2 payments/)
     await go('audits')
     fireEvent.click(await screen.findByRole('button', { name: 'Add records to this audit' }))
@@ -968,7 +1115,7 @@ describe('correcting an upload', () => {
     render(<AuditApp />)
     const header = 'vendor,invoice_number,payment_date,amount_paid'
     await upload('only.csv', `${header}\nAcme,INV-1,2025-01-10,500`)
-    fireEvent.click(await screen.findByRole('button', { name: 'Run the audit' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Check payments' }))
     await screen.findAllByText(/1 payments?/)
     await go('audits')
     fireEvent.click(await screen.findByRole('button', { name: 'Remove only.csv from this audit' }))

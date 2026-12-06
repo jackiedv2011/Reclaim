@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:browser": "node e2e/browser/run.mjs",
     "dev:server": "node --env-file-if-exists=.env --env-file-if-exists=.env.local server/index.ts",
     "start": "NODE_ENV=production node --env-file-if-exists=.env server/index.ts",
     "backup:db": "node --env-file-if-exists=.env server/backup.ts",
@@ -16,6 +17,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.127.0",
+    "@fontsource-variable/schibsted-grotesk": "5.3.0",
     "@radix-ui/react-dialog": "^1.1.19",
     "@stripe/react-stripe-js": "^6.8.2",
     "@stripe/stripe-js": "^9.14.0",

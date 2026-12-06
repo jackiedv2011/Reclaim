@@ -6,6 +6,7 @@
 // GroupHeader, ListFooter and EmptyState stay as they were: Payments and Vendors import them.
 import { Fragment, useEffect, useRef } from 'react';
 import { TRACK_ORDER, isOpen, type Statuses } from '../data/derive';
+import { TRACK_LABEL } from '../data/checks';
 import { vendorById, type Finding } from '../data/sample';
 import { day } from '../format';
 import { Method } from '../v4/findings/method';
@@ -38,14 +39,14 @@ export function FindingsTable({ list, statuses, current, onOpen, grouped = true,
         <span role="columnheader" className="c-amt">Amount</span>
         <span role="columnheader">Finding</span>
         <span role="columnheader">Method</span>
-        <span role="columnheader">Reclaim’s check</span>
+        <span role="columnheader">Confidence</span>
         <span role="columnheader" className="c-end">Details</span>
       </div>
       {groups.map((g) => (
         <Fragment key={g.name}>
           {g.name && (
             <div className="mf-tr mf-grp" role="row">
-              <span role="rowheader" className="c-name w-medium ink-1">{g.name}</span>
+              <span role="rowheader" className="c-name w-medium ink-1">{TRACK_LABEL[g.name as keyof typeof TRACK_LABEL] ?? g.name}</span>
               <span role="cell" className="c-amt ink-3">{g.rows.length} {g.rows.length === 1 ? 'finding' : 'findings'}</span>
               <span role="cell" className="c-rest" />
             </div>
@@ -63,7 +64,7 @@ export function FindingsTable({ list, statuses, current, onOpen, grouped = true,
                 <span role="cell" className="c-who"><Avatar initials={v.initials} hue={vendorHue(v.id)} /><span className="nm ink-1">{v.name}</span>
                   {f.risk && riskTag && <Tag tone="risk">Risk</Tag>}
                   {!hideStatus && <StatusGlyph status={st} />}</span>
-                <span role="cell" className="c-amt ink-1"><Amount cents={f.amount} /></span>
+                <span role="cell" className="c-amt ink-1"><Amount cents={f.amount} currency={f.currency} /></span>
                 <span role="cell"><span className={`nm hue-${trackHue(f)}`}><span className="dot" />{f.type}</span></span>
                 <span role="cell"><Method f={f} /></span>
                 <span role="cell"><VerdictWord word={f.verdict.word} unconfirmed={mixed && isOpen(st)} /></span>

@@ -1,4 +1,5 @@
 import { formatDate } from '@/lib/format'
+import { displayMinorUnits } from '@/lib/currency'
 import { DECISION_LABEL } from '@/ledger/caseState'
 import { recoveryStatusLabel } from '@/recovery/model'
 import type { Finding } from '@/types'
@@ -26,7 +27,8 @@ export const FINDINGS_EXPORT_HEADER = [
   'Currency', 'Flagged amount', 'Flagged for review', 'Payments to verify', 'Potential recovery', 'Approved outstanding', 'Returned',
 ]
 
-const money = (value: number | null) => (value === null ? '' : value.toFixed(2))
+/** Two places, or the currency's own where it has more (KWD 1.234): never fewer than the screens show. */
+const money = (value: number | null, places = 2) => (value === null ? '' : value.toFixed(places))
 
 /**
  * Findings as rows a controller can file. Every amount is in the row's own
@@ -37,6 +39,7 @@ export function findingsExportRows(rows: Opportunity[], findings: Finding[]): st
   return [FINDINGS_EXPORT_HEADER, ...rows.map((o) => {
     const figures = figuresOf(o, findings)
     const currency = exposureCurrencyOf(o.finding)
+    const places = currency === UNKNOWN_CURRENCY ? 2 : Math.max(2, displayMinorUnits(currency))
     return [
       o.finding.vendor,
       o.typeLabel,
@@ -48,12 +51,12 @@ export function findingsExportRows(rows: Opportunity[], findings: Finding[]): st
       o.state.decision ? DECISION_LABEL[o.state.decision] : 'Not reviewed',
       o.state.recoveryStage ? recoveryStatusLabel(o.state, o.finding.class !== 'recoverable') : '',
       currency === UNKNOWN_CURRENCY ? 'Mixed' : currency,
-      money(o.finding.flaggedAmount ?? o.finding.dollarImpact),
-      money(figures.flagged),
-      money(figures.atRisk),
-      money(figures.potential),
-      money(figures.inRecovery),
-      money(figures.returned || null),
+      money(o.finding.flaggedAmount ?? o.finding.dollarImpact, places),
+      money(figures.flagged, places),
+      money(figures.atRisk, places),
+      money(figures.potential, places),
+      money(figures.inRecovery, places),
+      money(figures.returned || null, places),
     ]
   })]
 }

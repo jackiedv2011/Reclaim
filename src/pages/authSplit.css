@@ -31,7 +31,7 @@
   --ease-roll: cubic-bezier(0.455, 0.03, 0.515, 0.955);
   --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
   --f-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --f-display: 'Schibsted Grotesk', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --f-display: 'Schibsted Grotesk Variable', 'Schibsted Grotesk', 'Geist', ui-sans-serif, system-ui, sans-serif;
 
   display: grid;
   grid-template-columns: 60fr 40fr;

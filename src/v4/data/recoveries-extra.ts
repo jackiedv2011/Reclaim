@@ -8,6 +8,7 @@ import { settlementsOf, validSettlements } from '@/recovery/financials';
 import { VENDOR_STATUS } from '@/recovery/vendorStatus';
 import { evaluateEligibility } from '@/recovery/eligibility';
 import { money } from '../format';
+import { toMinor } from '@/lib/currency';
 import { iso } from './live';
 import { people, today, type Recovery, type Status } from './sample';
 
@@ -22,13 +23,14 @@ export type Message = {
 };
 
 const METHOD: Record<string, string> = { refund: 'Refund', credit: 'Applied credit', offset: 'Offset' };
-const cents = (dollars: number) => Math.round(dollars * 100);
+
 const paras = (text: string | null | undefined) => (text ?? '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 const stamp = (at: number) => ({ at, date: iso(at), time: new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) });
 
 /** The thread, oldest first, from what the case recorded: the request (Gmail's receipt, or a send recorded by hand),
  *  Gmail follow-ups, vendor replies and returns. A request that has not gone out is not in it. */
-export function threadOf(vendor: string, s: CaseState): Message[] {
+export function threadOf(vendor: string, s: CaseState, currency: string): Message[] {
+  const amount = (major: number) => money(toMinor(major, currency), currency);
   const out: Message[] = [];
   const sentAt = s.recoverySentEmail?.sentAt ?? s.recoveryRequestedAt;
   const sentStage = s.recoveryStage === 'requested' || s.recoveryStage === 'recovered' || s.recoveryStage === 'not_recovered';
@@ -54,11 +56,11 @@ export function threadOf(vendor: string, s: CaseState): Message[] {
     }
     out.push({
       ...stamp(u.at), dir: info.progress ? 'in' : 'out', from: info.progress ? vendor : 'You', to: info.progress ? 'You' : vendor,
-      subject: info.label + (u.amount ? ` · ${money(cents(u.amount))}` : ''), body: paras(u.note), note: 'Recorded on the case',
+      subject: info.label + (u.amount ? ` · ${amount(u.amount)}` : ''), body: paras(u.note), note: 'Recorded on the case',
     });
   });
   settlementsOf(s).forEach((x) => out.push({
-    ...stamp(x.settledAt), dir: 'in', from: vendor, to: 'You', subject: `${METHOD[x.method] ?? x.method} · ${money(cents(x.amount))}`,
+    ...stamp(x.settledAt), dir: 'in', from: vendor, to: 'You', subject: `${METHOD[x.method] ?? x.method} · ${amount(x.amount)}`,
     body: [`Reference ${x.reference}`, ...(x.appliedToBill ? [`Applied to ${x.appliedToBill}`] : [])],
     note: x.reversal ? `Reversed ${iso(x.reversal.at)}: ${REVERSAL_REASON_LABEL[x.reversal.reason]}. It no longer counts as returned.` : 'Return recorded on the case',
   }));
@@ -131,7 +133,8 @@ export function decisionFor(p: CaseProps | null): Decision | null {
   const supported = Math.max(0, (gate.potentialAmountMinor ?? 0) - Math.round(earlier * 100));
   const blocked = p.state.recoveryStage !== 'confirmed' ? 'This request is no longer waiting.'
     : p.state.requiresRevalidation || !gate.eligible ? 'The evidence needs another review before it can be approved.'
-      : Math.round(req.requestedAmount * 100) > supported ? `It asks for ${money(Math.round(req.requestedAmount * 100))} but the records only support ${money(supported)}. Send it back to change the amount.`
+      // The gate only passes USD (recovery/eligibility.ts), so these are USD cents.
+      : Math.round(req.requestedAmount * 100) > supported ? `It asks for ${money(Math.round(req.requestedAmount * 100), 'USD')} but the records only support ${money(supported, 'USD')}. Send it back to change the amount.`
         : p.state.contactHold ? `Vendor contact is on hold: ${p.state.contactHold}`
           : null;
   const pkg: RequestPackage = {

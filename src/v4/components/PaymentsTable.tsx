@@ -41,7 +41,7 @@ export function PaymentsTable({ list, current, onOpen, showVendor = true, wide =
             <span role="cell">
               {fs[0] && <Tag tone={fs[0].risk ? 'risk' : 'neutral'}>{fs[0].type}{fs.length > 1 && <>&nbsp;+{fs.length - 1}</>}</Tag>}
             </span>
-            <span role="cell" className="r"><Amount cents={p.amount} /></span>
+            <span role="cell" className="r"><Amount cents={p.amount} currency={p.currency} /></span>
             {wide && <><span role="cell">{p.method}</span><span role="cell" className="t-mono">{p.bill}</span><span role="cell" className="t-mono">{p.id}</span></>}
             <span role="cell" className="c-go ink-3"><Icon name="chevR" /></span>
           </div>

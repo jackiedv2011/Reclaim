@@ -69,7 +69,7 @@ export function StyleGuide() {
             {TYPE.map(([n, cls, spec, use]) => (
               <div key={n} className="sg-type">
                 <span className="t-label ink-3 sg-name">{n}</span>
-                <span className={`${cls} ink-1`}>{cls === 't-figure' ? <Amount cents={9534250} /> : 'Pacific Produce paid twice'}</span>
+                <span className={`${cls} ink-1`}>{cls === 't-figure' ? <Amount cents={9534250} currency="USD" /> : 'Pacific Produce paid twice'}</span>
                 <span className="t-small ink-3">{spec} · {use}</span>
               </div>
             ))}
@@ -181,9 +181,9 @@ export function StyleGuide() {
               <table className={`table ${mod}`}>
                 <thead><tr><th>Vendor</th><th>Finding</th><th>Status</th><th className="r">Amount</th></tr></thead>
                 <tbody>
-                  <tr><td><span className="sg-who"><Avatar initials="PP" />Pacific Produce Co.</span></td><td>Duplicate payment</td><td><Tag tone="risk">Paid twice</Tag></td><td className="amt"><Amount cents={218000} /></td></tr>
-                  <tr className="is-hover"><td><span className="sg-who"><Avatar initials="NL" />Northwind Linen Service</span></td><td>Possible duplicate <span className="t-small ink-3">· hover</span></td><td><Tag tone="caution">Can’t tell</Tag></td><td className="amt"><Amount cents={124000} /></td></tr>
-                  <tr className="on"><td><span className="sg-who"><Avatar initials="SC" />Sierra Coffee Supply</span></td><td>Discount not taken <span className="t-small ink-3">· selected</span></td><td><Tag tone="positive">Holds up</Tag></td><td className="amt"><Amount cents={3840} /></td></tr>
+                  <tr><td><span className="sg-who"><Avatar initials="PP" />Pacific Produce Co.</span></td><td>Duplicate payment</td><td><Tag tone="risk">Paid twice</Tag></td><td className="amt"><Amount cents={218000} currency="USD" /></td></tr>
+                  <tr className="is-hover"><td><span className="sg-who"><Avatar initials="NL" />Northwind Linen Service</span></td><td>Possible duplicate <span className="t-small ink-3">· hover</span></td><td><Tag tone="caution">Can’t tell</Tag></td><td className="amt"><Amount cents={124000} currency="USD" /></td></tr>
+                  <tr className="on"><td><span className="sg-who"><Avatar initials="SC" />Sierra Coffee Supply</span></td><td>Discount not taken <span className="t-small ink-3">· selected</span></td><td><Tag tone="positive">Holds up</Tag></td><td className="amt"><Amount cents={3840} currency="USD" /></td></tr>
                 </tbody>
               </table>
             </div>
@@ -197,7 +197,7 @@ export function StyleGuide() {
             </Card>
             <Card>
               <p className="card-label">Paid this year</p>
-              <p className="t-figure ink-1"><Amount cents={9534250} /></p>
+              <p className="t-figure ink-1"><Amount cents={9534250} currency="USD" /></p>
               <p className="t-small ink-3">45 payments for 44 bills · <span style={{ color: 'var(--returned)' }}>$3,400.00 returned</span></p>
             </Card>
           </div>
@@ -227,7 +227,7 @@ export function StyleGuide() {
               <IconButton icon="x" label="Close" />
             </div>
             <div className="panel-body">
-              <Fields rows={[['Amount', <Amount cents={218000} />], ['Status', <Tag tone="risk">Paid twice</Tag>], ['Bill', <span className="t-mono">INV-88213</span>]]} />
+              <Fields rows={[['Amount', <Amount cents={218000} currency="USD" />], ['Status', <Tag tone="risk">Paid twice</Tag>], ['Bill', <span className="t-mono">INV-88213</span>]]} />
             </div>
           </div>
         </Section>

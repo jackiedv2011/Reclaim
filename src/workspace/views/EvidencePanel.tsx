@@ -8,6 +8,7 @@ import { LIMITS, validEmail } from '@/recovery/validation'
 import { formatMoney } from '../money'
 import { dollarsToCents } from './amounts'
 import { useOptionalAuth } from '@/lib/auth/AuthContext'
+import { DEMO_LEDGER_FILE, getDemoLedgerEvidence } from '@/data/demoLedgerEvidence'
 
 const pulledDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
@@ -211,6 +212,15 @@ export function EvidencePanel({ finding, findings, imports = [], initialEvidence
   const missing = [...missingAnswers(finding, draftGate, evidence, paymentName, question), ...(actor.trim() ? [] : ['Your name, as the person confirming these facts'])]
   const conflicts = conflictingAnswers(draftGate, paymentName)
   const billAmountInvalid = billAmount.trim() !== '' && dollarsToCents(billAmount) === 0
+  // Only the fictional demo ledger file offers this; every other ledger is answered by hand.
+  const demoEvidence = getDemoLedgerEvidence(finding, imports)
+  function fillDemoEvidence() {
+    if (!demoEvidence) return
+    setEvidence(demoEvidence)
+    setBillAmount(centsToDollars(demoEvidence.obligation.amountMinor))
+    setPerPayment(false)
+    setActor((prev) => prev.trim() || 'Demo reviewer')
+  }
   const answered = Boolean(evidence.entity?.entityId || evidence.supplier?.supplierId || evidence.obligation.obligationId.trim() || evidence.payments.some(p=>p.paymentId.trim() || p.settled) || Object.values(evidence.checks).some(c=>c?.confirmed))
 
   const check = (key:EvidenceCheck) => <div className="wk-evq-check" key={key}>
@@ -236,6 +246,11 @@ export function EvidencePanel({ finding, findings, imports = [], initialEvidence
       </div></div> : null}
       <form className="wk-evq" onSubmit={event=>{event.preventDefault();const stamp={confirmedBy:actor.trim(),confirmedAt:Date.now()};const next={...evidence,entity:{...(evidence.entity ?? {entityId:'',reference:''}),...stamp},supplier:{...(evidence.supplier ?? {supplierId:'',reference:''}),...stamp,contact:contact ? {...contact,email:contact.email.trim(),reference:contact.reference.trim()} : undefined},payments:evidence.payments.map(p=>({...p,...stamp})),obligation:{...evidence.obligation,...stamp},checks:Object.fromEntries(Object.entries(evidence.checks).map(([key,value])=>[key,{...value,...stamp}])),priorReturns:priorReturns.map(entry=>({...entry,...stamp})),contradictions:evidence.contradictions.map(line=>line.trim()).filter(Boolean)};setEvidence(next);onSave(next);setSaved(true)}}>
         {autofillDates.length > 0 && <div className="wk-callout" role="note" data-testid="quickbooks-autofill-note"><div className="wk-callout-body"><p>Answers marked <strong>From QuickBooks</strong> were filled from the QuickBooks import{Math.max(...autofillDates) > 0 ? ` of ${pulledDate.format(Math.max(...autofillDates))}` : ''}: the payment IDs, the bill they paid, and the refund and credit searches. Check each one before saving. QuickBooks doesn’t report whether a payment cleared the bank, so settlement still needs your confirmation.</p></div></div>}
+
+        {demoEvidence ? <div className="wk-callout" role="note" data-testid="demo-evidence"><div className="wk-callout-body">
+          <p><strong>Demo ledger.</strong> This case comes from {DEMO_LEDGER_FILE}, which is fictional. Fill every answer with its demo records, then save.</p>
+          <button type="button" className="wk-btn" data-variant="primary" data-size="sm" onClick={fillDemoEvidence}>Fill demo evidence</button>
+        </div></div> : null}
 
         <fieldset className="wk-evq-group"><legend>1. Which company and supplier?</legend>
           <p className="wk-field-hint">Confirm the legal entity and a stable supplier account or vendor ID. Similar names are only alias suggestions.</p>

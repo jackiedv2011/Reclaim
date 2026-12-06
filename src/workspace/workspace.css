@@ -73,7 +73,7 @@
   --seg-track: #1c1d20;
 
   /* V4's stacks; every one ends in a system face, because the self-hosted Geist is a Latin subset. */
-  --f-display: 'Schibsted Grotesk', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --f-display: 'Schibsted Grotesk Variable', 'Schibsted Grotesk', 'Geist', ui-sans-serif, system-ui, sans-serif;
   --f-text: 'Geist', ui-sans-serif, system-ui, sans-serif;
   --f-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 

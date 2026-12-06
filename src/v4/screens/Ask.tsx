@@ -1,7 +1,8 @@
 // #/ask, laid out as Claude (claude.ai 01 and 05): a new question is a greeting with the mark over one
 // big centred composer and a row of question chips; a thread is a 704 column (your question in a grey bubble, the
 // one-line "what Reclaim read" summary, the answer, icon actions, the mark) over a reply composer pinned at the
-// bottom with a one-line disclaimer. Recent questions live in the sidebar, as Claude's Recents. No band, no rail.
+// bottom with a one-line disclaimer. Recent chats are listed on the new-chat page (demo simplification, 2026-12-06):
+// one entry per conversation, titled locally from the question (askHistory.ts). No band, no rail.
 // Reclaim's states stay: plan before it runs, running, failed (Try again), needs input, done.
 // `?t=<thread>` picks a thread (none = a new question), `?state=` forces a stage. Answers come from askEngine.ts over the
 // live data; a question it can't answer says so. Threads are session-only (askHistory.ts).
@@ -35,10 +36,9 @@ function init(t: Thread, forced?: string | null): Live {
 
 /** Claude's chips under the composer: short labels, each asking one question the engine answers (starters() order). */
 const CHIPS: { label: string; icon: IconName }[] = [
-  { label: 'Top vendors', icon: 'insights' },
-  { label: 'Paid twice', icon: 'findings' },
-  { label: 'Who’s waiting', icon: 'clock' },
-  { label: 'Money back', icon: 'recoveries' },
+  { label: 'Why was this payment flagged?', icon: 'findings' },
+  { label: 'Which invoices look like duplicates?', icon: 'insights' },
+  { label: 'How much is still outstanding?', icon: 'recoveries' },
 ];
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
 
@@ -113,7 +113,18 @@ export function Ask() {
           <div className="starters">
             {CHIPS.map((c, i) => <button key={c.label} type="button" className="chip" onClick={() => ask_(starters()[i])}><Icon name={c.icon} />{c.label}</button>)}
           </div>
-          <p className="fine">Reclaim reads {company.source.name}, {company.source.covers}. It prepares; you send. It never dismisses findings, marks money returned or changes bank details.</p>
+          <p className="fine">Answers come from the current audit only ({company.source.name}, {company.source.covers}), worked out on this device, with
+            the records behind each one. Reclaim prepares; you send. It never dismisses findings, marks money returned or changes bank details.</p>
+          {custom.length > 0 && (
+            <nav className="recents" aria-label="Recent chats">
+              <h2 className="t-label ink-3">Recent chats</h2>
+              <ul>
+                {[...custom].reverse().map((c) => (
+                  <li key={c.id}><a href={`#/ask?t=${c.id}`}><span className="rt">{c.title}</span><span className="rq ink-3">{c.question}</span></a></li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </div>
       </div>
     );
@@ -125,7 +136,7 @@ export function Ask() {
         <h1 className="title">{title}</h1>
         {t && cur && t.verdict && <Tag tone="caution">{t.verdict}</Tag>}
         {t && cur && !t.verdict && cur.stage !== 'done' && <Tag tone={TONE[cur.stage]}>{BADGE[cur.stage]}</Tag>}
-        <a className="btn secondary" href="#/ask"><Icon name="plus" />New question</a>
+        <a className="btn secondary" href="#/ask"><Icon name="plus" />New chat</a>
       </header>
       <div className="scroll">
         <article className="prose">
@@ -133,7 +144,7 @@ export function Ask() {
             <>
               <p className="umsg">{adhoc?.question ?? 'Question not found'}</p>
               <p className="worked">Checked {company.source.payments.toLocaleString('en-US')} payments · {company.source.vendors} vendors</p>
-              <p>{noAnswer()} Try one of these:</p>
+              <p>{noAnswer()} Ask answers a fixed set of questions from the current audit; it has no answer for this one. Try one of these:</p>
               <Related items={starters()} ask={ask_} />
             </>
           ) : (

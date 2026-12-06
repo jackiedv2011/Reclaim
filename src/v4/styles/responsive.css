@@ -67,6 +67,10 @@
   .search :is(.search-ph, .keys) { display: none; }
   .mm { display: none; }
   .app.centred .search { flex: none; }
+  /* Import stays in the band at phone width: the one action that starts an audit */
+  .band-import { margin-left: auto; padding: 0 var(--s-3); }
+  .app.centred .band-import { margin-left: auto; }
+  .sec-tabs { overflow-x: auto; scrollbar-width: none; }
 
   /* Home: every card row becomes one column */
   .h-big, .h-low, .h-move { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }

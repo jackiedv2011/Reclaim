@@ -70,7 +70,7 @@ async function signedInAt(path: string, page: (id: string) => ReactNode) {
 
 /** V4 Findings lists only what the plan opens and counts the rest in its footer. */
 const locked = () => /more locked on your plan/.test(document.querySelector('.mf-foot')?.textContent ?? '')
-const findHome = () => screen.findByRole('heading', { level: 1, name: /^Welcome/ })
+const findHome = () => screen.findByRole('heading', { level: 1, name: /^Payment review/ })
 async function openFindings() {
   await go('findings')
   await screen.findByRole('heading', { name: 'Findings', level: 1 })
@@ -105,10 +105,10 @@ afterEach(async () => {
 describe('the workspace follows the plan', () => {
   it('a Free account unlocks after upgrading and locks again when the cancelled period ends, without a reload', async () => {
     await signedInAt('/audit', (id) => <AuditApp key={id} />)
-    fireEvent.click(await screen.findByRole('button', { name: /import payments/i }))
+    fireEvent.click((await screen.findAllByRole('button', { name: /import payments/i }))[0])
     fireEvent.change(await screen.findByLabelText(/upload a csv ledger/i), { target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] } })
     await screen.findByText('ledger.csv')
-    fireEvent.click(screen.getByRole('button', { name: /run the audit/i }))
+    fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
     await findHome()
     await openFindings()
     expect(locked()).toBe(true)
@@ -180,7 +180,8 @@ describe('the workspace follows the plan', () => {
 
 describe('checkout', () => {
   async function pay() {
-    fireEvent.change(screen.getByLabelText('Name on card'), { target: { value: 'Pat Lee' } })
+    // The card form appears once the server has said billing is configured.
+    fireEvent.change(await screen.findByLabelText('Name on card'), { target: { value: 'Pat Lee' } })
     fireEvent.change(screen.getByLabelText('ZIP / postal code'), { target: { value: '94107' } })
     fireEvent.click(screen.getByRole('button', { name: 'Fill test card' }))
     fireEvent.click(screen.getByRole('checkbox'))

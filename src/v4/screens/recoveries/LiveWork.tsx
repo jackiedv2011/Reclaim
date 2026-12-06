@@ -16,6 +16,8 @@ export function LiveWork({ p }: { p: CaseProps }) {
   const { limits } = useEntitlements();
   const id = finding.id;
   const stage = state.recoveryStage;
+  // Money received is recorded by the owner or an admin; the server refuses anyone else (server/caseCommands.ts).
+  const canRecordMoney = !p.approval || p.approval.canApprove;
   const gate = evaluateEligibility(finding, finding.evidence, findings);
   const closed = stage === 'recovered' || stage === 'not_recovered';
   const canReopen = !state.requiresRevalidation && closed;
@@ -51,8 +53,8 @@ export function LiveWork({ p }: { p: CaseProps }) {
         <GmailFollowUp key={`follow-up-${id}`} finding={finding} state={state} projectId={projectId} sender={sender}
           onSent={(receipt) => p.onFollowUpSent!(id, receipt)} onChangeDays={(days) => p.onFollowUpDays!(id, days)} />
       ) : null}
-      <RecoveryProgressPanel key={id} finding={finding} state={state} onVendorUpdate={p.onVendorUpdate} onFollowUp={p.onFollowUp}
-        onVerify={p.onVerifyRecovery} onReverse={p.onReverseSettlement} onClose={p.onCloseRecovery} />
+      <RecoveryProgressPanel key={id} finding={finding} state={state} canRecordMoney={canRecordMoney} onVendorUpdate={p.onVendorUpdate} onFollowUp={p.onFollowUp}
+        onVerify={p.onVerifyRecovery} onReverse={canRecordMoney ? p.onReverseSettlement : undefined} onClose={p.onCloseRecovery} />
     </>
   ) : null;
 
@@ -66,7 +68,7 @@ export function LiveWork({ p }: { p: CaseProps }) {
       )}
       <div className="wk v4-live">
         {panel}
-        <RecoveryAccountingPanel finding={finding} state={state} onReconcile={p.onReconcileRecovery} onReverse={p.onReverseSettlement} />
+        <RecoveryAccountingPanel finding={finding} state={state} onReconcile={p.onReconcileRecovery} onReverse={canRecordMoney ? p.onReverseSettlement : undefined} />
       </div>
       <div className="rc-acts">
         {closedRemainder && <Button onClick={() => p.onReopenBalance(id)}>Reopen remaining balance</Button>}

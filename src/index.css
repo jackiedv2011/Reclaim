@@ -1,3 +1,6 @@
+/* Schibsted Grotesk (titles and figures), self-hosted from a pinned @fontsource package (OFL-1.1; notice in
+   public/fonts) as "Schibsted Grotesk Variable". Nothing is fetched from another host (QA Q12). */
+@import "@fontsource-variable/schibsted-grotesk/wght.css";
 @import "./motion/motion.css";
 
 /* Reclaim brand type (V4): Geist for text and Geist Mono for IDs, self-hosted here for every screen; Schibsted Grotesk

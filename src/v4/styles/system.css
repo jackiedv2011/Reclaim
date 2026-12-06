@@ -4,12 +4,13 @@
 
 /* Reclaim brand type, from the landing page (landing-site/styles.css): Geist for text, Geist Mono for IDs,
    Schibsted Grotesk for titles, headings and money figures. Geist's @font-face lives in src/index.css (every screen
-   uses it); Schibsted Grotesk loads in index.html, as the landing page does. */
+   uses it); Schibsted Grotesk is self-hosted from a pinned @fontsource package (src/index.css), as
+   "Schibsted Grotesk Variable"; no font is fetched from another domain (QA Q12). */
 
 .v4 {
   /* ---------- Type: Geist for text, Schibsted Grotesk for titles and figures, Geist Mono for IDs (landing page) ---------- */
   --font: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Schibsted Grotesk", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Schibsted Grotesk Variable", "Schibsted Grotesk", "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --w-regular: 400;
   --w-medium: 500;
