@@ -30,9 +30,9 @@
   --r-lg: 12px;
   --radius: var(--r-md);
   --radius-sm: var(--r-sm);
-  --f-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --f-text: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --f-display: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --f-text: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --f-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 14px;
   line-height: 1.55;
 }

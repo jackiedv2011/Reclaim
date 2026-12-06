@@ -247,6 +247,35 @@ describe('teams', () => {
     expect((await alice.browser.del(`/api/team/members/${alice.id}`)).status).toBe(403)
   })
 
+  // QA Q24: the sign-up page shows these answers, so each must say plainly what happened, before and after sign-up.
+  it('an expired or cancelled invitation is refused when previewed and when accepted, each with its own reason', async () => {
+    const alice = await signedIn(ALICE)
+    expect((await alice.browser.post('/api/team/invites', { email: BOB.email, role: 'member' })).status).toBe(201)
+    expect((await alice.browser.post('/api/team/invites', { email: CARA.email, role: 'viewer' })).status).toBe(201)
+    const bobToken = tokenFrom((await inbox(BOB.email)).find((m) => m.subject.includes('invited you'))!.link)
+    const caraToken = tokenFrom((await inbox(CARA.email)).find((m) => m.subject.includes('invited you'))!.link)
+
+    // Bob's invitation runs out (seven days); Alice cancels Cara's.
+    app.db.prepare('UPDATE team_invites SET expires_at = ? WHERE email = ?').run(Date.now() - 1, BOB.email)
+    const caraInvite = (await alice.browser.get('/api/team')).body.invites.find((i: { email: string }) => i.email === CARA.email)
+    expect((await alice.browser.del(`/api/team/invites/${caraInvite.id}`)).status).toBe(200)
+
+    const expired = await new Browser().get(`/api/team/invites/preview?token=${bobToken}`)
+    expect([expired.status, expired.body.code, expired.body.message]).toEqual([410, 'invite_expired', 'This invitation has expired. Ask for a new one.'])
+    const cancelled = await new Browser().get(`/api/team/invites/preview?token=${caraToken}`)
+    expect([cancelled.status, cancelled.body.code, cancelled.body.message]).toEqual([404, 'invite_invalid', 'This invitation is no longer valid. Ask for a new one.'])
+    // Neither preview says whose workspace it was.
+    expect(JSON.stringify([expired.body, cancelled.body])).not.toContain('Ng Hardware')
+
+    // Signing up anyway works, and gives no way in: accepting is refused for the same reasons.
+    const bob = await signedIn(BOB)
+    expect((await bob.browser.post('/api/team/invites/accept', { token: bobToken })).body.code).toBe('invite_expired')
+    const cara = await signedIn(CARA)
+    expect((await cara.browser.post('/api/team/invites/accept', { token: caraToken })).body.code).toBe('invite_invalid')
+    expect((await bob.browser.get('/api/auth/me')).body.workspace).toMatchObject({ personal: true })
+    expect((await cara.browser.get('/api/auth/me')).body.workspace).toMatchObject({ personal: true })
+  })
+
   describe('what a teammate cannot do, however they shape the request', () => {
     it('a member cannot record money as received: that bills the success fee', async () => {
       const alice = await signedIn(ALICE)

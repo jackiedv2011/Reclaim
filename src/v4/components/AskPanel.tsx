@@ -16,7 +16,7 @@ import { BrandMark, Button, IconButton, Tag, useOtherPrimaryInView, WithAmounts 
 
 type Turn = { q: string; id: string; a?: Thread };
 /** Answers a question (scoped to a vendor when the panel is) and records it in the session's recents. */
-const turnFor = (q: string, scopeVendorId?: string): Turn => { const a = answer(q, scopeVendorId) ?? undefined; return { q, a, id: addAsked(q, a) }; };
+const turnFor = (q: string, scopeVendorId?: string): Turn => { const a = answer(q, scopeVendorId) ?? undefined; return { q, a, id: addAsked(q, a, scopeVendorId) }; };
 
 export function AskPanel({ leaving = false }: { leaving?: boolean }) {
   const { ask, openAsk, closeAsk, showToast, route } = useStore();

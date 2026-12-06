@@ -30,6 +30,8 @@ export interface WorkspaceChoice {
 }
 
 export const ROLE_LABEL: Record<TeamRole, string> = { owner: 'Owner', admin: 'Admin', member: 'Bookkeeper', viewer: 'Viewer' }
+/** The role an invitation offers, in a sentence: "as a bookkeeper". */
+export const ROLE_PHRASE: Record<Exclude<TeamRole, 'owner'>, string> = { admin: 'an admin', member: 'a bookkeeper', viewer: 'a viewer' }
 export const ROLE_HINT: Record<Exclude<TeamRole, 'owner'>, string> = {
   admin: 'Everything the owner can do, including approving requests and managing the team.',
   member: 'Uploads files and works the findings. Sends requests for approval but can’t approve them.',

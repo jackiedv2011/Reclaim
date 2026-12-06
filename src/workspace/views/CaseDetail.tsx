@@ -6,6 +6,7 @@ import { VendorReplies } from '@/components/ai/VendorReplies'
 import { CaseDocuments } from '@/components/ai/CaseDocuments'
 import { CalendarClock, CircleCheck, CircleHelp, CircleX, ListChecks, TriangleAlert } from 'lucide-react'
 import { formatCurrency, formatDate } from '@/lib/format'
+import { recoveryCurrencyNote } from '@/lib/currency'
 import { DECISION_LABEL, type DecisionValue, type DismissalTag, type RecoveryMethod, type RecoveryVerification, type VendorUpdate } from '@/ledger/caseState'
 import { DecisionDialog } from '@/components/audit/DecisionDialog'
 import { Locked } from '@/components/plan/Locked'
@@ -283,8 +284,12 @@ export function CaseDetail(props: CaseDetailProps) {
   const internal = !historicalRecoveryClaim(finding, state)
   // In a team, a bookkeeper (or anyone, when a second approver is required) sends requests for approval.
   const selfApproves = !props.approval || (props.approval.canApprove && !props.approval.secondApprover)
+  // Money received is recorded by the owner or an admin; the server refuses anyone else (server/caseCommands.ts).
+  const canRecordMoney = !props.approval || props.approval.canApprove
   // Duplicates and overpayments become supplier requests through the evidence questions.
   const duplicate = hasRecoveryGate(finding.type)
+  // Recovery requests are USD-only (QA Q8); the gate refuses the rest, and this says why up front.
+  const currencyNote = duplicate ? recoveryCurrencyNote(exposureCurrencyOf(finding)) : null
   const canChangeDecision = state.decision !== null && (state.recoveryStage === null || state.recoveryStage === 'confirmed')
   const canReopenOutcome = !state.requiresRevalidation && (state.recoveryStage === 'recovered' || state.recoveryStage === 'not_recovered')
   const hasClosedRemainder = !internal && !state.requiresRevalidation && state.recoveryStage === 'recovered' && activeReturned(state) > 0 && Math.round((state.requestedAmount ?? 0) * 100) > Math.round(activeReturned(state) * 100)
@@ -361,10 +366,12 @@ export function CaseDetail(props: CaseDetailProps) {
   )
 
   // Vendor outreach needs a passed evidence gate; internal reviews keep their note-to-team flow.
+  // The key names the mode: saving evidence on a confirmed case turns the internal note into a vendor request, and
+  // the request must start from the evidence's amount and contact, as it does on Recoveries, not the note's blanks.
   const workPanel =
     state.recoveryStage === 'confirmed' && (internal || (gate.eligible && !state.requiresRevalidation)) ? (
       <RecoveryRequestPanel
-        key={`${finding.id}-${state.activeRequestGeneration ?? 1}`}
+        key={`${finding.id}-${state.activeRequestGeneration ?? 1}-${internal ? 'internal' : 'vendor'}`}
         projectId={projectId}
         sample={props.sample}
         finding={finding}
@@ -387,7 +394,7 @@ export function CaseDetail(props: CaseDetailProps) {
         {!state.requiresRevalidation && onFollowUpSent && onFollowUpDays ? (
           <GmailFollowUp key={`follow-up-${finding.id}`} finding={finding} state={state} projectId={projectId} sender={sender} onSent={(receipt) => onFollowUpSent(finding.id, receipt)} onChangeDays={(days) => onFollowUpDays(finding.id, days)} />
         ) : null}
-        <RecoveryProgressPanel key={finding.id} finding={finding} state={state} onVendorUpdate={onVendorUpdate} onFollowUp={onFollowUp} onVerify={onVerifyRecovery} onReverse={onReverseSettlement} onClose={onCloseRecovery} />
+        <RecoveryProgressPanel key={finding.id} finding={finding} state={state} canRecordMoney={canRecordMoney} onVendorUpdate={onVendorUpdate} onFollowUp={onFollowUp} onVerify={onVerifyRecovery} onReverse={canRecordMoney ? onReverseSettlement : undefined} onClose={onCloseRecovery} />
       </>
     ) : state.recoveryStage === 'requested' && internal ? (
       <InternalReviewPanel key={finding.id} onClose={(note) => onRecordOutcome(finding.id, 'not_recovered', null, note, null)} />
@@ -426,6 +433,7 @@ export function CaseDetail(props: CaseDetailProps) {
               <p>{moneyText(finding.explanation, exposureCurrencyOf(finding))}</p>
               <p className="wk-field-hint">{typeLabel} · {findingReference(finding)}</p>
               {duplicate ? <p className="wk-field-hint">{gate.eligible ? 'The cited records support a claim after reviewer confirmation.' : 'Possible issue. Supplier outreach requires a completed evidence review.'}</p> : null}
+              {currencyNote ? <p className="wk-field-hint" role="note" data-testid="recovery-currency-note">{currencyNote}</p> : null}
               {question && (state.decision === null || state.decision === 'needs_info') ? (
                 <div className="wk-question" role="note">
                   <TriangleAlert aria-hidden="true" />
@@ -494,7 +502,7 @@ export function CaseDetail(props: CaseDetailProps) {
                     {request.vendorUpdates?.map((update, index) => <p key={`${update.at}-${index}`}>{longDate(update.at)} · {update.status.replace(/_/g, ' ')}: {update.note}</p>)}
                     {request.recoveryFollowUps?.map((receipt) => <p key={receipt.messageId}>Follow-up sent {longDate(receipt.sentAt)} to {receipt.to}</p>)}
                     <p>{formatCurrency(validSettlements(state).filter((entry) => (entry.requestGeneration ?? 1) === request.generation).reduce((sum, entry) => sum + entry.amount, 0))} in customer-recorded returns for this request</p>
-                    {onHistoricalSettlement ? <HistoricalSettlementForm findingId={finding.id} generation={request.generation} onRecord={onHistoricalSettlement} /> : null}
+                    {canRecordMoney && onHistoricalSettlement ? <HistoricalSettlementForm findingId={finding.id} generation={request.generation} onRecord={onHistoricalSettlement} /> : null}
                   </div>
                 ))}
               </div>
@@ -507,7 +515,7 @@ export function CaseDetail(props: CaseDetailProps) {
 
           {canEditEvidence && onSaveEvidence ? <EvidencePanel key={`evidence-${finding.id}`} finding={finding} findings={findings} imports={imports} initialEvidence={props.sampleEvidence} recordedReturns={settlements.map((entry) => entry.reference)} onSave={(evidence) => onSaveEvidence(finding.id, evidence)} /> : null}
 
-          {!internal ? <RecoveryAccountingPanel finding={finding} state={state} onReconcile={onReconcileRecovery} onReverse={onReverseSettlement} /> : null}
+          {!internal ? <RecoveryAccountingPanel finding={finding} state={state} onReconcile={onReconcileRecovery} onReverse={canRecordMoney ? onReverseSettlement : undefined} /> : null}
 
           {moneyEvents.length > 0 ? (
             <section className="wk-panelcard" aria-labelledby="case-money-timeline">

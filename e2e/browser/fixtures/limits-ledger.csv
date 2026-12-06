@@ -1,0 +1,17 @@
+vendor,invoice_number,invoice_date,payment_date,invoice_amount,amount_paid,currency
+Acme Test Supply,A-100,2025-03-05,2025-03-15,250.00,250.00,USD
+Acme Test Supply,A-100,2025-03-05,2025-03-25,250.00,250.00,USD
+Blankline Parts,B-7,2025-03-06,2025-03-16,100.00,100.00,
+Blankline Parts,B-7,2025-03-06,2025-03-26,100.00,100.00,
+Euro Test GmbH,E-1,2025-03-07,2025-03-17,300.00,300.00,EUR
+Euro Test GmbH,E-1,2025-03-07,2025-03-27,300.00,300.00,EUR
+Routine Fuel Test,,2025-01-10,2025-01-10,45.00,45.00,USD
+Routine Fuel Test,,2025-01-10,2025-01-10,45.00,45.00,USD
+Routine Fuel Test,,2025-02-10,2025-02-10,45.00,45.00,USD
+Routine Fuel Test,,2025-02-10,2025-02-10,45.00,45.00,USD
+Routine Fuel Test,,2025-03-10,2025-03-10,45.00,45.00,USD
+Routine Fuel Test,,2025-03-10,2025-03-10,45.00,45.00,USD
+Routine Fuel Test,,2025-04-10,2025-04-10,45.00,45.00,USD
+Routine Fuel Test,,2025-04-10,2025-04-10,45.00,45.00,USD
+Routine Fuel Test,,2025-05-10,2025-05-10,45.00,45.00,USD
+Routine Fuel Test,,2025-05-10,2025-05-10,45.00,45.00,USD

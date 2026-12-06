@@ -85,3 +85,22 @@
 .v4-ins .bars .bar { grid-column: 1 / -1; margin-top: 10px; height: 4px; background: var(--fill); }
 .v4-ins .bars .bar b { display: block; height: 100%; background: var(--hue-plum); }
 .v4-ins .bars .rest .nm, .v4-ins .bars .rest .v { color: var(--ink-3); }
+
+/* "Your payment patterns" (visual restoration 2026-12-06): the audit's findings in the selected range, above the spending
+   trends. Three system cards; flagged and confirmed counts kept apart. */
+.v4-ins .patterns { margin-top: var(--s-6); }
+.v4-ins .pt-head { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: var(--s-3); row-gap: var(--s-1); }
+.v4-ins .pt-head h2 { font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1); }
+.v4-ins .pt-head span { font: var(--t-ui); letter-spacing: var(--tr-ui); }
+.v4-ins .pt-grid { margin-top: var(--s-4); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+.v4-ins .pt-card { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; font: var(--t-ui); letter-spacing: var(--tr-ui); }
+.v4-ins .pt-lead { font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1); }
+.v4-ins .pt-rows { margin-top: var(--s-1); }
+.v4-ins .pt-rows a { display: flex; align-items: center; gap: var(--s-2); min-height: 32px; padding: 0 var(--s-2); margin: 0 calc(-1 * var(--s-2));
+  border-radius: var(--r-control); color: var(--ink-1); }
+.v4-ins .pt-rows a:hover { background: var(--hover); }
+.v4-ins .pt-rows a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.v4-ins .pt-rows .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v4-ins .pt-rows .ink-3 { white-space: nowrap; font: var(--t-small); }
+.v4-ins .pt-note { margin-top: var(--s-3); font: var(--t-small); letter-spacing: var(--tr-small); }
+@media (max-width: 900px) { .v4-ins .pt-grid { grid-template-columns: minmax(0, 1fr); } }

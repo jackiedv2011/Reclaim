@@ -4,15 +4,9 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <!-- The marketing site's three families, so the product is set in the same
-         type it is: Barlow Condensed for display and figures, Inter for text,
-         JetBrains Mono for labels and tabular numbers. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Barlow+Condensed:wght@500;600;700&family=Inter:opsz,wght@14..32,300..700&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400..800&display=swap"
-      rel="stylesheet"
-    />
+    <!-- No font is loaded from another domain (QA Q12). Geist and Geist Mono are self-hosted in public/fonts
+         (src/v4/styles/system.css); Schibsted Grotesk, Inter, Barlow Condensed and JetBrains Mono come from pinned
+         @fontsource packages imported in src/index.css and are served from Reclaim's own origin (Run 3 §3). -->
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <script>

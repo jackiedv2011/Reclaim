@@ -41,7 +41,9 @@ import type { QuickBooksFacts } from './quickbooksFacts.ts'
 
 export type LedgerKeys = { current: Buffer; previous: Buffer | null } | null
 
-export const LEDGER_ALGORITHM_VERSION = 'server-ledger/1.0.0'
+// 1.1.0: same-day charges that each carry their own invoice number can form recurring series (QA Q16).
+// 1.2.0: findings in three- and four-decimal currencies keep every decimal instead of hundredths (QA Q8).
+export const LEDGER_ALGORITHM_VERSION = 'server-ledger/1.2.0'
 /** Largest CSV the import accepts, in characters (the HTTP body cap is 25 MB). */
 export const MAX_CSV_CHARS = 20 * 1024 * 1024
 export const MAX_PAGE = 200

@@ -24,7 +24,8 @@ let sent: Array<{ path: string; json: unknown }>
 
 beforeEach(() => {
   sent = []
-  answers = { '/api/auth/me': { status: 200, body: { user } }, '/api/projects': { status: 200, body: { projects: [] } } }
+  // The server has Stripe configured; checkout asks before it loads a card form (Run 3 §3).
+  answers = { '/api/auth/me': { status: 200, body: { user } }, '/api/projects': { status: 200, body: { projects: [] } }, '/api/billing': { status: 200, body: { configured: true } } }
   stripe.createPaymentMethod.mockReset().mockResolvedValue({ paymentMethod: { id: 'pm_new', card: { brand: 'visa', last4: '4242' } } })
   stripe.confirmCardPayment.mockReset().mockResolvedValue({})
   setFetch((async (input: RequestInfo | URL, init?: RequestInit) => {

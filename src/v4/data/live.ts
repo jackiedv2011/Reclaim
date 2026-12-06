@@ -7,13 +7,16 @@ import { activeReturned, settlementsOf } from '@/recovery/financials';
 import { claimContext } from '@/recovery/claimLinks';
 import { isAtRisk } from '@/lib/claims';
 import { caseAmount, figuresOf, ladder, recoveries as liveRecoveries } from '@/workspace/selectors';
-import { currencyOf, exposureCurrencyOf } from '@/workspace/money';
+import { currencyOf, exposureCurrencyOf, hadCurrencyColumn, UNKNOWN_CURRENCY } from '@/workspace/money';
+import { currencyIssues } from '@/lib/currencyCheck';
+import { missingReferenceCount, missingReferenceNote } from '@/audit/dataReadiness';
+import { toMinor } from '@/lib/currency';
 import { buildRuleChecklist, evidenceStrength } from '@/audit/ruleChecklist';
 import { buildEvidenceGaps } from '@/audit/evidenceGaps';
 import { money } from '../format';
 import { setLive } from './sample';
 import { setBankFacts } from './vendors-extra';
-import type { Answer, Approval, Cents, Draft, Event, Finding, Insight, LiveData, Payment, Person, Proof, Recovery, Status, Track, Vendor } from './sample';
+import type { Answer, Approval, Cents, CurrencyAmount, Draft, Event, Finding, Insight, LiveData, Payment, Person, Proof, Recovery, Status, Track, Vendor } from './sample';
 
 export type LiveInput = {
   env: LedgerEnvironment;
@@ -37,7 +40,17 @@ export const TYPE_LABEL: Record<FindingType, string> = {
   shared_invoice_number: 'Invoice number shared',
 };
 
-const cents = (dollars: number | null | undefined): Cents => Math.round((dollars ?? 0) * 100);
+/** A ledger amount (major units, e.g. 1.234 KWD) as integer minor units of its own currency (1234). */
+const minor = (major: number | null | undefined, currency: string): Cents => toMinor(major ?? 0, currency);
+/** USD cents, for the headline figures (ladder), which are USD only. */
+const cents = (dollars: number | null | undefined): Cents => minor(dollars, 'USD');
+const codeOf = (c: string | null | undefined) => c?.trim().toUpperCase() || null;
+/** A row's currency: its own; or, with no currency column and no row naming one, USD (as the headline figures read it,
+ *  workspace/money.ts); a blank cell in a currency column, or beside rows that name one, is Unknown, never guessed. */
+export const recordCurrencyIn = (records: readonly Pick<APRecord, 'currency' | 'source'>[]) => {
+  const anyNamed = records.some((r) => codeOf(r.currency));
+  return (r: Pick<APRecord, 'currency' | 'source'>) => codeOf(r.currency) ?? (anyNamed || hadCurrencyColumn(r) ? UNKNOWN_CURRENCY : 'USD');
+};
 const pad = (n: number) => String(n).padStart(2, '0');
 const toDate = (d: Date | string | number) => (d instanceof Date ? d : new Date(d));
 export const iso = (d: Date | string | number) => { const x = toDate(d); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
@@ -87,10 +100,15 @@ export function statusOf(f: LiveFinding, s: CaseState, vendorCase = trackOf(f) =
 
 /* ---------------------------------------------------------------- per-finding words, from the rule checklist and records */
 
+/** Strong → Stronger signal, Moderate → Needs more evidence, Limited → Weak signal. Display words only: the
+ *  strength and every detection threshold are unchanged. */
+export const confidenceLabel = (strength: string): Finding['verdict']['word'] =>
+  strength === 'Strong' ? 'Stronger signal' : strength === 'Moderate' ? 'Needs more evidence' : 'Weak signal';
+
 function verdictOf(f: LiveFinding): Finding['verdict'] {
   const checks = buildRuleChecklist(f);
   const strength = evidenceStrength(f);
-  const word = strength === 'Strong' ? 'Holds up' : strength === 'Moderate' ? 'Doubtful' : "Can't tell";
+  const word = confidenceLabel(strength);
   const reasons = f.explanation.split(/(?<=\.)\s+/).filter(Boolean).slice(0, 3).map((text) => ({ text: text.replace(/\.$/, '') }));
   return {
     word, sentence: f.title, reasons,
@@ -100,10 +118,11 @@ function verdictOf(f: LiveFinding): Finding['verdict'] {
 }
 
 const methodOf = (r: APRecord) => r.transactionType?.trim() || (r.quickbooks ? 'QuickBooks payment' : 'Payment');
-const fromOf = (r: APRecord) => (r.quickbooks ? 'QuickBooks sync' : r.source ? 'Uploaded file' : 'Import');
+const fromOf = (r: APRecord, sample: ReadonlySet<string>) => (r.quickbooks ? 'QuickBooks sync' : sample.has(r.importBatchId) ? 'Sample data' : r.source ? 'Uploaded file' : 'Import');
 
-function proofOf(f: LiveFinding): Proof {
+function proofOf(f: LiveFinding, currencyOfRecord: (r: APRecord) => string, findingCurrency: string, sample: ReadonlySet<string>): Proof {
   const [a, b] = f.relatedRecords;
+  const paid = (r: APRecord) => money(minor(r.amountPaid, currencyOfRecord(r)), currencyOfRecord(r));
   if (a && b) {
     return {
       kind: 'pair', heads: ['First payment', 'Second payment'],
@@ -112,9 +131,9 @@ function proofOf(f: LiveFinding): Proof {
         { label: 'Vendor', a: a.vendor, b: b.vendor },
         { label: 'Method', a: methodOf(a), b: methodOf(b) },
         { label: 'Bill', a: a.invoiceNumber ?? '—', b: b.invoiceNumber ?? '—', missingB: !b.invoiceNumber },
-        { label: 'Amount', a: money(cents(a.amountPaid)), b: money(cents(b.amountPaid)), money: true },
+        { label: 'Amount', a: paid(a), b: paid(b), money: true },
         ...(a.sourceAccount || b.sourceAccount ? [{ label: 'Account', a: a.sourceAccount ?? '—', b: b.sourceAccount ?? '—' }] : []),
-        { label: 'From', a: fromOf(a), b: fromOf(b) },
+        { label: 'From', a: fromOf(a, sample), b: fromOf(b, sample) },
       ],
       sentence: f.title,
     };
@@ -123,12 +142,12 @@ function proofOf(f: LiveFinding): Proof {
   if (a) {
     rows.push({ label: 'Paid', value: shortDay(iso(a.paymentDate)) });
     rows.push({ label: 'Bill', value: a.invoiceNumber ?? '—' });
-    rows.push({ label: 'Amount paid', value: money(cents(a.amountPaid)), money: true });
-    if (a.invoiceAmount != null) rows.push({ label: 'Invoice amount', value: money(cents(a.invoiceAmount)), money: true });
+    rows.push({ label: 'Amount paid', value: paid(a), money: true });
+    if (a.invoiceAmount != null) rows.push({ label: 'Invoice amount', value: money(minor(a.invoiceAmount, currencyOfRecord(a)), currencyOfRecord(a)), money: true });
     if (a.terms) rows.push({ label: 'Terms', value: a.terms });
     if (a.bankAccountLast4) rows.push({ label: 'Paid to', value: `••${a.bankAccountLast4}` });
   }
-  rows.push({ label: 'Flagged', value: money(cents(f.dollarImpact)), money: true });
+  rows.push({ label: 'Flagged', value: money(minor(f.dollarImpact, findingCurrency), findingCurrency), money: true });
   return { kind: 'facts', rows, sentence: f.title };
 }
 
@@ -166,6 +185,9 @@ export function buildLive(input: LiveInput): LiveData {
   const earliest = records.reduce<Date | null>((m, r) => { const d = toDate(r.paymentDate); return !m || d < m ? d : m; }, null) ?? now;
 
   const quickbooks = records.some((r) => r.quickbooks);
+  // Every import is Reclaim's sample: say so, never "your uploaded files" (Q10).
+  const sampleOnly = env.imports.length > 0 && env.imports.every((b) => b.mode === 'sample');
+  const sampleBatches = new Set(env.imports.filter((b) => b.mode === 'sample').map((b) => b.id));
   const lastImport = env.imports.reduce((m, b) => Math.max(m, b.importedAt), 0);
   const batchName = new Map(env.imports.map((b) => [b.id, `${b.sourceLabel || 'import'}`]));
   const discovered = new Map<string, { at: number; name: string }>();
@@ -176,33 +198,54 @@ export function buildLive(input: LiveInput): LiveData {
   findings.forEach((f) => f.relatedRecords.forEach((r) => findingsOfRecord.set(r.id, [...(findingsOfRecord.get(r.id) ?? []), f.id])));
 
   /* payments: the source's id when it names one payment, else the record's own (ids must be unique) */
+  const currencyOfRecord = recordCurrencyIn(records);
+  /* vendors are split by currency: one row per supplier and currency, so no vendor figure mixes two currencies */
+  const currenciesOfKey = new Map<string, Set<string>>();
+  records.forEach((r) => { const k = vendorKey(r); (currenciesOfKey.get(k) ?? currenciesOfKey.set(k, new Set()).get(k)!).add(currencyOfRecord(r)); });
+  const split = (k: string) => (currenciesOfKey.get(k)?.size ?? 0) > 1;
+  const vendorIdFor = (k: string, currency: string) => (split(k) ? `${k}~${currency.toLowerCase()}` : k);
+  const vendorIdOfRecord = (r: APRecord) => vendorIdFor(vendorKey(r), currencyOfRecord(r));
+  // A finding's currency is the one its headline figure is counted in (exposureCurrencyOf), so the two always agree.
+  const findingCurrencyOf = (f: LiveFinding) => exposureCurrencyOf(f);
+  const vendorIdOf = (f: LiveFinding) => {
+    const first = f.relatedRecords[0];
+    if (!first) return vendorKey({ vendor: f.vendor });
+    const k = vendorKey(first);
+    const c = findingCurrencyOf(f);
+    return currenciesOfKey.get(k)?.has(c) ? vendorIdFor(k, c) : vendorIdOfRecord(first);
+  };
   const extSeen = new Map<string, number>();
   records.forEach((r) => { if (r.externalTransactionId) extSeen.set(r.externalTransactionId, (extSeen.get(r.externalTransactionId) ?? 0) + 1); });
   const payments: Payment[] = records
     .map((r) => ({
-      id: r.externalTransactionId && extSeen.get(r.externalTransactionId) === 1 ? r.externalTransactionId : r.id, date: iso(r.paymentDate), vendorId: vendorKey(r), method: methodOf(r),
-      bill: r.invoiceNumber ?? '—', amount: cents(r.amountPaid), account: r.sourceAccount ?? '', findingId: findingsOfRecord.get(r.id)?.[0], findingIds: findingsOfRecord.get(r.id),
+      id: r.externalTransactionId && extSeen.get(r.externalTransactionId) === 1 ? r.externalTransactionId : r.id, date: iso(r.paymentDate), vendorId: vendorIdOfRecord(r), method: methodOf(r),
+      bill: r.invoiceNumber ?? '—', amount: minor(r.amountPaid, currencyOfRecord(r)), currency: currencyOfRecord(r), account: r.sourceAccount ?? '', findingId: findingsOfRecord.get(r.id)?.[0], findingIds: findingsOfRecord.get(r.id),
     }))
     .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
 
   /* vendors */
   const byVendor = new Map<string, APRecord[]>();
-  records.forEach((r) => { const k = vendorKey(r); byVendor.set(k, [...(byVendor.get(k) ?? []), r]); });
+  records.forEach((r) => { const k = vendorIdOfRecord(r); byVendor.set(k, [...(byVendor.get(k) ?? []), r]); });
+  const suppliers = currenciesOfKey.size;
   const extraByVendor = new Map<string, Cents>();
   // Only this year's extra payments, since they come out of this year's total for the average bill.
   findings.filter((f) => (f.type === 'exact_duplicate' || f.type === 'overpayment') && f.relatedRecords.some((r) => toDate(r.paymentDate).getFullYear() === year)).forEach((f) => {
-    const k = vendorKey(f.relatedRecords[0] ?? { vendor: f.vendor }); extraByVendor.set(k, (extraByVendor.get(k) ?? 0) + cents(f.dollarImpact));
+    const k = vendorIdOf(f); extraByVendor.set(k, (extraByVendor.get(k) ?? 0) + minor(f.dollarImpact, findingCurrencyOf(f)));
   });
   const vendors: Vendor[] = [...byVendor].map(([id, rs]) => {
-    const name = mostCommon(rs.map((r) => r.vendor)) ?? id;
+    const currency = currencyOfRecord(rs[0]!);
+    const supplier = mostCommon(rs.map((r) => r.vendor)) ?? id;
+    const isSplit = split(vendorKey(rs[0]!));
+    // A split row says which currency it is, so two rows for one supplier are never read as two suppliers' totals.
+    const name = isSplit ? `${supplier} (${currency === UNKNOWN_CURRENCY ? 'currency not known' : currency})` : supplier;
     const monthly = Array.from({ length: lastMonth + 1 }, () => 0);
-    rs.forEach((r) => { const d = toDate(r.paymentDate); if (d.getFullYear() === year) monthly[d.getMonth()] += cents(r.amountPaid); });
+    rs.forEach((r) => { const d = toDate(r.paymentDate); if (d.getFullYear() === year) monthly[d.getMonth()] += minor(r.amountPaid, currency); });
     const paidThisYear = monthly.reduce((a, b) => a + b, 0);
     const thisYear = rs.filter((r) => toDate(r.paymentDate).getFullYear() === year);
     const bills = new Set(thisYear.map((r) => r.invoiceNumber).filter(Boolean)).size || thisYear.length;
     const paidExtra = extraByVendor.get(id);
     return {
-      id, name, short: name.split(/\s+/)[0]!, initials: initialsOf(name), category: mostCommon(rs.map((r) => r.category)) ?? 'Vendor',
+      id, currency, supplierId: isSplit ? vendorKey(rs[0]!) : undefined, name, short: supplier.split(/\s+/)[0]!, initials: initialsOf(supplier), category: mostCommon(rs.map((r) => r.category)) ?? 'Vendor',
       since: Math.min(...rs.map((r) => toDate(r.paymentDate).getFullYear())),
       paidThisYear, bills, payments: thisYear.length,
       averageBill: bills ? Math.max(0, Math.round((paidThisYear - (paidExtra ?? 0)) / bills)) : 0,
@@ -211,7 +254,6 @@ export function buildLive(input: LiveInput): LiveData {
       contact: { name: '', role: '', email: '' }, monthly,
     };
   });
-  const vendorIdOf = (f: LiveFinding) => vendorKey(f.relatedRecords[0] ?? { vendor: f.vendor });
 
   /* findings, recoveries, drafts, approvals */
   const v4Findings: Finding[] = [];
@@ -226,7 +268,8 @@ export function buildLive(input: LiveInput): LiveData {
     const s = context.state(f);
     const cf = context.finding(f);
     const fig = figuresOf({ finding: cf, state: s }, env.result.findings);
-    const usd = exposureCurrencyOf(f) === 'USD';
+    const currency = findingCurrencyOf(f);
+    const usd = currency === 'USD';
     const inRecovery = vendorCases.has(f.id);
     const status = statusOf(f, s, inRecovery);
     const track = trackOf(f);
@@ -235,8 +278,8 @@ export function buildLive(input: LiveInput): LiveData {
     const recoveryId = inRecovery ? `r-${f.id}` : undefined;
     const date = f.relatedRecords.length ? iso(f.relatedRecords.reduce((m, r) => (toDate(r.paymentDate) > m ? toDate(r.paymentDate) : m), toDate(f.relatedRecords[0]!.paymentDate))) : iso(f.createdAt ?? now);
     v4Findings.push({
-      id: f.id, vendorId: vendorIdOf(f), type: TYPE_LABEL[f.type] ?? f.type, track, amount: cents(f.dollarImpact), date, status,
-      importName, recoveryId, verdict: verdictOf(f), proof: proofOf(f), quickCheck: quickCheckOf(f),
+      id: f.id, vendorId: vendorIdOf(f), type: TYPE_LABEL[f.type] ?? f.type, check: f.type, track, amount: minor(f.dollarImpact, currency), currency, date, status,
+      importName, recoveryId, verdict: verdictOf(f), proof: proofOf(f, currencyOfRecord, currency, sampleBatches), quickCheck: quickCheckOf(f),
       risk: f.type === 'bank_account_change' ? { headline: f.title, lines: [{ text: f.explanation }] } : undefined,
       activity: activityOf(f, s, importName, d?.at ?? null),
       counts: {
@@ -245,15 +288,17 @@ export function buildLive(input: LiveInput): LiveData {
         verified: fig.verified === null || !usd ? undefined : cents(fig.verified), inRecovery: fig.inRecovery === null || !usd ? undefined : cents(fig.inRecovery),
         returned: fig.returned && currencyOf(f) === 'USD' ? cents(fig.returned) : undefined,
       },
+      flaggedAnyCurrency: fig.flagged !== null,
     });
 
     if (!inRecovery) continue;
     const vendor = f.vendor;
     // Row amounts as the live Recoveries view shows them (caseAmount): what the records support until a request names an amount.
     const amt = caseAmount({ finding: cf, state: s }, env.result.findings);
-    const requested = cents(s.requestedAmount ?? (amt.label === 'to request' || amt.label === 'under review' ? amt.amount : 0));
-    const returned = cents(fig.returned);
-    const outstanding = amt.label === 'outstanding' || amt.label === 'approved, not sent' ? cents(amt.amount) : 0;
+    // Recovery runs in USD only (recovery/eligibility.ts); its amounts are shown in the finding's own currency regardless.
+    const requested = minor(s.requestedAmount ?? (amt.label === 'to request' || amt.label === 'under review' ? amt.amount : 0), currency);
+    const returned = minor(fig.returned, currency);
+    const outstanding = amt.label === 'outstanding' || amt.label === 'approved, not sent' ? minor(amt.amount, currency) : 0;
     const draftId = s.recoverySubject || s.recoveryDraft || s.approvalRequest ? `d-${f.id}` : undefined;
     if (draftId) {
       const req = s.approvalRequest;
@@ -280,7 +325,7 @@ export function buildLive(input: LiveInput): LiveData {
         : status === 'Vendor agreed' ? 'Record the money when it arrives' : status === 'Partly returned' ? 'Rest still outstanding' : '';
     recoveries.push({
       id: recoveryId!, vendorId: vendorIdOf(f), findingId: f.id, status, title: f.title,
-      sub: `${TYPE_LABEL[f.type]} · ${vendor}`, requested, returned, outstanding, steps, draftId,
+      sub: `${TYPE_LABEL[f.type]} · ${vendor}`, requested, returned, outstanding, currency, steps, draftId,
       activity: activityOf(f, s, importName, d?.at ?? null), nextStep, returnedOn: lastReturn ? iso(lastReturn) : undefined,
     });
     if (s.approvalRequest && draftId) {
@@ -307,10 +352,11 @@ export function buildLive(input: LiveInput): LiveData {
       name: input.workspaceName,
       todayLabel: `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][now.getDay()]}, ${MONTH_NAMES[now.getMonth()]} ${now.getDate()}`,
       source: {
-        name: quickbooks ? 'QuickBooks Online' : 'your uploaded files', short: quickbooks ? 'QuickBooks' : 'Uploads',
+        name: quickbooks ? 'QuickBooks Online' : sampleOnly ? 'Reclaim’s sample ledger' : 'your uploaded files', short: quickbooks ? 'QuickBooks' : sampleOnly ? 'Sample' : 'Uploads',
         synced: lastImport ? new Date(lastImport).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—',
         covers: records.length ? `${shortDay(iso(earliest))}, ${earliest.getFullYear()} – ${shortDay(iso(latest))}, ${year}` : '—',
-        payments: records.length, vendors: byVendor.size,
+        payments: records.length, vendors: suppliers, currencyNotes: currencyIssues(records).map((x) => x.message),
+        coverageNotes: missingReferenceCount(records) ? [missingReferenceNote(missingReferenceCount(records))] : [],
       },
       account: mostCommon(records.map((r) => r.sourceAccount)) ?? '',
       businessHours: 'Mon–Fri, 9 AM–5 PM',
@@ -319,9 +365,18 @@ export function buildLive(input: LiveInput): LiveData {
     },
     me, people: { preparer: me, approver },
     vendors, payments, findings: v4Findings, drafts, recoveries, approvals, insights, answers, readings: {},
-    totals: { flagged: cents(l.flagged), atRisk: cents(l.atRisk), verified: cents(l.verified), inRecovery: cents(l.inRecovery), returned: cents(l.recovered) },
+    totals: {
+      flagged: cents(l.flagged), atRisk: cents(l.atRisk), verified: cents(l.verified), inRecovery: cents(l.inRecovery), returned: cents(l.recovered),
+      others: { flagged: othersOf(l.flaggedByCurrency), atRisk: othersOf(l.atRiskByCurrency), returned: othersOf(l.recoveredByCurrency) },
+    },
   };
 }
+
+/** What a per-currency ladder map holds outside USD, in each currency's minor units, largest first. */
+const othersOf = (byCurrency: Record<string, number>): CurrencyAmount[] => Object.entries(byCurrency)
+  .filter(([c, v]) => c !== 'USD' && v)
+  .map(([c, v]) => ({ currency: c, amount: minor(v, c) }))
+  .sort((a, b) => b.amount - a.amount || a.currency.localeCompare(b.currency));
 
 /** The months the charts show: Jan to the newest payment's month, in that payment's year. */
 export const chartYear = (payments: Payment[]) => (payments[0]?.date.slice(0, 4) ?? String(new Date().getFullYear()));
@@ -334,5 +389,10 @@ export function applyLive(input: LiveInput) {
     .filter((r) => r.bankAccountLast4)
     .sort((a, b) => toDate(a.paymentDate).getTime() - toDate(b.paymentDate).getTime())
     .forEach((r) => (byVendor[vendorKey(r)] ??= []).push({ on: iso(r.paymentDate), last4: r.bankAccountLast4! }));
+  // Bank details belong to the supplier, so each of its currency rows shows them.
+  const currencyOfRecord = recordCurrencyIn(input.env.records);
+  const ids = new Map<string, Set<string>>();
+  input.env.records.forEach((r) => (ids.get(vendorKey(r)) ?? ids.set(vendorKey(r), new Set()).get(vendorKey(r))!).add(currencyOfRecord(r)));
+  for (const [k, cs] of ids) if (cs.size > 1 && byVendor[k]) for (const c of cs) byVendor[`${k}~${c.toLowerCase()}`] = byVendor[k]!;
   setBankFacts(byVendor);
 }

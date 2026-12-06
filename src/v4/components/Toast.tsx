@@ -4,7 +4,14 @@ import { useEffect, useState } from 'react';
 import { useStore } from '../store';
 import { Button, IconButton } from './primitives';
 
-const cssMs = (name: string) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
+/** Same as --toast-time in tokens.css; used only if the variable cannot be read. */
+const TOAST_MS = 7000;
+// The tokens are declared on `.v4`, not on <html>: reading them from the root gave "", so every toast closed at once
+// and Undo could not be reached (QA Q33).
+const cssMs = (name: string, fallback: number) => {
+  const value = parseFloat(getComputedStyle(document.querySelector('.v4') ?? document.documentElement).getPropertyValue(name));
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+};
 
 export function Toast() {
   const { toast, closeToast } = useStore();
@@ -16,7 +23,7 @@ export function Toast() {
   // Reversible: close after --toast-time unless hovered.
   useEffect(() => {
     if (!toast || toast.sendIn !== undefined || hover) return;
-    const t = setTimeout(closeToast, cssMs('--toast-time'));
+    const t = setTimeout(closeToast, cssMs('--toast-time', TOAST_MS));
     return () => clearTimeout(t);
   }, [toast, hover, closeToast]);
 

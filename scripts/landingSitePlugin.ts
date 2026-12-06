@@ -60,6 +60,14 @@ function resolveFile(pathname: string): string | null {
   return file
 }
 
+/**
+ * The React app's own addresses (src/App.tsx ROUTES, apart from "/"). The production
+ * build writes the app page at each one; any other address is answered by the
+ * marketing site's index.html. Run 3 §4: "invite" was missing, so an invitation link
+ * opened the marketing home page in production and the invited person could not join.
+ */
+export const APP_PAGES = ['audit', 'scanner', 'login', 'signup', 'forgot-password', 'reset-password', 'privacy', 'terms', 'checkout', 'verify-email', 'invite']
+
 let watcher: ChildProcess | null = null
 
 export function landingSitePlugin(): Plugin {
@@ -81,7 +89,7 @@ export function landingSitePlugin(): Plugin {
         cpSync(join(LANDING_ROOT, entry.name), join(distRoot, entry.name), { recursive: true, force: true })
       }
 
-      for (const route of ['audit', 'scanner', 'login', 'signup', 'forgot-password', 'reset-password', 'privacy', 'terms', 'checkout', 'verify-email']) {
+      for (const route of APP_PAGES) {
         const routeDir = join(distRoot, route)
         mkdirSync(routeDir, { recursive: true })
         writeFileSync(join(routeDir, 'index.html'), reactIndex)

@@ -8,6 +8,7 @@ import { Sidebar } from './components/Sidebar';
 import { Toast as ToastView } from './components/Toast';
 import { TopBand } from './components/TopBand';
 import { Icon } from './components/Icon';
+import { SectionTabs, sectionOf } from './components/SectionTabs';
 import { counts, figures, initialStatuses } from './data/derive';
 import type { Status } from './data/sample';
 import { resolve } from './routes';
@@ -71,6 +72,10 @@ export function App() {
     // A request that went to the vendor changes on its recovery, not in triage (the server refuses it too).
     if (SENT.includes(s[findingId]!)) {
       setToast({ id: Date.now(), message: 'This request has gone to the vendor. Change it from its recovery.' });
+      return -1;
+    }
+    if (host.canWrite === false) {
+      setToast({ id: Date.now(), message: 'You can view this workspace but not change findings. Ask an owner or bookkeeper.' });
       return -1;
     }
     if (!host.decide(findingId, to, reason)) {
@@ -155,10 +160,11 @@ export function App() {
   // Full-window pages, as their references are: Linear 36 settings, and Mercury 34's payment review for a finding page.
   const bare = route.path[0] === 'settings' || (route.path[0] === 'findings' && !!route.path[1]);
   const noband = route.path[0] === 'ask'; // Claude's chat has no search band: the page owns the full height
+  const section = sectionOf(route.path[0], route.path[1]);
   return (
     <StoreContext.Provider value={store}>
       <div className="v4">
-      {shell === false ? node : (
+      {shell === false ? <main>{node}</main> : (
         // Home: band and page share Mercury 24's centred 969 column and the band scrolls away (Mercury 48).
         // Every other page: Mercury 12's full-width band, fixed above the page.
         <div className={`app ${ask.open ? 'dock' : ''} ${centred ? 'centred' : ''} ${bare ? 'chromeless' : ''} ${noband ? 'noband' : ''} ${navOpen ? 'nav-open' : ''}`}>
@@ -170,7 +176,7 @@ export function App() {
           {!bare && navOpen && <div className="nav-scrim" aria-hidden="true" onClick={() => setNavOpen(false)} />}
           {!bare && <Sidebar />}
           {!centred && !bare && !noband && <TopBand />}
-          <main className="main" key={route.path.join('/')}>{centred && <TopBand />}{host.notices}{node}</main>
+          <main className="main" key={route.path.join('/')}>{centred && <TopBand />}{host.notices}{section && <SectionTabs section={section} />}{node}</main>
           {askShown && <AskPanel leaving={!ask.open} />}
           <ToastView />
         </div>

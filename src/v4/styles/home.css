@@ -63,6 +63,7 @@
 .h-label { font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .h-value { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .h-stats a:hover .h-value { color: var(--ink-1); }
+.h-other { display: block; margin-top: 2px; white-space: normal; }
 .h-foot { padding-top: 24px; display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); }
 
 /* "Money movement" pair (48): section heading, 16 above the cards; cards 25 apart, top-aligned, own heights */
@@ -100,3 +101,86 @@
 .h-who .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .h-dataline { margin-top: 40px; color: var(--ink-3); font: var(--t-small); letter-spacing: var(--tr-small); }
+.h-currency-notes { margin-top: 8px; padding-left: 1.2em; list-style: disc; }
+
+/* ---------- Home dashboard (DEMO_SIMPLIFICATION.md, visual restoration): the original token type scale and .h-card
+   surface, four figure cards, findings by check as a donut of counts, findings over time, next actions, recent work. */
+.hv .trow .acts .btn .i { margin-left: var(--s-1); }
+.hv-meta { margin-top: var(--s-2); color: var(--ink-2); font: var(--t-ui); letter-spacing: var(--tr-ui); }
+.hv-limits { margin-top: var(--s-2); padding-left: 1.2em; list-style: disc; color: var(--ink-3); font: var(--t-small); letter-spacing: var(--tr-small); max-width: 80ch; }
+.hv-limits li + li { margin-top: var(--s-1); }
+.hv-empty { margin-top: var(--m-cards-top); padding: var(--m-card-pad); display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); max-width: 640px; }
+
+.hv-money { margin-top: var(--m-cards-top); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); }
+.hv-fig { padding: var(--s-4) var(--s-6) var(--s-6); gap: var(--s-1); color: var(--ink-1); }
+.hv-fig:hover { background: var(--hover); }
+.hv-fig:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hv-fig .lbl { color: var(--ink-2); font: var(--t-ui); letter-spacing: var(--tr-ui); }
+.hv-fig .val { font: var(--t-figure); letter-spacing: var(--tr-figure); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hv-fig .val.returned-ink { color: var(--returned); }
+.hv-fig .sub { color: var(--ink-3); font: var(--t-small); letter-spacing: var(--tr-small); }
+.hv-money-note { grid-column: 1 / -1; color: var(--ink-3); font: var(--t-small); letter-spacing: var(--tr-small); }
+
+.hv-card { padding: var(--s-6); min-width: 0; }
+.hv-h2 { display: flex; align-items: center; gap: var(--s-2); font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1); }
+.hv-h2 .h-link { margin-left: auto; font: var(--t-ui); }
+.hv-cap { margin: var(--s-1) 0 var(--s-4); color: var(--ink-3); font: var(--t-small); letter-spacing: var(--tr-small); }
+.hv-charts, .hv-grid { margin-top: var(--s-6); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-4); }
+.hv-trend { display: flex; flex-direction: column; }
+.hv-trend .h-chart { margin-top: var(--s-2); }
+.hv-trend .h-chart svg { height: 180px; }
+
+/* Donut of finding counts by check: the ring and the total on the left, the seven checks with their counts on the right. */
+.hd-donut { display: flex; align-items: center; gap: var(--s-6); }
+.hd-ring { position: relative; flex: none; width: 152px; height: 152px; }
+.hd-ring svg { width: 100%; height: 100%; display: block; }
+.hd-track { fill: none; stroke: var(--fill); stroke-width: 16; }
+.hd-seg { fill: none; stroke: var(--hue); stroke-width: 16; }
+.hd-centre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.hd-centre b { font: var(--t-figure); letter-spacing: var(--tr-figure); font-variant-numeric: tabular-nums; color: var(--ink-1); }
+.hd-centre span { color: var(--ink-3); font: var(--t-label); }
+.hd-legend { flex: 1; min-width: 0; }
+.hd-legend a, .hd-legend .zero { display: flex; align-items: center; gap: var(--s-2); min-height: 30px; padding: 0 var(--s-2); margin: 0 calc(-1 * var(--s-2));
+  border-radius: var(--r-control); color: var(--ink-1); font: var(--t-ui); letter-spacing: var(--tr-ui); }
+.hd-legend a:hover { background: var(--hover); }
+.hd-legend a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.hd-legend .zero { color: var(--ink-4); }
+.hd-legend .zero .dot { opacity: .35; }
+.hd-legend .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hd-legend b { font-weight: var(--w-medium); font-variant-numeric: tabular-nums; }
+.hd-legend .dot, .hv-kinds .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--hue); }
+.hue-ink { --hue: var(--chart-1); --hue-tint: var(--fill); --hue-ink: var(--ink-1); }
+
+.hv-kinds li a, .hv-acts li a, .hv-rows li a { display: flex; align-items: center; gap: var(--s-3); min-height: 44px; padding: 0 var(--s-2); margin: 0 calc(-1 * var(--s-2));
+  border-radius: var(--r-control); color: var(--ink-1); }
+.hv-kinds li a:hover, .hv-acts li a:hover, .hv-rows li a:hover { background: var(--hover); }
+.hv-kinds li a:focus-visible, .hv-acts li a:focus-visible, .hv-rows li a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.hv-kinds b { font-weight: var(--w-medium); font-variant-numeric: tabular-nums; }
+.hv-kinds .i { margin-left: auto; color: var(--ink-4); }
+.hv-acts { margin-top: var(--s-2); padding-top: var(--s-2); border-top: 1px solid var(--line-1); }
+.hv-acts .tx, .hv-rows .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: var(--s-2) 0; }
+.hv-acts .tx b, .hv-rows .tx b { font-weight: var(--w-medium); }
+.hv-acts .tx span, .hv-rows .tx span { color: var(--ink-2); font: var(--t-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hv-rows .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hv-rows .hv-n { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.hv-notes { margin-top: var(--s-8); margin-bottom: var(--s-8); color: var(--ink-3); font: var(--t-small); }
+.hv-notes summary { cursor: pointer; color: var(--ink-2); width: max-content; }
+.hv-notes summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hv-notes > :not(summary) { margin-top: var(--s-2); }
+.hv-notes li + li { margin-top: var(--s-1); }
+
+@media (max-width: 1000px) {
+  .hv-money { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hv-charts, .hv-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .hv .trow { flex-wrap: wrap; row-gap: var(--s-2); }
+  .hv .trow .acts { margin-left: 0; width: 100%; }
+  .hv .trow .acts .btn { width: 100%; justify-content: center; }
+  .hv-money { gap: var(--s-2); }
+  .hv-fig { padding: var(--s-3) var(--s-4) var(--s-4); }
+  .hv-fig .val { font: var(--t-heading); letter-spacing: var(--tr-heading); }
+  .hd-donut { flex-direction: column; align-items: stretch; }
+  .hd-ring { align-self: center; }
+}

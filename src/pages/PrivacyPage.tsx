@@ -218,8 +218,16 @@ export function PrivacyPage() {
             sees the full card number. Billing is not live and no card is charged.
           </li>
           <li>
-            <b>Google Fonts.</b> Reclaim loads web fonts from Google Fonts, which may record your IP address when the
-            font files are requested.
+            <b>Public code libraries (marketing pages only).</b> The marketing pages load their animation libraries from
+            cdnjs (Cloudflare) and jsDelivr. Those services receive the usual details of any web request (your IP
+            address, browser and the page that asked) but no account or audit data. The app itself, once you sign in,
+            loads nothing from them.
+          </li>
+          <li>
+            <b>Fonts.</b> Reclaim serves its own fonts; the app and the marketing pages request no fonts from Google or
+            any other provider. Three standalone presentation pages (<code>/film</code>, <code>/launch</code> and{' '}
+            <code>/together</code>) still load fonts from Google Fonts, which may record your IP address when the font
+            files are requested.
           </li>
         </ul>
         <p>

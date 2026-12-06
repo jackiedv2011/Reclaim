@@ -71,13 +71,25 @@ export function runnableCheckCount(records: APRecord[]): number {
  * coverage those records can support. Column metadata is optional so older
  * persisted ledgers can still produce a receipt from their usable values.
  */
+/**
+ * The coverage limit rows without an invoice reference leave (QA Q31). Without a reference, duplicate checks have only
+ * vendor, amount and date, and the routine-price guard (lib/detection.ts ROUTINE_PRICE_*) never pairs repeat payments
+ * of one price, so a real double charge among them can stay quiet. This says so; it does not call them duplicates.
+ */
+export function missingReferenceNote(count: number): string {
+  return `${count} ${count === 1 ? 'payment has' : 'payments have'} no usable invoice reference. They are compared on vendor, amount and date only, and repeat payments of one routine price are not paired, so a double charge among them may not be flagged.`
+}
+
+/** Payments in these records with no usable invoice reference (the count missingReferenceNote is about). */
+export const missingReferenceCount = (records: APRecord[]) => records.filter((r) => !hasUsableReference(r)).length
+
 export function assessRecordReadiness(
   records: APRecord[],
   skippedCount: number,
   detectedColumns?: string[]
 ): DataReadiness {
   const vendorCount = new Set(records.map((r) => r.vendor)).size
-  const missingInvoiceRefCount = records.filter((r) => !hasUsableReference(r)).length
+  const missingInvoiceRefCount = missingReferenceCount(records)
   const runnable = new Set(runnableChecks(records))
   const provided = new Set(detectedColumns)
   const knowsColumns = detectedColumns !== undefined
@@ -89,11 +101,7 @@ export function assessRecordReadiness(
       label: `Exact-duplicate and shared-invoice-number detection are unavailable because ${because}. Near-duplicate detection still runs, on vendor, amount and date alone, so it is weaker.`,
     })
   } else if (missingInvoiceRefCount > 0) {
-    weakerChecks.push({
-      label: `Duplicate-invoice detection will be less precise for ${missingInvoiceRefCount} record${
-        missingInvoiceRefCount === 1 ? '' : 's'
-      } missing a usable invoice reference.`,
-    })
+    weakerChecks.push({ label: missingReferenceNote(missingInvoiceRefCount) })
   }
 
   if (!runnable.has('overpayment')) {

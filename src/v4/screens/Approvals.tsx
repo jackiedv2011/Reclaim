@@ -55,18 +55,19 @@ export function Approvals() {
 }
 
 /** Check results (waiting) or decisions (decided): filter chips beside the search. */
-const CHIPS = { waiting: ['Holds up', 'Doubtful', 'Can’t tell'], decided: ['Approved', 'Sent back'] } as const;
+const CHIPS = { waiting: ['Stronger signal', 'Needs more evidence', 'Weak signal'], decided: ['Approved', 'Sent back'] } as const;
 
 type ListProps = { tab: 'waiting' | 'decided'; waiting: ApprovalRow[]; decided: ApprovalRow[]; href: (t: string, id?: string) => string };
 
 function List({ tab, waiting, decided, href }: ListProps) {
+  const host = useHost();
   const [q, setQ] = useState('');
   const [chips, setChips] = useState<string[]>([]);
   const [picked, setPicked] = useState<string[]>([]);
   const [kebab, setKebab] = useState<string | null>(null);
   useEscape(() => setKebab(null), kebab !== null);
   const match = (r: Recovery) => !q.trim() || `${vendorById(r.vendorId).name} ${r.title}`.toLowerCase().includes(q.trim().toLowerCase());
-  const verdictOf = (r: Recovery) => findingById(r.findingId)!.verdict.word.replace("'", '’');
+  const verdictOf = (r: Recovery) => findingById(r.findingId)!.verdict.word;
   const w = waiting.filter((a) => match(a.rec) && (!chips.length || chips.includes(verdictOf(a.rec))));
   const d = decided.filter((x) => match(x.rec) && (!chips.length || chips.includes(x.state === 'approved' ? 'Approved' : 'Sent back')));
   const rows = tab === 'waiting' ? w : d;
@@ -95,7 +96,7 @@ function List({ tab, waiting, decided, href }: ListProps) {
   const nPicked = picked.filter((i) => ids.includes(i)).length;
   return (
     <div className="v4-ap ap-listpage">
-      <h1 className="ap-ptitle">Approvals</h1>
+      <h2 className="ap-ptitle">Approvals</h2>
       <Tabs className="ap-ptabs" label="Approvals" current={tab} items={[
         { id: 'waiting', label: 'Waiting for approval', count: waiting.length, href: href('waiting') },
         { id: 'decided', label: 'Decided', count: decided.length, href: href('decided') },
@@ -128,8 +129,9 @@ function List({ tab, waiting, decided, href }: ListProps) {
                 {who(a.rec, `${a.by} · ${day(a.askedOn)}`)}
                 <td><VerdictWord word={f.verdict.word} unconfirmed={false} /></td>
                 <td><span className="status-line"><StatusGlyph status={a.status} />{a.days ? `waiting ${a.days} days` : 'asked today'}</span></td>
-                <td>Needs {approverName()}’s approval</td>
-                <td className="r"><Amount cents={a.rec.requested} /></td>
+                {/* Yours when you may approve it (Q25); the preparer sees who it waits on. */}
+                <td>{(() => { const dec = decisionFor(host.caseProps(a.findingId)); return dec?.canApprove ? 'Needs your approval' : dec?.mine ? `Waiting on ${approverName()}` : `Needs ${approverName()}’s approval`; })()}</td>
+                <td className="r"><Amount cents={a.rec.requested} currency={a.rec.currency} /></td>
                 <td className="ap-act"><a className="link" href={href('waiting', a.id)} onClick={(e) => e.stopPropagation()}>Review</a></td>
                 {menu(a.id, [{ label: 'Open recovery', href: `#/recoveries/${a.recoveryId}` }, { label: 'Open the approval page', href: `#/approve/${a.id}` }])}
               </tr>
@@ -142,7 +144,7 @@ function List({ tab, waiting, decided, href }: ListProps) {
               <td>{x.state === 'approved' ? <Tag tone="positive">Approved</Tag> : <Tag tone="risk">Sent back</Tag>}</td>
               <td><StatusGlyph status={x.status} /></td>
               <td className="muted">{x.decidedBy ? `${x.decidedBy} · ` : ''}{x.decidedOn ? day(x.decidedOn) : ''}</td>
-              <td className="r"><Amount cents={x.rec.requested} /></td>
+              <td className="r"><Amount cents={x.rec.requested} currency={x.rec.currency} /></td>
               <td className="ap-act"><a className="link" href={`#/recoveries/${x.recoveryId}`} onClick={(e) => e.stopPropagation()}>Open recovery</a></td>
               {menu(x.id, [{ label: 'Open recovery', href: `#/recoveries/${x.recoveryId}` }])}
             </tr>
@@ -166,7 +168,7 @@ export function DecidedDetail({ d }: { d: ApprovalRow }) {
   return (
     <div className="ap-sum">
       <Avatar initials={v.initials} size="lg" hue={vendorHue(v.id)} />
-      <p className="ap-eyebrow"><Amount cents={r.requested} /> for {v.name}</p>
+      <p className="ap-eyebrow"><Amount cents={r.requested} currency={r.currency} /> for {v.name}</p>
       <h1 className="ap-title">{r.title}</h1>
       <div className="ap-meta">
         <p className="ink-3">{d.state === 'approved' ? 'Approved' : 'Sent back'} {when}</p>

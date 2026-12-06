@@ -5,6 +5,7 @@ import { VendorPage } from './screens/VendorPage';
 import { Vendors } from './screens/Vendors';
 import { ApprovePage } from './screens/ApprovePage';
 import { Approvals } from './screens/Approvals';
+import { Inbox } from './screens/Inbox';
 import { Recoveries } from './screens/Recoveries';
 import { RecoveryPage } from './screens/RecoveryPage';
 import { FindingPage } from './screens/FindingPage';
@@ -24,7 +25,9 @@ export function resolve(route: Route): { node: ReactNode; shell?: false } {
     case 'findings': return { node: id ? <FindingPage id={id} /> : <Findings /> };
     case 'recoveries': return { node: id ? <RecoveryPage key={id} id={id} /> : <Recoveries /> };
     case 'approvals': return { node: <Approvals /> };
+    case 'inbox': return { node: <Inbox /> };
     case 'approve': return { node: <ApprovePage key={id} id={id} />, shell: false };
+    case 'ledger':
     case 'payments': return { node: <Payments /> };
     case 'vendors': return { node: id ? <VendorPage id={id} /> : <Vendors /> };
     case 'insights': return { node: <Insights /> };

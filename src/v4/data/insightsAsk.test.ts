@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { setLive, type Finding, type LiveData, type Payment, type Recovery, type Vendor } from './sample';
 import { creep, discountCapture, leakInsights, priceTrend, vendorReadings } from './insights-extra';
-import { answer, starters } from './askEngine';
+import { answer, starters, titleOf } from './askEngine';
+import { addAsked, askedById, resetAsked } from './askHistory';
 
 const vendor = (id: string, name: string, monthly: number[], extra: Partial<Vendor> = {}): Vendor => ({
-  id, name, short: name.split(' ')[0], initials: 'X', category: 'Supplies', since: 2025,
+  id, currency: 'USD', name, short: name.split(' ')[0], initials: 'X', category: 'Supplies', since: 2025,
   paidThisYear: monthly.reduce((a, b) => a + b, 0), bills: monthly.filter((m) => m > 0).length, payments: monthly.filter((m) => m > 0).length,
   averageBill: 0, lastPaid: '2025-06-10', terms: 'Net 30', contact: { name: '', role: '', email: '' }, monthly, ...extra,
 });
 const pay = (id: string, vendorId: string, date: string, amount: number, bill: string, findingIds?: string[]): Payment =>
-  ({ id, date, vendorId, method: 'Check', bill, amount, account: '', findingId: findingIds?.[0], findingIds });
+  ({ id, date, vendorId, method: 'Check', bill, amount, currency: 'USD', account: '', findingId: findingIds?.[0], findingIds });
 const finding = (id: string, vendorId: string, type: string, amount: number, date: string, status: Finding['status'] = 'Needs review'): Finding => ({
-  id, vendorId, type, track: 'Recoverable', amount, date, status, importName: 'import',
-  verdict: { word: 'Holds up', sentence: '', reasons: [], checksPassed: 0, checks: [] },
+  id, vendorId, type, track: 'Recoverable', amount, currency: 'USD', date, status, importName: 'import',
+  verdict: { word: 'Stronger signal', sentence: '', reasons: [], checksPassed: 0, checks: [] },
   proof: { kind: 'facts', rows: [], sentence: '' }, quickCheck: { tier: 'Quick check', items: [] }, activity: [],
 });
 
@@ -43,11 +44,11 @@ const findings = [
 ];
 const recovery: Recovery = {
   id: 'r-1', vendorId: 'acme', findingId: 'f-dup', status: 'With vendor', title: 'Second payment of INV-6', sub: '',
-  requested: 130000, returned: 30000, outstanding: 100000, steps: [], activity: [], nextStep: '',
+  requested: 130000, returned: 30000, outstanding: 100000, currency: 'USD', steps: [], activity: [], nextStep: '',
 };
 const person = { id: 'approver', name: 'Pat', full: 'Pat Lee', initials: 'PL', email: '', role: 'Approver' };
 const data: LiveData = {
-  totals: { flagged: 0, atRisk: 0, verified: 0, inRecovery: 100000, returned: 30000 },
+  totals: { flagged: 0, atRisk: 0, verified: 0, inRecovery: 100000, returned: 30000, others: { flagged: [], atRisk: [], returned: [] } },
   today: '2025-06-30',
   company: { name: 'Test Co', todayLabel: '', locked: 0, source: { name: 'QuickBooks Online', short: 'QuickBooks', synced: '', covers: 'Jan 10, 2025 – Jun 20, 2025', payments: payments.length, vendors: 3 }, account: '', businessHours: '', plan: '' },
   me: { ...person, id: 'me', name: 'Sam' }, people: { approver: person }, vendors, payments, findings, drafts: [], recoveries: [recovery],
@@ -121,5 +122,49 @@ describe('ask engine', () => {
 
   it('returns null for what it cannot answer', () => {
     expect(answer('What is the weather tomorrow?')).toBeNull();
+  });
+
+  // The demo's three questions (demo simplification, 2026-12-06): first among the starters, each answered from the
+  // current audit with the records behind it.
+  it('offers the demo questions first', () => {
+    expect(starters().slice(0, 3)).toEqual(['Why was this payment flagged?', 'Which invoices look like duplicates?', 'How much is still outstanding?']);
+  });
+
+  it('says why payments were flagged, in each finding’s own words, with its record', () => {
+    findings[0].verdict.sentence = 'INV-6 was paid twice, on Jun 10 and Jun 20, for $1,300.00 each.';
+    const t = answer('Why was this payment flagged?')!;
+    expect(t.lead).toBe('3 payments are flagged. The reason for each, largest first:');
+    expect(t.paragraphs[0].text).toBe('Acme Paper, $1,300.00: INV-6 was paid twice, on Jun 10 and Jun 20, for $1,300.00 each');
+    expect(t.paragraphs[0].action?.href).toBe('#/findings?tab=all&open=f-dup');
+    expect(t.sources.map((s) => s.label)).toContain('Duplicate payment · Acme Paper');
+    expect(t.worked).toMatch(/^From the current audit · /);
+  });
+
+  it('lists the invoices that look like duplicates', () => {
+    expect(answer('Which invoices look like duplicates?')!.lead).toBe('1 duplicate payment, $1,300.00 flagged.');
+  });
+
+  it('reads what is still outstanding from the recoveries as they stand', () => {
+    const t = answer('How much is still outstanding?')!;
+    expect(t.lead).toBe('$1,000.00 is still outstanding, on 1 request.');
+    expect(t.paragraphs[0].text).toBe('Acme Paper: $1,300.00 requested, $300.00 returned, $1,000.00 still outstanding');
+    expect(t.sources[0].href).toBe('#/recoveries/r-1');
+  });
+
+  it('titles a conversation locally, and "New chat" when there is no answer', () => {
+    expect(titleOf('Which invoices look like duplicates?')).toBe('Possible duplicate payments');
+    expect(titleOf('How much is still outstanding?')).toBe('Still outstanding');
+    expect(titleOf('How much did we pay Acme Paper?')).toBe('Payments to Acme Paper');
+    expect(titleOf('What is the weather tomorrow?')).toBe('New chat');
+  });
+
+  it('keeps one entry per conversation: asking again reopens it', () => {
+    resetAsked();
+    const q = 'Which invoices look like duplicates?';
+    const a = addAsked(q, answer(q));
+    const b = addAsked(' which invoices look like duplicates? ', answer(q));
+    expect(b).toBe(a);
+    expect(askedById(a)?.title).toBe('Possible duplicate payments');
+    expect(addAsked('What is the weather?', null)).not.toBe(a);
   });
 });

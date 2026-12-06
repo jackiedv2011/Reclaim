@@ -2,6 +2,7 @@
 // --chart-1 line over a pale fill of the same colour, month axis under a hairline) and 48's three-bar "Last 3 months"
 // mini chart (earlier months are history in --chart-2, the latest is --chart-1; an empty month is a baseline).
 import { useId } from 'react';
+import { money } from '../../format';
 
 /** Points sit at the centre of each month's axis column; the line runs flat to both card edges, as Mercury's does. */
 export function AreaChart({ values, labels, title }: { values: number[]; labels: string[]; title: string }) {
@@ -29,10 +30,10 @@ export function AreaChart({ values, labels, title }: { values: number[]; labels:
   );
 }
 
-export function MiniBars({ values, labels, title }: { values: number[]; labels: string[]; title: string }) {
+export function MiniBars({ values, labels, title, currency }: { values: number[]; labels: string[]; title: string; currency: string }) {
   const W = 126, H = 52, w = W / values.length, max = Math.max(...values) || 1;
   return (
-    <svg className="h-bars" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}: ${labels.map((l, i) => `${l} ${values[i] / 100}`).join(', ')}`}>
+    <svg className="h-bars" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}: ${labels.map((l, i) => `${l} ${money(values[i], currency)}`).join(', ')}`}>
       {values.map((v, i) => {
         const h = v ? Math.max(4, (v / max) * (H - 1)) : 0;
         const last = i === values.length - 1; // ledger ink: a pale bar with an ink cap, never a solid block

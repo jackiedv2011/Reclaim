@@ -13,7 +13,7 @@ import { StatusGlyph } from '../components/StatusGlyph';
 import { RecoveryAmount } from '../components/VendorPreview';
 import { VerdictWord } from '../components/VerdictWord';
 import { Amount, Avatar, Button, IconButton, Tabs, WithAmounts, vendorHue } from '../components/primitives';
-import { findingsForPayment, openFindings, recoveryFigure, bankOf, vendorBills, vendorOrder, vendorPayments, vendorRecoveries } from '../data/vendors-extra';
+import { findingsForPayment, openFindings, recoveryFigure, bankOf, vendorBills, vendorOrder, vendorPayments, vendorRecoveries, vendorsMixCurrencies } from '../data/vendors-extra';
 import { answers, company, type Finding, type Payment, type Recovery, type Vendor } from '../data/sample';
 import { day } from '../format';
 import { navigate, useStore } from '../store';
@@ -94,7 +94,7 @@ export function VendorPage({ id }: { id: string }) {
         <a className="btn icon" href="#/vendors" aria-label="Close, back to Vendors" title="Back to Vendors"><Icon name="x" /></a>
         <IconButton icon="chevU" label="Previous vendor" onClick={() => go(vendorOrder[pos - 2].id)} disabled={pos <= 1} />
         <IconButton icon="chevD" label="Next vendor" onClick={() => go(vendorOrder[pos].id)} disabled={pos >= vendorOrder.length} />
-        <span className="t-small ink-3">{pos} of {vendorOrder.length} in Vendors, most paid first</span>
+        <span className="t-small ink-3">{pos} of {vendorOrder.length} in Vendors, most paid first{vendorsMixCurrencies() ? ' within each currency' : ''}</span>
         <span className="sp" />
         <IconButton icon="expand" label="Open as panel" onClick={() => navigate(`#/vendors?open=${id}`)} />
       </div>
@@ -174,29 +174,29 @@ function Highlights({ vendor: v, findings: fs, recoveries: rs, payments: ps }: {
   return (
     <div className="rec-hl">
       <HCard title="Paid this year" icon="coins">
-        <p className="big"><Amount cents={v.paidThisYear} /></p>
+        <p className="big"><Amount cents={v.paidThisYear} currency={v.currency} /></p>
         <p className="sub">{v.payments} payments for {v.bills} bills</p>
       </HCard>
       <HCard title="Last paid" icon="calendar">
         <p className="big">{last ? `${last.bill} · ${last.method}` : day(v.lastPaid)}</p>
-        <p className="sub">{day(last ? last.date : v.lastPaid)}{last && <> · <Amount cents={last.amount} /></>}</p>
+        <p className="sub">{day(last ? last.date : v.lastPaid)}{last && <> · <Amount cents={last.amount} currency={last.currency} /></>}</p>
       </HCard>
       <HCard title="Bank account" icon="bank">
         <p className={`big ${bank.change ? 'risk-words' : ''}`}>{bank.account}</p>
         <p className="sub">{bank.change ? `Changed ${day(bank.change.on)}, was ${bank.change.from}` : `On file since ${bank.since}`}</p>
       </HCard>
       <HCard title="Average bill" icon="form">
-        <p className="big"><Amount cents={v.averageBill} /></p>
+        <p className="big"><Amount cents={v.averageBill} currency={v.currency} /></p>
         <p className="sub">{v.terms}</p>
       </HCard>
       <HCard title="Open findings" icon="findings">
         {fs.length
-          ? <><p className={`big ${fs[0].risk ? 'risk-words' : ''}`}>{fs[0].type}</p><p className="sub">{fs.length > 1 ? `and ${fs.length - 1} more` : <><Amount cents={fs[0].amount} /> · {fs[0].verdict.word}</>}</p></>
+          ? <><p className={`big ${fs[0].risk ? 'risk-words' : ''}`}>{fs[0].type}</p><p className="sub">{fs.length > 1 ? `and ${fs.length - 1} more` : <><Amount cents={fs[0].amount} currency={fs[0].currency} /> · {fs[0].verdict.word}</>}</p></>
           : <p className="sub">No open findings</p>}
       </HCard>
       <HCard title="Recoveries" icon="recoveries">
         {rec
-          ? <><p className={`big ${rec.returned ? 'returned-words' : ''}`}><Amount cents={rec.amount} />&nbsp;{rec.name}</p><p className="sub">{rs[0].title}{rs.length > 1 ? ` · ${rs.length - 1} more` : ''}</p></>
+          ? <><p className={`big ${rec.returned ? 'returned-words' : ''}`}><Amount cents={rec.amount} currency={rec.currency} />&nbsp;{rec.name}</p><p className="sub">{rs[0].title}{rs.length > 1 ? ` · ${rs.length - 1} more` : ''}</p></>
           : <p className="sub">No recoveries</p>}
       </HCard>
     </div>
@@ -216,7 +216,7 @@ function PayList({ list, hrefOf, who, split = false }: { list: Payment[]; hrefOf
             return (
               <a className="rec-item" key={p.id} href={hrefOf(p.id)}>
                 <Avatar initials={who.initials} />
-                <span className="txt"><b>{who.short}</b> was paid <b><Amount cents={p.amount} /></b> by {p.method} for <b>{p.bill}</b>
+                <span className="txt"><b>{who.short}</b> was paid <b><Amount cents={p.amount} currency={p.currency} /></b> by {p.method} for <b>{p.bill}</b>
                   {f && <span className={f.risk ? 'risk-words' : ''}> · {f.type}</span>}</span>
                 <span className="when">{day(p.date)}</span>
               </a>
@@ -239,7 +239,7 @@ function FindingTasks({ list, short }: { list: Finding[]; short: string }) {
           <span className="meta">
             <VerdictWord word={f.verdict.word} unconfirmed={false} />
             <StatusGlyph status={st[f.id]} />
-            <Amount cents={f.amount} />
+            <Amount cents={f.amount} currency={f.currency} />
             <span>{day(f.date)}</span>
           </span>
         </a>
@@ -271,7 +271,7 @@ function BillList({ bills }: { bills: ReturnType<typeof vendorBills> }) {
     <div className="card rec-rows">
       {bills.map((b) => (
         <div className="rec-item" key={b.bill}>
-          <span className="txt"><b className="t-mono">{b.bill}</b> for <b><Amount cents={b.amount} /></b>
+          <span className="txt"><b className="t-mono">{b.bill}</b> for <b><Amount cents={b.amount} currency={b.currency} /></b>
             {b.times > 1 ? <span className="risk-words"> · paid {b.times} times</span> : ' · paid once'}</span>
           <span className="when">{day(b.last)}</span>
         </div>

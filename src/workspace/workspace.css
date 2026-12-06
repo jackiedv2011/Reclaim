@@ -71,8 +71,8 @@
   --seg-thumb: #3a3a3a;
 
   --f-display: 'Barlow Condensed', 'Anton', ui-sans-serif, system-ui, sans-serif;
-  --f-text: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --f-text: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --sidebar-w: 244px;
   --gutter: 35px;

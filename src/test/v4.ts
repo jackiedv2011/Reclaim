@@ -28,25 +28,38 @@ export async function settle() {
 }
 
 /** The V4 Home page, the first page an open audit shows. */
-export const homeHeading = () => screen.queryByRole('heading', { level: 1, name: /^Welcome/ })
+export const homeHeading = () => screen.queryByRole('heading', { level: 1, name: /^Payment review/ })
 export const HOME_READY = () => expect(homeHeading()).toBeInTheDocument()
 export const findHome = (timeout = 5000) => waitFor(HOME_READY, { timeout })
 
-export type HomeFigure = 'Flagged for review' | 'Payments to verify' | 'Prevention' | 'Ready to request' | 'Outstanding' | 'Returned'
-/** One of Home's figures, as shown ("$1,234.56"). Each is drawn next to its own label and never summed. */
+export type HomeFigure = 'Ready to request' | 'Outstanding' | 'Returned'
+/** Home's money figures, by their D2 names; Outstanding is shown as "Awaiting vendor". Each stands alone, never summed. */
+const HOME_LABEL: Record<HomeFigure, string> = { 'Ready to request': 'Ready to request', Outstanding: 'Awaiting vendor', Returned: 'Returned' }
+/** One of Home's figures, as shown ("$1,234.56"). */
 export function homeFigure(label: HomeFigure): string {
   const home = document.querySelector('.home')
   if (!home) throw new Error('Not on Home')
-  const term = Array.from(home.querySelectorAll('.h-label, .h-label2')).find((node) => node.textContent === label)
-  if (!term) throw new Error(`No Home figure labelled "${label}"`)
+  const term = Array.from(home.querySelectorAll('.hv-fig .lbl')).find((node) => node.textContent === HOME_LABEL[label])
+  if (!term) throw new Error(`No Home figure labelled "${HOME_LABEL[label]}"`)
   return term.nextElementSibling?.textContent ?? ''
 }
 
-/** Home's "Review N findings": the findings still waiting on a review. */
-export function reviewCount(): number {
-  const button = screen.getByRole('button', { name: /^Review \d+ findings/ })
-  return Number(/Review (\d+)/.exec(button.textContent ?? '')![1])
+/** One of the Findings page's figures ("Possible payment errors flagged", …). Opens #/findings to read it. */
+export async function findingsFigure(label: string): Promise<string> {
+  await go('findings')
+  const stat = Array.from(document.querySelectorAll('.mf-stat')).find((node) => node.firstElementChild?.textContent === label)
+  if (!stat) throw new Error(`No Findings figure labelled "${label}"`)
+  return stat.lastElementChild?.textContent ?? ''
 }
+
+/** Home's findings count ("16 findings to review"); 0 when Home says nothing is left to review. */
+export function reviewCount(): number {
+  const term = Array.from(document.querySelectorAll('.home .hv-fig .lbl')).find((node) => node.textContent === 'Findings to review')
+  return term?.nextElementSibling ? Number(term.nextElementSibling.textContent?.replace(/,/g, '')) : 0
+}
+
+/** The finding review panel a Findings row opens (a dialog on desktop, a sheet on a phone). */
+export const findingPanel = () => screen.getByRole('dialog', { name: /^Review: / })
 
 /** The rows of the V4 Findings table (#/findings), in order. */
 export function findingRows(): HTMLElement[] {

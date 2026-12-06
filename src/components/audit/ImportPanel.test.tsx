@@ -6,7 +6,7 @@ import { ImportPanel, type ImportInput } from '@/components/audit/ImportPanel'
 
 function mount() {
   const onImport = vi.fn()
-  render(<ImportPanel allowSample={false} error={null} onImport={onImport} intro="Upload" confirmLabel="Run the audit" />)
+  render(<ImportPanel allowSample={false} error={null} onImport={onImport} intro="Upload" confirmLabel="Check payments" />)
   const input = screen.getByLabelText(/upload a csv ledger/i)
   return { onImport, upload: (file: File) => fireEvent.change(input, { target: { files: [file] } }) }
 }
@@ -88,7 +88,7 @@ describe('matching columns', () => {
 
     await user.click(continueButton())
     expect(screen.getByText(/vendor from “Contact”/)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Run the audit' }))
+    await user.click(screen.getByRole('button', { name: 'Check payments' }))
     const parsed = imported(onImport)
     expect(parsed.records.map((r) => [r.vendor, r.invoiceNumber, r.amountPaid, r.source?.rowNumber])).toEqual([['Acme Ltd', 'INV-1', 1200, 5], ['Beta Ltd', 'INV-2', 80, 6]])
     expect(parsed.records[0].source?.raw).toEqual({ Date: '04 Mar 2026', Contact: 'Acme Ltd', Reference: 'INV-1', Amount: '1,200.00' })
@@ -107,7 +107,7 @@ describe('matching columns', () => {
     await user.selectOptions(select('Payment date'), '1')
     await user.selectOptions(select('Amount paid'), '3')
     await user.click(continueButton())
-    await user.click(screen.getByRole('button', { name: 'Run the audit' }))
+    await user.click(screen.getByRole('button', { name: 'Check payments' }))
     expect(imported(onImport).records.map((r) => r.amountPaid)).toEqual([10, 20])
   })
 
@@ -130,7 +130,7 @@ describe('matching columns', () => {
     await user.click(screen.getByRole('radio', { name: /Day first.*04\/03\/2026 is 4 March 2026/ }))
     await user.click(continueButton())
     expect(screen.getByText('Dates read day first.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Run the audit' }))
+    await user.click(screen.getByRole('button', { name: 'Check payments' }))
     expect(imported(onImport).records[0].paymentDate).toEqual(new Date(2026, 2, 4))
   })
 
@@ -150,7 +150,7 @@ describe('matching columns', () => {
     await user.click(screen.getByRole('radio', { name: /Yes, flip the sign.*-1,200\.00 is read as 1,200\.00, a payment/ }))
     await user.click(continueButton())
     expect(screen.getByText('Negative amounts read as payments (every sign flipped).')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Run the audit' }))
+    await user.click(screen.getByRole('button', { name: 'Check payments' }))
     expect(imported(onImport).records.map((r) => r.amountPaid)).toEqual([1200, 80])
     expect(imported(onImport).records[0].source?.raw?.amount_paid).toBe('-1,200.00')
   })
@@ -161,7 +161,7 @@ describe('matching columns', () => {
     upload(csv('Vendor,Payment Date,Amount Paid', 'Acme,2026-03-04,-5'))
     await user.click(await screen.findByRole('radio', { name: /No, they are refunds or credits/ }))
     await user.click(continueButton())
-    await user.click(screen.getByRole('button', { name: 'Run the audit' }))
+    await user.click(screen.getByRole('button', { name: 'Check payments' }))
     expect(imported(onImport).records[0].amountPaid).toBe(-5)
   })
 
@@ -175,7 +175,7 @@ describe('matching columns', () => {
     expect(screen.getByRole('radio', { name: /Day first/ })).toBeChecked()
     await user.selectOptions(select('Vendor'), '1')
     await user.click(continueButton())
-    await user.click(screen.getByRole('button', { name: 'Run the audit' }))
+    await user.click(screen.getByRole('button', { name: 'Check payments' }))
     expect(imported(onImport).records[0]).toMatchObject({ vendor: 'Us', paymentDate: new Date(2026, 2, 4) })
   })
 
@@ -228,7 +228,7 @@ describe('matching columns', () => {
     const { upload, onImport } = mount()
     const rows = '<row r="1"><c r="A1" t="inlineStr"><is><t>Vendor</t></is></c><c r="B1" t="inlineStr"><is><t>Payment Date</t></is></c><c r="C1" t="inlineStr"><is><t>Amount Paid</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>Acme</t></is></c><c r="B2" s="1"><v>46085</v></c><c r="C2"><v>1200.5</v></c></row>'
     upload(new File([buildXlsx([{ name: 'Payments', rows }]) as BlobPart], 'payments.xlsx'))
-    await user.click(await screen.findByRole('button', { name: 'Run the audit' }))
+    await user.click(await screen.findByRole('button', { name: 'Check payments' }))
     expect(imported(onImport).records[0]).toMatchObject({ vendor: 'Acme', amountPaid: 1200.5, paymentDate: new Date(2026, 2, 4) })
     expect(imported(onImport).records[0].source).toMatchObject({ rowNumber: 2, raw: { payment_date: '2026-03-04', amount_paid: '1200.5' } })
   })
@@ -239,7 +239,7 @@ describe('matching columns', () => {
     upload(new File([buildXlsx([{ name: 'P', rows: plainRows([['Vendor', 'Payment Date', 'Amount Paid'], ['Acme', '2026-03-04', '1.500'], ['Beta', '2026-03-05', 12.125]]) }]) as BlobPart], 'p.xlsx'))
     await user.click(await screen.findByRole('radio', { name: /The point marks thousands.*1\.500 is 1,500\.00/ }))
     await user.click(continueButton())
-    await user.click(screen.getByRole('button', { name: 'Run the audit' }))
+    await user.click(screen.getByRole('button', { name: 'Check payments' }))
     expect(imported(onImport).records.map((r) => r.amountPaid)).toEqual([1500, 12.125])
   })
 
@@ -251,7 +251,7 @@ describe('matching columns', () => {
     await user.selectOptions(await screen.findByRole('combobox', { name: 'Read the sheet' }), 'February')
     await user.click(continueButton())
     expect(screen.getByText('Read from the sheet “February”; left out: “January”, “Notes”.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Run the audit' }))
+    await user.click(screen.getByRole('button', { name: 'Check payments' }))
     expect(imported(onImport).records.map((r) => r.vendor)).toEqual(['Beta', 'Beta'])
   })
 
@@ -263,7 +263,7 @@ describe('matching columns', () => {
     expect(box).toBeChecked()
     await user.click(continueButton())
     expect(screen.getByText('Vendor names taken from the line above each group of payments.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Run the audit' }))
+    await user.click(screen.getByRole('button', { name: 'Check payments' }))
     expect(imported(onImport).records.map((r) => r.vendor)).toEqual(['Acme', 'Acme'])
   })
 
@@ -274,7 +274,7 @@ describe('matching columns', () => {
     expect(await screen.findByRole('combobox', { name: 'Headings are on row' })).toHaveValue('0')
     await user.selectOptions(select('Vendor'), '0')
     await user.click(continueButton())
-    await user.click(screen.getByRole('button', { name: 'Run the audit' }))
+    await user.click(screen.getByRole('button', { name: 'Check payments' }))
     expect(imported(onImport).records.map((r) => r.vendor)).toEqual(['Acme', 'Beta'])
   })
 
@@ -282,7 +282,7 @@ describe('matching columns', () => {
     const user = userEvent.setup()
     const { upload, onImport } = mount()
     upload(new File([new Uint8Array([...'vendor,payment_date,amount_paid\nM'].map((c) => c.charCodeAt(0)).concat([0xfc], [...'ller,2026-01-05,1\n'].map((c) => c.charCodeAt(0))))], 'old.csv'))
-    await user.click(await screen.findByRole('button', { name: 'Run the audit' }))
+    await user.click(await screen.findByRole('button', { name: 'Check payments' }))
     expect(imported(onImport).records[0].vendor).toBe('Müller')
   })
 

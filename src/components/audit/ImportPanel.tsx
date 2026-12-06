@@ -8,6 +8,7 @@ import { WorkbookError, readWorkbook, spreadsheetKind } from '@/lib/xlsx'
 import { ColumnMatch, type ColumnChoices } from './ColumnMatch'
 import type { ParseResult } from '@/types'
 import { assessDataReadiness, assessFatalFile } from '@/audit/dataReadiness'
+import { currencyIssues, recoveryCurrencyNotice } from '@/lib/currencyCheck'
 import { QuickBooksImport } from './QuickBooksSource'
 import type { QuickBooksFacts } from '../../../server/quickbooksFacts.ts'
 import { describeQuickBooksSync, type QuickBooksSyncSummary } from '@/ledger/quickbooksSync'
@@ -116,6 +117,20 @@ async function workbookTables(bytes: Uint8Array): Promise<CsvTable[]> {
   })
   const rank = (table: CsvTable) => (readsWithoutAsking(table).ask ? 0 : 1e9) + (canMatchColumns(table) ? dataRows(table).length : -1)
   return tables.map((table) => ({ table, rank: rank(table) })).sort((a, b) => b.rank - a.rank).map(({ table }) => table)
+}
+
+/** Where the reader is in an import: Choose file → Review rows → Check payments (demo simplification, 2026-12-06). */
+function ImportSteps({ at }: { at: 0 | 1 }) {
+  const labels = ['Choose file', 'Review rows', 'Check payments']
+  return (
+    <ol className="wk-steps4 wk-import-steps" aria-label="Import steps">
+      {labels.map((label, i) => (
+        <li key={label} data-state={i < at ? 'done' : i === at ? 'current' : 'next'} aria-current={i === at ? 'step' : undefined}>
+          <span className="n" aria-hidden="true">{i < at ? '✓' : i + 1}</span>{label}
+        </li>
+      ))}
+    </ol>
+  )
 }
 
 /**
@@ -232,6 +247,8 @@ export function ImportPanel({ allowSample, animateEntry = false, autoFocusUpload
 
   if (matching) {
     return (
+      <>
+      <ImportSteps at={1} />
       <ColumnMatch
         key={`${reads.current}-${matching.table.sheet?.name ?? ''}`}
         table={matching.table}
@@ -246,6 +263,7 @@ export function ImportPanel({ allowSample, animateEntry = false, autoFocusUpload
           setPending({ file: matching.file, parsed, table: matching.table, sheets: matching.sheets, choices })
         }}
       />
+      </>
     )
   }
 
@@ -253,13 +271,18 @@ export function ImportPanel({ allowSample, animateEntry = false, autoFocusUpload
     const { table, choices, sheets = table ? [table] : [] } = pending
     const notes = readingNotes(pending.parsed.reading)
     const readiness = assessDataReadiness(pending.parsed)
+    // What this file's currencies mean before it is added: the same notes Home shows afterwards, plus where recovery
+    // requests stop (USD only, QA Q8). Counted over this file only.
+    const recoveryNotice = recoveryCurrencyNotice(pending.parsed.records)
+    const fileCurrencyNotes = [...currencyIssues(pending.parsed.records).map((issue) => issue.message), ...(recoveryNotice ? [recoveryNotice] : [])]
     const recordCount = pending.parsed.records.length
     const vendorCount = new Set(pending.parsed.records.map((r) => r.vendor)).size
     const skipped = pending.parsed.skippedCount
     return (
       <div className="wk wk-import" data-state="confirmed">
         <h2 className="wk-sr" ref={confirmRef} tabIndex={-1}>Confirm before adding to the ledger</h2>
-        <p className="wk-import-intro">Reclaim read this file. Review it, then add it to the ledger.</p>
+        <ImportSteps at={1} />
+        <p className="wk-import-intro">Reclaim read this file. Review the rows, then check the payments.</p>
 
         <div className="wk-import-file">
           <span className="wk-import-file-icon" aria-hidden="true">
@@ -355,6 +378,17 @@ export function ImportPanel({ allowSample, animateEntry = false, autoFocusUpload
           </div>
         )}
 
+        {fileCurrencyNotes.length > 0 && (
+          <div className="wk-import-weaker" data-testid="import-currency">
+            <span className="wk-label">Currencies in this file</span>
+            <ul>
+              {fileCurrencyNotes.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {error ? (
           <div className="wk-alert" role="alert" data-testid="import-flag">
             <p>{error}</p>
@@ -386,6 +420,7 @@ export function ImportPanel({ allowSample, animateEntry = false, autoFocusUpload
   return (
     <div className="wk wk-import" data-reveal={animateEntry}>
       <h2 className="wk-sr">Add records</h2>
+      <ImportSteps at={0} />
       <p className="wk-import-intro">{intro}</p>
 
       <div

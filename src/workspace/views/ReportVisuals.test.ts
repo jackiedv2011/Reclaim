@@ -29,6 +29,13 @@ describe('vendorConcentration', () => {
     expect(rest).toEqual({ vendor: '2 other vendors', paid: 40, share: 0.2 })
   })
 
+  it('leaves out a blank currency cell in a file that has a currency column (Q18)', () => {
+    const blank = { vendor: 'Blank Co', amountPaid: 900, currency: '', source: { raw: { currency: '' } } } as unknown as APRecord
+    const { slices, total } = vendorConcentration([rec('Acme', 100, 'USD'), blank])
+    expect(total).toBe(100)
+    expect(slices.map((v) => v.vendor)).toEqual(['Acme'])
+  })
+
   it('is empty when nothing was paid in USD', () => {
     expect(vendorConcentration([rec('Euro Co', 5, 'EUR')]).slices).toEqual([])
   })

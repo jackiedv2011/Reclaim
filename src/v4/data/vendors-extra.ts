@@ -58,10 +58,10 @@ export const openFindings = (vendorId: string, statusOf: (id: string) => string)
 export const vendorRecoveries = (vendorId: string) => recoveries.filter((r) => r.vendorId === vendorId);
 
 /** Bills from the ledger slice, with how many times each was paid (a bill paid twice reads as 2). */
-export function vendorBills(vendorId: string): { bill: string; times: number; amount: Cents; last: string }[] {
+export function vendorBills(vendorId: string): { bill: string; times: number; amount: Cents; currency: string; last: string }[] {
   const by = new Map<string, Payment[]>();
   for (const p of vendorPayments(vendorId)) by.set(p.bill, [...(by.get(p.bill) ?? []), p]);
-  return [...by.entries()].map(([bill, ps]) => ({ bill, times: ps.length, amount: ps[0].amount, last: ps[0].date }));
+  return [...by.entries()].map(([bill, ps]) => ({ bill, times: ps.length, amount: ps[0].amount, currency: ps[0].currency, last: ps[0].date }));
 }
 
 /* ---------------------------------------------------------------- the flagged parts of a month (vendor chart) */
@@ -91,17 +91,26 @@ export function flaggedParts(vendorId: string, month: number): FlagPart[] {
 
 /** The one D2 figure a recovery row shows: Returned if any came back, else Outstanding, else Ready to request.
  *  "Requested" is not a D2 figure (critique 5). */
-export const recoveryFigure = (r: { returned: Cents; outstanding: Cents; requested: Cents }) =>
-  r.returned > 0 ? { amount: r.returned, name: 'returned', returned: true }
-    : r.outstanding > 0 ? { amount: r.outstanding, name: 'outstanding', returned: false }
-      : { amount: r.requested, name: 'ready to request', returned: false };
+export const recoveryFigure = (r: { returned: Cents; outstanding: Cents; requested: Cents; currency: string }) =>
+  r.returned > 0 ? { amount: r.returned, currency: r.currency, name: 'returned', returned: true }
+    : r.outstanding > 0 ? { amount: r.outstanding, currency: r.currency, name: 'outstanding', returned: false }
+      : { amount: r.requested, currency: r.currency, name: 'ready to request', returned: false };
 
 onLive(() => {
   ledger = [...payments];
   PAYMENT_FINDINGS = {};
   for (const p of payments) if (p.findingIds?.length) PAYMENT_FINDINGS[p.id] = p.findingIds.filter((id) => findings.some((f) => f.id === id));
-  vendorOrder = [...vendors].sort((a, b) => b.paidThisYear - a.paidThisYear);
+  // Ranked within each currency (USD first, then by code): a yen total is never ranked against a dollar total.
+  vendorOrder = [...vendors].sort((a, b) => currencyRank(a.currency, b.currency) || b.paidThisYear - a.paidThisYear);
 });
+
+/** Orders currencies for lists: USD first, then by code, Unknown last. */
+export const currencyRank = (a: string, b: string) => {
+  const r = (c: string) => (c === 'USD' ? 0 : c === 'Unknown' ? 2 : 1);
+  return r(a) - r(b) || a.localeCompare(b);
+};
+/** Whether the vendor list holds more than one currency (lists then say they are ranked per currency). */
+export const vendorsMixCurrencies = () => new Set(vendors.map((v) => v.currency)).size > 1;
 
 /** A vendor's bank fact; records without bank details read as not on file. */
 export const bankOf = (vendorId: string): BankFact => vendorBank[vendorId] ?? { account: 'Not on file', since: '—' };

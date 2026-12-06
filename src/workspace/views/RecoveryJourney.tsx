@@ -43,9 +43,11 @@ type Tab = 'reply' | 'money' | 'close'
  * conversation stays in view; the three things you can do next (log a reply,
  * record money back, close) sit behind a switch so only one form shows at once.
  */
-export function RecoveryProgressPanel({ finding, state, onVendorUpdate, onFollowUp, onVerify, onReverse, onClose }: {
+export function RecoveryProgressPanel({ finding, state, canRecordMoney = true, onVendorUpdate, onFollowUp, onVerify, onReverse, onClose }: {
   finding: Finding
   state: CaseState
+  /** False for a bookkeeper in a team: only the owner or an admin records money received (the server refuses anyone else). */
+  canRecordMoney?: boolean
   onVendorUpdate: (id: string, update: VendorUpdate) => void
   onFollowUp: (id: string, at: number | null) => void
   onVerify: (id: string, proof: RecoveryVerification) => void
@@ -214,7 +216,7 @@ export function RecoveryProgressPanel({ finding, state, onVendorUpdate, onFollow
                   <div><strong>{formatCurrency(entry.settlement.amount)} came back{entry.settlement.reversal ? ', then was reversed' : ''}</strong><time>{short.format(entry.settlement.settledAt)}</time></div>
                   <p>{SETTLEMENT_METHOD_LABEL[entry.settlement.method]} · {entry.settlement.reference}{entry.settlement.appliedToBill ? ` · applied to ${entry.settlement.appliedToBill}` : ''}</p>
                   <ExcessNote entry={entry.settlement} />
-                  {entry.settlement.reversal ? <ReversalNote entry={entry.settlement} /> : (
+                  {entry.settlement.reversal ? <ReversalNote entry={entry.settlement} /> : !canRecordMoney ? null : (
                     <div className="wk-actions">
                       <button type="button" className="wk-linklike" onClick={() => startCorrection(entry.settlement)} aria-label={`Correct the ${formatCurrency(entry.settlement.amount)} return, ${entry.settlement.reference}`}>Correct this entry</button>
                       {onReverse ? <ReverseReturn finding={finding} entry={entry.settlement} onReverse={onReverse} /> : null}
@@ -286,6 +288,11 @@ export function RecoveryProgressPanel({ finding, state, onVendorUpdate, onFollow
             </div>
           </div>
         ) : tab === 'money' ? (
+          !canRecordMoney ? (
+          <div className="wk-stack" role="tabpanel" aria-label="Record money back">
+            <p className="wk-field-hint"><strong>Only the owner or an admin can record money received.</strong> When it lands in the bank or is applied to a bill, tell them and they record it here. {formatCurrency(remaining)} remains on this request.</p>
+          </div>
+          ) : (
           <div className="wk-stack" role="tabpanel" aria-label="Record money back">
             {corrected ? <div className="wk-callout" role="status"><div className="wk-callout-body"><p><strong>Correcting the {formatCurrency(corrected.amount)} return, {corrected.reference}.</strong> Other recorded returns stay as they are, and the change is kept in the case history.</p></div></div> : null}
             <p className="wk-field-hint">Record a refund once it lands in your bank, or a credit once it is applied to a real bill. A promise or an issued credit is not money back.</p>
@@ -345,6 +352,7 @@ export function RecoveryProgressPanel({ finding, state, onVendorUpdate, onFollow
               </> : <span className="wk-field-hint">{formatCurrency(remaining)} remains on this request.</span>}
             </div>
           </div>
+          )
         ) : (
           <div className="wk-stack" role="tabpanel" aria-label="Close">
             <p className="wk-field-hint">

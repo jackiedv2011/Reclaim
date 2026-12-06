@@ -35,7 +35,10 @@ export interface Response {
  * The Content Security Policy the pages are meant to live under. The marketing
  * pages and index.html still use inline scripts, so script-src keeps
  * 'unsafe-inline'; the rest pins every source to what the pages actually load
- * (Google Fonts, the landing site's cdnjs/jsDelivr libraries, Stripe).
+ * (the landing site's cdnjs/jsDelivr libraries, Stripe). The app and the
+ * marketing pages serve their own fonts (Run 3); fonts.googleapis.com and
+ * fonts.gstatic.com stay only for the standalone /film, /launch and /together
+ * presentation pages, and can go once those are dropped or self-hosted.
  * Enforced since 2026-11-27, after every page of a production build was loaded
  * with no violation (the browser build runs Zod without its eval probe,
  * src/zodConfig.ts). No 'unsafe-eval': a page that needs it is a bug to fix.

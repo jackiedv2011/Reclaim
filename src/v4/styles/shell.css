@@ -138,3 +138,28 @@ button.circ:hover { background: color-mix(in srgb, var(--fill), var(--ink-1) 5%)
 .v4 .wk.v4-live > .wk-body { padding: 24px var(--m-gutter, 32px) 48px; }
 /* A live component reused inside a V4 page (screens/live): the old workspace's styles, without its window frame. */
 .v4 .wk.v4-embed { display: block; min-height: 0; height: auto; background: transparent; grid-template-columns: none; }
+
+/* ---------- demo simplification (DEMO_SIMPLIFICATION.md): one filled action in the band, quieter Ask, section tabs ---------- */
+.band-import { height: var(--control-lg); padding: 0 var(--s-4); margin-left: auto; border-radius: var(--r-control); white-space: nowrap; }
+.app.centred .band-import { margin-left: 0; }
+.band-import + .mm.quiet { margin-left: 0; }
+.mm.quiet { width: auto; padding: 0 var(--s-3); border-color: transparent; color: var(--ink-2); font-weight: var(--w-regular); }
+.mm.quiet:hover { border-color: var(--line-2); }
+.band-in > .menu-anchor .circ { background: transparent; }
+.band-in > .menu-anchor button.circ:hover { background: var(--fill); }
+.band-in > .menu-anchor .circ.avatar { background: var(--fill); }
+.nav-badge { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-pill); background: var(--accent);
+  color: var(--on-accent); font: var(--t-label); line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+.nav-item .ct + .nav-badge { margin-left: var(--s-1); }
+.nav-more { width: 100%; justify-content: space-between; padding-right: 13px; border-radius: var(--r-control); cursor: pointer; }
+.nav-more:hover { color: var(--side-ink-hi); }
+.nav-more:focus-visible, .nav-item:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: -2px; }
+.sec-tabs { padding: var(--s-3) var(--m-gutter) 0; border-bottom: 1px solid var(--line-1); }
+.sec-tabs .tabs { margin: 0 0 var(--s-3); }
+/* Ledger's secondary links (visual restoration 2026-12-06): indented under the Ledger item, quieter than the main nav. */
+.nav-sub { height: 30px; display: flex; align-items: center; padding: 0 13px 0 calc(var(--m-nav-pad) + var(--icon) + var(--m-icon-gap));
+  border-radius: var(--r-control); color: var(--side-ink-dim); font: var(--t-small); letter-spacing: var(--tr-small); }
+.nav-sub:hover { background: var(--side-hover); color: var(--side-ink-hi); }
+.nav-sub.on { color: var(--side-ink-hi); font-weight: var(--w-medium); }
+.nav-sub:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: -2px; }
+.nav li:has(> .nav-sub) { margin-top: calc(-1 * var(--m-nav-gap) + 1px); }

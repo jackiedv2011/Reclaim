@@ -29,7 +29,7 @@ describe('Import from QuickBooks into an audit that already has the company', ()
       preview: (parsed, facts) => ({ summary: planQuickBooksSync(env, parsed, facts).summary, targetName: 'Sandbox Co audit', targetId: 'project_1' }),
     }
     const onImport = vi.fn()
-    render(<ImportPanel allowSample={false} error={null} onImport={onImport} intro="Upload" confirmLabel="Run the audit" quickbooks={context} />)
+    render(<ImportPanel allowSample={false} error={null} onImport={onImport} intro="Upload" confirmLabel="Check payments" quickbooks={context} />)
 
     fireEvent.click(await screen.findByRole('button', { name: 'Import from QuickBooks' }))
     const preview = await screen.findByTestId('quickbooks-sync-preview')

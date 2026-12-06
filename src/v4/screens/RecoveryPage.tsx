@@ -8,10 +8,11 @@ import { validSettlements } from '@/recovery/financials';
 import { Icon, type IconName } from '../components/Icon';
 import { StatusGlyph } from '../components/StatusGlyph';
 import { Amount, Avatar, Fields, Tabs, Tag, WithAmounts, vendorHue } from '../components/primitives';
+import { RECOVERING } from '../data/derive';
 import { iso } from '../data/live';
 import { approverName, threadOf, turn, type Message, type Turn } from '../data/recoveries-extra';
-import { findingById, people, today, vendorById, type Event, type Recovery } from '../data/sample';
-import { day } from '../format';
+import { findingById, people, today, vendorById, type Event, type Recovery, type Status } from '../data/sample';
+import { day, money } from '../format';
 import { useHost, useStore } from '../store';
 import { billOf } from '../v4/recoveries/linear';
 import { LiveWork } from './recoveries/LiveWork';
@@ -34,7 +35,7 @@ export function RecoveryPage({ id }: { id: string }) {
   const state = p.state;
   const live = liveOf(s, id, state);
   const t = turn(r, live, !!openDraft(s, r));
-  const thread = threadOf(v.name, state);
+  const thread = threadOf(v.name, state, r.currency);
   const events = r.activity;
   const latest = events[0];
   const selfApproves = !p.approval || (p.approval.canApprove && !p.approval.secondApprover);
@@ -193,14 +194,30 @@ function Progress({ r, events, thread, turnWho, approver, returnedOn }:
     { key: 'vendor', initials: v.initials, name: v.name, role: 'Pays back' },
   ];
   const senders = [...new Set(thread.map((m) => m.from))];
+  // The bar fills with what came back, as a share of what was asked (whole percent, Math.round as before); the
+  // outstanding figure beside it is in money, so the fill and the words never describe opposite things.
+  const pct = r.requested ? Math.min(100, Math.round((100 * Math.min(r.returned, r.requested)) / r.requested)) : 0;
+  const asked = ([...RECOVERING, 'Returned', 'Closed (nothing returned)'] as Status[]).includes(r.status);
+  const said = `${pct}% returned · ${money(r.returned, r.currency)} returned · ${money(r.outstanding, r.currency)} outstanding`;
   return (
     <section className="card rc-prog">
       <h3 className="card-label">Progress</h3>
+      {/* Before approval nothing has been asked of the vendor, so there is no "outstanding" yet (demo simplification). */}
+      {!asked && <p className="t-small ink-3">Not requested yet. The amount to request is <Amount cents={r.requested} currency={r.currency} />.</p>}
+      {asked && <>
       <div className="legend">
-        <span className="k2">Requested<b><Amount cents={r.requested} /></b></span>
-        <span className="k1">Returned<b className={r.returned ? 'returned' : ''}>{r.returned ? <Amount cents={r.returned} /> : '—'}</b></span>
-        <span>Outstanding<b>{r.outstanding && r.requested ? `${Math.round((100 * r.outstanding) / r.requested)}%` : '—'}</b></span>
+        <span className="k2">Requested<b><Amount cents={r.requested} currency={r.currency} /></b></span>
+        <span className="k1">Returned<b className={r.returned ? 'returned' : ''}>{r.returned ? <Amount cents={r.returned} currency={r.currency} /> : '—'}</b></span>
+        <span>Outstanding<b>{r.requested ? <Amount cents={r.outstanding} currency={r.currency} /> : '—'}</b></span>
       </div>
+      {r.requested > 0 && (
+        <div className="bar">
+          <div className="track" role="progressbar" aria-label="Returned of the amount requested" aria-valuemin={0} aria-valuemax={100}
+            aria-valuenow={pct} aria-valuetext={said}><i style={{ width: `${pct}%` }} /></div>
+          <p className="t-small"><b>{pct}% returned</b><span className="ink-3"> · <Amount cents={r.returned} currency={r.currency} /> returned · <Amount cents={r.outstanding} currency={r.currency} /> outstanding</span></p>
+        </div>
+      )}
+      </>}
       <div className="chart">
         <svg viewBox={`0 0 ${W} ${H + 10}`} aria-hidden="true">
           <defs><linearGradient id="rcret" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--returned)" stopOpacity=".16" /><stop offset="1" stopColor="var(--returned)" stopOpacity=".02" /></linearGradient></defs>

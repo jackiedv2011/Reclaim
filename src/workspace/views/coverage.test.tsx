@@ -1,6 +1,6 @@
 /** A screen only says every check ran when every check could. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { parseCsv } from '@/lib/csv'
 import { mergeImport, recordEvidence, setCaseState, type LedgerEnvironment } from '@/ledger/store'
 import { confirmCase, markExpected } from '@/ledger/caseState'
@@ -77,6 +77,62 @@ describe('the case page', () => {
     page(env, id, onReopenBalance)
     screen.getByRole('button', { name: 'Request the remaining $600.00' }).click()
     expect(onReopenBalance).toHaveBeenCalledWith(id)
+  })
+
+  // Pitch demo: confirmed first, evidence second. The request form must start from the evidence, as on Recoveries.
+  it('fills the request from the evidence as soon as evidence is saved on a confirmed case', () => {
+    let env = load(null, 'a.csv', [HEADER, 'Acme,A-100,2025-01-10,1000,1000,USD', 'Acme,A-100,2025-01-20,1000,1000,USD'])
+    const id = env.result.findings[0].id
+    env = setCaseState(env, id, confirmCase(null))
+    const view = (current: LedgerEnvironment) => {
+      const { finding, state } = findCaseView(current, id)!
+      return <CaseDetail finding={finding} findings={current.result.findings} state={state} records={current.records} imports={current.imports} discoveredAt={null} sender={{ businessName: '', senderName: '', senderEmail: '' }}
+        onSaveEvidence={noop} onDecide={noop} onMarkRequested={noop} onRecordOutcome={noop} onReopen={noop} onReopenBalance={noop} onApproveRecovery={noop} onContactHold={noop} onVendorUpdate={noop} onFollowUp={noop} onVerifyRecovery={noop} onCloseRecovery={noop} onReconcileRecovery={noop} />
+    }
+    // Confirmed before any evidence: the internal note, no vendor fields.
+    const { rerender } = render(view(env))
+    expect(screen.queryByLabelText('Amount to request')).toBeNull()
+
+    // Evidence saved on the same page: the request now carries the evidence's amount and the supplier's address.
+    const attested = attestDuplicate(env.result.findings[0]).evidence!
+    const contact = { email: 'billing@acme.test', source: 'supplier_record' as const, reference: 'Supplier master' }
+    env = recordEvidence(env, id, { ...attested, supplier: { ...attested.supplier!, contact } })
+    rerender(view(env))
+    expect(screen.getByLabelText('Amount to request')).toHaveValue('1000.00')
+    expect(screen.getByLabelText('Vendor email')).toHaveValue('billing@acme.test')
+    expect(screen.queryByText('Enter the amount to request.')).toBeNull()
+
+    // What the person types afterwards stays put when the case re-renders.
+    fireEvent.change(screen.getByLabelText('Amount to request'), { target: { value: '900.00' } })
+    fireEvent.change(screen.getByLabelText('Vendor email'), { target: { value: 'ar@acme.test' } })
+    rerender(view(env))
+    expect(screen.getByLabelText('Amount to request')).toHaveValue('900.00')
+    expect(screen.getByLabelText('Vendor email')).toHaveValue('ar@acme.test')
+
+    // A genuinely missing amount is still refused.
+    fireEvent.change(screen.getByLabelText('Amount to request'), { target: { value: '0' } })
+    expect(screen.getByText('Enter the amount to request.')).toBeInTheDocument()
+  })
+
+  // Run 3 §4: the server refuses money commands from a bookkeeper in a team, so the earlier-request return form is
+  // offered only to someone who may record money (the owner or an admin; solo and guest workspaces have no roles).
+  it('offers the earlier-request return form only to someone who may record money', () => {
+    let env = load(null, 'a.csv', [HEADER, 'Acme,A-100,2025-01-10,1000,1000,USD', 'Acme,A-100,2025-01-20,1000,1000,USD'])
+    const id = env.result.findings[0].id
+    const earlier = { ...confirmCase(null), recoveryStage: 'requested' as const, requestedAmount: 400, generation: 1, archivedAt: 200, returnedAmountAtArchive: 0 }
+    env = setCaseState(env, id, { ...confirmCase(null), archivedRequests: [earlier] })
+    const view = findCaseView(env, id)!
+    const show = (approval?: { canApprove: boolean; secondApprover: boolean; userId: string | null; team: boolean }) => {
+      cleanup()
+      render(<CaseDetail finding={view.finding} findings={env.result.findings} state={view.state} records={env.records} imports={env.imports} discoveredAt={null} sender={{ businessName: '', senderName: '', senderEmail: '' }} approval={approval}
+        onSaveEvidence={noop} onDecide={noop} onMarkRequested={noop} onRecordOutcome={noop} onReopen={noop} onReopenBalance={noop} onApproveRecovery={noop} onContactHold={noop} onVendorUpdate={noop} onFollowUp={noop} onVerifyRecovery={noop} onCloseRecovery={noop} onReconcileRecovery={noop} onHistoricalSettlement={noop} />)
+      expect(screen.getByRole('heading', { name: 'Earlier requests' })).toBeInTheDocument()
+      return screen.queryByRole('button', { name: 'Record earlier return' })
+    }
+    expect(show({ canApprove: false, secondApprover: true, userId: 'bookkeeper', team: true })).toBeNull()
+    expect(screen.queryByText('Record a later return for request 1')).toBeNull()
+    expect(show({ canApprove: true, secondApprover: true, userId: 'owner', team: true })).not.toBeNull()
+    expect(show(undefined)).not.toBeNull()
   })
 
   it('says why a carried-over dismissal applies', () => {
