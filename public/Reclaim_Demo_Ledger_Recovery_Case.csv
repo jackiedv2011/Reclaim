@@ -1,0 +1,32 @@
+vendor,invoice_number,invoice_date,payment_date,invoice_amount,amount_paid,currency,terms,bank_account_last4,transaction_id,supplier_id,company,source_account,transaction_type,category
+Pine Hollow Produce,PH-5101,2026-07-01,2026-07-24,3120.00,3120.00,USD,net 30,2231,TXN-0724-01,V-210,Cedar Bend Cafe,Operating-Checking,bill_payment,Produce
+Pine Hollow Produce,PH-5108,2026-08-01,2026-08-25,3305.00,3305.00,USD,net 30,2231,TXN-0825-01,V-210,Cedar Bend Cafe,Operating-Checking,bill_payment,Produce
+Pine Hollow Produce,PH-5120,2026-09-01,2026-09-04,3450.00,3450.00,USD,net 30,2231,TXN-0904-01,V-210,Cedar Bend Cafe,Operating-Checking,bill_payment,Produce
+Pine Hollow Produce,PH-5120,2026-09-01,2026-09-12,3450.00,3450.00,USD,net 30,2231,TXN-0912-02,V-210,Cedar Bend Cafe,Operating-Checking,bill_payment,Produce
+Pine Hollow Produce,PH-5131,2026-10-01,2026-10-26,3210.00,3210.00,USD,net 30,2231,TXN-1026-01,V-210,Cedar Bend Cafe,Operating-Checking,bill_payment,Produce
+Pine Hollow Produce,PH-5144,2026-11-02,2026-11-24,3380.00,3380.00,USD,net 30,2231,TXN-1124-01,V-210,Cedar Bend Cafe,Operating-Checking,bill_payment,Produce
+Harbor Label Co.,HL-7702,2026-07-06,2026-07-30,1180.00,1180.00,USD,net 30,5518,TXN-0730-02,V-221,Cedar Bend Cafe,Operating-Checking,bill_payment,Packaging
+Harbor Label Co.,HL-7715,2026-08-05,2026-08-29,1240.00,1240.00,USD,net 30,5518,TXN-0829-01,V-221,Cedar Bend Cafe,Operating-Checking,bill_payment,Packaging
+Harbor Label Co.,HL-7731,2026-09-07,2026-09-30,1200.00,1380.00,USD,net 30,5518,TXN-0930-01,V-221,Cedar Bend Cafe,Operating-Checking,bill_payment,Packaging
+Harbor Label Co.,HL-7746,2026-10-06,2026-10-29,1215.00,1215.00,USD,net 30,5518,TXN-1029-01,V-221,Cedar Bend Cafe,Operating-Checking,bill_payment,Packaging
+Harbor Label Co.,HL-7760,2026-11-04,2026-11-27,1190.00,1190.00,USD,net 30,5518,TXN-1127-01,V-221,Cedar Bend Cafe,Operating-Checking,bill_payment,Packaging
+Ridgeline Freight,RF-3301,2026-07-01,2026-07-10,2400.00,2400.00,USD,net 30,3307,TXN-0710-01,V-232,Cedar Bend Cafe,Operating-Checking,bill_payment,Inbound Freight
+Ridgeline Freight,RF-3302,2026-08-01,2026-08-10,2415.00,2415.00,USD,net 30,3307,TXN-0810-01,V-232,Cedar Bend Cafe,Operating-Checking,bill_payment,Inbound Freight
+Ridgeline Freight,RF-3303,2026-09-01,2026-09-10,2390.00,2390.00,USD,net 30,3307,TXN-0910-01,V-232,Cedar Bend Cafe,Operating-Checking,bill_payment,Inbound Freight
+Ridgeline Freight,RF-3304,2026-10-01,2026-10-09,2405.00,2405.00,USD,net 30,8125,TXN-1009-01,V-232,Cedar Bend Cafe,Operating-Checking,bill_payment,Inbound Freight
+Ridgeline Freight,RF-3305,2026-11-02,2026-11-10,2410.00,2410.00,USD,net 30,8125,TXN-1110-01,V-232,Cedar Bend Cafe,Operating-Checking,bill_payment,Inbound Freight
+Bluewater Dairy,BD-6610,2026-07-03,2026-07-11,1850.00,1850.00,USD,net 30,7742,TXN-0711-01,V-243,Cedar Bend Cafe,Operating-Checking,bill_payment,Dairy
+Bluewater Dairy,BD-6624,2026-08-03,2026-08-12,1920.00,1920.00,USD,net 30,7742,TXN-0812-01,V-243,Cedar Bend Cafe,Operating-Checking,bill_payment,Dairy
+Bluewater Dairy,BD-6638,2026-09-02,2026-09-27,1975.00,1975.00,USD,net 30,7742,TXN-0927-01,V-243,Cedar Bend Cafe,Operating-Checking,bill_payment,Dairy
+Bluewater Dairy,BD-6652,2026-10-02,2026-10-10,1890.00,1890.00,USD,net 30,7742,TXN-1010-01,V-243,Cedar Bend Cafe,Operating-Checking,bill_payment,Dairy
+Bluewater Dairy,BD-6667,2026-11-03,2026-11-12,1940.00,1940.00,USD,net 30,7742,TXN-1112-01,V-243,Cedar Bend Cafe,Operating-Checking,bill_payment,Dairy
+Summit Roasters,SR-2207,2026-07-08,2026-08-04,4600.00,4600.00,USD,net 30,9014,TXN-0804-01,V-254,Cedar Bend Cafe,Operating-Checking,bill_payment,Coffee
+Summit Roasters,SR-2219,2026-08-07,2026-09-03,4750.00,4750.00,USD,net 30,9014,TXN-0903-01,V-254,Cedar Bend Cafe,Operating-Checking,bill_payment,Coffee
+Summit Roasters,SR-2231,2026-09-08,2026-10-05,4680.00,4680.00,USD,net 30,9014,TXN-1005-01,V-254,Cedar Bend Cafe,Operating-Checking,bill_payment,Coffee
+Summit Roasters,SR-2244,2026-10-07,2026-11-03,4820.00,4820.00,USD,net 30,9014,TXN-1103-01,V-254,Cedar Bend Cafe,Operating-Checking,bill_payment,Coffee
+Summit Roasters,SR-2258,2026-11-06,2026-11-30,4700.00,4700.00,USD,net 30,9014,TXN-1130-01,V-254,Cedar Bend Cafe,Operating-Checking,bill_payment,Coffee
+Oakline Cleaning,OC-118,2026-07-15,2026-07-31,650.00,650.00,USD,net 15,1186,TXN-0731-01,V-265,Cedar Bend Cafe,Operating-Checking,bill_payment,Facilities
+Oakline Cleaning,OC-124,2026-08-15,2026-08-31,650.00,650.00,USD,net 15,1186,TXN-0831-01,V-265,Cedar Bend Cafe,Operating-Checking,bill_payment,Facilities
+Oakline Cleaning,OC-131,2026-09-15,2026-09-30,650.00,650.00,USD,net 15,1186,TXN-0930-02,V-265,Cedar Bend Cafe,Operating-Checking,bill_payment,Facilities
+Oakline Cleaning,OC-137,2026-10-15,2026-10-30,650.00,650.00,USD,net 15,1186,TXN-1030-01,V-265,Cedar Bend Cafe,Operating-Checking,bill_payment,Facilities
+Oakline Cleaning,OC-144,2026-11-15,2026-11-30,650.00,650.00,USD,net 15,1186,TXN-1130-02,V-265,Cedar Bend Cafe,Operating-Checking,bill_payment,Facilities

@@ -3,6 +3,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { buildXlsx, plainRows } from '@/test/buildXlsx'
 import { ImportPanel, type ImportInput } from '@/components/audit/ImportPanel'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { DEMO_LEDGER_FILE } from '@/data/demoLedgerEvidence'
 
 function mount() {
   const onImport = vi.fn()
@@ -298,5 +301,33 @@ describe('matching columns', () => {
     release()
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(screen.queryByText('Slow')).not.toBeInTheDocument()
+  })
+})
+
+describe('demo ledger button', () => {
+  const demoCsv = readFileSync(resolve(__dirname, '../../../public', DEMO_LEDGER_FILE), 'utf8')
+  const serve = (body: string, ok = true) => vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok, text: async () => body } as Response)
+
+  it('reads the served demo file through the same confirm step as an upload, under the demo file name', async () => {
+    const fetchSpy = serve(demoCsv)
+    const user = userEvent.setup()
+    const { onImport } = mount()
+    await user.click(screen.getByRole('button', { name: 'Try the demo ledger' }))
+    expect(fetchSpy).toHaveBeenCalledWith(`/${DEMO_LEDGER_FILE}`)
+    expect((await screen.findByText('Valid records')).closest('div')).toHaveTextContent('31')
+    expect(onImport).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Check payments' }))
+    expect((onImport.mock.calls[0][0] as ImportInput).sourceLabel).toBe(DEMO_LEDGER_FILE)
+    fetchSpy.mockRestore()
+  })
+
+  it('refuses a host page served in place of the file', async () => {
+    const fetchSpy = serve('<!doctype html><html></html>')
+    const user = userEvent.setup()
+    const { onImport } = mount()
+    await user.click(screen.getByRole('button', { name: 'Try the demo ledger' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/demo ledger couldn’t be loaded/)
+    expect(onImport).not.toHaveBeenCalled()
+    fetchSpy.mockRestore()
   })
 })
