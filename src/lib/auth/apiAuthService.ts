@@ -205,16 +205,6 @@ export async function saveOnboarding(profile: OnboardingProfile): Promise<AuthUs
   return userOrNull('/api/account/onboarding', profile)
 }
 
-/** Asks the server to upgrade. Today the server answers "coming soon"; the message is shown as-is. */
-export async function requestUpgrade(): Promise<{ ok: boolean; message: string }> {
-  try {
-    const { status, body } = await call<{ message?: string } | null>('/api/account/upgrade', { method: 'POST' })
-    return { ok: status === 200, message: body?.message ?? 'Upgrading is coming soon.' }
-  } catch {
-    return { ok: false, message: UNREACHABLE.message }
-  }
-}
-
 /** Development only: switch the signed-in account's plan to exercise the paid-plan surface. */
 export async function setDevPlan(plan: Plan): Promise<AuthUser | null> {
   return userOrNull('/api/dev/plan', { plan })

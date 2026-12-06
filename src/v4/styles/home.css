@@ -2,106 +2,19 @@
    Layout lengths are Mercury's (CSS px at scale 1.2698); colours, type, radii and rows are system tokens. */
 .home { padding-bottom: 64px; }
 
-/* head: Mercury 24's action pills, 22 under the title, 12 apart; the date sits in the "Customize" slot */
-.h-acts { margin-top: var(--m-actions-top); display: flex; align-items: center; gap: var(--m-pill-gap); }
-.h-date { margin-left: auto; color: var(--ink-3); white-space: nowrap; }
-
 /* card surface: the system card without its padding (each block pads itself) */
 .h-card { background: var(--canvas); border-radius: var(--r-card); box-shadow: var(--ring); display: flex; flex-direction: column; min-width: 0; }
 
-/* 24's two 424 cards, 23 apart, 23 under the pills (Phase 4 tokens) */
-.h-big { margin-top: var(--m-cards-top); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 424px; gap: var(--m-card-gap-x); }
-.h-big .h-card { overflow: hidden; }
-/* balance card → Sierra's monthly payments (Insights' creep series) */
-.h-bal-head { padding: 21px var(--m-card-pad) 0; display: flex; justify-content: space-between; align-items: flex-start; }
-.h-bal-name { color: var(--ink-2); }
-.h-bal-fig { margin-top: 4px; font: var(--t-figure); letter-spacing: var(--tr-figure); color: var(--ink-1); }
-.h-seg { display: flex; gap: var(--s-1); } /* system icon buttons with the pressed state */
-.h-bal-period { margin-top: 12px; padding: 0 var(--m-card-pad); display: flex; justify-content: space-between; align-items: center; color: var(--ink-2); }
-.h-delta { display: inline-flex; align-items: center; gap: 6px; }
-.h-delta .i { color: var(--risk-ink); }
 .h-chart { margin-top: 39px; flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .h-chart svg { display: block; width: 100%; height: 236px; }
 .h-axis { margin-top: auto; height: 29px; display: grid; align-items: center; border-top: 1px solid var(--line-1);
   font: var(--t-label); letter-spacing: var(--tr-label); color: var(--ink-3); }
 .h-axis span { text-align: center; white-space: nowrap; }
-.h-months { margin: 22px var(--m-card-pad) 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
-.h-months li { height: var(--row-dense); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line-1); }
-.h-months li span:first-child { color: var(--ink-3); }
-
-/* Accounts card → vendors with open findings; Mercury's "Automate transfers" footer → the prepared finding */
-.h-acc { display: flex; flex-direction: column; }
-.h-acc-in { padding: 21px var(--m-card-pad) 0; }
-.h-acc-rows { margin-top: 11px; }
-.h-acc-row { height: var(--row); display: flex; align-items: center; gap: 13px; color: var(--ink-2); }
-.h-acc-row .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.h-acc-row:hover .nm { color: var(--ink-1); }
-.h-acc-n { color: var(--ink-1); white-space: nowrap; }
-.h-create { margin-top: 17px; display: flex; align-items: center; gap: 13px; color: var(--ink-2); }
-.h-auto { margin-top: auto; height: 94px; flex: none; border-top: 1px solid var(--line-1); padding: 0 15px 0 var(--m-card-pad); display: flex; align-items: center; gap: var(--s-4);
-  background: var(--sunken); color: var(--ink-2); }
-.h-auto > div { flex: 1; min-width: 0; }
-.h-auto-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.h-auto-p { font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3);
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.h-auto .h-btn-circ { flex: none; background: var(--canvas); }
-.h-auto:hover .h-btn-circ { background: var(--fill); }
 
 .h-link { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-ink); white-space: nowrap; }
 .h-link:hover { color: var(--accent); }
 
-/* lower cards: Mercury 24's Bill Pay / Invoicing cards (3 or 2 stats, rule, foot with View ›) */
-.h-low { margin-top: var(--m-card-gap-y); display: grid; grid-template-columns: 1fr 1fr; gap: var(--m-card-gap-x); }
-.h-lowcard { min-height: 233px; padding: var(--m-card-pad) var(--m-card-pad) 24px; }
-.h-cardhead { height: var(--control); display: flex; align-items: center; justify-content: space-between; color: var(--ink-2); }
-.h-btn-circ { width: var(--control); height: var(--control); border-radius: var(--r-pill); background: var(--fill); display: grid; place-items: center; color: var(--ink-2); }
-.h-btn-circ:hover { background: color-mix(in srgb, var(--fill), var(--ink-1) 5%); }
-.h-stats { margin-top: 24px; display: grid; padding-bottom: 15px; border-bottom: 1px solid var(--line-1); }
-.h-stats.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.h-stats a, .h-foot > div { display: flex; flex-direction: column; min-width: 0; }
-.h-label .dot { margin-right: 6px; vertical-align: 1px; }
-.h-label { font: var(--t-small); letter-spacing: var(--tr-small); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.h-value { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.h-stats a:hover .h-value { color: var(--ink-1); }
 .h-other { display: block; margin-top: 2px; white-space: normal; }
-.h-foot { padding-top: 24px; display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); }
-
-/* "Money movement" pair (48): section heading, 16 above the cards; cards 25 apart, top-aligned, own heights */
-.h-sec { margin-top: 41px; font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1); display: flex; align-items: center; gap: 16px; }
-.h-period { display: inline-flex; align-items: center; gap: 12px; margin-left: 2px; font: var(--t-body); letter-spacing: var(--tr-body); color: var(--ink-2); }
-.h-period .ibtn { width: var(--control-xs); height: var(--control-xs); }
-.h-sec .h-link { font: var(--t-body); letter-spacing: var(--tr-body); }
-.h-move { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 25px; align-items: start; }
-.h-top { padding: 21px var(--m-card-pad) 16px; display: flex; flex-direction: column; }
-.h-label2 { color: var(--ink-2); }
-.h-fig { font: var(--t-figure); letter-spacing: var(--tr-figure); color: var(--ink-1); }
-.h-fig.returned-ink { color: var(--returned); }
-.h-list { margin: 0 var(--m-card-pad); padding: 17px 0 16px; border-top: 1px solid var(--line-1); }
-.h-listhead { color: var(--ink-2); margin-bottom: 7px; }
-.h-row { height: var(--row); display: flex; align-items: center; gap: 12px; color: var(--ink-2); }
-.h-row .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.h-row:hover .nm { color: var(--ink-1); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
-.h-arrow { width: var(--control-xs); height: var(--control-xs); border-radius: var(--r-circle); background: var(--fill); display: grid; place-items: center; color: var(--ink-2); flex: none; }
-.h-bottom { padding: 16px var(--m-card-pad) 20px; border-top: 1px solid var(--line-1); display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-4); }
-.h-bars { width: 126px; height: 52px; flex: none; }
-.h-sm { margin-top: 2px; color: var(--ink-2); }
-
-/* "Transactions" (48): heading + View all ›, tab row, then a 36 header and --row-table rows with full-width rules */
-.h-sec-t { margin-top: 41px; }
-.h-chips { margin-top: 16px; }
-.h-table { margin-top: 16px; }
-.h-tr { display: grid; grid-template-columns: 95px minmax(0, 24fr) 112px minmax(0, 33fr) 104px; align-items: center; column-gap: 16px;
-  height: var(--row-table); border-bottom: 1px solid var(--line-1); color: var(--ink-2); cursor: pointer; }
-.h-tr:not(.h-th):hover { background: var(--hover); }
-.h-th { height: 36px; cursor: default; color: var(--ink-3); font: var(--t-label); letter-spacing: var(--tr-label); }
-.h-tr .r { text-align: right; font-variant-numeric: tabular-nums; }
-.h-tr .tx { color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.h-th span { display: inline-flex; align-items: center; gap: 4px; }
-.h-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.h-who .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-.h-dataline { margin-top: 40px; color: var(--ink-3); font: var(--t-small); letter-spacing: var(--tr-small); }
-.h-currency-notes { margin-top: 8px; padding-left: 1.2em; list-style: disc; }
 
 /* ---------- Home dashboard (DEMO_SIMPLIFICATION.md, visual restoration): the original token type scale and .h-card
    surface, four figure cards, findings by check as a donut of counts, findings over time, next actions, recent work. */

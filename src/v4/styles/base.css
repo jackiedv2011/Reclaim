@@ -15,19 +15,15 @@
 .v4 :focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
 /* legacy helpers, kept for screens that use them (new code: system.css utilities) */
-.ink1 { color: var(--ink-1); } .ink2 { color: var(--ink-2); } .ink3 { color: var(--ink-3); } .ink4 { color: var(--ink-4); }
 .meta { font-size: var(--fs-meta); line-height: var(--lh-meta); letter-spacing: var(--tr-small); }
 .amt { white-space: nowrap; } /* tabular only in columns (.table .amt, .num): the display face spaces its tabular comma and point */
 /* Mercury raises the cents on every amount */
 .amt .cents { font-size: var(--cents); vertical-align: var(--cents-raise); line-height: 0; margin-left: .03em; }
-.slabel { font-size: var(--fs-body); font-weight: var(--w-regular); color: var(--ink-2); }
 .sp { flex: 1; }
 .nowrap { white-space: nowrap; }
 
 /* status glyphs */
 .g { width: 12px; height: 12px; flex: none; color: var(--ink-3); }
-.g.g-info { color: var(--caution-ink); }
-.g.g-off { color: var(--ink-4); }
 .status { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--ink-2); white-space: nowrap; }
 
 /* key hint: the small keycap (search ⌘ K, palette footer) */

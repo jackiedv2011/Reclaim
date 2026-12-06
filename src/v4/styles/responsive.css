@@ -72,13 +72,6 @@
   .app.centred .band-import { margin-left: auto; }
   .sec-tabs { overflow-x: auto; scrollbar-width: none; }
 
-  /* Home: every card row becomes one column */
-  .h-big, .h-low, .h-move { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-  .h-big > .h-card { min-height: 400px; }
-  .h-acts { flex-wrap: wrap; }
-  .h-table { overflow-x: auto; }
-  .h-table .h-tr { min-width: 620px; }
-
   /* page heads wrap their actions under the title */
   .trow { flex-wrap: wrap; row-gap: var(--s-2); }
   .trow h1 { white-space: normal; }
@@ -91,20 +84,18 @@
   .rec .sc { grid-template-columns: minmax(0, 1fr); }
   .rec-hl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .v4-ins .insight { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-6); }
-  .v4-ins .lower, .v4-ins .cols3 { grid-template-columns: minmax(0, 1fr); }
+  .v4-ins .lower { grid-template-columns: minmax(0, 1fr); }
 
   /* Settings: the nav becomes a row of tabs over the page */
   .v4-set { flex-direction: column; }
   .v4-set .snav { width: auto; flex-direction: row; align-items: center; gap: var(--s-1); padding: var(--s-2); overflow-x: auto; scrollbar-width: none; }
   .v4-set .snav .sgrp { display: contents; }
-  .v4-set .snav .head, .v4-set .sstrip { display: none; }
+  .v4-set .snav .head { display: none; }
   .v4-set .snav .sback { margin: 0 var(--s-2) 0 0; }
   .v4-set .canvas { border-radius: var(--r-sheet) var(--r-sheet) 0 0; }
   .v4-set .srow { flex-wrap: wrap; }
   .v4-set .srow .txt { flex-basis: calc(100% - var(--control) - var(--s-3)); }
-  .v4-set .srow > :is(.val, .chip, .tgl, .sinput, .btn) { margin-left: calc(var(--control) + var(--s-3)); }
-  .v4-set .bill-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .v4-set .plans-cols, .v4-set .plans tr:not(.plans-grp) { grid-template-columns: 34% 33% 33%; }
+  .v4-set .srow > :is(.val, .chip, .btn) { margin-left: calc(var(--control) + var(--s-3)); }
 
   /* toolbars wrap instead of pushing the page */
   :is(.rec-title, .rec-titlerow, .rec-toolbar, .rec-bar, .mf-toolbar, .rc-tabrow, .ap-seg, .mf-tools, .rec-tools) { flex-wrap: wrap; row-gap: var(--s-2); }
@@ -121,7 +112,6 @@
 
   /* rows of figures and buttons wrap */
   .mf-strip { flex-wrap: wrap; row-gap: var(--s-4); column-gap: var(--s-8); }
-  .mf-more { display: none; }
   .mf-btns { flex-wrap: wrap; }
   .v4-ins .figures { flex-wrap: wrap; gap: var(--s-4) var(--s-8); padding-left: 0; }
   .v4-ins .fig-ctl { margin-left: 0; flex-basis: 100%; }
@@ -131,16 +121,12 @@
   .rp-desk .rp-foot { padding: 0 var(--m-gutter); }
 
   /* Plans: a label that wraps makes its row taller instead of running into the next */
-  .v4-set .plans tbody tr:not(.plans-grp) { height: auto; min-height: 44px; padding-block: var(--s-2); }
 }
 
 @media (max-width: 480px) {
   .panel, .app.chromeless .panel { left: var(--s-2); right: var(--s-2); width: auto; }
   .pop.notif, .pop.acct { position: fixed; top: calc(var(--m-band-h) + var(--s-1)); left: var(--s-2); right: var(--s-2); width: auto; }
-  .h-stats.three { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-3); }
   .rec-hl { grid-template-columns: minmax(0, 1fr); }
-  .v4-set .bill-checks { grid-template-columns: minmax(0, 1fr); }
-  .v4-set .bill-feat-head { flex-wrap: wrap; }
   .fab { right: var(--s-4); bottom: var(--s-4); }
   .rec-task .meta > :not(:last-child):not(.amt) { display: none; } /* a phone row keeps amount and date */
   .rec-task .txt { flex: 1 1 0; }

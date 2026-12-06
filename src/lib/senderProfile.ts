@@ -4,5 +4,3 @@ export interface SenderProfile {
   senderName: string
   senderEmail: string
 }
-
-export const EMPTY_SENDER_PROFILE: SenderProfile = { businessName: '', senderName: '', senderEmail: '' }

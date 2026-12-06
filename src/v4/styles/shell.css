@@ -36,12 +36,6 @@
 .nav-item.on .i { color: var(--side-mark); } /* green marks the current page: dark green on the light sidebar, bright on black */
 .nav-item .ct { margin-left: auto; color: var(--side-ink-dim); font: var(--t-small); letter-spacing: var(--tr-small); font-variant-numeric: tabular-nums; }
 .nav-item:hover .ct, .nav-item.on .ct { color: var(--side-ink); }
-/* Claude's Recents: plain text rows, no icon, one line each */
-.nav-recent { height: 32px; display: block; padding: 0 13px 0 var(--m-nav-pad); line-height: 32px; border-radius: var(--r-control); color: var(--side-ink);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  transition: background var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out); }
-.nav-recent:hover { background: var(--side-hover); color: var(--side-ink-hi); }
-.nav-recent.on { background: var(--side-on); color: var(--side-ink-hi); }
 .nav-group { margin: 16px 0 4px; height: 29px; display: flex; align-items: center; padding-left: 7px;
   font: var(--t-small); letter-spacing: var(--tr-small); color: var(--side-ink-dim); }
 
@@ -103,20 +97,6 @@ button.circ:hover { background: color-mix(in srgb, var(--fill), var(--ink-1) 5%)
 
 /* toolbar: bordered filter buttons ("Saved views", "Filters", "Date ⌄"), drawn as the system chip */
 .toolbar { min-height: calc(var(--control) + 2 * var(--s-3)); display: flex; align-items: center; gap: var(--s-2); }
-.fchip { height: var(--control); display: inline-flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-3);
-  border: 1px solid var(--line-2); border-radius: var(--r-control); color: var(--ink-2); white-space: nowrap; }
-.fchip:hover { background: var(--hover); }
-.fchip .i { color: var(--ink-3); }
-.fchip.dash { border-style: dashed; border-color: var(--dash-unconfirmed); }
-.fchip[aria-pressed="false"] { color: var(--ink-3); }
-.menu-anchor > .fchip { padding: 0; }
-.fchip-main { height: 100%; display: inline-flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-3); border-radius: var(--r-control); }
-.fchip-main .i { color: var(--ink-3); }
-.fchip.on { background: var(--accent-tint); border-color: var(--accent-tint); color: var(--accent-ink); }
-.fchip.on .i { color: var(--accent-ink); }
-.fchip.on .fchip-main { padding-right: var(--s-1); }
-.fchip-x { height: 100%; display: inline-grid; place-items: center; padding: 0 10px 0 var(--s-1); color: var(--accent-ink); border-radius: var(--r-control); }
-.fchip-x:hover { color: var(--ink-1); }
 
 .empty { padding: var(--s-6) var(--m-gutter); color: var(--ink-3); }
 .bare { max-width: var(--w-phone); margin: 0 auto; padding: var(--s-6); }

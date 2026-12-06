@@ -23,10 +23,6 @@
 .note-dot { position: absolute; top: 22px; right: var(--s-4); width: 8px; height: 8px; border-radius: var(--r-circle); background: var(--accent-ink); }
 .note:not(.unread) .note-what { color: var(--ink-3); }
 .pop-empty { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-8) var(--s-6); font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-3); }
-.pop-foot { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-3) var(--s-6); border-top: 1px solid var(--line-1);
-  font: var(--t-ui); letter-spacing: var(--tr-ui); color: var(--ink-2); border-radius: 0 0 var(--r-card) var(--r-card); }
-.pop-foot:hover { background: var(--fill); color: var(--ink-1); }
-.pop-foot .i { color: var(--ink-3); }
 
 /* Account */
 .pop.acct { width: 280px; padding: var(--s-1); }

@@ -259,7 +259,7 @@
 .avatar.lg { width: var(--control); height: var(--control); }
 .avatar.tinted { background: var(--hue-tint); color: var(--hue-ink); }
 
-/* Hue: a class sets --hue / --hue-tint; .dot, .ink-hue, tinted avatars and the Home charts read them */
+/* Hue: a class sets --hue / --hue-tint; .dot, tinted avatars and the Home charts read them */
 .hue-clay  { --hue: var(--hue-clay);  --hue-tint: var(--hue-clay-tint);  --hue-ink: var(--hue-clay-ink); }
 .hue-ochre { --hue: var(--hue-ochre); --hue-tint: var(--hue-ochre-tint); --hue-ink: var(--hue-ochre-ink); }
 .hue-slate { --hue: var(--hue-slate); --hue-tint: var(--hue-slate-tint); --hue-ink: var(--hue-slate-ink); }
@@ -267,7 +267,6 @@
 .hue-green { --hue: var(--returned); --hue-tint: var(--hue-green-tint); --hue-ink: var(--returned); }
 .hue-risk  { --hue: var(--risk-ink); --hue-tint: var(--risk-fill);   --hue-ink: var(--risk-ink); }
 .dot { width: 8px; height: 8px; flex: none; display: inline-block; border-radius: var(--r-circle); background: var(--hue, var(--ink-4)); }
-.ink-hue { color: var(--hue); }
 .nm > .dot, .nm + .dot { margin-right: 8px; vertical-align: 1px; } /* a kind's dot before its name in a row */
 
 /* ---------- 11. Panel: drawer, payment side panel, docked Ask, menus ---------- */
@@ -303,7 +302,6 @@ a.src:hover { background: color-mix(in srgb, var(--fill), var(--ink-1) 5%); }
 .link:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* Text in a status or money colour, for words that are not a tag. */
 .ink-risk { color: var(--risk-ink); }
-.ink-caution { color: var(--caution-ink); }
 .ink-returned { color: var(--returned); }
 /* Checkbox: 16 square, --r-tag, --line-2; checked is the accent. */
 .check { appearance: none; width: 16px; height: 16px; margin: 0; border: 1px solid var(--line-2); border-radius: var(--r-tag); background: var(--canvas); display: inline-grid; place-content: center; cursor: pointer; }

@@ -100,14 +100,6 @@ export function toMinor(major: number, code: string | null | undefined): number 
   return minor === 0 ? 0 : minor
 }
 
-export const fromMinor = (minor: number, code: string | null | undefined) => minor / 10 ** displayMinorUnits(code)
-
-/** Digits after the decimal point that are not zero, in a written amount ("1.2340" → 3, "12" → 0). */
-export function writtenFractionDigits(written: string): number {
-  const match = written.match(/[.,](\d+)\s*\)?\s*-?\s*[^\d]*$/)
-  return match ? match[1].replace(/0+$/, '').length : 0
-}
-
 /** Whether a written amount has more decimal places than its currency allows (USD 10.005, JPY 1200.5). */
 export function hasExcessDigits(amount: number, code: string | null | undefined): boolean {
   const units = displayMinorUnits(code)
