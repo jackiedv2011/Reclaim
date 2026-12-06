@@ -4,110 +4,73 @@ description: Upload an export of your payments. Reclaim checks every one, shows 
 folder: how-it-works
 template: how-it-works
 ---
-  <!-- The logo is blender/hero_stack.py (logo=1) and the parts' models blender/hiw_models.py. The one MacBook shows
-       the home page's laptop render with live HTML explainers on its screen, swapped by main.js as the steps scroll. -->
-  <section class="hero-home hiw-hero" theme="grey">
-    <div class="clip"><div class="nav-slot" data-theme="grey"></div></div>
+  <!-- HOW IT WORKS. The homepage's five steps (the same case: Example Supply Co., INV-1834, $4,280), told in full.
+       Static cards with the V4 app on the tide paintings, like the homepage; no pinned scroll. -->
+  <section class="hero-home hiw-hero" theme="white">
+    <div class="clip"><div class="nav-slot" data-theme="white"></div></div>
     <div class="content the-grid">
       <div class="hiw-hero-copy">
-        <div class="eyebrow type-mono">How it works</div>
         <h1 class="heading1 type-h1" data-split="h1">From your payments to your money back.</h1>
       </div>
       <div class="hiw-hero-side">
-        <p class="type-body-large">Upload an export of your payments. Reclaim checks every one, shows you the records behind each result, and helps you get duplicate payments back once you confirm them. Nothing reaches a vendor until you approve it.</p>
+        <p class="type-body-large">Upload an export of your payments. Reclaim checks every one and shows the records behind each result. Nothing reaches a vendor until you approve it.</p>
         <div class="hero-ctas">
-          <a href="/audit?entry=sample" class="cta cta-button" size="large" theme="black"><span class="hover-loop"><span class="inner">Try it on sample data</span></span></a>
+          <a href="/audit?entry=sample" class="cta cta-button" size="large" theme="black"><span class="hover-loop"><span class="inner">Run a free audit</span></span></a>
           <a href="#process" class="cta cta-button has-arrow" size="large" theme="none"><span class="hover-loop"><span class="inner">See each step<svg class="icon"><use href="#i-arrow"/></svg></span></span></a>
         </div>
       </div>
     </div>
-    <ol class="hiw-route" aria-label="The four parts">
-      <li><a href="#step-1"><span class="hiw-stop" aria-hidden="true"></span><span class="type-mono">Step 1</span><strong>Upload</strong><small>Your payments go in as one file.</small></a></li>
-      <li><a href="#step-2"><span class="hiw-stop" aria-hidden="true"></span><span class="type-mono">Steps 2–3</span><strong>Check</strong><small>Every payment gets compared, with the proof shown.</small></a></li>
-      <li><a href="#step-4"><span class="hiw-stop" aria-hidden="true"></span><span class="type-mono">Step 4</span><strong>Confirm</strong><small>You check the proof and decide.</small></a></li>
-      <li class="is-end"><a href="#step-5"><span class="hiw-stop" aria-hidden="true"></span><span class="type-mono">Steps 5–6</span><strong>Recover</strong><small>You approve the request, and track the money.</small></a></li>
+    <ol class="hiw-route" aria-label="The five steps">
+      <li><a href="#step-1"><span class="hiw-stop" aria-hidden="true"></span><span class="type-mono">01</span><strong>Flagged</strong><small>Your payments go in as one file and get checked.</small></a></li>
+      <li><a href="#step-2"><span class="hiw-stop" aria-hidden="true"></span><span class="type-mono">02</span><strong>Proven</strong><small>You see the records and decide if it’s real.</small></a></li>
+      <li><a href="#step-3"><span class="hiw-stop" aria-hidden="true"></span><span class="type-mono">03</span><strong>Approved</strong><small>You approve the request before it goes.</small></a></li>
+      <li><a href="#step-4"><span class="hiw-stop" aria-hidden="true"></span><span class="type-mono">04</span><strong>Requested</strong><small>You follow up until the vendor answers.</small></a></li>
+      <li class="is-end"><a href="#step-5"><span class="hiw-stop" aria-hidden="true"></span><span class="type-mono">05</span><strong>Settled</strong><small>It counts when the money lands.</small></a></li>
     </ol>
   </section>
 
-  <section class="hiw-process" id="process" theme="black">
-    <div class="nav-slot" data-theme="black"></div>
-    <div class="section-head hiw-process-head"><div class="eyebrow type-mono">Step by step</div><h2 class="type-h2" data-split="h2">Six steps, from an export to money back.</h2></div>
-    <div class="hiw-process-grid">
-      <div class="hiw-mac-wrap">
-        <figure class="hiw-mac" aria-hidden="true">
-          <img class="hiw-mac-body" src="/media/macbook/still.webp" width="3840" height="3379" alt="">
-          <div class="hiw-mac-screen">
-              <div class="hiw-slide is-on" data-slide="0">
-                <div class="hs-kicker">1 / 6</div>
-                <div class="hs-title">Your payments go in.</div>
-                <div class="hs-art"><div class="hs-file"><b>payments.csv</b><i></i><i></i><i></i><i></i><em>Upload</em></div></div>
-                <div class="hs-note">A CSV or Excel export. Nothing to install.</div>
-              </div>
-              <div class="hiw-slide" data-slide="1">
-                <div class="hs-kicker">2 / 6</div>
-                <div class="hs-title">Every payment gets checked.</div>
-                <div class="hs-art"><ul class="hs-rows"><li><i class="ok"></i>Payment matched</li><li><i class="ok"></i>Payment matched</li><li class="flag"><i></i>Paid twice?</li><li><i class="ok"></i>Payment matched</li></ul></div>
-                <div class="hs-note">The ones worth a look come first.</div>
-              </div>
-              <div class="hiw-slide" data-slide="2">
-                <div class="hs-kicker">3 / 6</div>
-                <div class="hs-title">See why it was flagged.</div>
-                <div class="hs-art"><ul class="hs-pair"><li><span>Invoice 3305</span><mark>$6,800</mark></li><li><span>Invoice 3305</span><mark>$6,800</mark></li></ul></div>
-                <div class="hs-note">Same invoice. Same amount. Two payments.</div>
-              </div>
-              <div class="hiw-slide" data-slide="3">
-                <div class="hs-kicker">4 / 6</div>
-                <div class="hs-title">You make the call.</div>
-                <div class="hs-art"><ul class="hs-check"><li>One bill</li><li>Both payments cleared</li><li>No refund or credit yet</li></ul></div>
-                <div class="hs-note">A flag isn’t money owed until you confirm it.</div>
-              </div>
-              <div class="hiw-slide" data-slide="4">
-                <div class="hs-kicker">5 / 6</div>
-                <div class="hs-title">Nothing sends without you.</div>
-                <div class="hs-art"><div class="hs-mail"><b>Request for credit</b><i></i><i></i><i></i><em>Approve</em></div></div>
-                <div class="hs-note">You approve it. You send it.</div>
-              </div>
-              <div class="hiw-slide" data-slide="5">
-                <div class="hs-kicker">6 / 6</div>
-                <div class="hs-title">Only count what comes back.</div>
-                <div class="hs-art"><ol class="hs-line"><li>Sent</li><li>Replied</li><li class="on">Money back</li></ol></div>
-                <div class="hs-note">Promises don’t count as recovered.</div>
-              </div>
-          </div>
-        </figure>
+  <section class="section steps hiw-process" id="process" theme="white">
+    <div class="the-grid">
+      <div class="header" theme="white" style="grid-column-end:span 8">
+        <h2 class="heading type-h2" data-split="h2">Five steps, from an export to money back.</h2>
       </div>
-      <div class="hiw-steps">
-        <article class="hiw-step" id="step-1" data-step="0">
-          <div class="hiw-num type-mono">Step 1 of 6</div>
-          <h2 class="type-h3">Upload your payments</h2>
-          <p class="type-body-large">Export your payments as a CSV or Excel file from QuickBooks Online, Xero, BILL, NetSuite or a spreadsheet. <a href="/guides">Our guides</a> show which reports to run. Then log in, click Upload a ledger and drop the file in. If Reclaim doesn’t know a column, it asks.</p>
+    </div>
+    <div class="st-grid">
+        <article class="st-card is-wide" id="step-1">
+          <span class="st-step type-mono">01 · Flagged</span>
+          <p class="st-text"><strong>Upload your payments.</strong> Export them as a CSV or Excel file from QuickBooks Online, Xero, BILL, NetSuite or a spreadsheet (<a href="/guides">our guides</a> show which report to run) and drop the file in. Reclaim compares every payment with the ones around it, looking for duplicates, overpayments, missed discounts, changed bank details and unusual amounts. Here, Example Supply Co. was paid twice for INV-1834, so the $4,280 goes to the top.</p>
+          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-01-ripples.webp)"><div class="st-screen"><div class="st-pan" data-fit-always style="--w:148%;--x:-23.6%;--y:-8%">
+<!-- @include app-home -->
+          </div></div></div>
         </article>
-        <article class="hiw-step" id="step-2" data-step="1">
-          <div class="hiw-num type-mono">Step 2 of 6</div>
-          <h2 class="type-h3">Reclaim checks every payment</h2>
-          <p class="type-body-large">It compares each payment with the ones around it, looking for duplicates, overpayments, missed discounts, changed bank details and unusual amounts. The checks run right in your browser.</p>
+        <article class="st-card is-wide" id="step-2">
+          <span class="st-step type-mono">02 · Proven</span>
+          <p class="st-text"><strong>You see the proof, and decide.</strong> Two settled payments, May 4 and May 9, for the same bill, with no refund, credit, void or reversal. A flag isn’t money owed: a few plain questions check it against your bank and your bills. Then you mark it real, ask for more detail, or dismiss it.</p>
+          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-02-strata.webp)"><div class="st-screen"><div class="st-pan" data-fit-always style="--w:160%;--x:-37%;--y:-5%">
+<!-- @include app-finding -->
+          </div></div></div>
         </article>
-        <article class="hiw-step" id="step-3" data-step="2">
-          <div class="hiw-num type-mono">Step 3 of 6</div>
-          <h2 class="type-h3">You see the proof</h2>
-          <p class="type-body-large">Each finding shows the vendor, the amount and the exact payments behind it, with the matching details highlighted. A flag isn’t money owed. It means something is worth checking.</p>
+        <article class="st-card is-third" id="step-3">
+          <span class="st-step type-mono">03 · Approved</span>
+          <p class="st-text"><strong>Nothing goes out without you.</strong> For a duplicate you’ve proven, Reclaim drafts the request from the records. You set the amount, choose a refund or a credit, and edit the message, then approve it.</p>
+          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-03-lock.webp)"><div class="st-screen is-phone"><div class="st-pan" data-fit-always style="--w:100%;--x:0%;--y:0%;--ar:390 / 844">
+<!-- @include app-approve -->
+          </div></div></div>
         </article>
-        <article class="hiw-step" id="step-4" data-step="3">
-          <div class="hiw-num type-mono">Step 4 of 6</div>
-          <h2 class="type-h3">You confirm it’s real</h2>
-          <p class="type-body-large">A few plain questions check the finding against your bank and your bills: did both payments clear, has a credit already covered it? Then you mark it real, ask for more detail, or dismiss it.</p>
+        <article class="st-card is-third" id="step-4">
+          <span class="st-step type-mono">04 · Requested</span>
+          <p class="st-text"><strong>Then you follow up.</strong> You send it from your own email, or through your connected Gmail once you confirm the message. Recoveries shows where every request stands and when to follow up, and you log the vendor’s replies.</p>
+          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-04-river.webp)"><div class="st-screen"><div class="st-pan" data-fit-always style="--w:300%;--x:-19%;--y:-48%">
+<!-- @include app-recovery -->
+          </div></div></div>
         </article>
-        <article class="hiw-step" id="step-5" data-step="4">
-          <div class="hiw-num type-mono">Step 5 of 6</div>
-          <h2 class="type-h3">You approve the request</h2>
-          <p class="type-body-large">For a duplicate you’ve proven, Reclaim drafts the request from the records. You set the amount, choose a refund or a credit, and edit the message. Nothing goes out until you approve it, and you send it from your own email.</p>
+        <article class="st-card is-third is-settled" id="step-5">
+          <span class="st-step type-mono">05 · Settled</span>
+          <p class="st-text"><strong>Only real money counts.</strong> A promise isn’t a refund. Money counts as recovered only when it actually comes back, and the case closes when the $4,280 lands in your books.</p>
+          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-05-mooring.webp)"><div class="st-screen"><div class="st-pan" data-fit-always style="--w:300%;--x:-66.5%;--y:-46.5%">
+<!-- @include app-recovery -->
+          </div></div></div>
         </article>
-        <article class="hiw-step" id="step-6" data-step="5">
-          <div class="hiw-num type-mono">Step 6 of 6</div>
-          <h2 class="type-h3">You track it until the money lands</h2>
-          <p class="type-body-large">Recoveries shows where every request stands and when to follow up. You log the vendor’s replies, and money only counts as recovered when it actually comes back.</p>
-        </article>
-      </div>
     </div>
   </section>
 

@@ -1,22 +1,26 @@
-                    <!-- dashboard mock-up sidebar, as in src/workspace/WorkspaceShell.tsx.
-                         Mark the open page with overview="is-current" (or findings, recoveries, reports, audits, settings). -->
+                    <!-- dashboard mock-up sidebar and top band, as in src/v4/components/Sidebar.tsx and TopBand.tsx.
+                         current="home" (or findings, recoveries, approvals) marks the open page. -->
                     <aside class="app-side">
-                      <div class="app-brand"><svg viewBox="0 0 26 23" fill="currentColor"><use href="#hx-wheel"/></svg><b>Reclaim</b></div>
-                      <div class="app-find"><svg><use href="#d-search"/></svg><span>Find</span><span class="app-kbd">F</span></div>
-                      <ul class="app-nav">
-                        <li class="{{overview}}"><svg><use href="#d-grid"/></svg><span>Overview</span></li>
-                        <li class="{{findings}}"><svg><use href="#d-search"/></svg><span>Findings</span><b>11</b></li>
-                        <li class="{{recoveries}}"><svg><use href="#d-banknote"/></svg><span>Recoveries</span><b>4</b></li>
-                        <li class="{{reports}}"><svg><use href="#d-report"/></svg><span>Reports</span></li>
-                        <li class="{{audits}}"><svg><use href="#d-folder"/></svg><span>Audits</span><b>2</b></li>
+                      <div class="app-switch"><span class="mark"><svg viewBox="7 7 106 98" fill="currentColor"><use href="#hx-wheel"/></svg></span><span class="nm">Q2 vendor payments</span><svg class="i"><use href="#v-updown"/></svg></div>
+                      <ul class="app-nav" data-current="{{current}}">
+                        <li data-page="home"><svg class="i"><use href="#v-home"/></svg>Home</li>
+                        <li data-page="findings"><svg class="i"><use href="#v-list"/></svg>Findings<b>7</b></li>
+                        <li data-page="recoveries"><svg class="i"><use href="#v-swap"/></svg>Recoveries<b>1</b></li>
+                        <li data-page="approvals"><svg class="i"><use href="#v-check-circle"/></svg>Approvals</li>
+                        <li><svg class="i"><use href="#v-bank"/></svg>Vendors</li>
+                        <li><svg class="i"><use href="#v-card"/></svg>Payments</li>
+                        <li><svg class="i"><use href="#v-chart"/></svg>Insights</li>
+                        <li class="app-group">Workspace</li>
+                        <li><svg class="i"><use href="#v-prompt"/></svg>Ask Reclaim</li>
+                        <li><svg class="i"><use href="#v-database"/></svg>Audits</li>
+                        <li><svg class="i"><use href="#v-doc"/></svg>Reports</li>
+                        <li><svg class="i"><use href="#v-gear"/></svg>Settings</li>
                       </ul>
-                      <div class="app-rule"></div>
-                      <ul class="app-nav">
-                        <li class="{{settings}}"><svg><use href="#d-settings"/></svg><span>Settings</span></li>
-                      </ul>
-                      <div class="app-foot">
-                        <div class="app-sidebtn"><svg><use href="#d-sliders"/></svg>Customize</div>
-                        <div class="app-sidebtn"><svg><use href="#d-panel"/></svg>Collapse sidebar</div>
-                        <div class="app-user"><span class="av">MC</span><span><b>Maya Chen</b><small>Harbor Goods Co.</small></span></div>
-                      </div>
                     </aside>
+                    <div class="app-band"><div class="app-band-in">
+                      <span class="app-search"><svg class="i"><use href="#v-search"/></svg>Search for anything<span class="app-keys"><span class="app-key">⌘</span><span class="app-key">K</span></span></span>
+                      <span class="app-ask">Ask Reclaim <span class="app-key">/</span></span>
+                      <span class="app-circ"><svg class="i"><use href="#v-gear"/></svg></span>
+                      <span class="app-circ has-dot"><svg class="i"><use href="#v-bell"/></svg></span>
+                      <span class="app-circ is-me">MC</span>
+                    </div></div>

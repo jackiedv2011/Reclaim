@@ -3,6 +3,7 @@
    Each block only runs when its elements are on the page. */
 (() => {
   gsap.registerPlugin(ScrollTrigger);
+  gsap.config({ nullTargetWarn: false });   // shared intros look for parts not every page has
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -32,10 +33,9 @@
     $('.nav-bar', tplNav).classList.add('inFolder');
     $$('.nav-bar > .group', tplNav).forEach(g => g.classList.toggle('current', g.dataset.folder === folder));
   }
-  // one nav for the page, floating over everything (so its glass can blur whatever passes under it). Each
-  // section's nav-slot only says which theme the nav takes while that section is under the pill's middle;
-  // a rounded card counts from its visible (scaled) edge, not its box, and a card drawn in by a clip from its clipped
-  // edges (its script keeps them in el.navCut)
+  // one nav for the page: a header bar over everything (so its blur shows what passes under it). Each section's
+  // nav-slot only says which theme the bar takes while that section is under its middle; a rounded card counts from
+  // its visible (scaled) edge, not its box, and a card drawn in by a clip from its clipped edges (its script keeps them in el.navCut)
   const nav = tplNav.cloneNode(true);
   const navZones = $$('.nav-slot').map(slot => {
     const host = slot.parentElement;
@@ -46,7 +46,7 @@
   document.body.prepend(nav);
   const navCta = $('.right .cta-button', nav);
   const syncNav = () => {
-    const mid = rem() * (innerWidth > 1023 ? 4.4 : 4);
+    const mid = nav.offsetHeight / 2;
     let theme = navZones[0]?.theme || 'white';
     for (const z of navZones) {
       const r = z.el.getBoundingClientRect(), cut = z.el.navCut;
@@ -56,18 +56,8 @@
       nav.setAttribute('theme', theme);
       navCta.setAttribute('theme', theme === 'black' ? 'green' : 'black');
     }
-    nav.classList.toggle('is-floating', scrollY > 40);
-    // reading on (scrolling down) it steps back to 90%; a pause or a scroll up brings it back to full size
-    const dy = scrollY - navY;
-    navY = scrollY;
-    clearTimeout(navRest);
-    // (not over the walkthrough while it holds the screen: there the scroll steps through it, not reading)
-    if (dy > 0 && scrollY > 40 && !document.querySelector('.walkthrough.is-pinned')) {
-      nav.classList.add('is-compact');
-      navRest = setTimeout(() => nav.classList.remove('is-compact'), 260);
-    } else if (dy < 0 || document.querySelector('.walkthrough.is-pinned')) nav.classList.remove('is-compact');
+    nav.classList.toggle('is-scrolled', scrollY > 4);
   };
-  let navY = scrollY, navRest;
   syncNav();
   addEventListener('scroll', syncNav, { passive: true });
   addEventListener('resize', syncNav);
@@ -95,6 +85,7 @@
   // <br> always breaks; text between breaks is measured and split where it wraps, so long headings
   // work at any width. Parts that contain markup stay whole. Re-measured when fonts load and on resize.
   const splitLines = el => {
+    if (!el.dataset.splitSrc) el.setAttribute('aria-label', el.innerText.replace(/\s+/g, ' ').trim());   // the split lines read as one sentence to screen readers
     const src = el.dataset.splitSrc || (el.dataset.splitSrc = el.innerHTML);
     const old = $('.line', el);   // new lines carry over where the old ones were in their animation
     const keep = !old || !old._gsap ? null
@@ -420,22 +411,11 @@
     });
   });
 
-  // ---------- hero film: its floor is the hero's, as this browser decodes it (a film and the page's CSS colour
-  // can decode a level apart, and that would show as a box round the stack). Sampled from its top-left corner ----------
-  const heroFilm = document.querySelector('.hero-film');
-  if (heroFilm) heroFilm.addEventListener('loadeddata', () => {
-    const c = document.createElement('canvas'); c.width = c.height = 1;
-    const x = c.getContext('2d', { willReadFrequently: true });
-    x.drawImage(heroFilm, heroFilm.videoWidth * .01, heroFilm.videoHeight * .01, heroFilm.videoWidth * .06, heroFilm.videoHeight * .04, 0, 0, 1, 1);
-    const d = x.getImageData(0, 0, 1, 1).data;
-    heroFilm.closest('.hero-home').style.setProperty('--cl-bg1', `rgb(${d[0]} ${d[1]} ${d[2]})`);
-  }, { once: true });
-
   // ---------- hero initial state (heading lines rise, image fades up, description follows) ----------
   const hero = $('.page > :first-child');
   const heroLinesOf = () => (hero ? $$('.heading1 .line', hero) : []);
   let heroLines = heroLinesOf();
-  const heroWrap = hero ? $('.hero-home .bg-wrap .wrap', hero.parentNode) : null;
+  const heroWrap = hero ? $('.hero-home .hero-app', hero.parentNode) : null;
   const heroDesc = hero ? $(':scope .desc, :scope [data-hero-desc]', hero) : null;
   const heroJumps = hero ? $$('.hero-business-nav-item', hero) : [];
   // the lines start a fifth past their own height below the mask: the mask is padded for descenders, and at
@@ -649,8 +629,8 @@
   });
 
   // ---------- article nav: light the section being read ----------
-  $$('.article-nav').forEach(navEl => {
-    const links = $$('a.item', navEl);
+  $$('.article-nav, .rs-toc').forEach(navEl => {
+    const links = $$('a.item, .rs-toc a', navEl);
     links.forEach(a => {
       const section = anchorTarget(a.getAttribute('href'));
       if (!section) return;
@@ -776,7 +756,7 @@
     links[0]?.setAttribute('active', '');
   });
 
-  // ---------- page modules (the walkthrough, what Reclaim finds) register here ----------
+  // ---------- page modules (what Reclaim finds) register here ----------
   (window.reclaimModules || []).forEach(fn => fn({ $, $$, gsap, ScrollTrigger, lenis, rem, calm, at, docTop }));
 
   // ---------- boot: wait for fonts, then intro → hero ----------
@@ -793,20 +773,6 @@
     if (target) requestAnimationFrame(() => scrollToTarget(target, true));
   };
   boot();
-})();
-
-// How It Works: the one MacBook's screen follows whichever step is in the middle of the window
-(() => {
-  const steps = document.querySelectorAll('.hiw-step[data-step]');
-  const slides = document.querySelectorAll('.hiw-slide');
-  if (!steps.length) return;
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      slides.forEach((slide) => slide.classList.toggle('is-on', slide.dataset.slide === e.target.dataset.step));
-    }
-  }, { rootMargin: '-45% 0px -45% 0px' });
-  steps.forEach((step) => io.observe(step));
 })();
 
 // What It Checks: pick a check to see what it catches. Below 1024px, or without this, every check shows in order.

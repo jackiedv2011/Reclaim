@@ -61,25 +61,39 @@
     <!-- the same mark in one colour, for the green splash on hover -->
     <mask id="hx-wheel-solid-r" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><rect width="120" height="120" fill="#fff"/><path transform="matrix(.5 -.25 .5 .25 10 35)" d="M29 80V22h22a15.5 15.5 0 0 1 0 31H29m20 0 22 27" fill="none" stroke="#000" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/></mask><g stroke-width="5" stroke-linejoin="round" mask="url(#hx-wheel-solid-r)"><path d="M10 35 60 10l50 25-50 25Z" fill="currentColor" stroke="currentColor"/><path d="M10 45 60 70l50-25v4L60 74 10 49Z" fill="currentColor" stroke="currentColor"/><path d="M10 59 60 84l50-25v4L60 88 10 63Z" fill="currentColor" stroke="currentColor"/><path d="M10 73 60 98l50-25v4L60 102 10 77Z" fill="currentColor" stroke="currentColor"/></g>
   </symbol>
-  <!-- dashboard mock-ups: the lucide icons the workspace uses (src/workspace/WorkspaceShell.tsx) -->
-  <symbol id="d-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></g></symbol>
-  <symbol id="d-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></g></symbol>
-  <symbol id="d-banknote" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></g></symbol>
-  <symbol id="d-report" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M8 18v-2M12 18v-4M16 18v-6"/></g></symbol>
-  <symbol id="d-folder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.7 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v4.1"/><circle cx="17" cy="17" r="3"/><path d="m21 21-1.9-1.9"/></g></symbol>
-  <symbol id="d-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g></symbol>
-  <symbol id="d-sliders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></g></symbol>
-  <symbol id="d-panel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M16 15l-3-3 3-3"/></g></symbol>
-  <symbol id="d-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></g></symbol>
-  <symbol id="d-chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="d-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="d-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="d-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="d-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></g></symbol>
-  <symbol id="d-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="d-send" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></g></symbol>
-  <symbol id="d-upload" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></g></symbol>
-  <symbol id="d-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></g></symbol>
+  <!-- dashboard mock-ups: the V4 icon set (src/v4/components/Icon.tsx), 16 grid; .app .i sets the 1.5 stroke -->
+  <symbol id="v-home" viewBox="0 0 16 16"><path d="M2.5 7 8 2.5 13.5 7v6.5h-3.5v-4h-4v4H2.5z"/></symbol>
+  <symbol id="v-list" viewBox="0 0 16 16"><path d="M2.5 4h.5M2.5 8h.5M2.5 12h.5M5.5 4h8M5.5 8h8M5.5 12h8"/></symbol>
+  <symbol id="v-swap" viewBox="0 0 16 16"><path d="M3 5.5h10l-2.5-2.5M13 10.5H3l2.5 2.5"/></symbol>
+  <symbol id="v-check-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="m5.75 8.1 1.6 1.6 2.9-3.1"/></symbol>
+  <symbol id="v-bank" viewBox="0 0 16 16"><path d="M2 6 8 2.5 14 6zM3.5 6.5v5M6.5 6.5v5M9.5 6.5v5M12.5 6.5v5M2 13.5h12"/></symbol>
+  <symbol id="v-card" viewBox="0 0 16 16"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2 6.5h12M4 10h3"/></symbol>
+  <symbol id="v-chart" viewBox="0 0 16 16"><path d="M2.5 2.5v11h11M4.5 10.5l3-3.5 2 2 3.5-4"/></symbol>
+  <symbol id="v-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2"/><path d="M8 1.75l1.15 1.5 1.85-.45.45 1.85 1.5 1.15-.8 1.7.8 1.7-1.5 1.15-.45 1.85-1.85-.45L8 14.25l-1.15-1.5-1.85.45-.45-1.85-1.5-1.15.8-1.7-.8-1.7 1.5-1.15.45-1.85 1.85.45z"/></symbol>
+  <symbol id="v-prompt" viewBox="0 0 16 16"><path d="M2.5 4.5 6 8l-3.5 3.5M8 12h5.5"/></symbol>
+  <symbol id="v-database" viewBox="0 0 16 16"><ellipse cx="8" cy="3.75" rx="5.5" ry="2"/><path d="M2.5 3.75v8.5c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2v-8.5M2.5 8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2"/></symbol>
+  <symbol id="v-doc" viewBox="0 0 16 16"><path d="M4 1.75h5.5l3 3v9.5H4zM9.5 1.75v3h3M6 8.5h4.5M6 11h4.5"/></symbol>
+  <symbol id="v-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3 3"/></symbol>
+  <symbol id="v-bell" viewBox="0 0 16 16"><path d="M3.5 11V7.25a4.5 4.5 0 0 1 9 0V11l1 1.25h-11zM6.75 14.25h2.5"/></symbol>
+  <symbol id="v-updown" viewBox="0 0 16 16"><path d="m5 6 3-3 3 3M5 10l3 3 3-3"/></symbol>
+  <symbol id="v-chev-r" viewBox="0 0 16 16"><path d="m6.25 4.5 3.5 3.5-3.5 3.5"/></symbol>
+  <symbol id="v-chev-l" viewBox="0 0 16 16"><path d="m9.75 4.5-3.5 3.5 3.5 3.5"/></symbol>
+  <symbol id="v-chev-d" viewBox="0 0 16 16"><path d="m4.5 6.25 3.5 3.5 3.5-3.5"/></symbol>
+  <symbol id="v-arrow-ur" viewBox="0 0 16 16"><path d="M5 11 11 5M6.5 5H11v4.5"/></symbol>
+  <symbol id="v-arrow-r" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></symbol>
+  <symbol id="v-arrow-u" viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></symbol>
+  <symbol id="v-arrow-d" viewBox="0 0 16 16"><path d="M8 3v10M4 9l4 4 4-4"/></symbol>
+  <symbol id="v-mail" viewBox="0 0 16 16"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="m2.5 4.5 5.5 4 5.5-4"/></symbol>
+  <symbol id="v-link" viewBox="0 0 16 16"><path d="M6.5 9.5 9.5 6.5M7 4.5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1M9 11.5l-1 1A2.5 2.5 0 0 1 4.5 9l1-1"/></symbol>
+  <symbol id="v-check" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7"/></symbol>
+  <symbol id="v-ban" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="m3.95 12.05 8.1-8.1"/></symbol>
+  <symbol id="v-pulse" viewBox="0 0 16 16"><path d="M1.5 8.5h3l1.5-4 3 8 1.5-4h4"/></symbol>
+  <symbol id="v-chat" viewBox="0 0 16 16"><path d="M8 2.5c3.3 0 5.5 2 5.5 4.75S11.3 12 8 12c-.7 0-1.4-.1-2-.3L3 13l.8-2.4C3 9.7 2.5 8.6 2.5 7.25 2.5 4.5 4.7 2.5 8 2.5z"/></symbol>
+  <symbol id="v-person" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.75 13.5c.6-2.4 2.7-4 5.25-4s4.65 1.6 5.25 4"/></symbol>
+  <symbol id="v-inbox" viewBox="0 0 16 16"><path d="M8 2.5v7M5.25 6.75 8 9.5l2.75-2.75M2.5 9.5v3.5h11V9.5"/></symbol>
+  <symbol id="v-collapse" viewBox="0 0 16 16"><path d="M13.5 6.5h-4v-4M2.5 9.5h4v4M9.5 6.5 14 2M6.5 9.5 2 14"/></symbol>
+  <symbol id="v-x" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></symbol>
+  <symbol id="v-help" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M6.3 6.3a1.8 1.8 0 0 1 3.5.6c0 1.2-1.8 1.5-1.8 2.6M8 11.4v.01"/></symbol>
 </svg>
 
 <!-- intro (first page of a visit only) -->
@@ -118,8 +132,8 @@
        §0 trust zones and minimum AI context, §17 approval, §19 what the agent may never do, §33 security and control).
        Where data is held, how long, and the named encryption standards are deliberately NOT claimed; the "What we'll
        publish next" section says so plainly and is the one to replace once they are settled and verified. -->
-  <section class="sc-hero" theme="black">
-    <div class="nav-slot" data-theme="black"></div>
+  <section class="sc-hero" theme="white">
+    <div class="nav-slot" data-theme="white"></div>
     <div class="sc-hero-grid">
       <div class="sc-hero-copy">
         <div class="eyebrow type-mono">Security</div>
@@ -138,8 +152,8 @@
     </div>
   </section>
 
-  <section class="sc-section" id="reads" theme="grey">
-    <div class="nav-slot" data-theme="grey"></div>
+  <section class="sc-section" id="reads" theme="white">
+    <div class="nav-slot" data-theme="white"></div>
     <div class="section-head"><div class="eyebrow type-mono">What it reads</div><h2 class="type-h2" data-split="h2">What Reclaim reads.</h2></div>
     <ul class="sc-cards"><li><span class="type-mono">01</span><b>The source you choose</b><p>You export the payments you want checked and upload them as a CSV or Excel file. A direct QuickBooks Online import is in testing and isn’t open to customers yet.</p></li><li><span class="type-mono">02</span><b>Yours to take or delete</b><p>From Settings you can download everything in your account, or delete the account and the audits in it.</p></li><li><span class="type-mono">03</span><b>Saved when you sign in</b><p>The checks run in your browser. Once you’re signed in, your audit is saved to Reclaim’s server so you can come back to it. Your team records the accounting in your own books.</p></li><li><span class="type-mono">04</span><b>No payment rights</b><p>Reclaim cannot move money or release a payment. Refunds and credits go straight to you; Reclaim never holds recovered funds.</p></li></ul>
   </section>
@@ -147,17 +161,97 @@
   <section class="sc-section" id="evidence" theme="white">
     <div class="nav-slot" data-theme="white"></div>
     <div class="section-head"><div class="eyebrow type-mono">Evidence</div><h2 class="type-h2" data-split="h2">Every result points at a record.</h2></div>
-    <ul class="sc-cards"><li><span class="type-mono">01</span><b>Traced to the source</b><p>Every finding names the records it rests on, where each one came from in your books or your file, and the fields that matched.</p></li><li><span class="type-mono">02</span><b>Shown side by side</b><p>The bill and the payment sit side by side with the differences marked, not as a figure you have to trust.</p></li><li><span class="type-mono">03</span><b>Yours to check</b><p>You can open any record behind a result and check it against your books or the export you uploaded.</p></li><li><span class="type-mono">04</span><b>Yours to decide</b><p>Nothing goes to a vendor until you approve the recovery, and every step taken after that is logged: who, what, when and why.</p></li></ul>
+    <ul class="sc-cards"><li><span class="type-mono">01</span><b>Traced to the source</b><p>Every finding names the records it rests on, where each one came from in your books or your file, and the fields that matched.</p></li><li><span class="type-mono">02</span><b>Shown side by side</b><p>The bill and the payment sit side by side with the differences marked, not as a figure you have to trust.</p></li><li><span class="type-mono">03</span><b>Yours to check</b><p>You can open any record behind a result and check it against your books or the export you uploaded.</p></li><li><span class="type-mono">04</span><b>Yours to decide</b><p>Nothing goes to a vendor until you approve the recovery, and every step taken after that is logged: who did what, and when.</p></li></ul>
+    <div class="st-win page-shot" aria-hidden="true" style="--art:url(/media/art/tide-02-strata.webp)"><div class="st-screen"><div class="st-pan" data-fit-always style="--w:100%;--x:0%;--y:0%">
+<!-- The finding as a full page (src/v4/screens/FindingPage.tsx: Mercury's payment review). The review column on the
+     left, the proof as a document on the sunken pane on the right. The second step card on the home page. -->
+<div class="app is-bare" data-base-width="144">
+  <div class="app-fpage">
+    <div class="fp-review">
+      <div class="fp-scroll">
+        <div class="fp-top"><span>Findings · 1 of 7 · To review</span><span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-collapse"/></svg></span><span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-x"/></svg></span></div>
+        <h1 class="t-title fp-title">Review</h1>
+        <div class="app-card fp-card">
+          <div class="fp-card-top">
+            <p class="ink-3">Duplicate payment at <span class="ink-1">Example Supply Co.</span></p>
+            <span class="app-tag">Needs review</span>
+            <p class="t-figure"><span class="amt">$4,280<span class="c">.00</span></span></p>
+          </div>
+          <p class="fp-card-foot"><span class="app-tag">Holds up</span> INV-1834 was paid twice, on May 4 and again on May 9.</p>
+        </div>
+        <ul class="fp-help">
+          <li>Invoice INV-1834 from Example Supply Co. was paid 2 times at <span class="amt">$4,280<span class="c">.00</span></span></li>
+          <li>Both payments settled, and no refund, credit, void or reversal was found</li>
+          <li><span class="amt">$4,280<span class="c">.00</span></span> across 1 extra payment is flagged for review</li>
+        </ul>
+        <dl class="app-fields fp-group">
+          <div><dt>Vendor</dt><dd>Example Supply Co.</dd></div>
+          <div><dt>Track</dt><dd>Recoverable</dd></div>
+          <div><dt>Found</dt><dd>Sep 12 · Q2 vendor payments</dd></div>
+          <div><dt>Terms</dt><dd>net 30</dd></div>
+        </dl>
+        <dl class="app-fields fp-group">
+          <div><dt>Method</dt><dd>ACH, then check</dd></div>
+          <div><dt>Reclaim checked</dt><dd>4 of 4 checks passed</dd></div>
+        </dl>
+        <div class="fp-group">
+          <p class="fp-label">Before asking the vendor<span>4 of 4 confirmed</span></p>
+          <ul class="fp-checks">
+            <li><span class="app-check is-on"></span><span>Same vendor and the same bill</span><span class="app-src">Your records</span></li>
+            <li><span class="app-check is-on"></span><span>Same amount, paid 5 days apart</span><span class="app-src">Your records</span></li>
+            <li><span class="app-check is-on"></span><span>Both payments settled</span><span class="app-src">QuickBooks Online</span></li>
+            <li><span class="app-check is-on"></span><span>No refund or credit since</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="fp-foot">
+        <div>
+          <div class="fp-btns"><span class="app-btn"><svg class="i"><use href="#v-chev-l"/></svg>Back</span><span class="app-btn is-primary">Confirm</span><span class="app-btn">Needs info</span><span class="app-btn">Dismiss<svg class="i"><use href="#v-chev-d"/></svg></span></div>
+          <p class="t-label ink-3">4 of 4 confirmed. Nothing goes to the vendor until you approve the request.</p>
+        </div>
+        <span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-help"/></svg></span>
+      </div>
+    </div>
+    <div class="fp-pane">
+      <span class="app-btn is-ghost is-icon fp-next"><svg class="i"><use href="#v-chev-r"/></svg></span>
+      <article class="app-card fp-doc" data-f="proof">
+        <header class="fp-doc-head">
+          <h2 class="t-title">Proof</h2>
+          <dl><div><dt class="ink-3">Bill</dt><dd>INV-1834</dd></div><div><dt class="ink-3">Found</dt><dd>Sep 12</dd></div></dl>
+        </header>
+        <div class="fp-parties">
+          <div><span class="t-label ink-3">Paid to</span><span>Example Supply Co.</span><span>Billing, accounts receivable</span></div>
+          <div><span class="t-label ink-3">Paid from</span><span>Operating account</span><span>Q2 vendor payments</span></div>
+        </div>
+        <p class="fp-due"><span class="amt">$4,280<span class="c">.00</span></span> · duplicate payment</p>
+        <table class="fp-table" data-f="records">
+          <thead><tr><th>Fact</th><th>First payment</th><th>Second payment</th></tr></thead>
+          <tbody>
+            <tr><td>Paid</td><td>May 4</td><td><span class="fp-eq"></span>May 9</td></tr>
+            <tr><td>Vendor</td><td>Example Supply Co.</td><td><span class="fp-eq">=</span>Example Supply Co.</td></tr>
+            <tr><td>Method</td><td>ACH</td><td><span class="fp-eq"></span>Check #20417</td></tr>
+            <tr><td>Bill</td><td>INV-1834</td><td><span class="fp-eq">=</span>INV-1834</td></tr>
+            <tr><td>Amount</td><td><span class="amt">$4,280<span class="c">.00</span></span></td><td><span class="fp-eq">=</span><span class="amt">$4,280<span class="c">.00</span></span></td></tr>
+            <tr><td>From</td><td>QuickBooks Online</td><td><span class="fp-eq">=</span>QuickBooks Online</td></tr>
+          </tbody>
+        </table>
+        <div class="fp-total"><span class="t-label ink-3">What the proof shows</span><b>INV-1834 was paid twice, by ACH on May 4 and by check #20417 on May 9.</b></div>
+      </article>
+      <div class="fp-bar"><svg class="i ink-3"><use href="#v-doc"/></svg><span>Proof · Example Supply</span><span class="sep"></span><span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-arrow-u"/></svg></span><span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-arrow-d"/></svg></span></div>
+    </div>
+  </div>
+</div>
+    </div></div></div>
   </section>
 
-  <section class="sc-never" id="never" theme="black">
-    <div class="nav-slot" data-theme="black"></div>
+  <section class="sc-never" id="never" theme="white">
+    <div class="nav-slot" data-theme="white"></div>
     <div class="section-head"><div class="eyebrow type-mono">Never</div><h2 class="type-h2" data-split="h2">What Reclaim never gets.</h2><p class="type-body-large">Three things Reclaim has no use for, and is built never to have.</p></div>
     <ul class="sc-cards sc-cards-dark"><li><span class="type-mono">01</span><b>Your passwords</b><p>Reclaim never asks for your password to your accounting system, your bank or a vendor portal. The QuickBooks Online import in testing uses Intuit’s own sign-in. Intuit’s permission allows changes; Reclaim only sends read requests.</p></li><li><span class="type-mono">02</span><b>Payment authority</b><p>Nothing in Reclaim can approve, release or reverse a payment. Whoever holds that authority today still holds it afterwards.</p></li><li><span class="type-mono">03</span><b>Your ledger, in an AI prompt</b><p>AI doesn’t find the mistakes or work out the numbers. When you ask for an AI draft, it gets that one case: the vendor, the finding, the invoices and payments in it, their terms and the amount. It also gets your note, and the name, business name and email address in your sender details.</p></li></ul>
   </section>
 
-  <section class="sc-section" id="pending" theme="grey">
-    <div class="nav-slot" data-theme="grey"></div>
+  <section class="sc-section" id="pending" theme="white">
+    <div class="nav-slot" data-theme="white"></div>
     <div class="sc-pending-grid">
       <div>
         <div class="eyebrow type-mono">Still to come</div>
@@ -175,7 +269,7 @@
       <div class="section-head"><div class="eyebrow type-mono">Reporting a problem</div><h2 class="type-h2" data-split="h2">Found something?</h2></div>
       <div class="sc-report-copy">
         <p class="type-body-large">If you think you have found a security problem with this site or with Reclaim, tell us before you tell anyone else. Use the contact form and say that it is a security report.</p>
-        <p>We don’t run a bug bounty programme, and we would rather say that plainly than imply one exists.</p>
+        <p>We don’t run a bug bounty program, and we would rather say that plainly than imply one exists.</p>
         <a href="#contact" class="cta cta-button" size="large" theme="black" data-modal="talk"><span class="hover-loop"><span class="inner">Report a security problem</span></span></a>
       </div>
     </div>

@@ -1,0 +1,78 @@
+<!-- The finding as a full page (src/v4/screens/FindingPage.tsx: Mercury's payment review). The review column on the
+     left, the proof as a document on the sunken pane on the right. The second step card on the home page. -->
+<div class="app is-bare" data-base-width="144">
+  <div class="app-fpage">
+    <div class="fp-review">
+      <div class="fp-scroll">
+        <div class="fp-top"><span>Findings · 1 of 7 · To review</span><span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-collapse"/></svg></span><span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-x"/></svg></span></div>
+        <h1 class="t-title fp-title">Review</h1>
+        <div class="app-card fp-card">
+          <div class="fp-card-top">
+            <p class="ink-3">Duplicate payment at <span class="ink-1">Example Supply Co.</span></p>
+            <span class="app-tag">Needs review</span>
+            <p class="t-figure"><span class="amt">$4,280<span class="c">.00</span></span></p>
+          </div>
+          <p class="fp-card-foot"><span class="app-tag">Holds up</span> INV-1834 was paid twice, on May 4 and again on May 9.</p>
+        </div>
+        <ul class="fp-help">
+          <li>Invoice INV-1834 from Example Supply Co. was paid 2 times at <span class="amt">$4,280<span class="c">.00</span></span></li>
+          <li>Both payments settled, and no refund, credit, void or reversal was found</li>
+          <li><span class="amt">$4,280<span class="c">.00</span></span> across 1 extra payment is flagged for review</li>
+        </ul>
+        <dl class="app-fields fp-group">
+          <div><dt>Vendor</dt><dd>Example Supply Co.</dd></div>
+          <div><dt>Track</dt><dd>Recoverable</dd></div>
+          <div><dt>Found</dt><dd>Sep 12 · Q2 vendor payments</dd></div>
+          <div><dt>Terms</dt><dd>net 30</dd></div>
+        </dl>
+        <dl class="app-fields fp-group">
+          <div><dt>Method</dt><dd>ACH, then check</dd></div>
+          <div><dt>Reclaim checked</dt><dd>4 of 4 checks passed</dd></div>
+        </dl>
+        <div class="fp-group">
+          <p class="fp-label">Before asking the vendor<span>4 of 4 confirmed</span></p>
+          <ul class="fp-checks">
+            <li><span class="app-check is-on"></span><span>Same vendor and the same bill</span><span class="app-src">Your records</span></li>
+            <li><span class="app-check is-on"></span><span>Same amount, paid 5 days apart</span><span class="app-src">Your records</span></li>
+            <li><span class="app-check is-on"></span><span>Both payments settled</span><span class="app-src">QuickBooks Online</span></li>
+            <li><span class="app-check is-on"></span><span>No refund or credit since</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="fp-foot">
+        <div>
+          <div class="fp-btns"><span class="app-btn"><svg class="i"><use href="#v-chev-l"/></svg>Back</span><span class="app-btn is-primary">Confirm</span><span class="app-btn">Needs info</span><span class="app-btn">Dismiss<svg class="i"><use href="#v-chev-d"/></svg></span></div>
+          <p class="t-label ink-3">4 of 4 confirmed. Nothing goes to the vendor until you approve the request.</p>
+        </div>
+        <span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-help"/></svg></span>
+      </div>
+    </div>
+    <div class="fp-pane">
+      <span class="app-btn is-ghost is-icon fp-next"><svg class="i"><use href="#v-chev-r"/></svg></span>
+      <article class="app-card fp-doc" data-f="proof">
+        <header class="fp-doc-head">
+          <h2 class="t-title">Proof</h2>
+          <dl><div><dt class="ink-3">Bill</dt><dd>INV-1834</dd></div><div><dt class="ink-3">Found</dt><dd>Sep 12</dd></div></dl>
+        </header>
+        <div class="fp-parties">
+          <div><span class="t-label ink-3">Paid to</span><span>Example Supply Co.</span><span>Billing, accounts receivable</span></div>
+          <div><span class="t-label ink-3">Paid from</span><span>Operating account</span><span>Q2 vendor payments</span></div>
+        </div>
+        <p class="fp-due"><span class="amt">$4,280<span class="c">.00</span></span> · duplicate payment</p>
+        <table class="fp-table" data-f="records">
+          <thead><tr><th>Fact</th><th>First payment</th><th>Second payment</th></tr></thead>
+          <tbody>
+            <tr><td>Paid</td><td>May 4</td><td><span class="fp-eq"></span>May 9</td></tr>
+            <tr><td>Vendor</td><td>Example Supply Co.</td><td><span class="fp-eq">=</span>Example Supply Co.</td></tr>
+            <tr><td>Method</td><td>ACH</td><td><span class="fp-eq"></span>Check #20417</td></tr>
+            <tr><td>Bill</td><td>INV-1834</td><td><span class="fp-eq">=</span>INV-1834</td></tr>
+            <tr><td>Amount</td><td><span class="amt">$4,280<span class="c">.00</span></span></td><td><span class="fp-eq">=</span><span class="amt">$4,280<span class="c">.00</span></span></td></tr>
+            <tr><td>From</td><td>QuickBooks Online</td><td><span class="fp-eq">=</span>QuickBooks Online</td></tr>
+          </tbody>
+        </table>
+        <div class="fp-total"><span class="t-label ink-3">What the proof shows</span><b>INV-1834 was paid twice, by ACH on May 4 and by check #20417 on May 9.</b></div>
+      </article>
+      <div class="fp-bar"><svg class="i ink-3"><use href="#v-doc"/></svg><span>Proof · Example Supply</span><span class="sep"></span><span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-arrow-u"/></svg></span><span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-arrow-d"/></svg></span></div>
+    </div>
+  </div>
+</div>
