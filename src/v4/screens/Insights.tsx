@@ -1,25 +1,24 @@
-// #/insights, laid out as Mercury 25 (Insights: title + chip, toolbar chips, timeline brush, three figures with the
-// Month select, three AI trends beside a dot-grid bar chart, disclaimer, lower cards) with Mercury 21's card content
-// (figure, rows with thin bars) in the lower cards. Leak-focused only (D12).
-// Drawn with the system (.chip pickers, ghost buttons, .card, chart tokens).
-// The toolbar's vendor and date chips and the Month select are real filters over the live data: they pick whose months
-// the figures and chart show, which months, and month or quarter bars. The three figures sit side by side, never summed.
-// Months run Jan to the newest payment's month, in that payment's year.
-import { useState } from 'react';
-import { SentenceText, isRecordId } from '../components/EvidenceChip';
+// #/insights, laid out as Mercury 25 (Insights: title + chip, toolbar chips, timeline brush), then — in place of the
+// old vendor chart and AI trends, which were hard to read (2026-12-06) — "At a glance": plain-language cards on the money
+// that came back and from which case, what went wrong and what went right, the mistakes that happen most, the vendors
+// you pay most and the vendors with the most mistakes. The lower cards (price creep, discounts, paid to vendors) follow.
+// Drawn with the system (.chip pickers, ghost buttons, .card, chart tokens). The date chip picks the months
+// "Your payment patterns" counts. Amounts in different currencies are never added: the glance figures are USD only.
+import { useState, type ReactNode } from 'react';
+import type { CaseState } from '@/ledger/caseState';
+import { validSettlements } from '@/recovery/financials';
 import { Icon, type IconName } from '../components/Icon';
-import { Amount, Button, WithAmounts, LEAK_HUE } from '../components/primitives';
-import { creep, discountCapture, leakInsights, otherCurrencyVendors, otherVendors, paidCurrency, paidToVendors, topVendors, type LeakInsight } from '../data/insights-extra';
-import { flaggedParts, type FlagPart } from '../data/vendors-extra';
-import { company, findings, me, payments, vendorById, vendors, type Finding, type Status, type Vendor } from '../data/sample';
+import { Amount, Button } from '../components/primitives';
+import { creep, discountCapture, otherCurrencyVendors, otherVendors, paidCurrency, paidToVendors, topVendors } from '../data/insights-extra';
+import { company, findings, me, payments, vendorById, type Finding, type Status, type Vendor } from '../data/sample';
 import { checkGroupOf, countByCheck } from '../data/checks';
-import { day, money, moneyAxis, MONTH_LABELS } from '../format';
-import { useStore } from '../store';
+import { day, money, MONTH_LABELS } from '../format';
+import { useHost, useStore } from '../store';
 import '../styles/insights.css';
+import './insightsGlance.css';
 
 const pct = (part: number, whole: number) => `${Math.round((part / whole) * 100)}%`;
 const avg = (xs: number[]) => Math.round(xs.reduce((a, b) => a + b, 0) / xs.length);
-const total = (fs: FlagPart[]) => fs.reduce((a, f) => a + f.amount, 0);
 
 /** The data's year and its last month (the newest payment's), and the date chip's ranges: Jan, last 6 and last 3 months. */
 function span() {
@@ -40,82 +39,6 @@ function Chip({ label, value, onChange, options, icon }: { label: string; value:
         {options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
       </select>
     </label>
-  );
-}
-
-function Trend({ i, onReview }: { i: LeakInsight; onReview?: () => void }) {
-  const cut = i.sentence.lastIndexOf(' ') + 1;
-  return (
-    <div className={`item hue-${LEAK_HUE[i.kind] ?? 'slate'} ${i.reviewed ? 'done' : ''}`}>
-      <Icon name={i.kind === 'Price creep' || i.kind === 'Unusual amount' || i.kind === 'Concentration' ? 'arrowUR' : 'info'} />
-      <div>
-        <h3>
-          {i.kind}
-          {/* Mercury's trends end in prose; the next steps show on hover or focus only. */}
-          <span className="links">
-            <a className="btn ghost" href={i.action.href}>{i.action.label}</a>
-            {onReview && <Button kind="ghost" onClick={onReview}>Mark reviewed</Button>}
-          </span>
-        </h3>
-        <p>
-          {'chip' in i.evidence
-            ? <SentenceText s={{ text: `${i.sentence}.`, chips: [i.evidence.chip] }} />
-            : <><WithAmounts text={i.sentence.slice(0, cut)} /><span className="nowrap"><WithAmounts text={i.sentence.slice(cut)} />. <a className={`src ${isRecordId(i.evidence.link) ? 'mono' : ''}`} href={i.evidence.href}>{i.evidence.link}</a></span></>}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-type Bucket = { label: string; total: number; flags: FlagPart[] };
-
-/** Payments per bucket on Mercury 25's dot grid, in the chart tokens: earlier buckets are history (--chart-2), the
- *  latest is the series (--chart-1) with the line through the tops. Any bucket's flagged parts (open findings and
- *  recoveries in its payments) show in --chart-flag, each linking to its case. */
-function Chart({ v, buckets }: { v: Vendor; buckets: Bucket[] }) {
-  const W = 820, H = 462, L = 58, R = 816, T = 29.5, B = 381; // plot box, from Mercury 25's chart
-  const step = [100000, 200000, 250000, 500000, 800000, 1000000, 1500000, 2000000, 2500000, 4000000, 5000000, 8000000, 10000000, 20000000]
-    .find((s) => s * 3 >= Math.max(...buckets.map((b) => b.total))) ?? 40000000;
-  const max = step * 3;
-  const y = (c: number) => B - (c / max) * (B - T);
-  const pitch = (R - L) / buckets.length;
-  const x = (i: number) => L + pitch * (i + 0.5);
-  const bw = Math.min(45, pitch * 0.62);
-  let acc = 0;
-  return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Paid to ${v.name}, ${buckets.map((b) => `${b.label} ${money(b.total, v.currency)}`).join(', ')}`}>
-      <defs>
-        <pattern id="e-dots" x={L + 0.75} y={T} width="13.32" height="14.59" patternUnits="userSpaceOnUse"><circle r="1.35" className="dot" /></pattern>
-      </defs>
-      <rect x={L} y={T - 1} width={R - L + 2} height={B - T + 2} fill="url(#e-dots)" />
-      {[0, 1, 2, 3].map((n) => (
-        <g key={n}>
-          <rect className={n ? 'grid' : 'base'} x={L} y={y(n * step) - 0.5} width={R - L} height="1" />
-          <text className="ax" x="0" y={y(n * step) + 4}>{v.currency === 'USD' ? (n ? `$${(n * step) / 100000}K` : '$0') : moneyAxis(n * step, v.currency)}</text>
-        </g>
-      ))}
-      {buckets.map((b, i) => {
-        const base = b.total - total(b.flags);
-        acc = base;
-        return (
-          <g key={b.label} className={i === buckets.length - 1 ? 'series' : 'hist'}>
-            <rect className="bar" x={x(i) - bw / 2} y={y(base)} width={bw} height={B - y(base)} />
-            <text className="ax" x={x(i)} y={H - 12} textAnchor="middle">{b.label}</text>
-            {b.flags.map((f) => {
-              const lo = acc; acc += f.amount;
-              return (
-                <a key={f.href} href={f.href} aria-label={`${money(f.amount, v.currency)}, ${f.label}`}>
-                  <title>{`${money(f.amount, v.currency)} · ${f.label}`}</title>
-                  <rect className="flag" x={x(i) - bw / 2} y={y(acc)} width={bw} height={y(lo) - y(acc)} />
-                </a>
-              );
-            })}
-          </g>
-        );
-      })}
-      <polyline className="line" points={buckets.map((b, i) => `${x(i)},${y(b.total)}`).join(' ')} />
-      {buckets.map((b, i) => <circle key={b.label} className={b.flags.length ? 'pt flag' : 'pt'} cx={x(i)} cy={y(b.total)} r="3" />)}
-    </svg>
   );
 }
 
@@ -205,37 +128,9 @@ export function Insights() {
 function InsightsBody({ lead }: { lead: Vendor }) {
   const { showToast } = useStore();
   const { year, LAST, ranges } = span();
-  // "Reviewed" is session-only.
-  const [reviewed, setReviewed] = useState<Record<string, boolean>>(() => Object.fromEntries(leakInsights.map((i) => [i.id, i.reviewed])));
   const [readingDone, setReadingDone] = useState(false);
-  const [all, setAll] = useState(false);
-  const [vid, setVid] = useState(lead.id);
   const [rangeIx, setRangeIx] = useState(0);
-  const [by, setBy] = useState<'month' | 'quarter'>('month');
-
-  const list = leakInsights.map((i) => ({ ...i, reviewed: !!reviewed[i.id] }));
-  const fresh = list.filter((i) => !i.reviewed);
-  const done = list.filter((i) => i.reviewed);
-  const review = (i: LeakInsight) => {
-    setReviewed((r) => ({ ...r, [i.id]: true }));
-    showToast({ message: `${i.kind} marked reviewed`, undo: () => setReviewed((r) => ({ ...r, [i.id]: false })) });
-  };
-
-  const v = vendorById(vid) ?? lead;
   const range = ranges[rangeIx] ?? ranges[0];
-  const months = v.monthly.slice(range.from, LAST + 1);
-  const flagsOf = (m: number) => flaggedParts(v.id, m);
-  const buckets: Bucket[] = by === 'month'
-    ? months.map((t, k) => ({ label: MONTH_LABELS[range.from + k], total: t, flags: flagsOf(range.from + k) }))
-    : [0, 1, 2, 3].map((q) => {
-        const ix = months.map((_, k) => range.from + k).filter((m) => Math.floor(m / 3) === q);
-        return { label: `Q${q + 1}`, total: ix.reduce((a, m) => a + (v.monthly[m] ?? 0), 0), flags: ix.flatMap(flagsOf), n: ix.length };
-      }).filter((b) => b.n > 0);
-  // The figures read the vendor's latest month with payments in the range (else the range's last month).
-  const lastPaid = v.monthly.findLastIndex((c, m) => c > 0 && m >= range.from && m <= LAST);
-  const focus = lastPaid >= 0 ? lastPaid : LAST;
-  const focusFlags = flagsOf(focus);
-  const prior = v.monthly.slice(range.from, focus);
   // The price-creep card: the lead vendor's latest month, its flagged parts, and its months before.
   const t = creep.trend;
   const cv = creep.vendor ?? lead;
@@ -251,8 +146,6 @@ function InsightsBody({ lead }: { lead: Vendor }) {
       </div>
 
       <div className="toolbar">
-        <Chip label="Vendor" icon="store" value={vid} onChange={setVid} options={vendors.map((x) => [x.id, x.name])} />
-        <span className="vsep" />
         <Chip label="Dates" value={String(rangeIx)} onChange={(x) => setRangeIx(Number(x))} options={ranges.map((r, i) => [String(i), r.label])} />
       </div>
 
@@ -260,35 +153,7 @@ function InsightsBody({ lead }: { lead: Vendor }) {
 
       <PaymentPatterns from={range.from} year={year} latest={payments[0]?.date ?? ''} />
 
-      <div className="figures">
-        {/* Three of the vendor's figures in Mercury's Net / in / out slots: side by side, never added up. */}
-        <div className="fig net"><span className="lbl">Paid to {v.short}, {MONTH_LABELS[focus]} {year}</span><Amount className="t-figure" cents={v.monthly[focus] ?? 0} currency={v.currency} /></div>
-        {focusFlags.length
-          ? <div className="fig"><span className="lbl">Without the {focusFlags.length === 1 ? 'flagged item' : `${focusFlags.length} flagged items`}</span><Amount className="t-title" cents={(v.monthly[focus] ?? 0) - total(focusFlags)} currency={v.currency} /></div>
-          : <div className="fig"><span className="lbl">Average bill</span><Amount className="t-title" cents={v.averageBill} currency={v.currency} /></div>}
-        {prior.length > 0 && <div className="fig"><span className="lbl">{MONTH_LABELS[range.from]}{prior.length > 1 ? `–${MONTH_LABELS[focus - 1]}` : ''} average</span><Amount className="t-title" cents={avg(prior)} currency={v.currency} /></div>}
-        <div className="fig-ctl">
-          <Chip label="Group by" value={by} onChange={(x) => setBy(x as 'month' | 'quarter')} options={[['month', 'Month'], ['quarter', 'Quarter']]} />
-        </div>
-      </div>
-
-      <section className="insight">
-        <div className="reading">
-          {(all ? fresh : fresh.slice(0, 3)).map((i) => <Trend key={i.id} i={i} onReview={() => review(i)} />)}
-          {fresh.length === 0 && <p>{list.length ? 'Nothing new. Insights are recomputed after each import or sync.' : 'Nothing to report from these payments yet. Insights are recomputed after each import or sync.'}</p>}
-          {all && done.length > 0 && <p className="count">Reviewed · {done.length}</p>}
-          {all && done.map((i) => <Trend key={i.id} i={i} />)}
-          <p className="note">
-            {list.length > 3 && (
-              <Button kind="ghost" className="more" aria-expanded={all} onClick={() => setAll(!all)}>
-                {all ? 'Show fewer' : `View all ${list.length}`} <Icon name={all ? 'chevD' : 'chevR'} />
-              </Button>
-            )}
-            Written by Reclaim from {company.source.payments.toLocaleString('en-US')} payments in {company.source.name}, {company.source.covers}. Insights link to payments and findings; they never contact a vendor or change a finding.
-          </p>
-        </div>
-        <Chart v={v} buckets={buckets} />
-      </section>
+      <AtAGlance />
 
       <div className="lower">
         {t && (
@@ -356,5 +221,162 @@ function InsightsBody({ lead }: { lead: Vendor }) {
         </section>
       </div>
     </div>
+  );
+}
+
+/* ---------------------------------------------------------------- at a glance (2026-12-06) */
+
+const usd = (cents: number) => money(cents, 'USD');
+const DAY_MS = 864e5;
+
+/** A thin bar for a share of the largest row. */
+const Bar = ({ part, of, tone }: { part: number; of: number; tone?: 'ok' | 'warn' }) => (
+  <span className={`gl-bar${tone ? ` ${tone}` : ''}`} aria-hidden="true"><b style={{ width: `${of > 0 ? Math.max(3, Math.round((part / of) * 100)) : 0}%` }} /></span>
+);
+
+function GlanceCard({ title, icon, children, wide = false }: { title: string; icon: IconName; children: ReactNode; wide?: boolean }) {
+  return (
+    <section className={`card gl-card${wide ? ' wide' : ''}`}>
+      <h3 className="gl-title"><Icon name={icon} />{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/** Days from the request going out to the last money back on a case, from the case itself, when both are known. */
+function daysToMoney(state: CaseState | undefined): number | null {
+  const sent = state?.recoveryRequestedAt;
+  const last = state ? Math.max(0, ...validSettlements(state).map((x) => x.settledAt)) : 0;
+  if (!sent || !last) return null;
+  return Math.max(0, Math.round((last - sent) / DAY_MS));
+}
+
+function AtAGlance() {
+  const { statuses, recoveries } = useStore();
+  const host = useHost();
+  const live = findings.filter((f) => statuses[f.id] !== 'Dismissed');
+  const usdRecs = recoveries.filter((r) => r.currency === 'USD');
+  const back = usdRecs.reduce((a, r) => a + r.returned, 0);
+  const asked = usdRecs.reduce((a, r) => a + r.requested, 0);
+  const outstanding = usdRecs.filter((r) => !['Returned', 'Closed (nothing returned)'].includes(r.status)).reduce((a, r) => a + r.outstanding, 0);
+  const paidBack = usdRecs.filter((r) => r.returned > 0).sort((a, b) => b.returned - a.returned);
+  const finished = usdRecs.filter((r) => r.status === 'Returned' || r.status === 'Closed (nothing returned)');
+  const perCase = paidBack.length ? Math.round(back / paidBack.length) : 0;
+
+  // Mistakes by kind: how often, and how much money they touched (USD findings only).
+  const kinds = [...live.reduce((m, f) => {
+    const k = m.get(f.type) ?? { type: f.type, n: 0, cents: 0, confirmed: 0 };
+    k.n += 1; if (f.currency === 'USD') k.cents += f.amount;
+    if (!['Needs review', 'Needs info'].includes(statuses[f.id])) k.confirmed += 1;
+    return m.set(f.type, k);
+  }, new Map<string, { type: string; n: number; cents: number; confirmed: number }>()).values()].sort((a, b) => b.n - a.n || b.cents - a.cents);
+  const topKinds = kinds.slice(0, 5);
+
+  // Vendors with the most mistakes, and the vendors paid most.
+  const byVendor = [...live.reduce((m, f) => {
+    const k = m.get(f.vendorId) ?? { id: f.vendorId, n: 0, cents: 0 };
+    k.n += 1; if (f.currency === 'USD') k.cents += f.amount;
+    return m.set(f.vendorId, k);
+  }, new Map<string, { id: string; n: number; cents: number }>()).values()].sort((a, b) => b.n - a.n || b.cents - a.cents).slice(0, 5);
+  const paidMost = topVendors.slice(0, 5);
+
+  // What went wrong and what went right, in sentences.
+  const flaggedVendors = new Set(live.map((f) => f.vendorId));
+  const cleanPayments = payments.filter((p) => !p.findingId).length;
+  const closedEmpty = usdRecs.filter((r) => r.status === 'Closed (nothing returned)');
+  const wrong: ReactNode[] = [];
+  const right: ReactNode[] = [];
+  if (topKinds[0]) wrong.push(<><b>{topKinds[0].type}</b> {topKinds[0].type.endsWith('s') ? 'are' : 'is'} your most common mistake: {topKinds[0].n} time{topKinds[0].n === 1 ? '' : 's'}{topKinds[0].cents ? <>, touching <b>{usd(topKinds[0].cents)}</b></> : null}.</>);
+  if (byVendor[0]) wrong.push(<><b>{vendorById(byVendor[0].id).name}</b> had the most problems: {byVendor[0].n} finding{byVendor[0].n === 1 ? '' : 's'}.</>);
+  for (const r of closedEmpty.slice(0, 2)) {
+    const note = host.caseProps(r.findingId)?.state.recoveryOutcomeNote;
+    wrong.push(<><b>{vendorById(r.vendorId).name}</b> didn’t pay back {usd(r.requested)}{note ? <>: {note}</> : '.'}</>);
+  }
+  const stuck = usdRecs.filter((r) => r.status === 'With vendor' || r.status === 'Partly returned');
+  if (stuck.length) wrong.push(<>{stuck.length} case{stuck.length === 1 ? ' is' : 's are'} still waiting on the vendor, with <b>{usd(outstanding)}</b> outstanding.</>);
+  for (const r of paidBack.slice(0, 3)) {
+    const d = daysToMoney(host.caseProps(r.findingId)?.state);
+    right.push(<><b>{vendorById(r.vendorId).name}</b> {r.status === 'Returned' ? 'paid back' : 'has returned'} <b>{usd(r.returned)}</b>{r.status === 'Partly returned' ? ` of ${usd(r.requested)} so far` : ''}{d !== null ? ` · ${d} day${d === 1 ? '' : 's'} from request to money back` : ''}.</>);
+  }
+  if (payments.length) right.push(<><b>{cleanPayments.toLocaleString('en-US')} of {payments.length.toLocaleString('en-US')}</b> payments ({Math.round((cleanPayments / payments.length) * 100)}%) had no problem at all.</>);
+  if (flaggedVendors.size < company.source.vendors) right.push(<>{company.source.vendors - flaggedVendors.size} of your {company.source.vendors} vendors had no findings.</>);
+
+  return (
+    <section className="ins-glance" aria-labelledby="ins-glance">
+      <div className="pt-head">
+        <h2 id="ins-glance">At a glance</h2>
+        <span className="ink-3">What came back, what went wrong and who it involved · US dollars</span>
+      </div>
+
+      <div className="gl-money" role="group" aria-label="Money back">
+        <div className="gl-fig ok"><span className="lbl">Money recovered</span><Amount className="t-figure" cents={back} currency="USD" /><span className="sub">{paidBack.length ? `from ${paidBack.length} case${paidBack.length === 1 ? '' : 's'}` : 'Nothing returned yet'}</span></div>
+        <div className="gl-fig"><span className="lbl">Average per case paid back</span><Amount className="t-title" cents={perCase} currency="USD" /><span className="sub">{paidBack.length ? 'money back ÷ cases that paid' : '—'}</span></div>
+        <div className="gl-fig"><span className="lbl">Still outstanding</span><Amount className="t-title" cents={outstanding} currency="USD" /><span className="sub">asked for, not back yet</span></div>
+        <div className="gl-fig"><span className="lbl">Cases finished</span><span className="t-title gl-num">{finished.length} of {usdRecs.length}</span><span className="sub">{asked ? `${Math.round((back / asked) * 100)}% of what you asked for is back` : 'No requests yet'}</span></div>
+      </div>
+
+      <div className="gl-grid">
+        <GlanceCard title="Money back, case by case" icon="recoveries" wide>
+          {usdRecs.length === 0 ? <p className="ink-3">No recovery cases yet. Confirm a finding and add its evidence to start one.</p> : (
+            <ul className="gl-rows gl-cases">
+              {[...usdRecs].sort((a, b) => b.returned - a.returned || b.requested - a.requested).map((r) => (
+                <li key={r.id}>
+                  <a href={`#/recoveries/${r.id}`}>
+                    <span className="nm">{vendorById(r.vendorId).name}<span className="ink-3"> · {findings.find((f) => f.id === r.findingId)?.type ?? 'Recovery'}</span></span>
+                    <span className={`gl-st${r.returned > 0 ? ' ok' : r.status === 'Closed (nothing returned)' ? ' no' : ''}`}>{r.status}</span>
+                    <span className="v"><b>{usd(r.returned)}</b><span className="ink-3"> of {usd(r.requested)}</span></span>
+                    <Bar part={r.returned} of={r.requested} tone={r.returned > 0 ? 'ok' : undefined} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </GlanceCard>
+
+        <GlanceCard title="What went wrong" icon="info">
+          {wrong.length ? <ul className="gl-say bad">{wrong.map((w, i) => <li key={i}>{w}</li>)}</ul> : <p className="ink-3">Nothing so far.</p>}
+        </GlanceCard>
+        <GlanceCard title="What went right" icon="check">
+          {right.length ? <ul className="gl-say good">{right.map((w, i) => <li key={i}>{w}</li>)}</ul> : <p className="ink-3">Nothing to report yet.</p>}
+        </GlanceCard>
+
+        <GlanceCard title="Most frequent mistakes" icon="findings">
+          {topKinds.length === 0 ? <p className="ink-3">No mistakes found.</p> : (
+            <ul className="gl-rows">
+              {topKinds.map((k) => (
+                <li key={k.type}><a href={`#/findings?tab=all`}>
+                  <span className="nm">{k.type}</span><span className="v"><b>{k.n}×</b>{k.cents ? <span className="ink-3"> · {usd(k.cents)}</span> : null}</span>
+                  <Bar part={k.n} of={topKinds[0]!.n} tone="warn" />
+                </a></li>
+              ))}
+            </ul>
+          )}
+        </GlanceCard>
+        <GlanceCard title="Vendors with the most mistakes" icon="store">
+          {byVendor.length === 0 ? <p className="ink-3">No vendor had a finding.</p> : (
+            <ul className="gl-rows">
+              {byVendor.map((x) => (
+                <li key={x.id}><a href={`#/vendors/${x.id}`}>
+                  <span className="nm">{vendorById(x.id).name}</span><span className="v"><b>{x.n}</b><span className="ink-3"> finding{x.n === 1 ? '' : 's'}{x.cents ? ` · ${usd(x.cents)}` : ''}</span></span>
+                  <Bar part={x.n} of={byVendor[0]!.n} tone="warn" />
+                </a></li>
+              ))}
+            </ul>
+          )}
+        </GlanceCard>
+        <GlanceCard title="Vendors you pay most" icon="payments">
+          {paidMost.length === 0 ? <p className="ink-3">No payments yet.</p> : (
+            <ul className="gl-rows">
+              {paidMost.map((v: Vendor) => (
+                <li key={v.id}><a href={`#/vendors/${v.id}`}>
+                  <span className="nm">{v.name}</span><span className="v"><b>{money(v.paidThisYear, v.currency)}</b><span className="ink-3"> · {v.payments} payment{v.payments === 1 ? '' : 's'}</span></span>
+                  <Bar part={v.paidThisYear} of={paidMost[0]!.paidThisYear} />
+                </a></li>
+              ))}
+            </ul>
+          )}
+        </GlanceCard>
+      </div>
+    </section>
   );
 }

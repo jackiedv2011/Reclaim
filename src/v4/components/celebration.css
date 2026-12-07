@@ -1,0 +1,21 @@
+/* Recovery complete (Celebration.tsx): confetti over the page and a success card. */
+.cel-root { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; }
+.cel-scrim { position: absolute; inset: 0; background: color-mix(in srgb, #0d0f0e 40%, transparent); animation: cel-fade .25s ease-out; }
+.cel-confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2; }
+.cel-card {
+  position: relative; z-index: 1; width: min(420px, calc(100vw - 32px)); padding: 30px 26px 22px; text-align: center;
+  background: var(--canvas, #fff); color: var(--ink-1, #171716); border-radius: 18px; border: 1px solid var(--line-1, #e4e1da);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .28); animation: cel-pop .45s cubic-bezier(.2, 1.4, .4, 1);
+}
+.cel-check { width: 76px; height: 76px; margin: 0 auto 14px; border-radius: 50%; background: var(--hue-green-tint, #dcefe2); display: grid; place-items: center; }
+.cel-check svg { width: 52px; height: 52px; }
+.cel-ring { fill: none; stroke: var(--returned, #1a7f45); stroke-width: 3; stroke-dasharray: 151; stroke-dashoffset: 151; animation: cel-draw .5s .1s ease-out forwards; }
+.cel-tick { fill: none; stroke: var(--returned, #1a7f45); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 36; stroke-dashoffset: 36; animation: cel-draw .35s .5s ease-out forwards; }
+.cel-kicker { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--returned, #1a7f45); }
+.cel-card h2 { margin: 6px 0 8px; font-size: 30px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.cel-sub { margin: 0 auto 20px; max-width: 32ch; color: var(--ink-2, #4a4842); font-size: 14px; line-height: 1.5; }
+.cel-acts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+@keyframes cel-pop { from { opacity: 0; transform: scale(.82) translateY(12px); } }
+@keyframes cel-fade { from { opacity: 0; } }
+@keyframes cel-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .cel-card, .cel-scrim { animation: none; } .cel-ring, .cel-tick { animation: none; stroke-dashoffset: 0; } }

@@ -1,4 +1,5 @@
 import sampleLedgerCsv from './sample-ledger-source.csv?raw'
+import sampleLedgerExtraCsv from './sample-ledger-extra.csv?raw'
 import { parseCsv } from '@/lib/csv'
 import { EVIDENCE_CHECKS, type RecoveryEvidence } from '@/recovery/eligibility'
 import type { Finding } from '@/types'
@@ -7,6 +8,16 @@ export { sampleLedgerCsv }
 
 export function getSampleLedger() {
   return parseCsv(sampleLedgerCsv)
+}
+
+/**
+ * The sample the app opens by default: the canonical 80-row ledger above plus six more fictional vendors
+ * (sample-ledger-extra.csv), for 31 findings across every kind of check. The canonical rows are unchanged,
+ * so every example the site quotes from the bundled sample (Sierra Coffee INV-3305 and the rest) is still in it.
+ */
+export function getDefaultSampleLedger() {
+  const extraRows = sampleLedgerExtraCsv.trim().split(/\r?\n/).slice(1).join('\n')
+  return parseCsv(`${sampleLedgerCsv.trim()}\n${extraRows}\n`)
 }
 
 const RECOVERY_SAMPLE_INVOICE = 'SAMPLE-4280'

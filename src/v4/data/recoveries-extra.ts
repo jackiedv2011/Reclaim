@@ -50,6 +50,11 @@ export function threadOf(vendor: string, s: CaseState, currency: string): Messag
   (s.vendorUpdates ?? []).forEach((u) => {
     const info = VENDOR_STATUS[u.status];
     // Our own reminders ("I sent a follow-up", "No response yet") are notes on the case, not emails.
+    // In the sample, a follow-up is part of the simulated conversation, so it reads as the email it stands for.
+    if (u.status === 'followed_up' && s.recoverySimulated) {
+      out.push({ ...stamp(u.at), dir: 'out', from: 'You', to: s.recoveryRecipientEmail ?? vendor, subject: subject ? `Re: ${subject}` : 'Follow-up', body: paras(u.note), note: 'Sample data · a simulated follow-up, nothing reached the vendor' });
+      return;
+    }
     if (!info.progress && (u.status === 'followed_up' || u.status === 'no_response')) {
       out.push({ ...stamp(u.at), dir: 'out', from: 'You', to: 'the case', subject: info.label, body: paras(u.note), note: 'Note on the case, nothing was sent' });
       return;

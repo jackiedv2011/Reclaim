@@ -1,0 +1,39 @@
+/* Insights › At a glance (Insights.tsx AtAGlance): plain-language cards in place of the old vendor chart. */
+.v4-ins .ins-glance { margin-top: var(--s-8); }
+.v4-ins .ins-glance .pt-head { display: flex; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-4); }
+.v4-ins .ins-glance .pt-head h2 { font: var(--t-heading); letter-spacing: var(--tr-heading); color: var(--ink-1); margin: 0; }
+.v4-ins .gl-money { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); margin-bottom: var(--s-4); }
+.v4-ins .gl-fig { display: flex; flex-direction: column; gap: 4px; padding: var(--s-4) var(--s-6); border: 1px solid var(--line-1); border-radius: var(--r-card, 12px); background: var(--canvas); }
+.v4-ins .gl-fig.ok { background: color-mix(in srgb, var(--hue-green-tint) 70%, var(--canvas)); border-color: color-mix(in srgb, var(--returned) 35%, var(--line-1)); }
+.v4-ins .gl-fig.ok .t-figure { color: var(--returned); }
+.v4-ins .gl-fig .lbl { font: var(--t-small); color: var(--ink-2); }
+.v4-ins .gl-fig .sub { font: var(--t-small); color: var(--ink-3); }
+.v4-ins .gl-num { color: var(--ink-1); }
+.v4-ins .gl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
+.v4-ins .gl-card { padding: var(--s-4) var(--s-6); min-width: 0; }
+.v4-ins .gl-card.wide { grid-column: 1 / -1; }
+.v4-ins .gl-title { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--s-3); font: var(--t-ui); font-weight: var(--w-medium); color: var(--ink-1); }
+.v4-ins .gl-title svg { width: 16px; height: 16px; color: var(--ink-3); }
+.v4-ins .gl-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.v4-ins .gl-rows a { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nm v" "bar bar"; gap: 4px var(--s-3); padding: 7px 8px; margin: 0 -8px;
+  border-radius: 8px; color: inherit; text-decoration: none; }
+.v4-ins .gl-rows a:hover { background: var(--hover, rgba(127,127,127,.06)); text-decoration: none; }
+.v4-ins .gl-rows .nm { grid-area: nm; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-1); }
+.v4-ins .gl-rows .v { grid-area: v; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v4-ins .gl-rows .v b { font-weight: var(--w-medium); color: var(--ink-1); }
+.v4-ins .gl-bar { grid-area: bar; display: block; height: 4px; border-radius: 2px; background: var(--fill, rgba(127,127,127,.12)); overflow: hidden; }
+.v4-ins .gl-bar b { display: block; height: 100%; border-radius: 2px; background: var(--ink-3); }
+.v4-ins .gl-bar.ok b { background: var(--returned); }
+.v4-ins .gl-bar.warn b { background: var(--hue-ochre); }
+.v4-ins .gl-cases a { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "nm st v" "bar bar bar"; }
+.v4-ins .gl-st { grid-area: st; justify-self: end; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--fill, rgba(127,127,127,.1)); color: var(--ink-2); white-space: nowrap; }
+.v4-ins .gl-st.ok { background: var(--hue-green-tint); color: var(--returned); }
+.v4-ins .gl-st.no { background: var(--hue-clay-tint); color: var(--hue-clay-ink); }
+.v4-ins .gl-say { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.v4-ins .gl-say li { position: relative; padding-left: 18px; color: var(--ink-2); line-height: 1.5; }
+.v4-ins .gl-say li::before { content: ''; position: absolute; left: 0; top: .5em; width: 8px; height: 8px; border-radius: 50%; }
+.v4-ins .gl-say.bad li::before { background: var(--hue-clay); }
+.v4-ins .gl-say.good li::before { background: var(--returned); }
+.v4-ins .gl-say b { color: var(--ink-1); font-weight: var(--w-medium); }
+@media (max-width: 1100px) { .v4-ins .gl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .v4-ins .gl-money { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .v4-ins .gl-grid, .v4-ins .gl-money { grid-template-columns: minmax(0, 1fr); } }

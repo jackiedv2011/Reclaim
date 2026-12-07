@@ -33,7 +33,9 @@ export function FindingPage({ id }: { id: string }) {
   const onMove = useCallback((fid: string | null) => navigate(fid ? pageHref(fid) : findingsHref(tabId), true),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [tabId]);
-  const { act, move, menuOpen, setMenuOpen } = useTriage({ ids, current: id, onMove });
+  // Confirming keeps the finding on its page, now in the Confirmed — needs evidence list, with its next step in view.
+  const onConfirmed = useCallback((fid: string) => navigate(`#/findings/${fid}?tab=confirmed`, true), []);
+  const { act, move, menuOpen, setMenuOpen } = useTriage({ ids, current: id, onMove, onConfirmed });
   const next = useCaseNextStep(id);
   useEscape(() => navigate(findingsHref(tabId, id))); // Esc steps back to the list with the drawer open
 

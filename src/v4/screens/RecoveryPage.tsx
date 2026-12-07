@@ -4,7 +4,7 @@
 // the money steps and activity from live.ts, the vendor thread from the case (threadOf), and the work itself is the
 // live case page's own panels (LiveWork), so every send, approval, reply and return goes through host.caseProps.
 import { useState } from 'react';
-import { validSettlements } from '@/recovery/financials';
+import { activeReturned, validSettlements } from '@/recovery/financials';
 import { Icon, type IconName } from '../components/Icon';
 import { StatusGlyph } from '../components/StatusGlyph';
 import { Amount, Avatar, Fields, Tabs, Tag, WithAmounts, vendorHue } from '../components/primitives';
@@ -111,6 +111,10 @@ export function RecoveryPage({ id }: { id: string }) {
               </section>
             )}
 
+            {p.sample && state.recoverySimulated && state.recoveryStage === 'requested' && host.canWrite !== false && (
+              <SimulateRefund outstanding={Math.round(((state.requestedAmount ?? 0) - activeReturned(state)) * 100)} currency={r.currency} agreed={live.status === 'Vendor agreed'}
+                onRecord={(cents) => p.onVerifyRecovery(r.findingId, { amount: cents / 100, method: 'refund', source: 'bank', reference: `SAMPLE-ACH-${Date.now().toString().slice(-6)}`, settledAt: Date.now() })} />
+            )}
             <LiveWork p={p} />
           </div>
         </div>
@@ -269,5 +273,20 @@ function Thread({ messages }: { messages: Message[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Sample cases only: the vendor's refund "arrives", recorded through the case's own settlement handler (a bank
+ *  reference, today's date, the whole outstanding amount), so the case closes as Returned exactly as a real one does. */
+function SimulateRefund({ outstanding, currency, agreed, onRecord }: { outstanding: number; currency: string; agreed: boolean; onRecord: (cents: number) => void }) {
+  if (outstanding <= 0) return null;
+  return (
+    <section className="card rc-sim" aria-label="Sample: finish this case">
+      <div>
+        <h3 className="card-label">{agreed ? 'The vendor agreed to refund this' : 'Sample case'}</h3>
+        <p className="ink-2">In the sample, you can have the refund of {money(outstanding, currency)} arrive now and close the case. With real cases you record it here once it shows on your bank statement.</p>
+      </div>
+      <button type="button" className="btn primary" onClick={() => onRecord(outstanding)}>Simulate the refund arriving</button>
+    </section>
   );
 }

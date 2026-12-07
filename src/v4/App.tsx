@@ -9,8 +9,10 @@ import { Toast as ToastView } from './components/Toast';
 import { TopBand } from './components/TopBand';
 import { Icon } from './components/Icon';
 import { SectionTabs, sectionOf } from './components/SectionTabs';
+import { Celebration, type Win } from './components/Celebration';
+import { SampleTutorial } from './components/SampleTutorial';
 import { counts, figures, initialStatuses } from './data/derive';
-import type { Status } from './data/sample';
+import { vendorById, type Status } from './data/sample';
 import { resolve } from './routes';
 import { resetFindingsSession } from './screens/Findings';
 import { liveRecoveries, useRecoveryState } from './screens/recoveryStore';
@@ -108,6 +110,18 @@ export function App() {
   const recs = useMemo(() => liveRecoveries(statuses, rs), [statuses, rs]);
   const shown = useMemo(() => ({ ...statuses, ...Object.fromEntries(recs.map((r) => [r.findingId, r.status])) }), [statuses, recs]);
 
+  // A recovery that turns Returned while you watch is celebrated (Celebration.tsx); ones already returned when the
+  // workspace opened are not.
+  const [win, setWin] = useState<Win | null>(null);
+  const seenStatus = useRef<Map<string, Status> | null>(null);
+  useEffect(() => {
+    const prev = seenStatus.current;
+    seenStatus.current = new Map(recs.map((r) => [r.id, r.status]));
+    if (!prev) return;
+    const done = recs.find((r) => r.status === 'Returned' && prev.has(r.id) && prev.get(r.id) !== 'Returned');
+    if (done) setWin({ recoveryId: done.id, vendor: vendorById(done.vendorId)?.name ?? 'The vendor', cents: done.returned, currency: done.currency });
+  }, [recs]);
+
   const store: Store = {
     route, statuses: shown, recoveries: recs, log, decide, undo, undone,
     checks,
@@ -182,6 +196,8 @@ export function App() {
         </div>
       )}
       {paletteShown && <CommandPalette leaving={!palette} />}
+      <SampleTutorial />
+      {win && <Celebration win={win} onClose={() => setWin(null)} />}
       </div>
     </StoreContext.Provider>
   );

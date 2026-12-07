@@ -81,7 +81,9 @@ import { projectSync } from '@/ledger/projectSync'
 import type { SenderProfile } from '@/lib/senderProfile'
 import type { RequestPackage } from '@/workspace/views/RecoveryPanels'
 import { findCaseView } from '@/ledger/views'
-import { getRecoverySampleEvidence, getRecoverySampleLedger, getSampleLedger } from '@/data/sampleLedger'
+import { getDefaultSampleLedger, getRecoverySampleEvidence, getRecoverySampleLedger } from '@/data/sampleLedger'
+import { sampleEvidenceFor, seedSampleRecoveries } from '@/data/sampleRecoveries'
+import { offerSampleTutorial } from '@/v4/components/sampleTutorialState'
 import type { ImportInput, QuickBooksImportContext } from '@/components/audit/ImportPanel'
 import { describeQuickBooksSync, lastQuickBooksPull, mergeQuickBooksSync, planQuickBooksSync } from '@/ledger/quickbooksSync'
 import { QuickBooksSyncStatus } from '@/components/audit/QuickBooksSource'
@@ -89,7 +91,7 @@ import { useQuickBooksAutoSync } from '@/components/audit/useQuickBooksAutoSync'
 import { linkQuickBooksAudit } from '@/lib/quickbooksApi'
 
 function sampleImportInput(): MergeImportInput {
-  return { sourceLabel: 'Sample payment ledger', mode: 'sample', parsed: getSampleLedger() }
+  return { sourceLabel: 'Sample payment ledger', mode: 'sample', parsed: getDefaultSampleLedger() }
 }
 
 /** V4 pages that show the ledger; before there is one they offer the way in (NoLedger). */
@@ -225,7 +227,7 @@ export function AuditApp() {
   )
 
   const runImport = useCallback(
-    async (input: MergeImportInput, options: { replaceEnvironment?: boolean; persist?: boolean; targetProjectId?: string } = {}) => {
+    async (input: MergeImportInput, options: { replaceEnvironment?: boolean; persist?: boolean; targetProjectId?: string; seed?: (env: LedgerEnvironment) => LedgerEnvironment } = {}) => {
       if (runActiveRef.current) return
       runActiveRef.current = true
       setEntryError(null)
@@ -270,6 +272,7 @@ export function AuditApp() {
             return
           }
           next = mergeImport(base, input)
+          if (options.seed) next = options.seed(next)
           // Said where it is seen: a payment left out as a repeat should never be left out quietly.
           const repeats = inspection.rowResults.filter((row) => row.status === 'exact_duplicate' || row.status === 'possible_overlap').length
           setImportNotice(repeats > 0 ? `${repeats} ${repeats === 1 ? 'row was' : 'rows were'} already in this audit and not added again. Each is listed under Audits.` : null)
@@ -339,8 +342,10 @@ export function AuditApp() {
     [catchUp, refreshProjects]
   )
 
+  // The default sample opens with a few recoveries already under way (simulated), and offers the tutorial.
   const runSampleAudit = useCallback(() => {
-    void runImport(sampleImportInput(), { replaceEnvironment: true, persist: false })
+    offerSampleTutorial()
+    void runImport(sampleImportInput(), { replaceEnvironment: true, persist: false, seed: (env) => seedSampleRecoveries(env) })
   }, [runImport])
 
   // One-time bootstrap: honor a first-time `?sample=1` CTA from the landing
@@ -353,10 +358,10 @@ export function AuditApp() {
       return
     }
     if (!environmentRef.current) {
-      // "Run a free audit" on the site links to `?entry=sample`. A visitor without an account
-      // came to see the sample, so it runs straight away rather than waiting on a second click.
-      if (params.get('sample') === '1' || (params.get('entry') === 'sample' && !account)) {
-        void runImport(sampleImportInput(), { replaceEnvironment: true, persist: false })
+      // `?sample=1` runs the sample straight away. "Run a free audit" on the site links to `?entry=sample`:
+      // that lands on the audit page, where a coach mark points at "Try the sample ledger" (NoLedger).
+      if (params.get('sample') === '1') {
+        void runImport(sampleImportInput(), { replaceEnvironment: true, persist: false, seed: (env) => seedSampleRecoveries(env) })
       }
       return
     }
@@ -900,7 +905,7 @@ export function AuditApp() {
       projectId: sampleSession ? undefined : project?.id,
       sample: sampleSession,
       owner: actor,
-      sampleEvidence: sampleSession ? getRecoverySampleEvidence(caseView.finding) : undefined,
+      sampleEvidence: sampleSession ? getRecoverySampleEvidence(caseView.finding) ?? sampleEvidenceFor(caseView.finding) : undefined,
       onSaveEvidence: handleSaveEvidence,
       state: caseView.state,
       records: env.records,
@@ -1005,7 +1010,7 @@ export function AuditApp() {
             // No ledger yet: its pages offer the way in instead; Audits, Plans and Settings work without one.
             // While the account's audits can't be read, nothing may say there are none.
             if (!environment && (LEDGER_PAGES.includes(top) || (top === 'audits' && auditsUnknown))) {
-              return auditsUnknown ? null : <NoLedger running={running} onSample={runSampleAudit} />
+              return auditsUnknown ? null : <NoLedger running={running} onSample={runSampleAudit} coach={route.entry === 'sample'} />
             }
             // Live screens V4 does not draw yet; each phase of the port removes one of these.
             const live = (node: ReactNode) => <PreferencesProvider><div className="wk v4-live"><main className="wk-body">{node}</main></div></PreferencesProvider>

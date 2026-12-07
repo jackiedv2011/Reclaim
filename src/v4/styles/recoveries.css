@@ -145,7 +145,7 @@ a.rc-pchip:hover { background: var(--hover); text-decoration: none; }
 
 /* Demo simplification (2026-12-06): a larger title and a summary that answers "how much did we ask for, get back, and
    still wait on, and what happens next" without scrolling. Returned and Still outstanding are Home's figures. */
-.v4-rc .rc-head { height: auto; padding-top: var(--s-5); padding-bottom: var(--s-2); }
+.v4-rc .rc-head { height: auto; padding-top: var(--s-6); padding-bottom: var(--s-2); }
 .v4-rc .rc-head h1 { font: var(--t-title); letter-spacing: var(--tr-title); }
 .rc-summary { display: grid; grid-template-columns: repeat(3, minmax(120px, auto)) minmax(200px, 1fr); gap: var(--s-6);
   padding: 12px 24px 20px; border-bottom: 1px solid var(--line-1, var(--border)); }
@@ -207,3 +207,9 @@ a.rc-pchip:hover { background: var(--hover); text-decoration: none; }
   /* The case filters wrap on a phone; a fixed row height let the second line spill over the list. */
   .v4-rc .rc-tabrow { height: auto; min-height: var(--panel-head); padding-block: var(--s-2); }
 }
+
+/* Sample cases: the simulated refund that finishes a case (RecoveryPage SimulateRefund). */
+.v4-rcp .rc-sim { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin: var(--s-4) 0; padding: var(--s-4) var(--s-6);
+  border-color: color-mix(in srgb, var(--returned) 40%, var(--line-1)); background: color-mix(in srgb, var(--hue-green-tint) 55%, var(--canvas)); }
+.v4-rcp .rc-sim p { margin: 4px 0 0; max-width: 56ch; }
+@media (max-width: 768px) { .v4-rcp .rc-sim { flex-direction: column; align-items: flex-start; } }

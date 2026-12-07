@@ -33,16 +33,23 @@ describe('App routes', () => {
     await waitFor(() => expect(redirectTo).toHaveBeenCalledWith('/login?next=%2Faudit%3Fmode%3Dfindings'))
   })
 
-  it('takes a visitor with no session from "Run a free audit" straight into the sample as a guest', async () => {
+  it('takes a visitor with no session from "Run a free audit" to the audit page as a guest, with the sample button pointed out', async () => {
     setLocation('/audit?entry=sample')
     render(<App />)
 
     // The first visit loads the whole workspace (AuditApp and V4) on demand, which takes a while in jsdom.
-    // The empty state's sample caption also says 80 payments, so wait for the sample's Home first.
-    await findHome(12_000)
-    expect(screen.getByText(/80 payments/i)).toBeInTheDocument()
+    // A guest session starts, and the audit page offers the sample with a coach mark on its button; nothing runs until asked.
+    const sample = await screen.findByRole('button', { name: /try the sample ledger/i }, { timeout: 12_000 })
+    expect(screen.getByRole('dialog', { name: 'Tip' })).toHaveTextContent('Click this to run a sample ledger audit.')
     expect(redirectTo).not.toHaveBeenCalled()
-  }, 15_000)
+
+    sample.click()
+    await findHome(12_000)
+    expect(screen.getByText(/120 payments/i)).toBeInTheDocument()
+    // The sample offers its tutorial.
+    expect(await screen.findByRole('button', { name: 'Take the tutorial' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Skip tutorial' })).toBeInTheDocument()
+  }, 30_000)
 
   it('opens the scanner upload screen from /scanner for a logged-in session', async () => {
     continueAsGuest()

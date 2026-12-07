@@ -1,13 +1,14 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { AuditApp } from '@/AuditApp'
-import { getRecoverySampleEvidence, getSampleLedger, sampleLedgerCsv } from '@/data/sampleLedger'
-import { detectFindings } from '@/lib/detection'
+import { getDefaultSampleLedger, getRecoverySampleEvidence, getSampleLedger, sampleLedgerCsv } from '@/data/sampleLedger'
+import { seedSampleRecoveries } from '@/data/sampleRecoveries'
 import { formatCurrency } from '@/lib/format'
 import { formatMoney } from '@/workspace/money'
 import { assessRecordReadiness } from '@/audit/dataReadiness'
 import { clearEnvironment, mergeImport, recordEvidence, setCaseState } from '@/ledger/store'
 import { attestDuplicate } from '@/recovery/testEvidence'
+import { activeReturned } from '@/recovery/financials'
 import { confirmCase, markRecoveryRequested } from '@/ledger/caseState'
 import { createProject, listProjects } from '@/ledger/projects'
 import type { Finding } from '@/types'
@@ -25,7 +26,28 @@ function setLocation(path: string) {
  * string in a test would be able to hide exactly the bug worth catching.
  */
 function sampleFindings(): Finding[] {
-  return detectFindings(getSampleLedger().records).findings
+  return sampleEnvironment().result.findings
+}
+
+/**
+ * The sample the app opens: the default ledger (31 findings), with its scripted recoveries already under way
+ * (data/sampleRecoveries.ts), built through the real store exactly as "Try the sample ledger" builds it.
+ */
+function sampleEnvironment() {
+  return seedSampleRecoveries(mergeImport(null, { sourceLabel: 'Sample payment ledger', mode: 'sample', parsed: getDefaultSampleLedger() }))
+}
+
+/** What the sample's scripted cases still have out with vendors (asked for, not yet back). */
+function sampleOutstanding(): number {
+  const env = sampleEnvironment()
+  return Object.values(env.caseStates).filter((c) => c.recoveryStage === 'requested')
+    .reduce((sum, c) => sum + Math.round(((c.requestedAmount ?? 0) - activeReturned(c)) * 100), 0) / 100
+}
+
+/** The sample's findings nobody has decided yet: the ones Home counts as to review. */
+function openSampleFindings(): Finding[] {
+  const env = sampleEnvironment()
+  return env.result.findings.filter((f) => !env.caseStates[f.id]?.decision)
 }
 
 function sumImpact(findings: Finding[]): number {
@@ -235,7 +257,7 @@ describe('AuditApp', () => {
     expect(homeHeading()).not.toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /import payments/i })[0]).toBeEnabled()
     expect(screen.getByRole('button', { name: /try the sample ledger/i })).toBeEnabled()
-    expect(screen.getByText(`${getSampleLedger().records.length} payments to ${new Set(getSampleLedger().records.map((r) => r.vendor)).size} vendors`, { exact: false })).toBeInTheDocument()
+    expect(screen.getByText(`${getDefaultSampleLedger().records.length} payments to ${new Set(getDefaultSampleLedger().records.map((r) => r.vendor)).size} vendors`, { exact: false })).toBeInTheDocument()
     // A guest has no QuickBooks connection to make.
     expect(screen.queryByRole('link', { name: 'Connect QuickBooks' })).not.toBeInTheDocument()
 
@@ -276,7 +298,7 @@ describe('AuditApp', () => {
     render(<AuditApp />)
     await findHome()
     expect(openAuditName()).toBe('Sample payment ledger')
-    expect(reviewCount()).toBe(sampleFindings().length)
+    expect(reviewCount()).toBe(openSampleFindings().length)
 
     // Starting a real audit replaces it, and a reload then shows the real one.
     await go('audits')
@@ -308,27 +330,31 @@ describe('AuditApp', () => {
     expect(screen.getByText('Reading the ledger…')).toBeInTheDocument()
     await findHome()
 
-    const findings = sampleFindings()
-    expect(findings.length).toBeGreaterThan(0)
-    // Ledger rows alone are review signals: flagged, never money to request or already out with a vendor.
-    expect(findings.some((f) => f.classification === 'recovery_candidate')).toBe(false)
+    const env = sampleEnvironment()
+    const findings = env.result.findings
+    expect(findings.length).toBe(31)
+    // Ledger rows alone are review signals. The only recovery candidates are the sample's scripted cases, every one
+    // carrying saved evidence and a simulated request; nothing is ready to request on its own.
+    const candidates = findings.filter((f) => f.classification === 'recovery_candidate')
+    expect(candidates.length).toBeGreaterThan(0)
+    for (const f of candidates) expect(f.evidence && env.caseStates[f.id]?.recoverySimulated).toBeTruthy()
     expect(homeFigure('Ready to request')).toBe(formatCurrency(0))
-    expect(homeFigure('Outstanding')).toBe(formatCurrency(0))
-    expect(reviewCount()).toBe(findings.length)
-    expect(await findingsFigure('Possible payment errors flagged')).toBe(formatCurrency(sumFlagged(findings)))
+    expect(homeFigure('Outstanding')).toBe(formatCurrency(sampleOutstanding()))
+    expect(reviewCount()).toBe(openSampleFindings().length)
+    expect(await findingsFigure('Possible payment errors flagged')).toBe(formatCurrency(sumFlagged(openSampleFindings())))
     await go('audits')
     expect(sectionTableRows('Your audits')).toHaveLength(1)
   })
 
   it('Findings and Reports show the same flagged-for-review total for the sample', async () => {
     await runSampleFromLaunch()
-    const expected = formatCurrency(sumFlagged(sampleFindings()))
+    const expected = formatCurrency(sumFlagged(openSampleFindings()))
     expect(expected).not.toBe(formatCurrency(0))
     expect(await findingsFigure('Possible payment errors flagged')).toBe(expected)
 
     await go('reports')
     // Reports' summary is a headline figure: whole dollars.
-    await waitFor(() => expect(fact('Open flagged value (USD)')).toBe(headline(sumFlagged(sampleFindings()))))
+    await waitFor(() => expect(fact('Open flagged value (USD)')).toBe(headline(sumFlagged(openSampleFindings()))))
     expect(fact('Flagged exposure · Unknown')).toBe('')
   })
 
@@ -481,12 +507,16 @@ describe('AuditApp', () => {
     await settle()
 
     await go('home')
-    expect(reviewCount()).toBe(sampleFindings().length - 1)
-    expect(await findingsFigure('Possible payment errors flagged')).toBe(formatCurrency(sumFlagged(sampleFindings().filter((f) => f.id !== dismissed.id))))
+    expect(reviewCount()).toBe(openSampleFindings().length - 1)
+    expect(await findingsFigure('Possible payment errors flagged')).toBe(formatCurrency(sumFlagged(openSampleFindings().filter((f) => f.id !== dismissed.id))))
     await go('reports')
-    expect(fact('Potential recovery (USD)')).toBe(headline(0))
+    // Only the sample's scripted cases still out with vendors count; dismissing a review signal adds or takes nothing.
+    expect(fact('Potential recovery (USD)')).toBe(headline(sampleOutstanding()))
     const values = sectionTableRows('By check').map((r) => r.querySelector('td:last-child')?.textContent)
-    const dupTotal = sumImpact(sampleFindings().filter((f) => f.type === 'exact_duplicate')) - dismissed.dollarImpact
+    // Closed cases (the sample's returned duplicate) are no longer open findings by check.
+    const env = sampleEnvironment()
+    const closed = (f: Finding) => ['recovered', 'not_recovered'].includes(env.caseStates[f.id]?.recoveryStage ?? '')
+    const dupTotal = sumImpact(sampleFindings().filter((f) => f.type === 'exact_duplicate' && !closed(f))) - dismissed.dollarImpact
     expect(values).toContain(formatCurrency(dupTotal))
   })
 
@@ -858,14 +888,14 @@ describe('AuditApp', () => {
 
     await findHome()
 
-    const findings = sampleFindings()
+    const findings = openSampleFindings()
     expect(homeFigure('Ready to request')).toBe(formatCurrency(0))
     expect(reviewCount()).toBe(findings.length)
     expect(await findingsFigure('Possible payment errors flagged')).toBe(formatCurrency(sumFlagged(findings)))
 
     // One import, not three: the record count is the sample's, not a multiple.
     await go('audits')
-    expect(fact('Payment records')).toBe(String(getSampleLedger().records.length))
+    expect(fact('Payment records')).toBe(String(getDefaultSampleLedger().records.length))
     // The sample is a demo session and must not leave a project behind.
     expect(window.localStorage.getItem('reclaim.projects.index.v1')).toBeNull()
   })
@@ -875,7 +905,7 @@ describe('AuditApp', () => {
   it('the Reports page lists every vendor in the ledger, clean ones included', async () => {
     await runSampleFromLaunch()
 
-    const vendorsInLedger = new Set(getSampleLedger().records.map((record) => record.vendor)).size
+    const vendorsInLedger = new Set(getDefaultSampleLedger().records.map((record) => record.vendor)).size
 
     await go('reports')
     const rows = sectionTableRows('Every vendor checked')
@@ -894,7 +924,7 @@ describe('AuditApp', () => {
     await runSampleFromLaunch()
     await go('audits')
 
-    const parsed = getSampleLedger()
+    const parsed = getDefaultSampleLedger()
     const readiness = assessRecordReadiness(parsed.records, parsed.skippedCount, parsed.detectedColumns)
     expect(readiness.totalCheckCount).toBe(8)
     expect(screen.getByText(`${readiness.availableCheckCount} of 8 checks`)).toBeInTheDocument()
@@ -921,6 +951,8 @@ describe('appearance', () => {
 describe('non-claim findings in the recovery flow', () => {
   it('a bank-account change can be confirmed and closed, but never recorded as money coming back', async () => {
     await runSampleFromLaunch()
+    // The sample's own scripted cases have already returned some money; closing this review must add nothing to it.
+    const returnedBefore = homeFigure('Returned')
     await go('findings')
     const row = findingRows().find((r) => r.getAttribute('aria-label')?.endsWith(', Bank details changed'))!
     const id = await openRow(row)
@@ -931,7 +963,7 @@ describe('non-claim findings in the recovery flow', () => {
     expect(screen.queryByRole('button', { name: 'Money came back' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Close internal review' }))
     await go('home')
-    expect(homeFigure('Returned')).toBe(formatCurrency(0))
+    expect(homeFigure('Returned')).toBe(returnedBefore)
   })
 })
 

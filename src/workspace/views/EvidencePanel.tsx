@@ -143,7 +143,8 @@ export function EvidencePanel({ finding, findings, imports = [], initialEvidence
   // Saved evidence wins; otherwise start from what QuickBooks already knows, then from what the ledger says.
   const [evidence, setEvidence] = useState<RecoveryEvidence>(() => finding.evidence ?? initialEvidence ?? quickBooksEvidence(finding, imports) ?? fromLedger(finding))
   const [billAmount, setBillAmount] = useState(() => centsToDollars(evidence.obligation.amountMinor))
-  const [actor,setActor] = useState(() => (auth?.user && !auth.user.isGuest ? auth.user.name : ''))
+  // The sample's prefilled packet names its fictional reviewer, so a visitor can save it in one click.
+  const [actor,setActor] = useState(() => (auth?.user && !auth.user.isGuest ? auth.user.name : initialEvidence && !finding.evidence ? 'Sample reviewer' : ''))
   const [saved,setSaved] = useState(false)
   // One currency for the bill and every payment, until someone says a payment differs.
   const [perPayment, setPerPayment] = useState(() => evidence.payments.some((p) => p.currency.trim() !== '' && p.currency !== evidence.obligation.currency))

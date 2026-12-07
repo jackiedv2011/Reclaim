@@ -21,7 +21,10 @@ import { useTriage } from '../useTriage';
 // D2 tabs (amendment 3). Counts are the rows each tab shows (amendment 4).
 const active = (s: Status) => isOpen(s) || s === 'Investigating';
 const TABS: { id: string; label: string; test: (s: Status, f: Finding) => boolean }[] = [
-  { id: 'review', label: 'To review', test: (s) => s === 'Needs review' },
+  // The pipeline (2026-12-06): Needs review is everything nobody has confirmed yet; Confirmed — needs evidence is what
+  // was confirmed and still needs its proof (or its internal check) before it becomes a recovery case.
+  { id: 'review', label: 'Needs review', test: (s) => s === 'Needs review' || s === 'Needs info' },
+  { id: 'confirmed', label: 'Confirmed — needs evidence', test: (s) => s === 'Investigating' },
   { id: 'info', label: 'Needs info', test: (s) => s === 'Needs info' },
   { id: 'risk', label: 'Risk', test: (s, f) => f.track === 'Risk' && active(s) },
   { id: 'prevention', label: 'Prevention', test: (s, f) => f.track === 'Prevention' && active(s) },
@@ -29,7 +32,7 @@ const TABS: { id: string; label: string; test: (s: Status, f: Finding) => boolea
   { id: 'all', label: 'All', test: () => true },
 ];
 /** The tabs always shown; any other tab shows only while it is the current one (a deep link). */
-const VISIBLE = ['review', 'all'];
+const VISIBLE = ['review', 'confirmed', 'all'];
 
 /** The first tab that shows a finding with this status (All when none does). */
 export const tabOf = (s: Status, f: Finding) => TABS.find((t) => t.id !== 'all' && t.test(s, f))?.id ?? 'all';
@@ -102,7 +105,9 @@ export function Findings() {
 
   const onMove = useCallback((id: string | null) => navigate(findingsHref(tabId, id), true), [tabId]);
   const onOpen = useCallback((id: string) => navigate(findingsHref(tabId, id)), [tabId]);
-  const { act, move, menuOpen, setMenuOpen } = useTriage({ ids, current, onMove, onOpen });
+  // Confirming moves the finding to Confirmed — needs evidence, open, so its evidence is the next thing in view.
+  const onConfirmed = useCallback((id: string) => navigate(findingsHref('confirmed', id)), []);
+  const { act, move, menuOpen, setMenuOpen } = useTriage({ ids, current, onMove, onOpen, onConfirmed });
 
   const pos = current ? ids.indexOf(current) + 1 : 0;
   const left = list.filter((f) => tab.test(statuses[f.id], f)).length;
@@ -173,10 +178,13 @@ export function Findings() {
         </div>
       </div>
 
+      {tab.id === 'confirmed' && list.length > 0 && (
+        <p className="mf-caption t-small ink-3">Confirmed findings wait here until their evidence is complete. Open one and add its evidence; it then becomes a recovery case.</p>
+      )}
       {list.length ? (
         <FindingsTable list={list} statuses={statuses} current={current} onOpen={onOpen} grouped={view.grouped}
           riskTag={!view.grouped && filt.track !== 'Risk' && tab.id !== 'risk'}
-          hideStatus={['review', 'info', 'dismissed'].includes(tab.id) && list.every((f) => tab.test(statuses[f.id], f))} />
+          hideStatus={['review', 'confirmed', 'info', 'dismissed'].includes(tab.id) && list.every((f) => tab.test(statuses[f.id], f))} />
       ) : (
         <EmptyState>
           {hidden
@@ -184,7 +192,9 @@ export function Findings() {
             : tab.id === 'review'
               // No source syncs on a schedule, so this names no next check time.
               ? <>No findings to review. <a className="mf-link" href={findingsHref('all', null, {})}>See all findings</a></>
-              : `No findings are ${tab.label.toLowerCase()}.`}
+              : tab.id === 'confirmed'
+                ? <>Nothing is waiting on evidence. Confirm a finding under <a className="mf-link" href={findingsHref('review', null, {})}>Needs review</a> and it comes here until its proof is in.</>
+                : `No findings are ${tab.label.toLowerCase()}.`}
         </EmptyState>
       )}
       <div className="mf-foot t-ui">

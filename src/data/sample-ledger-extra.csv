@@ -1,0 +1,41 @@
+vendor,invoice_number,invoice_date,payment_date,invoice_amount,amount_paid,terms,bank_account_last4,category,currency
+Northgate Freight Lines,NF-870,2025-01-04,2025-01-29,1820.00,1820.00,net 30,3310,Freight,USD
+Northgate Freight Lines,NF-874,2025-02-03,2025-02-28,1905.00,1905.00,net 30,3310,Freight,USD
+Northgate Freight Lines,NF-881,2025-03-02,2025-03-27,2140.00,2140.00,net 30,3310,Freight,USD
+Northgate Freight Lines,NF-881,2025-03-02,2025-04-09,2140.00,2140.00,net 30,3310,Freight,USD
+Northgate Freight Lines,NF-886,2025-04-01,2025-04-28,1860.00,2060.00,net 30,3310,Freight,USD
+Northgate Freight Lines,NF-890,2025-05-02,2025-05-29,1940.00,1940.00,net 30,9902,Freight,USD
+Northgate Freight Lines,NF-895,2025-06-01,2025-06-27,1880.00,1880.00,net 30,9902,Freight,USD
+Summit Waste Services,SW-301,2025-01-02,2025-01-16,410.00,410.00,net 15,,Services,USD
+Summit Waste Services,SW-302,2025-02-02,2025-02-16,415.00,415.00,net 15,,Services,USD
+Summit Waste Services,SW-303,2025-03-02,2025-03-16,420.00,420.00,net 15,,Services,USD
+Summit Waste Services,SW-304,2025-04-02,2025-04-16,2980.00,2980.00,net 15,,Services,USD
+Summit Waste Services,SW-305,2025-05-02,2025-05-15,1240.00,1240.00,net 15,,Services,USD
+Summit Waste Services,SW-305A,2025-05-02,2025-05-22,1240.00,1240.00,net 15,,Services,USD
+Summit Waste Services,SW-306,2025-06-02,2025-06-16,418.00,418.00,net 15,,Services,USD
+Lakeview Print & Signage,LP-5010,2025-01-14,2025-02-10,780.00,780.00,net 30,,Marketing,USD
+Lakeview Print & Signage,LP-5016,2025-02-12,2025-02-19,1350.00,1350.00,2/10 net 30,,Marketing,USD
+Lakeview Print & Signage,LP-5021,2025-03-11,2025-04-05,2400.00,2400.00,2/10 net 30,,Marketing,USD
+Lakeview Print & Signage,LP-5027,2025-04-09,2025-05-02,960.00,960.00,net 30,,Marketing,USD
+Lakeview Print & Signage,LP-5027,2025-04-09,2025-05-19,960.00,960.00,net 30,,Marketing,USD
+Lakeview Print & Signage,LP-5033,2025-05-15,2025-06-12,840.00,840.00,net 30,,Marketing,USD
+Copperline Plumbing & Mechanical,CPM-2281,2025-01-21,2025-02-11,725.00,725.00,net 20,,Repairs,USD
+Copperline Plumbing & Mechanical,CPM-2290,2025-02-18,2025-03-10,1875.00,1875.00,net 20,,Repairs,USD
+Copperline Plumbing & Mechanical,CPM-2290,2025-02-18,2025-03-24,1875.00,1875.00,net 20,,Repairs,USD
+Copperline Plumbing & Mechanical,CPM-2302,2025-04-07,2025-04-25,460.00,640.00,net 20,,Repairs,USD
+Copperline Plumbing & Mechanical,CPM-2311,2025-05-12,2025-06-02,980.00,980.00,net 20,,Repairs,USD
+Copperline Plumbing & Mechanical,CPM-2318,2025-06-16,2025-07-07,615.00,615.00,net 20,,Repairs,USD
+Brightside Bakery Supply,BBS-1130,2025-01-07,2025-01-14,262.00,262.00,net 7,,COGS-Pastry,USD
+Brightside Bakery Supply,BBS-1134,2025-01-21,2025-01-28,258.00,258.00,net 7,,COGS-Pastry,USD
+Brightside Bakery Supply,BBS-1138,2025-02-04,2025-02-11,266.00,266.00,net 7,,COGS-Pastry,USD
+Brightside Bakery Supply,BBS-1142,2025-02-18,2025-02-25,270.00,270.00,net 7,,COGS-Pastry,USD
+Brightside Bakery Supply,BBS-1146,2025-03-04,2025-03-11,261.00,261.00,net 7,,COGS-Pastry,USD
+Brightside Bakery Supply,BBS-1150,2025-03-18,2025-03-25,1980.00,1980.00,net 7,,COGS-Pastry,USD
+Brightside Bakery Supply,BBS-1154,2025-04-01,2025-04-08,264.00,264.00,net 7,,COGS-Pastry,USD
+Brightside Bakery Supply,BBS-1158,2025-04-15,2025-04-22,259.00,259.00,net 7,,COGS-Pastry,USD
+Redwood Facilities Group,RFG-410,2025-01-01,2025-01-12,2600.00,2600.00,net 30,4127,Rent,USD
+Redwood Facilities Group,RFG-411,2025-02-01,2025-02-10,2600.00,2600.00,1/10 net 30,4127,Rent,USD
+Redwood Facilities Group,RFG-412,2025-03-01,2025-03-26,2600.00,2600.00,1/10 net 30,4127,Rent,USD
+Redwood Facilities Group,RFG-413,2025-04-01,2025-04-09,2600.00,2850.00,net 30,4127,Rent,USD
+Redwood Facilities Group,RFG-414,2025-05-01,2025-05-09,2600.00,2600.00,net 30,6618,Rent,USD
+Redwood Facilities Group,RFG-415,2025-06-01,2025-06-10,2600.00,2600.00,net 30,6618,Rent,USD
