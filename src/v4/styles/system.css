@@ -22,7 +22,7 @@
   --t-heading: 500 20px/28px var(--font-display); --tr-heading: -0.02em; /* section and card headings, drawer title */
   --t-title:   500 28px/36px var(--font-display); --tr-title: -0.03em;    /* page titles (landing heading-sm: 28, -.03em) */
   --t-figure:  500 32px/40px var(--font-display); --tr-figure: -0.03em;   /* the main amount on a page, card or drawer */
-  --cents: .62em; --cents-raise: .38em;
+  --cents: 1em; --cents-raise: baseline;   /* cents sit on the line, same size: $4,280.00 reads as one number */
 
   /* ---------- Ink: the landing page's green-black ink ---------- */
   --ink-1: #08100c; /* titles, figures (landing --cl-black) */

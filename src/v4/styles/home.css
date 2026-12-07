@@ -21,6 +21,9 @@
 .hv .trow .acts .btn .i { margin-left: var(--s-1); }
 .hv-meta { margin-top: var(--s-2); color: var(--ink-2); font: var(--t-ui); letter-spacing: var(--tr-ui); }
 .hv-limits { margin-top: var(--s-2); padding-left: 1.2em; list-style: disc; color: var(--ink-3); font: var(--t-small); letter-spacing: var(--tr-small); max-width: 80ch; }
+.hv-sample { margin-top: var(--s-4); padding: var(--s-3) var(--s-4); max-width: 88ch; border-radius: var(--r-card); background: var(--sunken);
+  box-shadow: var(--ring); color: var(--ink-1); font: var(--t-ui); letter-spacing: var(--tr-ui); }
+.hv-sample b { font-weight: 600; }
 .hv-limits li + li { margin-top: var(--s-1); }
 .hv-empty { margin-top: var(--m-cards-top); padding: var(--m-card-pad); display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); max-width: 640px; }
 
@@ -29,7 +32,7 @@
 .hv-fig:hover { background: var(--hover); }
 .hv-fig:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .hv-fig .lbl { color: var(--ink-2); font: var(--t-ui); letter-spacing: var(--tr-ui); }
-.hv-fig .val { font: var(--t-figure); letter-spacing: var(--tr-figure); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hv-fig .val { font: var(--t-figure); letter-spacing: var(--tr-figure); font-variant-numeric: proportional-nums; white-space: nowrap; }
 .hv-fig .val.returned-ink { color: var(--returned); }
 .hv-fig .sub { color: var(--ink-3); font: var(--t-small); letter-spacing: var(--tr-small); }
 .hv-money-note { grid-column: 1 / -1; color: var(--ink-3); font: var(--t-small); letter-spacing: var(--tr-small); }
@@ -50,7 +53,7 @@
 .hd-track { fill: none; stroke: var(--fill); stroke-width: 16; }
 .hd-seg { fill: none; stroke: var(--hue); stroke-width: 16; }
 .hd-centre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
-.hd-centre b { font: var(--t-figure); letter-spacing: var(--tr-figure); font-variant-numeric: tabular-nums; color: var(--ink-1); }
+.hd-centre b { font: var(--t-figure); letter-spacing: var(--tr-figure); font-variant-numeric: proportional-nums; color: var(--ink-1); }
 .hd-centre span { color: var(--ink-3); font: var(--t-label); }
 .hd-legend { flex: 1; min-width: 0; }
 .hd-legend a, .hd-legend .zero { display: flex; align-items: center; gap: var(--s-2); min-height: 30px; padding: 0 var(--s-2); margin: 0 calc(-1 * var(--s-2));

@@ -136,6 +136,20 @@ export function Home() {
             {company.name} · {company.source.covers} · {count(company.source.payments, 'payment')} · {count(company.source.vendors, 'vendor')} · from {company.source.name}
           </p>
         )}
+        {!noFile && company.source.short === 'Sample' && (
+          <p className="hv-sample" role="note">
+            <b>These are made-up sample payments.</b> Try every step safely: press <b>Review findings</b>, check the first one, and
+            follow it until the money comes back. When you’re ready, press <b>Import payments</b> to check your own.
+          </p>
+        )}
+        {/* Findings the plan hides are named up front: an owner who sees three small discounts should not conclude that is all Reclaim found. */}
+        {!noFile && host.lockedCount > 0 && (
+          <p className="hv-sample" role="note">
+            <b>Reclaim found {findings.length + host.lockedCount} findings in this file.</b> Your plan shows the {findings.length} smallest;
+            the other {host.lockedCount} are hidden. Hidden ones can include duplicates and overpayments you could ask to get back.{' '}
+            <a className="h-link" href="#/plans">See plans</a>
+          </p>
+        )}
         {/* What the checks could not cover stays in view: a reader should not have to open a fold to learn a limit. */}
         {!noFile && !!company.source.coverageNotes?.length && (
           <ul className="hv-limits" aria-label="Coverage notes">{company.source.coverageNotes.map((t) => <li key={t}>{t}</li>)}</ul>
@@ -154,7 +168,7 @@ export function Home() {
             <a href={lead ? `#/findings?open=${lead.id}` : '#/findings'} className="h-card hv-fig">
               <span className="lbl">Findings to review</span>
               <span className="val">{counts.findings.toLocaleString('en-US')}</span>
-              <span className="sub">{counts.findings ? `of ${count(findings.length, 'finding')}` : findings.length ? 'All reviewed' : 'Nothing flagged'}</span>
+              <span className="sub">{counts.findings ? (counts.findings === findings.length ? 'None reviewed yet' : `${findings.length - counts.findings} of ${findings.length} reviewed`) : findings.length ? 'All reviewed' : 'Nothing flagged'}</span>
             </a>
             <a href="#/recoveries" className="h-card hv-fig">
               <span className="lbl">Ready to request</span>
@@ -177,7 +191,7 @@ export function Home() {
           <section className="hv-charts">
             <article className="h-card hv-card" aria-labelledby="hv-checks">
               <h2 id="hv-checks" className="hv-h2">Findings by check</h2>
-              <p className="hv-cap">Number of findings, not dollars</p>
+              <p className="hv-cap">Number of findings, not dollars{host.lockedCount > 0 && ` · only the ${findings.length} your plan shows`}</p>
               <ChecksDonut rows={checks} />
             </article>
 

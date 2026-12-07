@@ -39,7 +39,7 @@ export async function network(ctx) {
   await b.setByLabel('Password', who.password)
   await b.click('^Confirm my email$')
   await sleep(3500)
-  await b.click('^Skip setup$').catch(() => {})
+  await b.click('^(Skip setup|Skip for now)$').catch(() => {})
   await sleep(1500)
 
   const steps = {}
@@ -47,7 +47,7 @@ export async function network(ctx) {
   await b.reload(4000)
   steps['page load (signed in)'] = outside(b, ctx.app, from)
   from = b.log.network.length
-  if (!(await b.evaluate('!!document.querySelector("input[type=file]")'))) { await b.click('^Upload a ledger$').catch(() => {}); await sleep(1500) }
+  if (!(await b.evaluate('!!document.querySelector("input[type=file]")'))) { await b.click('^(Upload a ledger|Import payments)$').catch(() => {}); await sleep(1500) }
   await b.upload('input[type=file]', [ctx.fixture('owner-ledger.csv')])
   await runImportDialog(b)
   steps.import = outside(b, ctx.app, from)

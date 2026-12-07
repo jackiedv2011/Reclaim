@@ -96,3 +96,51 @@ export function getDemoLedgerEvidence(finding: Finding, imports: ImportBatch[]):
     notes: `Fictional demo evidence for ${DEMO_LEDGER_FILE}. Not real records.`,
   }
 }
+
+/** Finding types the evidence form can walk to a recovery (the rest are reviewed, not claimed). */
+const SAMPLE_CLAIMABLE: ReadonlySet<Finding['type']> = new Set(['exact_duplicate', 'near_duplicate', 'overpayment'])
+
+function fromSampleLedger(record: APRecord, imports: ImportBatch[]): boolean {
+  const batch = imports.find((entry) => entry.id === record.source?.batchId)
+  return Boolean(batch && batch.mode === 'sample')
+}
+
+/**
+ * The same kind of fictional packet for Reclaim's built-in sample ledger (the "Run a free audit" data). Its payments are
+ * invented, so there is no bank statement or bill anyone could look up: without this, a person trying the sample stops
+ * at twenty questions about records that don't exist. Offered only when every row of the finding came from the sample
+ * import (batch mode 'sample', which an upload can never have). It only fills the form; the person still saves it and
+ * the evidence gate is unchanged.
+ */
+export function getSampleLedgerEvidence(finding: Finding, imports: ImportBatch[]): RecoveryEvidence | undefined {
+  const rows = finding.relatedRecords
+  if (!SAMPLE_CLAIMABLE.has(finding.type) || rows.length === 0 || !rows.every((row) => fromSampleLedger(row, imports))) return undefined
+  if (rows.some((row) => (row.currency ?? 'USD').toUpperCase() !== 'USD')) return undefined
+  const first = rows[0]!
+  const invoice = first.invoiceNumber?.trim() || `SAMPLE-BILL-${first.id}`
+  const billAmount = finding.type === 'overpayment' ? first.invoiceAmount : (first.invoiceAmount ?? first.amountPaid)
+  if (billAmount === null || billAmount === undefined) return undefined
+  const supplierId = first.stableSupplierId?.trim() || `SAMPLE-${first.vendor.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toUpperCase()}`
+  const company = first.company?.trim() || 'Sample company'
+  const stamp = { confirmedBy: '', confirmedAt: 0 }
+  const source = 'Reclaim sample ledger'
+  return {
+    entity: { ...stamp, entityId: company, reference: `${source}, company` },
+    supplier: {
+      ...stamp, supplierId, reference: `Sample supplier record ${supplierId}`,
+      contact: { email: `billing@${supplierId.toLowerCase()}.example`, source: 'supplier_record', reference: `Sample supplier record ${supplierId}` },
+    },
+    obligation: { ...stamp, obligationId: invoice, reference: `Sample bill ${invoice}`, amountMinor: Math.round(billAmount * 100), currency: 'USD' },
+    payments: rows.map((record) => {
+      const txn = record.externalTransactionId?.trim() || `SAMPLE-PAY-${record.id}`
+      return {
+        ...stamp, recordId: record.id, paymentId: txn, reference: `Sample bank statement line ${txn}`,
+        amountMinor: Math.round(record.amountPaid * 100), currency: 'USD', settled: true, obligationId: invoice,
+      }
+    }),
+    priorReturns: [],
+    checks: Object.fromEntries(evidenceChecksFor(finding.type).map(([key]) => [key, { ...stamp, reference: `Sample bill, bank statement and vendor records for ${invoice}`, confirmed: true }])),
+    contradictions: [],
+    notes: 'Fictional sample evidence for Reclaim’s sample ledger. Not real records.',
+  }
+}

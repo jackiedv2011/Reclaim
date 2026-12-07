@@ -45,6 +45,7 @@ export function Toast() {
       {toast.undo && (toast.sendIn === undefined || sending) && (
         <Button size="xs" onClick={() => { toast.undo?.(); closeToast(); }}>Undo</Button>
       )}
+      {toast.next && <a className="btn toast-next" href={toast.next.href} onClick={closeToast}>{toast.next.label}</a>}
       <IconButton icon="x" label="Close" onClick={closeToast} />
       {sending && <span className="prog"><b style={{ transform: `scaleX(${1 - left / total})` }} /></span>}
     </div>

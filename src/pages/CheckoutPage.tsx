@@ -8,6 +8,7 @@ import { getStripe, STRIPE_IS_TEST_MODE } from '@/billing/stripe'
 import { changePlan, confirmSubscription, fetchBilling, subscribe, type BillingResult, type BillingStatus } from '@/billing/api'
 import { UpdateCardForm } from '@/components/billing/UpdateCardForm'
 import { ReclaimLogo } from '@/components/ReclaimLogo'
+import { LEGAL_CONTACT_EMAIL } from '@/legal/terms'
 import { useTheme } from '@/workspace/theme'
 import '@/workspace/workspace.css'
 
@@ -34,6 +35,9 @@ function BillingOff() {
       <p style={{ fontWeight: 500 }}>Paid plans aren’t switched on yet.</p>
       <p className="wk-dim" style={{ marginTop: 6, fontSize: 13.5 }}>
         Nothing was charged and no card is needed. Everything on your current plan keeps working.
+      </p>
+      <p className="wk-dim" style={{ marginTop: 6, fontSize: 13.5 }}>
+        Want every finding in your file now? Email <a href={`mailto:${LEGAL_CONTACT_EMAIL}?subject=${encodeURIComponent('Early access to a paid plan')}`}>{LEGAL_CONTACT_EMAIL}</a> to ask for early access.
       </p>
     </div>
   )

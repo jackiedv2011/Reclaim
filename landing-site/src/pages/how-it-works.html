@@ -4,8 +4,7 @@ description: Upload an export of your payments. Reclaim checks every one, shows 
 folder: how-it-works
 template: how-it-works
 ---
-  <!-- HOW IT WORKS. The homepage's five steps (the same case: Example Supply Co., INV-1834, $4,280), told in full.
-       Static cards with the V4 app on the tide paintings, like the homepage; no pinned scroll. -->
+  <!-- HOW IT WORKS. The five steps told in full, each with a real screenshot from the sample ledger. -->
   <section class="hero-home hiw-hero" theme="white">
     <div class="clip"><div class="nav-slot" data-theme="white"></div></div>
     <div class="content the-grid">
@@ -29,49 +28,95 @@ template: how-it-works
     </ol>
   </section>
 
-  <section class="section steps hiw-process" id="process" theme="white">
+  <!-- Each step: what you do, in plain words, beside a full screenshot of the real app (the built-in sample ledger,
+       captured from the V4 dashboard). Screens are images, not zoomed HTML, so every word in them can be read. -->
+  <section class="section hiw-steps" id="process" theme="white">
     <div class="the-grid">
       <div class="header" theme="white" style="grid-column-end:span 8">
         <h2 class="heading type-h2" data-split="h2">Five steps, from an export to money back.</h2>
+        <p class="desc type-body-large">These are real screens from Reclaim, using the sample ledger you can open yourself.</p>
       </div>
     </div>
-    <div class="st-grid">
-        <article class="st-card is-wide" id="step-1">
-          <span class="st-step type-mono">01 · Flagged</span>
-          <p class="st-text"><strong>Upload your payments.</strong> Export them as a CSV or Excel file from QuickBooks Online, Xero, BILL, NetSuite or a spreadsheet (<a href="/guides">our guides</a> show which report to run) and drop the file in. Reclaim compares every payment with the ones around it, looking for duplicates, overpayments, missed discounts, changed bank details and unusual amounts. Here, Example Supply Co. was paid twice for INV-1834, so the $4,280 goes to the top.</p>
-          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-01-ripples.webp)"><div class="st-screen"><div class="st-pan" data-fit-always style="--w:148%;--x:-23.6%;--y:-8%">
-<!-- @include app-home -->
-          </div></div></div>
-        </article>
-        <article class="st-card is-wide" id="step-2">
-          <span class="st-step type-mono">02 · Proven</span>
-          <p class="st-text"><strong>You see the proof, and decide.</strong> Two settled payments, May 4 and May 9, for the same bill, with no refund, credit, void or reversal. A flag isn’t money owed: a few plain questions check it against your bank and your bills. Then you mark it real, ask for more detail, or dismiss it.</p>
-          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-02-strata.webp)"><div class="st-screen"><div class="st-pan" data-fit-always style="--w:160%;--x:-37%;--y:-5%">
-<!-- @include app-finding -->
-          </div></div></div>
-        </article>
-        <article class="st-card is-third" id="step-3">
-          <span class="st-step type-mono">03 · Approved</span>
-          <p class="st-text"><strong>Nothing goes out without you.</strong> For a duplicate you’ve proven, Reclaim drafts the request from the records. You set the amount, choose a refund or a credit, and edit the message, then approve it.</p>
-          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-03-lock.webp)"><div class="st-screen is-phone"><div class="st-pan" data-fit-always style="--w:100%;--x:0%;--y:0%;--ar:390 / 844">
-<!-- @include app-approve -->
-          </div></div></div>
-        </article>
-        <article class="st-card is-third" id="step-4">
-          <span class="st-step type-mono">04 · Requested</span>
-          <p class="st-text"><strong>Then you follow up.</strong> You send it from your own email, or through your connected Gmail once you confirm the message. Recoveries shows where every request stands and when to follow up, and you log the vendor’s replies.</p>
-          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-04-river.webp)"><div class="st-screen"><div class="st-pan" data-fit-always style="--w:300%;--x:-19%;--y:-48%">
-<!-- @include app-recovery -->
-          </div></div></div>
-        </article>
-        <article class="st-card is-third is-settled" id="step-5">
-          <span class="st-step type-mono">05 · Settled</span>
-          <p class="st-text"><strong>Only real money counts.</strong> A promise isn’t a refund. Money counts as recovered only when it actually comes back, and the case closes when the $4,280 lands in your books.</p>
-          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-05-mooring.webp)"><div class="st-screen"><div class="st-pan" data-fit-always style="--w:300%;--x:-66.5%;--y:-46.5%">
-<!-- @include app-recovery -->
-          </div></div></div>
-        </article>
-    </div>
+
+    <article class="hiw-step" id="step-1">
+      <div class="hiw-copy">
+        <span class="hiw-num type-mono">Step 1 · Flagged</span>
+        <h3 class="type-h3">Upload your payments. Reclaim flags what looks wrong.</h3>
+        <div class="hiw-what">
+          <p class="hiw-lede">Export your payments as a CSV or Excel file from QuickBooks Online, Xero, BILL, NetSuite or a spreadsheet (<a href="/guides">our guides</a> show which report to run) and drop it in.</p>
+          <ul class="hiw-points">
+            <li>Every payment is compared with the ones around it.</li>
+            <li>You get a list of possible duplicates, overpayments, missed discounts, changed bank details and unusual amounts.</li>
+            <li>Each one shows how strong the signal is, so you know where to start.</li>
+          </ul>
+        </div>
+      </div>
+      <figure class="hiw-shot"><a href="/media/app/hiw-1-findings.webp" target="_blank" rel="noopener" aria-label="Open the full-size screenshot"><img src="/media/app/hiw-1-findings.webp" width="2160" height="1350" loading="lazy" alt="The Findings list: each flagged payment with its date, vendor, amount, what was found and how strong the signal is."></a></figure>
+    </article>
+
+    <article class="hiw-step" id="step-2">
+      <div class="hiw-copy">
+        <span class="hiw-num type-mono">Step 2 · Proven</span>
+        <h3 class="type-h3">Open one and check the proof.</h3>
+        <div class="hiw-what">
+          <p class="hiw-lede">A flag isn’t money owed. Each finding puts the two payments side by side, so you can see exactly what matches.</p>
+          <ul class="hiw-points">
+            <li>Reclaim ticks what your file already shows: same vendor, same bill, same amount.</li>
+            <li>You tick the rest after a quick look at your bank statement and bills.</li>
+            <li>Then confirm it, ask for more detail, or dismiss it.</li>
+          </ul>
+        </div>
+      </div>
+      <figure class="hiw-shot is-panel"><a href="/media/app/hiw-2-proof.webp" target="_blank" rel="noopener" aria-label="Open the full-size screenshot"><img src="/media/app/hiw-2-proof.webp" width="1380" height="1769" loading="lazy" alt="A duplicate payment of $6,800 to Sierra Coffee Supply: both payments side by side and a short checklist, all ticked, with a Confirm button."></a></figure>
+    </article>
+
+    <article class="hiw-step" id="step-3">
+      <div class="hiw-copy">
+        <span class="hiw-num type-mono">Step 3 · Approved</span>
+        <h3 class="type-h3">Reclaim writes the request. You approve it.</h3>
+        <div class="hiw-what">
+          <p class="hiw-lede">For a duplicate you’ve proven, Reclaim drafts the refund request from the records: the bill, both payment dates and the amount.</p>
+          <ul class="hiw-points">
+            <li>Choose a refund or a credit, and change the amount or wording if you want.</li>
+            <li>Confirm the vendor’s billing email.</li>
+            <li>Nothing goes to a vendor until you approve it.</li>
+          </ul>
+        </div>
+      </div>
+      <figure class="hiw-shot"><a href="/media/app/hiw-3-approve.webp" target="_blank" rel="noopener" aria-label="Open the full-size screenshot"><img src="/media/app/hiw-3-approve.webp" width="2160" height="1350" loading="lazy" alt="The recovery request: amount, refund or credit, vendor email, and the drafted message, waiting for approval."></a></figure>
+    </article>
+
+    <article class="hiw-step" id="step-4">
+      <div class="hiw-copy">
+        <span class="hiw-num type-mono">Step 4 · Requested</span>
+        <h3 class="type-h3">Send it, then follow up.</h3>
+        <div class="hiw-what">
+          <p class="hiw-lede">Send it from your own email, or through your connected Gmail once you confirm the message. Recoveries shows every request and whose turn it is.</p>
+          <ul class="hiw-points">
+            <li>See what’s ready to request, what’s with the vendor, and what came back.</li>
+            <li>Set a follow-up date and log the vendor’s replies.</li>
+            <li>Reclaim never reads your inbox.</li>
+          </ul>
+        </div>
+      </div>
+      <figure class="hiw-shot"><a href="/media/app/hiw-4-recoveries.webp" target="_blank" rel="noopener" aria-label="Open the full-size screenshot"><img src="/media/app/hiw-4-recoveries.webp" width="2160" height="1350" loading="lazy" alt="Recoveries: one request ready to send, one waiting on the vendor, and one returned in full, with totals requested, returned and still outstanding."></a></figure>
+    </article>
+
+    <article class="hiw-step" id="step-5">
+      <div class="hiw-copy">
+        <span class="hiw-num type-mono">Step 5 · Settled</span>
+        <h3 class="type-h3">It counts when the money lands.</h3>
+        <div class="hiw-what">
+          <p class="hiw-lede">A promise isn’t a refund. Money counts as recovered only when you record it arriving, with the deposit or credit memo that proves it.</p>
+          <ul class="hiw-points">
+            <li>Record the refund or applied credit, and its reference.</li>
+            <li>Note where it sits in your books, and the case is complete.</li>
+            <li>Every step is kept on a money timeline.</li>
+          </ul>
+        </div>
+      </div>
+      <figure class="hiw-shot"><a href="/media/app/hiw-5-settled.webp" target="_blank" rel="noopener" aria-label="Open the full-size screenshot"><img src="/media/app/hiw-5-settled.webp" width="2160" height="1140" loading="lazy" alt="A completed case: a $6,800 cash refund recorded and reconciled, with the money timeline from review to reconciliation."></a></figure>
+    </article>
   </section>
 
 <!-- @include faq checks="on <a href='/what-it-checks'>What It Checks</a>" -->

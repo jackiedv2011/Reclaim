@@ -150,7 +150,7 @@ export function Findings() {
       <section className="mf-strip">
         {fig('Flagged for review')}{fig('Payments to verify')}{fig('Prevention')}
       </section>
-      <p className="mf-caption t-small ink-3">Flagged amounts need review before you request a refund.</p>
+      <p className="mf-caption t-small ink-3">Flagged amounts need review before you request a refund.{host.lockedCount > 0 && <> These totals include the {host.lockedCount} findings your plan hides. <a className="mf-link" href="#/plans">See plans</a></>}</p>
       {!!company.source.currencyNotes?.length && (
         <ul className="mf-notes t-small ink-3" aria-label="Currency notes">
           {company.source.currencyNotes.map((t) => <li key={t}>{t}</li>)}

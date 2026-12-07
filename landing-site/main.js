@@ -607,19 +607,6 @@
     ScrollTrigger.create({ start: at(pl, .8), onEnter: () => pl.classList.add('is-in'), onLeaveBack: () => pl.classList.remove('is-in') });
   });
 
-  // ---------- framed app mock-ups: lay the app out at its desktop width, then scale it to fit the frame ----------
-  $$('[data-fit-always] .app').forEach(app => {
-    const base = parseFloat(app.dataset.baseWidth || 86.5);   // the app's layout width, in rem
-    const fitApp = () => {
-      app.style.cssText = '';
-      const w = app.offsetWidth, h = app.offsetHeight;
-      const s = w / (base * rem());
-      app.style.cssText = 'width:' + w / s + 'px;height:' + h / s + 'px;transform:scale(' + s + ');transform-origin:0 0';
-    };
-    fitApp();
-    addEventListener('resize', fitApp);
-  });
-
   // ---------- hero jump rows: the row under the pointer lights (2 x 2 grid: the other rows dim) ----------
   $$('.hero-services-nav-item, .hero-business-nav-item').forEach(item => {
     const scope = item.closest('.section');

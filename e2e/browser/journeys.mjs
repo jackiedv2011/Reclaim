@@ -36,7 +36,7 @@ export async function guest(ctx) {
   ctx.check('own file replaces the sample', /owner-ledger/.test(own) && /8 payments/.test(own) && !/Sample payment ledger/.test(own), own.slice(0, 160))
   await confirmFinding(b, 'exact_duplicate-rec_0-rec_1')
   await b.hashTo('#/findings/exact_duplicate-rec_0-rec_1', 1500)
-  const next = await b.evaluate(`[...document.querySelectorAll('main a')].find((a) => /Add evidence to start a recovery|Open the full case/.test(a.innerText))?.getAttribute('href')`)
+  const next = await b.evaluate(`[...document.querySelectorAll('main a')].find((a) => /Add evidence to ask for the money|Open the full case/.test(a.innerText))?.getAttribute('href')`)
   ctx.check('confirming offers the next step', !!next, next)
   await b.shot('confirmed')
   return [b]
@@ -112,9 +112,9 @@ export async function team(ctx) {
   // Owner: sign up, skip setup, upload the synthetic ledger.
   await O.goto(`${ctx.app}/signup`, 1500)
   await signUp(O, owner, 'Owner', 'Test')
-  await O.click('^Skip setup$').catch(() => {})
+  await O.click('^(Skip setup|Skip for now)$').catch(() => {})
   await sleep(1500)
-  if (!(await O.evaluate('!!document.querySelector("input[type=file]")'))) { await O.click('^Upload a ledger$').catch(() => {}); await sleep(1500) }
+  if (!(await O.evaluate('!!document.querySelector("input[type=file]")'))) { await O.click('^(Upload a ledger|Import payments)$').catch(() => {}); await sleep(1500) }
   await O.upload('input[type=file]', [ctx.fixture('owner-ledger.csv')])
   await runImportDialog(O)
   const ownerHome = await O.flat('main')

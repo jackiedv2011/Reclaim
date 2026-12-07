@@ -17,8 +17,8 @@
 /* legacy helpers, kept for screens that use them (new code: system.css utilities) */
 .meta { font-size: var(--fs-meta); line-height: var(--lh-meta); letter-spacing: var(--tr-small); }
 .amt { white-space: nowrap; } /* tabular only in columns (.table .amt, .num): the display face spaces its tabular comma and point */
-/* Mercury raises the cents on every amount */
-.amt .cents { font-size: var(--cents); vertical-align: var(--cents-raise); line-height: 0; margin-left: .03em; }
+/* Cents sit on the baseline at full size, so an amount reads as one number */
+.amt .cents { font-size: var(--cents); vertical-align: var(--cents-raise); }
 .sp { flex: 1; }
 .nowrap { white-space: nowrap; }
 

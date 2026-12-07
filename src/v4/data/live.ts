@@ -135,7 +135,8 @@ function proofOf(f: LiveFinding, currencyOfRecord: (r: APRecord) => string, find
         ...(a.sourceAccount || b.sourceAccount ? [{ label: 'Account', a: a.sourceAccount ?? '—', b: b.sourceAccount ?? '—' }] : []),
         { label: 'From', a: fromOf(a, sample), b: fromOf(b, sample) },
       ],
-      sentence: f.title,
+      // The detector's plain-English explanation, not the title again: it says what happened and what to check.
+      sentence: f.explanation || f.title,
     };
   }
   const rows: { label: string; value: string; money?: boolean }[] = [];
@@ -147,16 +148,54 @@ function proofOf(f: LiveFinding, currencyOfRecord: (r: APRecord) => string, find
     if (a.terms) rows.push({ label: 'Terms', value: a.terms });
     if (a.bankAccountLast4) rows.push({ label: 'Paid to', value: `••${a.bankAccountLast4}` });
   }
-  rows.push({ label: 'Flagged', value: money(minor(f.dollarImpact, findingCurrency), findingCurrency), money: true });
-  return { kind: 'facts', rows, sentence: f.title };
+  // An unusual amount only makes sense next to what is usual: show the vendor's typical payment and the difference.
+  if (a && f.type === 'amount_outlier') {
+    rows.push({ label: 'Usual payment', value: money(minor(a.amountPaid - f.dollarImpact, findingCurrency), findingCurrency), money: true });
+    rows.push({ label: 'Above usual', value: money(minor(f.dollarImpact, findingCurrency), findingCurrency), money: true });
+  } else rows.push({ label: 'Flagged', value: money(minor(f.dollarImpact, findingCurrency), findingCurrency), money: true });
+  return { kind: 'facts', rows, sentence: f.explanation || f.title };
+}
+
+/**
+ * D5: what the owner confirms before a vendor is asked for money. Each item is something they can check in their own
+ * bank and books and then tick. Never "ask the vendor first": the request itself is what asks the vendor, so an item
+ * like that could never be ticked and Confirm would stay off.
+ */
+function ownerChecksOf(f: LiveFinding): string[] {
+  const gaps = new Set(buildEvidenceGaps(f).map((g) => g.label));
+  const out: string[] = [];
+  if (gaps.has('Invoice copy')) out.push('You found the bill these payments were for');
+  if (gaps.has('Vendor master record')) out.push('Your vendor list shows this is one vendor, not two');
+  switch (f.type) {
+    case 'exact_duplicate':
+    case 'near_duplicate':
+      out.push('Both payments cleared your bank account', 'No refund or credit from the vendor since', 'It wasn’t one bill paid in two parts');
+      break;
+    case 'overpayment':
+      out.push('The bill or purchase order shows the lower amount', 'No refund or credit from the vendor since');
+      break;
+    case 'unclaimed_discount':
+      out.push('The vendor’s terms offered this discount', 'No credit for the discount since');
+      break;
+    case 'amount_outlier':
+      out.push('You compared it with the bill and the agreed price', 'No refund or credit from the vendor since');
+      break;
+    case 'bank_account_change':
+      out.push('You called the vendor on a number you already had, and they confirmed the new bank account');
+      break;
+    case 'missed_discount':
+    case 'shared_invoice_number':
+      break;
+  }
+  return out;
 }
 
 function quickCheckOf(f: LiveFinding): Finding['quickCheck'] {
   const strength = evidenceStrength(f);
   const tier = strength === 'Strong' ? 'Quick check' : strength === 'Moderate' ? 'Standard' : 'Full';
-  const matched = buildRuleChecklist(f).filter((c) => c.matched).map((c) => ({ text: c.label, prefilled: true, source: 'Your records' }));
-  const gaps = buildEvidenceGaps(f).map((g) => ({ text: `${g.label}: ${g.nextStep}`, prefilled: false }));
-  return { tier, items: [...matched, ...gaps] };
+  const matched = buildRuleChecklist(f).filter((c) => c.matched).map((c) => ({ text: c.label, prefilled: true, source: 'From your file' }));
+  const owner = ownerChecksOf(f).map((text) => ({ text, prefilled: false, source: 'You check' }));
+  return { tier, items: [...matched, ...owner] };
 }
 
 function activityOf(f: LiveFinding, s: CaseState, importName: string, discoveredAt: number | null): Event[] {

@@ -16,11 +16,9 @@ template: home
         </div>
       </div>
     </div>
-    <!-- the product, as the picture: one recovered case, settled. Same invented case as the rest of the page -->
-    <div class="hero-app" data-fit-always aria-hidden="true" style="--art:url(/media/art/tide-hero.webp)">
-      <div class="hero-win">
-<!-- @include app-recovery -->
-      </div>
+    <!-- the product, as the picture: the real Home dashboard on the sample ledger, after one refund came back -->
+    <div class="hero-app" aria-hidden="true" style="--art:url(/media/art/tide-hero.webp)">
+      <div class="hero-win"><img src="/media/app/home.webp" width="2160" height="1350" alt="" fetchpriority="high"></div>
     </div>
   </section>
 
@@ -73,10 +71,10 @@ template: home
         </div>
       </section>
 
-      <!-- How one finding goes, as five cards: each a crop of the screen it happens on (the same live HTML as the app,
-           laid out at its desktop width by main.js and scaled to the card). --w is the screen width against the window,
-           --x and --y move the crop onto the part that matters; --art is the painting the window sits on. Same invented case as the rest of the page:
-           Example Supply Co., INV-1834, $4,280. -->
+      <!-- How one finding goes, as five cards: each a crop of a real screenshot of the app (media/app, captured from the
+           sample ledger). --w is the screenshot width against the window, --x and --y move the crop onto the part that
+           matters, --ar is the screenshot's shape; --art is the painting the window sits on. The case is the sample's:
+           Sierra Coffee Supply, INV-3305, $6,800. -->
       <section class="section steps" theme="white">
         <div class="the-grid">
           <div class="header" theme="white" style="grid-column-end:span 8">
@@ -87,37 +85,32 @@ template: home
         <div class="st-grid">
         <article class="st-card is-wide">
           <span class="st-step type-mono">01 · Flagged</span>
-          <p class="st-text"><strong>Paid twice, flagged once.</strong> Example Supply Co. was paid twice for invoice INV-1834. The $4,280 goes to the top of your queue.</p>
-          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-01-ripples.webp)"><div class="st-screen"><div class="st-pan" data-fit-always style="--w:148%;--x:-23.6%;--y:-8%">
-<!-- @include app-home -->
+          <p class="st-text"><strong>Paid twice, flagged once.</strong> Every payment is checked against the ones around it. Sierra Coffee Supply was paid twice for invoice INV-3305, so the $6,800 is flagged.</p>
+          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-01-ripples.webp)"><div class="st-screen"><div class="st-pan" style="--w:150%;--x:-16.2%;--y:-24%;--ar:2160 / 1350"><img src="/media/app/hiw-1-findings.webp" alt="" loading="lazy">
           </div></div></div>
         </article>
         <article class="st-card is-wide">
           <span class="st-step type-mono">02 · Proven</span>
-          <p class="st-text"><strong>The proof comes with it.</strong> Two settled payments, May 4 and May 9, for the same bill. No refund, credit, void or reversal. Every record names where it came from.</p>
-          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-02-strata.webp)"><div class="st-screen"><div class="st-pan" data-fit-always style="--w:160%;--x:-37%;--y:-5%">
-<!-- @include app-finding -->
+          <p class="st-text"><strong>The proof comes with it.</strong> Both payments side by side, Feb 28 and Mar 15, same bill, same amount. You tick off a few checks against your bank and bills, then confirm.</p>
+          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-02-strata.webp)"><div class="st-screen"><div class="st-pan" style="--w:104%;--x:-1%;--y:-31.5%;--ar:1380 / 1769"><img src="/media/app/hiw-2-proof.webp" alt="" loading="lazy">
           </div></div></div>
         </article>
         <article class="st-card is-third">
           <span class="st-step type-mono">03 · Approved</span>
           <p class="st-text"><strong>Nothing goes out without you.</strong> Reclaim drafts the request with the evidence attached, then waits for your approval.</p>
-          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-03-lock.webp)"><div class="st-screen is-phone"><div class="st-pan" data-fit-always style="--w:100%;--x:0%;--y:0%;--ar:390 / 844">
-<!-- @include app-approve -->
+          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-03-lock.webp)"><div class="st-screen"><div class="st-pan" style="--w:175%;--x:-15.9%;--y:-18%;--ar:2160 / 1350"><img src="/media/app/hiw-3-approve.webp" alt="" loading="lazy">
           </div></div></div>
         </article>
         <article class="st-card is-third">
           <span class="st-step type-mono">04 · Requested</span>
           <p class="st-text"><strong>Then your team follows up.</strong> Reclaim keeps the approved draft and reminds you of the next step. Optional Gmail sending uses your connected account after you confirm the message.</p>
-          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-04-river.webp)"><div class="st-screen"><div class="st-pan" data-fit-always style="--w:300%;--x:-19%;--y:-48%">
-<!-- @include app-recovery -->
+          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-04-river.webp)"><div class="st-screen"><div class="st-pan" style="--w:160%;--x:-15.9%;--y:-20%;--ar:2160 / 1350"><img src="/media/app/hiw-4-recoveries.webp" alt="" loading="lazy">
           </div></div></div>
         </article>
         <article class="st-card is-third is-settled">
           <span class="st-step type-mono">05 · Settled</span>
-          <p class="st-text"><strong>Only real money counts.</strong> A promise isn&#39;t a refund. The case closes when the $4,280 lands in your books.</p>
-          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-05-mooring.webp)"><div class="st-screen"><div class="st-pan" data-fit-always style="--w:300%;--x:-66.5%;--y:-46.5%">
-<!-- @include app-recovery -->
+          <p class="st-text"><strong>Only real money counts.</strong> A promise isn&#39;t a refund. The case closes when the $6,800 lands in your bank and your books.</p>
+          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-05-mooring.webp)"><div class="st-screen"><div class="st-pan" style="--w:175%;--x:-15.9%;--y:-6%;--ar:2160 / 1140"><img src="/media/app/hiw-5-settled.webp" alt="" loading="lazy">
           </div></div></div>
         </article>
         </div>

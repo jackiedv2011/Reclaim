@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { needsProof, proofLeft } from './data/derive';
 import { findingById, vendorById, type Finding, type Status } from './data/sample';
-import { isTyping, useStore, type Decision } from './store';
+import { isTyping, useHost, useStore, type Decision } from './store';
 
 export type TriageKind = 'confirm' | 'info' | 'dismiss';
 /** Confirm: a recoverable finding becomes Ready to request (it moves to Recoveries); Risk and Prevention go to Investigating. */
@@ -26,6 +26,7 @@ export function useTriage(opts: {
 }) {
   const { ids, current, onMove, onOpen, enabled = true } = opts;
   const store = useStore();
+  const host = useHost();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const move = useCallback((delta: number) => {
@@ -47,14 +48,20 @@ export function useTriage(opts: {
     setMenuOpen(false);
     if (seq < 0) return; // refused: decide already said why
     const message = `${decisionLabel({ findingId: current, to })}${kind === 'dismiss' && reason ? ` · ${reason}` : ''}`;
-    store.showToast({ message, undo: () => store.undo(seq) });
+    // Say what a confirmed money finding needs next. On a live audit it still needs its evidence recorded on the case
+    // page before it can be requested (CaseNextStep); on the bundled demo it goes straight to Recoveries.
+    const money = kind === 'confirm' && f.track === 'Recoverable';
+    const onCase = money && !!host?.caseProps(current);
+    const nextStep = !money ? undefined : onCase ? { label: 'Add evidence', href: `#/case/${current}` } : { label: 'Open Recoveries', href: '#/recoveries?tab=ready' };
+    store.showToast({ message: !money ? message : onCase ? `${message}. Next, add the evidence so you can ask for the money` : `${message}. It’s ready to request in Recoveries`,
+      undo: () => store.undo(seq), ...(nextStep ? { next: nextStep } : {}) });
     // Auto-advance (D4): the row stays still, the selection moves to the next one in the queue. A confirm with nothing
     // left to advance to stays on the finding, so its confirmed state and next step (CaseNextStep) are in view, on
     // every tab alike, instead of closing onto an empty list.
     const rest = ids.filter((id) => id !== current || kind === 'info');
     const next = kind === 'info' ? ids[i + 1] ?? current : rest[i] ?? rest[i - 1] ?? (kind === 'confirm' ? current : null);
     onMove(next);
-  }, [current, ids, store, onMove]);
+  }, [current, ids, store, host, onMove]);
 
   useEffect(() => {
     if (!enabled) return;

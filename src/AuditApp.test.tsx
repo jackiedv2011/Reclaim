@@ -963,7 +963,7 @@ describe('the recovery demo, confirmed before evidence', () => {
     it(`confirming from ${tab === 'review' ? 'To review' : 'All'} keeps the finding open on its next step`, async () => {
       const id = await confirmFrom(tab)
       expect(openFindingId()).toBe(id)
-      expect(await screen.findByRole('link', { name: 'Add evidence to start a recovery' })).toHaveAttribute('href', `#/case/${id}`)
+      expect(await screen.findByRole('link', { name: 'Add evidence to ask for the money' })).toHaveAttribute('href', `#/case/${id}`)
       expect(document.body.textContent).not.toMatch(/next check runs|syncs at/i)
     })
   }
@@ -975,7 +975,7 @@ describe('the recovery demo, confirmed before evidence', () => {
   /** Confirms from To review, follows the next step to the case and saves the sample's evidence there. */
   async function confirmAndSaveEvidence() {
     const id = await confirmFrom('review')
-    fireEvent.click(await screen.findByRole('link', { name: 'Add evidence to start a recovery' }))
+    fireEvent.click(await screen.findByRole('link', { name: 'Add evidence to ask for the money' }))
     await go(`case/${id}`)
     const who = await screen.findByLabelText('Person confirming these facts')
     if (!(who as HTMLInputElement).value) fireEvent.change(who, { target: { value: 'Demo presenter' } })

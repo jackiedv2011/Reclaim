@@ -9,17 +9,6 @@ const DAY = 24 * 60 * 60 * 1000
 const tapeDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
 const axisDate = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' })
 
-/** The same clerk's codes as the Overview's flag tape. */
-const CODE: Record<FindingType, string> = {
-  exact_duplicate: 'DUP',
-  near_duplicate: 'NEAR',
-  overpayment: 'OVER',
-  unclaimed_discount: 'DISC',
-  missed_discount: 'DISC',
-  bank_account_change: 'BANK',
-  amount_outlier: 'OUTL',
-  shared_invoice_number: 'INV#',
-}
 const PAIRED = new Set<FindingType>(['exact_duplicate', 'near_duplicate', 'shared_invoice_number'])
 
 export interface VendorTimeline {
@@ -144,11 +133,10 @@ function FactTape({ finding }: { finding: Finding }) {
   return (
     <section className="wk-panelcard wk-tape cd-tape" aria-labelledby="cd-tape-title">
       <div className="wk-tape-head">
-        <h2 id="cd-tape-title">Fact tape</h2>
-        <b data-kind={categoryOf(finding)}>{CODE[finding.type]}</b>
+        <h2 id="cd-tape-title">The payments</h2>
       </div>
       <dl>
-        <div><dt>Rule</dt><dd>{FINDING_TYPE_LABELS[finding.type] ?? finding.type}</dd></div>
+        <div><dt>Found by</dt><dd>{FINDING_TYPE_LABELS[finding.type] ?? finding.type}</dd></div>
         <div><dt>Vendor</dt><dd>{finding.vendor}</dd></div>
         {rows.map((r) => (
           <div key={r.id} className="cd-tape-row">

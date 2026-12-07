@@ -125,8 +125,7 @@
 
 <main class="page">
 
-  <!-- HOW IT WORKS. The homepage's five steps (the same case: Example Supply Co., INV-1834, $4,280), told in full.
-       Static cards with the V4 app on the tide paintings, like the homepage; no pinned scroll. -->
+  <!-- HOW IT WORKS. The five steps told in full, each with a real screenshot from the sample ledger. -->
   <section class="hero-home hiw-hero" theme="white">
     <div class="clip"><div class="nav-slot" data-theme="white"></div></div>
     <div class="content the-grid">
@@ -150,537 +149,95 @@
     </ol>
   </section>
 
-  <section class="section steps hiw-process" id="process" theme="white">
+  <!-- Each step: what you do, in plain words, beside a full screenshot of the real app (the built-in sample ledger,
+       captured from the V4 dashboard). Screens are images, not zoomed HTML, so every word in them can be read. -->
+  <section class="section hiw-steps" id="process" theme="white">
     <div class="the-grid">
       <div class="header" theme="white" style="grid-column-end:span 8">
         <h2 class="heading type-h2" data-split="h2">Five steps, from an export to money back.</h2>
+        <p class="desc type-body-large">These are real screens from Reclaim, using the sample ledger you can open yourself.</p>
       </div>
     </div>
-    <div class="st-grid">
-        <article class="st-card is-wide" id="step-1">
-          <span class="st-step type-mono">01 · Flagged</span>
-          <p class="st-text"><strong>Upload your payments.</strong> Export them as a CSV or Excel file from QuickBooks Online, Xero, BILL, NetSuite or a spreadsheet (<a href="/guides">our guides</a> show which report to run) and drop the file in. Reclaim compares every payment with the ones around it, looking for duplicates, overpayments, missed discounts, changed bank details and unusual amounts. Here, Example Supply Co. was paid twice for INV-1834, so the $4,280 goes to the top.</p>
-          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-01-ripples.webp)"><div class="st-screen"><div class="st-pan" data-fit-always style="--w:148%;--x:-23.6%;--y:-8%">
-<!-- Home on the day Example Supply Co. was flagged (src/v4/screens/Home.tsx: Mercury's centred column). The first step
-     card on the home page: the $4,280 is the prepared finding at the foot of "Vendors with open findings". -->
-<div class="app is-centred" data-base-width="144">
-                    <!-- dashboard mock-up sidebar and top band, as in src/v4/components/Sidebar.tsx and TopBand.tsx.
-                         current="home" (or findings, recoveries, approvals) marks the open page. -->
-                    <aside class="app-side">
-                      <div class="app-switch"><span class="mark"><svg viewBox="7 7 106 98" fill="currentColor"><use href="#hx-wheel"/></svg></span><span class="nm">Q2 vendor payments</span><svg class="i"><use href="#v-updown"/></svg></div>
-                      <ul class="app-nav" data-current="home">
-                        <li data-page="home"><svg class="i"><use href="#v-home"/></svg>Home</li>
-                        <li data-page="findings"><svg class="i"><use href="#v-list"/></svg>Findings<b>7</b></li>
-                        <li data-page="recoveries"><svg class="i"><use href="#v-swap"/></svg>Recoveries<b>1</b></li>
-                        <li data-page="approvals"><svg class="i"><use href="#v-check-circle"/></svg>Approvals</li>
-                        <li><svg class="i"><use href="#v-bank"/></svg>Vendors</li>
-                        <li><svg class="i"><use href="#v-card"/></svg>Payments</li>
-                        <li><svg class="i"><use href="#v-chart"/></svg>Insights</li>
-                        <li class="app-group">Workspace</li>
-                        <li><svg class="i"><use href="#v-prompt"/></svg>Ask Reclaim</li>
-                        <li><svg class="i"><use href="#v-database"/></svg>Audits</li>
-                        <li><svg class="i"><use href="#v-doc"/></svg>Reports</li>
-                        <li><svg class="i"><use href="#v-gear"/></svg>Settings</li>
-                      </ul>
-                    </aside>
-                    <div class="app-band"><div class="app-band-in">
-                      <span class="app-search"><svg class="i"><use href="#v-search"/></svg>Search for anything<span class="app-keys"><span class="app-key">⌘</span><span class="app-key">K</span></span></span>
-                      <span class="app-ask">Ask Reclaim <span class="app-key">/</span></span>
-                      <span class="app-circ"><svg class="i"><use href="#v-gear"/></svg></span>
-                      <span class="app-circ has-dot"><svg class="i"><use href="#v-bell"/></svg></span>
-                      <span class="app-circ is-me">MC</span>
-                    </div></div>
-  <div class="app-main">
-    <div class="app-home">
-      <h1 class="t-title">Welcome, Maya</h1>
-      <div class="h-acts">
-        <span class="app-btn is-primary"><svg class="i"><use href="#v-list"/></svg>Review 7 findings</span>
-        <span class="app-btn"><svg class="i hue" data-hue="slate"><use href="#v-inbox"/></svg>Import payments</span>
-        <span class="app-btn"><svg class="i hue" data-hue="green"><use href="#v-swap"/></svg>Recoveries</span>
-        <span class="app-btn"><svg class="i hue" data-hue="plum"><use href="#v-chart"/></svg>Insights</span>
-        <span class="h-date">Saturday, September 12</span>
-      </div>
-      <section class="h-big">
-        <article class="h-card" data-hue="plum">
-          <div class="h-bal-head">
-            <div><p>Paid to Example Supply Co.</p><p class="t-figure"><span class="amt">$19,760<span class="c">.00</span></span></p></div>
-            <div class="h-seg"><span class="app-btn is-ghost is-icon is-on"><svg class="i"><use href="#v-chart"/></svg></span><span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-card"/></svg></span></div>
-          </div>
-          <div class="h-bal-period"><span>Apr – Jun 2026</span><span class="h-delta"><svg class="i"><use href="#v-arrow-ur"/></svg>−<span class="amt">$4,280<span class="c">.00</span></span></span></div>
-          <div class="h-chart">
-            <svg viewBox="0 0 472 236" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0 122L78.7 122L236 25.3L393.3 120.6L472 120.6L472 236L0 236z" fill="#7a4f7a" fill-opacity=".08"/>
-              <path d="M0 122L78.7 122L236 25.3L393.3 120.6L472 120.6" fill="none" stroke="#7a4f7a" stroke-width="2" vector-effect="non-scaling-stroke"/>
-            </svg>
-            <div class="h-axis"><span>Apr</span><span>May</span><span>Jun</span></div>
-          </div>
-        </article>
-        <article class="h-card" data-f="queue">
-          <div class="h-acc-in">
-            <div class="h-cardhead">Vendors with open findings<span class="h-circ"><svg class="i"><use href="#v-arrow-ur"/></svg></span></div>
-            <ul class="h-rows">
-              <li><span class="app-av" data-hue="slate">ES</span><span class="nm">Example Supply Co.</span><span class="n">1 open</span></li>
-              <li><span class="app-av" data-hue="plum">AO</span><span class="nm">Arden Office</span><span class="n">2 open</span></li>
-              <li><span class="app-av" data-hue="ochre">HP</span><span class="nm">Halden Print Works</span><span class="n">1 open</span></li>
-              <li><span class="app-av" data-hue="clay">MF</span><span class="nm">Metro Freight</span><span class="n">1 open</span></li>
-            </ul>
-            <div class="h-create"><span class="h-circ"><svg class="i"><use href="#v-bank"/></svg></span>All 212 vendors</div>
-          </div>
-          <div class="h-auto" data-f="first">
-            <div>
-              <p>Example Supply Co. · Duplicate payment · <span class="amt">$4,280<span class="c">.00</span></span></p>
-              <p><span class="app-tag">Holds up</span> INV-1834 was paid twice, on May 4 and again on May 9.</p>
-            </div>
-            <span class="h-circ"><svg class="i"><use href="#v-chev-r"/></svg></span>
-          </div>
-        </article>
-      </section>
-      <section class="h-low">
-        <article class="h-card h-lowcard" data-f="totals">
-          <div class="h-cardhead">Found to review<span class="h-circ"><svg class="i"><use href="#v-arrow-ur"/></svg></span></div>
-          <div class="h-stats">
-            <div><span class="h-label" data-hue="clay"><i class="app-dot"></i>Flagged for review</span><span class="h-value"><span class="amt">$13,970<span class="c">.00</span></span></span></div>
-            <div><span class="h-label" data-hue="risk"><i class="app-dot"></i>Payments to verify</span><span class="h-value"><span class="amt">$2,650<span class="c">.00</span></span></span></div>
-            <div><span class="h-label" data-hue="ochre"><i class="app-dot"></i>Prevention</span><span class="h-value"><span class="amt">$850<span class="c">.00</span></span></span></div>
-          </div>
-          <div class="h-foot"><div><span class="h-label">To review</span><span class="h-value">7 findings</span></div><span class="h-link">View <svg class="i"><use href="#v-chev-r"/></svg></span></div>
-        </article>
-        <article class="h-card h-lowcard">
-          <div class="h-cardhead">Leaks to watch<span class="h-circ"><svg class="i"><use href="#v-arrow-ur"/></svg></span></div>
-          <div class="h-stats">
-            <div><span class="h-label" data-hue="risk"><i class="app-dot"></i>Bank details changed</span><span class="h-value">Metro Freight</span></div>
-            <div><span class="h-label" data-hue="plum"><i class="app-dot"></i>Duplicate risk</span><span class="h-value">Several vendors</span></div>
-            <div><span class="h-label" data-hue="ochre"><i class="app-dot"></i>Price creep</span><span class="h-value">Halden Print</span></div>
-          </div>
-          <div class="h-foot"><div><span class="h-label">Not reviewed</span><span class="h-value">3 patterns</span></div><span class="h-link">View <svg class="i"><use href="#v-chev-r"/></svg></span></div>
-        </article>
-      </section>
-    </div>
-  </div>
-</div>
-          </div></div></div>
-        </article>
-        <article class="st-card is-wide" id="step-2">
-          <span class="st-step type-mono">02 · Proven</span>
-          <p class="st-text"><strong>You see the proof, and decide.</strong> Two settled payments, May 4 and May 9, for the same bill, with no refund, credit, void or reversal. A flag isn’t money owed: a few plain questions check it against your bank and your bills. Then you mark it real, ask for more detail, or dismiss it.</p>
-          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-02-strata.webp)"><div class="st-screen"><div class="st-pan" data-fit-always style="--w:160%;--x:-37%;--y:-5%">
-<!-- The finding as a full page (src/v4/screens/FindingPage.tsx: Mercury's payment review). The review column on the
-     left, the proof as a document on the sunken pane on the right. The second step card on the home page. -->
-<div class="app is-bare" data-base-width="144">
-  <div class="app-fpage">
-    <div class="fp-review">
-      <div class="fp-scroll">
-        <div class="fp-top"><span>Findings · 1 of 7 · To review</span><span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-collapse"/></svg></span><span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-x"/></svg></span></div>
-        <h1 class="t-title fp-title">Review</h1>
-        <div class="app-card fp-card">
-          <div class="fp-card-top">
-            <p class="ink-3">Duplicate payment at <span class="ink-1">Example Supply Co.</span></p>
-            <span class="app-tag">Needs review</span>
-            <p class="t-figure"><span class="amt">$4,280<span class="c">.00</span></span></p>
-          </div>
-          <p class="fp-card-foot"><span class="app-tag">Holds up</span> INV-1834 was paid twice, on May 4 and again on May 9.</p>
-        </div>
-        <ul class="fp-help">
-          <li>Invoice INV-1834 from Example Supply Co. was paid 2 times at <span class="amt">$4,280<span class="c">.00</span></span></li>
-          <li>Both payments settled, and no refund, credit, void or reversal was found</li>
-          <li><span class="amt">$4,280<span class="c">.00</span></span> across 1 extra payment is flagged for review</li>
-        </ul>
-        <dl class="app-fields fp-group">
-          <div><dt>Vendor</dt><dd>Example Supply Co.</dd></div>
-          <div><dt>Track</dt><dd>Recoverable</dd></div>
-          <div><dt>Found</dt><dd>Sep 12 · Q2 vendor payments</dd></div>
-          <div><dt>Terms</dt><dd>net 30</dd></div>
-        </dl>
-        <dl class="app-fields fp-group">
-          <div><dt>Method</dt><dd>ACH, then check</dd></div>
-          <div><dt>Reclaim checked</dt><dd>4 of 4 checks passed</dd></div>
-        </dl>
-        <div class="fp-group">
-          <p class="fp-label">Before asking the vendor<span>4 of 4 confirmed</span></p>
-          <ul class="fp-checks">
-            <li><span class="app-check is-on"></span><span>Same vendor and the same bill</span><span class="app-src">Your records</span></li>
-            <li><span class="app-check is-on"></span><span>Same amount, paid 5 days apart</span><span class="app-src">Your records</span></li>
-            <li><span class="app-check is-on"></span><span>Both payments settled</span><span class="app-src">QuickBooks Online</span></li>
-            <li><span class="app-check is-on"></span><span>No refund or credit since</span></li>
+
+    <article class="hiw-step" id="step-1">
+      <div class="hiw-copy">
+        <span class="hiw-num type-mono">Step 1 · Flagged</span>
+        <h3 class="type-h3">Upload your payments. Reclaim flags what looks wrong.</h3>
+        <div class="hiw-what">
+          <p class="hiw-lede">Export your payments as a CSV or Excel file from QuickBooks Online, Xero, BILL, NetSuite or a spreadsheet (<a href="/guides">our guides</a> show which report to run) and drop it in.</p>
+          <ul class="hiw-points">
+            <li>Every payment is compared with the ones around it.</li>
+            <li>You get a list of possible duplicates, overpayments, missed discounts, changed bank details and unusual amounts.</li>
+            <li>Each one shows how strong the signal is, so you know where to start.</li>
           </ul>
         </div>
       </div>
-      <div class="fp-foot">
-        <div>
-          <div class="fp-btns"><span class="app-btn"><svg class="i"><use href="#v-chev-l"/></svg>Back</span><span class="app-btn is-primary">Confirm</span><span class="app-btn">Needs info</span><span class="app-btn">Dismiss<svg class="i"><use href="#v-chev-d"/></svg></span></div>
-          <p class="t-label ink-3">4 of 4 confirmed. Nothing goes to the vendor until you approve the request.</p>
+      <figure class="hiw-shot"><a href="/media/app/hiw-1-findings.webp" target="_blank" rel="noopener" aria-label="Open the full-size screenshot"><img src="/media/app/hiw-1-findings.webp" width="2160" height="1350" loading="lazy" alt="The Findings list: each flagged payment with its date, vendor, amount, what was found and how strong the signal is."></a></figure>
+    </article>
+
+    <article class="hiw-step" id="step-2">
+      <div class="hiw-copy">
+        <span class="hiw-num type-mono">Step 2 · Proven</span>
+        <h3 class="type-h3">Open one and check the proof.</h3>
+        <div class="hiw-what">
+          <p class="hiw-lede">A flag isn’t money owed. Each finding puts the two payments side by side, so you can see exactly what matches.</p>
+          <ul class="hiw-points">
+            <li>Reclaim ticks what your file already shows: same vendor, same bill, same amount.</li>
+            <li>You tick the rest after a quick look at your bank statement and bills.</li>
+            <li>Then confirm it, ask for more detail, or dismiss it.</li>
+          </ul>
         </div>
-        <span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-help"/></svg></span>
       </div>
-    </div>
-    <div class="fp-pane">
-      <span class="app-btn is-ghost is-icon fp-next"><svg class="i"><use href="#v-chev-r"/></svg></span>
-      <article class="app-card fp-doc" data-f="proof">
-        <header class="fp-doc-head">
-          <h2 class="t-title">Proof</h2>
-          <dl><div><dt class="ink-3">Bill</dt><dd>INV-1834</dd></div><div><dt class="ink-3">Found</dt><dd>Sep 12</dd></div></dl>
-        </header>
-        <div class="fp-parties">
-          <div><span class="t-label ink-3">Paid to</span><span>Example Supply Co.</span><span>Billing, accounts receivable</span></div>
-          <div><span class="t-label ink-3">Paid from</span><span>Operating account</span><span>Q2 vendor payments</span></div>
+      <figure class="hiw-shot is-panel"><a href="/media/app/hiw-2-proof.webp" target="_blank" rel="noopener" aria-label="Open the full-size screenshot"><img src="/media/app/hiw-2-proof.webp" width="1380" height="1769" loading="lazy" alt="A duplicate payment of $6,800 to Sierra Coffee Supply: both payments side by side and a short checklist, all ticked, with a Confirm button."></a></figure>
+    </article>
+
+    <article class="hiw-step" id="step-3">
+      <div class="hiw-copy">
+        <span class="hiw-num type-mono">Step 3 · Approved</span>
+        <h3 class="type-h3">Reclaim writes the request. You approve it.</h3>
+        <div class="hiw-what">
+          <p class="hiw-lede">For a duplicate you’ve proven, Reclaim drafts the refund request from the records: the bill, both payment dates and the amount.</p>
+          <ul class="hiw-points">
+            <li>Choose a refund or a credit, and change the amount or wording if you want.</li>
+            <li>Confirm the vendor’s billing email.</li>
+            <li>Nothing goes to a vendor until you approve it.</li>
+          </ul>
         </div>
-        <p class="fp-due"><span class="amt">$4,280<span class="c">.00</span></span> · duplicate payment</p>
-        <table class="fp-table" data-f="records">
-          <thead><tr><th>Fact</th><th>First payment</th><th>Second payment</th></tr></thead>
-          <tbody>
-            <tr><td>Paid</td><td>May 4</td><td><span class="fp-eq"></span>May 9</td></tr>
-            <tr><td>Vendor</td><td>Example Supply Co.</td><td><span class="fp-eq">=</span>Example Supply Co.</td></tr>
-            <tr><td>Method</td><td>ACH</td><td><span class="fp-eq"></span>Check #20417</td></tr>
-            <tr><td>Bill</td><td>INV-1834</td><td><span class="fp-eq">=</span>INV-1834</td></tr>
-            <tr><td>Amount</td><td><span class="amt">$4,280<span class="c">.00</span></span></td><td><span class="fp-eq">=</span><span class="amt">$4,280<span class="c">.00</span></span></td></tr>
-            <tr><td>From</td><td>QuickBooks Online</td><td><span class="fp-eq">=</span>QuickBooks Online</td></tr>
-          </tbody>
-        </table>
-        <div class="fp-total"><span class="t-label ink-3">What the proof shows</span><b>INV-1834 was paid twice, by ACH on May 4 and by check #20417 on May 9.</b></div>
-      </article>
-      <div class="fp-bar"><svg class="i ink-3"><use href="#v-doc"/></svg><span>Proof · Example Supply</span><span class="sep"></span><span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-arrow-u"/></svg></span><span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-arrow-d"/></svg></span></div>
-    </div>
-  </div>
-</div>
-          </div></div></div>
-        </article>
-        <article class="st-card is-third" id="step-3">
-          <span class="st-step type-mono">03 · Approved</span>
-          <p class="st-text"><strong>Nothing goes out without you.</strong> For a duplicate you’ve proven, Reclaim drafts the request from the records. You set the amount, choose a refund or a credit, and edit the message, then approve it.</p>
-          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-03-lock.webp)"><div class="st-screen is-phone"><div class="st-pan" data-fit-always style="--w:100%;--x:0%;--y:0%;--ar:390 / 844">
-<!-- The approver's page on a phone (src/v4/screens/ApprovePage.tsx with ApprovalSummary.tsx: Ramp's approver page at
-     390 wide), scrolled to the drafted request, the decision pinned at the foot. The third step card on the home page. -->
-<div class="app is-bare is-phone" data-base-width="39">
-  <div class="ap-body" style="margin-top:-41.6rem">
-    <span class="app-av is-lg" data-hue="slate">ES</span>
-    <p class="t-heading ap-eyebrow"><span class="amt">$4,280<span class="c">.00</span></span> for Example Supply Co.</p>
-    <h1 class="t-title ap-title">INV-1834 paid twice</h1>
-    <div class="ap-meta"><p class="ink-3">Sent for approval today by Maya Chen</p></div>
-    <div class="app-tabs"><span class="is-on">Overview</span><span>Activity</span></div>
-    <section class="app-card ap-rec">
-      <p class="ink-3">For approval</p>
-      <h2 class="t-heading">Recommendation</h2>
-      <p><span class="app-tag">Holds up</span> INV-1834 was paid twice, on May 4 and again on May 9.</p>
-      <h3 class="app-card-label">Findings</h3>
-      <ul>
-        <li>Paid by ACH on May 4, then again by check #20417 on May 9</li>
-        <li>Same bill and amount, paid 5 days apart</li>
-        <li>4 of 4 checks match your records</li>
-      </ul>
-    </section>
-    <section class="ap-sec">
-      <h2 class="t-heading">The email<svg class="i"><use href="#v-chev-d"/></svg></h2>
-      <div class="app-card app-email" data-f="request">
-        <dl class="app-fields">
-          <div><dt>From</dt><dd>Maya Chen</dd></div>
-          <div><dt>To</dt><dd>Example Supply Co. Billing <span class="ink-3">ar@examplesupply.example</span></dd></div>
-          <div><dt>Subject</dt><dd>Duplicate payment on INV-1834</dd></div>
-        </dl>
-        <div class="app-email-body">
-          <p>Hello,</p>
-          <p>Our records show invoice INV-1834 was paid twice: by ACH on May 4 and by check #20417 on May 9, $4,280.00 each.</p>
-          <p>Could you refund the duplicate payment, or confirm a credit on our account? The payment records are attached.</p>
-          <p>Thank you,<br>Maya Chen</p>
+      </div>
+      <figure class="hiw-shot"><a href="/media/app/hiw-3-approve.webp" target="_blank" rel="noopener" aria-label="Open the full-size screenshot"><img src="/media/app/hiw-3-approve.webp" width="2160" height="1350" loading="lazy" alt="The recovery request: amount, refund or credit, vendor email, and the drafted message, waiting for approval."></a></figure>
+    </article>
+
+    <article class="hiw-step" id="step-4">
+      <div class="hiw-copy">
+        <span class="hiw-num type-mono">Step 4 · Requested</span>
+        <h3 class="type-h3">Send it, then follow up.</h3>
+        <div class="hiw-what">
+          <p class="hiw-lede">Send it from your own email, or through your connected Gmail once you confirm the message. Recoveries shows every request and whose turn it is.</p>
+          <ul class="hiw-points">
+            <li>See what’s ready to request, what’s with the vendor, and what came back.</li>
+            <li>Set a follow-up date and log the vendor’s replies.</li>
+            <li>Reclaim never reads your inbox.</li>
+          </ul>
         </div>
-        <dl class="app-fields">
-          <div><dt>Attached</dt><dd><span class="app-files"><span><svg class="i"><use href="#v-doc"/></svg>Bill INV-1834</span><span><svg class="i"><use href="#v-doc"/></svg>ACH payment May 4</span><span><svg class="i"><use href="#v-doc"/></svg>Check #20417</span></span></dd></div>
-        </dl>
       </div>
-    </section>
-  </div>
-  <footer class="ap-foot"><span class="app-btn is-danger is-lg"><svg class="i"><use href="#v-ban"/></svg>Send back</span><span class="app-btn is-primary is-lg" data-f="approve"><svg class="i"><use href="#v-check"/></svg>Approve</span></footer>
-</div>
-          </div></div></div>
-        </article>
-        <article class="st-card is-third" id="step-4">
-          <span class="st-step type-mono">04 · Requested</span>
-          <p class="st-text"><strong>Then you follow up.</strong> You send it from your own email, or through your connected Gmail once you confirm the message. Recoveries shows where every request stands and when to follow up, and you log the vendor’s replies.</p>
-          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-04-river.webp)"><div class="st-screen"><div class="st-pan" data-fit-always style="--w:300%;--x:-19%;--y:-48%">
-<!-- The recovery page for Example Supply Co. (src/v4/screens/RecoveryPage.tsx: Linear's project overview). Used three
-     times on the home page: the hero and the fifth step card show it settled (data-state="after"), the fourth step card
-     before the refund lands (data-state="before"). -->
-<div class="app" data-base-width="144">
-                    <!-- dashboard mock-up sidebar and top band, as in src/v4/components/Sidebar.tsx and TopBand.tsx.
-                         current="home" (or findings, recoveries, approvals) marks the open page. -->
-                    <aside class="app-side">
-                      <div class="app-switch"><span class="mark"><svg viewBox="7 7 106 98" fill="currentColor"><use href="#hx-wheel"/></svg></span><span class="nm">Q2 vendor payments</span><svg class="i"><use href="#v-updown"/></svg></div>
-                      <ul class="app-nav" data-current="recoveries">
-                        <li data-page="home"><svg class="i"><use href="#v-home"/></svg>Home</li>
-                        <li data-page="findings"><svg class="i"><use href="#v-list"/></svg>Findings<b>7</b></li>
-                        <li data-page="recoveries"><svg class="i"><use href="#v-swap"/></svg>Recoveries<b>1</b></li>
-                        <li data-page="approvals"><svg class="i"><use href="#v-check-circle"/></svg>Approvals</li>
-                        <li><svg class="i"><use href="#v-bank"/></svg>Vendors</li>
-                        <li><svg class="i"><use href="#v-card"/></svg>Payments</li>
-                        <li><svg class="i"><use href="#v-chart"/></svg>Insights</li>
-                        <li class="app-group">Workspace</li>
-                        <li><svg class="i"><use href="#v-prompt"/></svg>Ask Reclaim</li>
-                        <li><svg class="i"><use href="#v-database"/></svg>Audits</li>
-                        <li><svg class="i"><use href="#v-doc"/></svg>Reports</li>
-                        <li><svg class="i"><use href="#v-gear"/></svg>Settings</li>
-                      </ul>
-                    </aside>
-                    <div class="app-band"><div class="app-band-in">
-                      <span class="app-search"><svg class="i"><use href="#v-search"/></svg>Search for anything<span class="app-keys"><span class="app-key">⌘</span><span class="app-key">K</span></span></span>
-                      <span class="app-ask">Ask Reclaim <span class="app-key">/</span></span>
-                      <span class="app-circ"><svg class="i"><use href="#v-gear"/></svg></span>
-                      <span class="app-circ has-dot"><svg class="i"><use href="#v-bell"/></svg></span>
-                      <span class="app-circ is-me">MC</span>
-                    </div></div>
-  <div class="app-main">
-    <div class="app-rcp">
-      <div class="rc-head"><span class="ink-3">Recoveries</span><svg class="i sep"><use href="#v-chev-r"/></svg><span class="app-av" data-hue="slate">ES</span><b>Example Supply Co.</b><span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-link"/></svg></span></div>
-      <div class="rc-tabrow"><div class="app-tabs"><span class="is-on">Overview</span><span>Emails <i>3</i></span><span>Activity <i data-state="before">5</i><i data-state="after">6</i></span></div></div>
-      <div class="rc-body">
-        <div class="rc-doc"><div class="rc-docin">
-          <span class="app-av is-lg" data-hue="slate">ES</span>
-          <h2 class="t-title">INV-1834 paid twice</h2>
-          <p class="rc-desc">INV-1834 was paid twice, by ACH on May 4 and again by check on May 9.</p>
-          <dl class="app-fields rc-props">
-            <div><dt>Properties</dt><dd>
-              <span class="rc-line">
-                <span class="rc-pchip"><span class="app-tag" data-state="before">Vendor agreed</span><span class="app-tag" data-state="after">Returned</span></span>
-                <span class="rc-pchip"><span class="app-av">MC</span>maya@harborgoods.example</span>
-                <span class="rc-pchip"><svg class="i"><use href="#v-mail"/></svg>Sep 15<svg class="i"><use href="#v-arrow-r"/></svg><span data-state="before">Sep 24</span><span data-state="after">Sep 26</span></span>
-              </span>
-              <span class="rc-line">
-                <span class="rc-pchip is-link"><span class="app-av" data-hue="slate">ES</span>Example Supply Co.</span>
-                <span class="rc-pchip is-link"><svg class="i"><use href="#v-doc"/></svg>Duplicate payment</span>
-              </span>
-            </dd></div>
-            <div><dt>Resources</dt><dd><span class="rc-line">
-              <span class="rc-pchip"><svg class="i"><use href="#v-doc"/></svg>Bill INV-1834</span>
-              <span class="rc-pchip"><svg class="i"><use href="#v-doc"/></svg>ACH payment May 4</span>
-              <span class="rc-pchip"><svg class="i"><use href="#v-doc"/></svg>Check #20417</span>
-            </span></dd></div>
-          </dl>
-          <section class="app-card rc-update" data-f="timeline">
-            <h3 class="app-card-label">Latest update</h3>
-            <div class="rc-meta">
-              <span class="app-tag" data-state="before">Vendor agreed</span><span class="app-tag" data-state="after">Returned</span>
-              <span class="ink-3" data-state="before">Refund promised by ACH, expected by Sep 30</span><span class="ink-3" data-state="after">Refund settled. Nothing left to chase</span>
-              <span class="rc-by"><span class="app-av">MC</span>Maya Chen<span class="ink-3" data-state="before">Sep 24</span><span class="ink-3" data-state="after">Sep 26</span></span>
-            </div>
-            <div class="rc-prose"><p data-state="before">Maya Chen sent the follow-up. The vendor confirmed the ACH is scheduled.</p><p data-state="after">Maya Chen recorded the refund, with the ACH reference.</p></div>
-            <div class="rc-steps">
-              <p class="ink-3">Recovery steps for INV-1834</p>
-              <ol>
-                <li><span><span class="app-tag">Done</span></span><span class="n">Request sent</span><span>Sep 15</span><span class="ink-3">Approved by Maya Chen</span></li>
-                <li><span><span class="app-tag">Done</span></span><span class="n">Vendor agreed</span><span>Sep 17</span><span class="ink-3">Refund by ACH, expected by Sep 30</span></li>
-                <li data-state="before"><span><span class="app-tag is-caution">Now</span></span><span class="n">Returned</span><span></span><span class="ink-3">Counted once the refund arrives</span></li>
-                <li data-state="after" data-f="settled"><span><span class="app-tag">Done</span></span><span class="n">Returned</span><span>Sep 26</span><span class="is-returned"><span class="amt">$4,280<span class="c">.00</span></span> matched to the request</span></li>
-              </ol>
-            </div>
-          </section>
-          <section class="rc-sec">
-            <h3 class="app-card-label rc-sechead">With Example Supply<span class="ink-3">3</span></h3>
-            <ul class="app-card rc-thread">
-              <li class="rc-msg"><span class="app-av">MC</span><span class="who">Maya Chen</span><span class="peek">Hello, our records show invoice INV-1834 was paid twice: by ACH on May 4 and by check #20417 on May 9…</span><time>Sep 15, 9:00 AM</time></li>
-              <li class="rc-msg"><span class="app-av" data-hue="slate">ES</span><span class="who">Example Supply Billing</span><span class="peek">You’re right, INV-1834 was paid twice. We’ll refund the duplicate by ACH before the end of the month…</span><time>Sep 17, 2:40 PM</time></li>
-              <li class="rc-msg"><span class="app-av">MC</span><span class="who">Maya Chen</span><span class="peek">Thanks. Following up on the refund for INV-1834 ($4,280.00): could you confirm the ACH date?</span><time>Sep 24, 9:00 AM</time></li>
-            </ul>
-          </section>
-        </div></div>
-        <aside class="rc-rail">
-          <section class="app-card">
-            <h3 class="app-card-label">Details</h3>
-            <dl class="app-fields">
-              <div><dt>Vendor</dt><dd class="is-link">Example Supply Co.</dd></div>
-              <div><dt>Finding</dt><dd class="is-link">Duplicate payment</dd></div>
-              <div><dt>Vendor email</dt><dd>ar@examplesupply.example</dd></div>
-              <div><dt>Approves</dt><dd>Maya Chen</dd></div>
-              <div><dt>Full case</dt><dd class="is-link">Open</dd></div>
-            </dl>
-          </section>
-          <section class="app-card" data-f="money">
-            <h3 class="app-card-label">Progress</h3>
-            <div class="rc-legend">
-              <span>Requested<b><span class="amt">$4,280<span class="c">.00</span></span></b></span>
-              <span>Returned<b data-state="before">—</b><b class="is-returned" data-state="after"><span class="amt">$4,280<span class="c">.00</span></span></b></span>
-              <span>Outstanding<b data-state="before">100%</b><b data-state="after">—</b></span>
-            </div>
-            <div class="rc-chart">
-              <svg viewBox="0 0 341 158" aria-hidden="true" data-state="before">
-                <path class="grid" d="M81 12V148M124 12V148M166 12V148M316 12V148"/>
-                <path class="scope" d="M4 148C34 148 57 12 81 12H337"/>
-                <circle class="dm" cx="81" cy="152" r="2"/><circle class="dm" cx="124" cy="152" r="2"/><circle class="dm" cx="166" cy="152" r="2"/><circle class="dm" cx="316" cy="152" r="2"/>
-              </svg>
-              <svg viewBox="0 0 341 158" aria-hidden="true" data-state="after">
-                <path class="grid" d="M81 12V148M115 12V148M149 12V148M269 12V148M303 12V148"/>
-                <path class="scope" d="M4 148C34 148 57 12 81 12H337"/>
-                <path class="back" d="M303 148V12H337V148Z"/>
-                <path class="done" d="M4 148H303V12H337"/>
-                <circle class="dm" cx="81" cy="152" r="2"/><circle class="dm" cx="115" cy="152" r="2"/><circle class="dm" cx="149" cy="152" r="2"/><circle class="dm" cx="269" cy="152" r="2"/><circle class="dm" cx="303" cy="152" r="2"/>
-              </svg>
-              <div class="rc-axis"><span>Sep 13</span><span data-state="before">Sep 25</span><span data-state="after">Sep 28</span></div>
-            </div>
-            <div class="app-tabs"><span class="is-on">People</span><span>Emails</span></div>
-            <ul class="rc-who">
-              <li><span class="app-av">MC</span><span class="nm">Maya Chen</span><span class="pct">Prepares</span></li>
-              <li><span class="app-av">MC</span><span class="nm">Maya Chen</span><span class="pct">Approves</span></li>
-              <li><span class="app-av" data-hue="slate">ES</span><span class="nm">Example Supply Co.</span><span class="pct"><span class="app-tag" data-state="before">Next</span><span data-state="after">Paid back</span></span></li>
-            </ul>
-          </section>
-          <section class="app-card">
-            <h3 class="app-card-label">Activity</h3>
-            <ul class="rc-acts">
-              <li data-state="after"><svg class="i"><use href="#v-pulse"/></svg><span><b>Maya Chen</b> recorded the refund <span class="ink-3">· Sep 26</span></span></li>
-              <li><svg class="i"><use href="#v-mail"/></svg><span><b>Maya Chen</b> sent a follow-up <span class="ink-3">· Sep 24</span></span></li>
-              <li><svg class="i"><use href="#v-chat"/></svg><span><b>Example Supply</b> agreed to refund by ACH <span class="ink-3">· Sep 17</span></span></li>
-              <li><svg class="i"><use href="#v-mail"/></svg><span><b>Maya Chen</b> sent the request <span class="ink-3">· Sep 15</span></span></li>
-            </ul>
-          </section>
-        </aside>
+      <figure class="hiw-shot"><a href="/media/app/hiw-4-recoveries.webp" target="_blank" rel="noopener" aria-label="Open the full-size screenshot"><img src="/media/app/hiw-4-recoveries.webp" width="2160" height="1350" loading="lazy" alt="Recoveries: one request ready to send, one waiting on the vendor, and one returned in full, with totals requested, returned and still outstanding."></a></figure>
+    </article>
+
+    <article class="hiw-step" id="step-5">
+      <div class="hiw-copy">
+        <span class="hiw-num type-mono">Step 5 · Settled</span>
+        <h3 class="type-h3">It counts when the money lands.</h3>
+        <div class="hiw-what">
+          <p class="hiw-lede">A promise isn’t a refund. Money counts as recovered only when you record it arriving, with the deposit or credit memo that proves it.</p>
+          <ul class="hiw-points">
+            <li>Record the refund or applied credit, and its reference.</li>
+            <li>Note where it sits in your books, and the case is complete.</li>
+            <li>Every step is kept on a money timeline.</li>
+          </ul>
+        </div>
       </div>
-    </div>
-  </div>
-</div>
-          </div></div></div>
-        </article>
-        <article class="st-card is-third is-settled" id="step-5">
-          <span class="st-step type-mono">05 · Settled</span>
-          <p class="st-text"><strong>Only real money counts.</strong> A promise isn’t a refund. Money counts as recovered only when it actually comes back, and the case closes when the $4,280 lands in your books.</p>
-          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-05-mooring.webp)"><div class="st-screen"><div class="st-pan" data-fit-always style="--w:300%;--x:-66.5%;--y:-46.5%">
-<!-- The recovery page for Example Supply Co. (src/v4/screens/RecoveryPage.tsx: Linear's project overview). Used three
-     times on the home page: the hero and the fifth step card show it settled (data-state="after"), the fourth step card
-     before the refund lands (data-state="before"). -->
-<div class="app" data-base-width="144">
-                    <!-- dashboard mock-up sidebar and top band, as in src/v4/components/Sidebar.tsx and TopBand.tsx.
-                         current="home" (or findings, recoveries, approvals) marks the open page. -->
-                    <aside class="app-side">
-                      <div class="app-switch"><span class="mark"><svg viewBox="7 7 106 98" fill="currentColor"><use href="#hx-wheel"/></svg></span><span class="nm">Q2 vendor payments</span><svg class="i"><use href="#v-updown"/></svg></div>
-                      <ul class="app-nav" data-current="recoveries">
-                        <li data-page="home"><svg class="i"><use href="#v-home"/></svg>Home</li>
-                        <li data-page="findings"><svg class="i"><use href="#v-list"/></svg>Findings<b>7</b></li>
-                        <li data-page="recoveries"><svg class="i"><use href="#v-swap"/></svg>Recoveries<b>1</b></li>
-                        <li data-page="approvals"><svg class="i"><use href="#v-check-circle"/></svg>Approvals</li>
-                        <li><svg class="i"><use href="#v-bank"/></svg>Vendors</li>
-                        <li><svg class="i"><use href="#v-card"/></svg>Payments</li>
-                        <li><svg class="i"><use href="#v-chart"/></svg>Insights</li>
-                        <li class="app-group">Workspace</li>
-                        <li><svg class="i"><use href="#v-prompt"/></svg>Ask Reclaim</li>
-                        <li><svg class="i"><use href="#v-database"/></svg>Audits</li>
-                        <li><svg class="i"><use href="#v-doc"/></svg>Reports</li>
-                        <li><svg class="i"><use href="#v-gear"/></svg>Settings</li>
-                      </ul>
-                    </aside>
-                    <div class="app-band"><div class="app-band-in">
-                      <span class="app-search"><svg class="i"><use href="#v-search"/></svg>Search for anything<span class="app-keys"><span class="app-key">⌘</span><span class="app-key">K</span></span></span>
-                      <span class="app-ask">Ask Reclaim <span class="app-key">/</span></span>
-                      <span class="app-circ"><svg class="i"><use href="#v-gear"/></svg></span>
-                      <span class="app-circ has-dot"><svg class="i"><use href="#v-bell"/></svg></span>
-                      <span class="app-circ is-me">MC</span>
-                    </div></div>
-  <div class="app-main">
-    <div class="app-rcp">
-      <div class="rc-head"><span class="ink-3">Recoveries</span><svg class="i sep"><use href="#v-chev-r"/></svg><span class="app-av" data-hue="slate">ES</span><b>Example Supply Co.</b><span class="app-btn is-ghost is-icon"><svg class="i"><use href="#v-link"/></svg></span></div>
-      <div class="rc-tabrow"><div class="app-tabs"><span class="is-on">Overview</span><span>Emails <i>3</i></span><span>Activity <i data-state="before">5</i><i data-state="after">6</i></span></div></div>
-      <div class="rc-body">
-        <div class="rc-doc"><div class="rc-docin">
-          <span class="app-av is-lg" data-hue="slate">ES</span>
-          <h2 class="t-title">INV-1834 paid twice</h2>
-          <p class="rc-desc">INV-1834 was paid twice, by ACH on May 4 and again by check on May 9.</p>
-          <dl class="app-fields rc-props">
-            <div><dt>Properties</dt><dd>
-              <span class="rc-line">
-                <span class="rc-pchip"><span class="app-tag" data-state="before">Vendor agreed</span><span class="app-tag" data-state="after">Returned</span></span>
-                <span class="rc-pchip"><span class="app-av">MC</span>maya@harborgoods.example</span>
-                <span class="rc-pchip"><svg class="i"><use href="#v-mail"/></svg>Sep 15<svg class="i"><use href="#v-arrow-r"/></svg><span data-state="before">Sep 24</span><span data-state="after">Sep 26</span></span>
-              </span>
-              <span class="rc-line">
-                <span class="rc-pchip is-link"><span class="app-av" data-hue="slate">ES</span>Example Supply Co.</span>
-                <span class="rc-pchip is-link"><svg class="i"><use href="#v-doc"/></svg>Duplicate payment</span>
-              </span>
-            </dd></div>
-            <div><dt>Resources</dt><dd><span class="rc-line">
-              <span class="rc-pchip"><svg class="i"><use href="#v-doc"/></svg>Bill INV-1834</span>
-              <span class="rc-pchip"><svg class="i"><use href="#v-doc"/></svg>ACH payment May 4</span>
-              <span class="rc-pchip"><svg class="i"><use href="#v-doc"/></svg>Check #20417</span>
-            </span></dd></div>
-          </dl>
-          <section class="app-card rc-update" data-f="timeline">
-            <h3 class="app-card-label">Latest update</h3>
-            <div class="rc-meta">
-              <span class="app-tag" data-state="before">Vendor agreed</span><span class="app-tag" data-state="after">Returned</span>
-              <span class="ink-3" data-state="before">Refund promised by ACH, expected by Sep 30</span><span class="ink-3" data-state="after">Refund settled. Nothing left to chase</span>
-              <span class="rc-by"><span class="app-av">MC</span>Maya Chen<span class="ink-3" data-state="before">Sep 24</span><span class="ink-3" data-state="after">Sep 26</span></span>
-            </div>
-            <div class="rc-prose"><p data-state="before">Maya Chen sent the follow-up. The vendor confirmed the ACH is scheduled.</p><p data-state="after">Maya Chen recorded the refund, with the ACH reference.</p></div>
-            <div class="rc-steps">
-              <p class="ink-3">Recovery steps for INV-1834</p>
-              <ol>
-                <li><span><span class="app-tag">Done</span></span><span class="n">Request sent</span><span>Sep 15</span><span class="ink-3">Approved by Maya Chen</span></li>
-                <li><span><span class="app-tag">Done</span></span><span class="n">Vendor agreed</span><span>Sep 17</span><span class="ink-3">Refund by ACH, expected by Sep 30</span></li>
-                <li data-state="before"><span><span class="app-tag is-caution">Now</span></span><span class="n">Returned</span><span></span><span class="ink-3">Counted once the refund arrives</span></li>
-                <li data-state="after" data-f="settled"><span><span class="app-tag">Done</span></span><span class="n">Returned</span><span>Sep 26</span><span class="is-returned"><span class="amt">$4,280<span class="c">.00</span></span> matched to the request</span></li>
-              </ol>
-            </div>
-          </section>
-          <section class="rc-sec">
-            <h3 class="app-card-label rc-sechead">With Example Supply<span class="ink-3">3</span></h3>
-            <ul class="app-card rc-thread">
-              <li class="rc-msg"><span class="app-av">MC</span><span class="who">Maya Chen</span><span class="peek">Hello, our records show invoice INV-1834 was paid twice: by ACH on May 4 and by check #20417 on May 9…</span><time>Sep 15, 9:00 AM</time></li>
-              <li class="rc-msg"><span class="app-av" data-hue="slate">ES</span><span class="who">Example Supply Billing</span><span class="peek">You’re right, INV-1834 was paid twice. We’ll refund the duplicate by ACH before the end of the month…</span><time>Sep 17, 2:40 PM</time></li>
-              <li class="rc-msg"><span class="app-av">MC</span><span class="who">Maya Chen</span><span class="peek">Thanks. Following up on the refund for INV-1834 ($4,280.00): could you confirm the ACH date?</span><time>Sep 24, 9:00 AM</time></li>
-            </ul>
-          </section>
-        </div></div>
-        <aside class="rc-rail">
-          <section class="app-card">
-            <h3 class="app-card-label">Details</h3>
-            <dl class="app-fields">
-              <div><dt>Vendor</dt><dd class="is-link">Example Supply Co.</dd></div>
-              <div><dt>Finding</dt><dd class="is-link">Duplicate payment</dd></div>
-              <div><dt>Vendor email</dt><dd>ar@examplesupply.example</dd></div>
-              <div><dt>Approves</dt><dd>Maya Chen</dd></div>
-              <div><dt>Full case</dt><dd class="is-link">Open</dd></div>
-            </dl>
-          </section>
-          <section class="app-card" data-f="money">
-            <h3 class="app-card-label">Progress</h3>
-            <div class="rc-legend">
-              <span>Requested<b><span class="amt">$4,280<span class="c">.00</span></span></b></span>
-              <span>Returned<b data-state="before">—</b><b class="is-returned" data-state="after"><span class="amt">$4,280<span class="c">.00</span></span></b></span>
-              <span>Outstanding<b data-state="before">100%</b><b data-state="after">—</b></span>
-            </div>
-            <div class="rc-chart">
-              <svg viewBox="0 0 341 158" aria-hidden="true" data-state="before">
-                <path class="grid" d="M81 12V148M124 12V148M166 12V148M316 12V148"/>
-                <path class="scope" d="M4 148C34 148 57 12 81 12H337"/>
-                <circle class="dm" cx="81" cy="152" r="2"/><circle class="dm" cx="124" cy="152" r="2"/><circle class="dm" cx="166" cy="152" r="2"/><circle class="dm" cx="316" cy="152" r="2"/>
-              </svg>
-              <svg viewBox="0 0 341 158" aria-hidden="true" data-state="after">
-                <path class="grid" d="M81 12V148M115 12V148M149 12V148M269 12V148M303 12V148"/>
-                <path class="scope" d="M4 148C34 148 57 12 81 12H337"/>
-                <path class="back" d="M303 148V12H337V148Z"/>
-                <path class="done" d="M4 148H303V12H337"/>
-                <circle class="dm" cx="81" cy="152" r="2"/><circle class="dm" cx="115" cy="152" r="2"/><circle class="dm" cx="149" cy="152" r="2"/><circle class="dm" cx="269" cy="152" r="2"/><circle class="dm" cx="303" cy="152" r="2"/>
-              </svg>
-              <div class="rc-axis"><span>Sep 13</span><span data-state="before">Sep 25</span><span data-state="after">Sep 28</span></div>
-            </div>
-            <div class="app-tabs"><span class="is-on">People</span><span>Emails</span></div>
-            <ul class="rc-who">
-              <li><span class="app-av">MC</span><span class="nm">Maya Chen</span><span class="pct">Prepares</span></li>
-              <li><span class="app-av">MC</span><span class="nm">Maya Chen</span><span class="pct">Approves</span></li>
-              <li><span class="app-av" data-hue="slate">ES</span><span class="nm">Example Supply Co.</span><span class="pct"><span class="app-tag" data-state="before">Next</span><span data-state="after">Paid back</span></span></li>
-            </ul>
-          </section>
-          <section class="app-card">
-            <h3 class="app-card-label">Activity</h3>
-            <ul class="rc-acts">
-              <li data-state="after"><svg class="i"><use href="#v-pulse"/></svg><span><b>Maya Chen</b> recorded the refund <span class="ink-3">· Sep 26</span></span></li>
-              <li><svg class="i"><use href="#v-mail"/></svg><span><b>Maya Chen</b> sent a follow-up <span class="ink-3">· Sep 24</span></span></li>
-              <li><svg class="i"><use href="#v-chat"/></svg><span><b>Example Supply</b> agreed to refund by ACH <span class="ink-3">· Sep 17</span></span></li>
-              <li><svg class="i"><use href="#v-mail"/></svg><span><b>Maya Chen</b> sent the request <span class="ink-3">· Sep 15</span></span></li>
-            </ul>
-          </section>
-        </aside>
-      </div>
-    </div>
-  </div>
-</div>
-          </div></div></div>
-        </article>
-    </div>
+      <figure class="hiw-shot"><a href="/media/app/hiw-5-settled.webp" target="_blank" rel="noopener" aria-label="Open the full-size screenshot"><img src="/media/app/hiw-5-settled.webp" width="2160" height="1140" loading="lazy" alt="A completed case: a $6,800 cash refund recorded and reconciled, with the money timeline from review to reconciliation."></a></figure>
+    </article>
   </section>
 
   <section class="px-faq" id="faq" theme="white">
