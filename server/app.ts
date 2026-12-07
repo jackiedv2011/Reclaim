@@ -15,7 +15,7 @@ import { HttpError, RateLimiter, SMALL_BODY, compressed, isCrossSiteWrite, json,
 import { newToken, openSecret, sealSecret } from './crypto.ts'
 import { createQuickBooksClient, migrateQuickBooksLink, syncLedger, QuickBooksReconnectError, QuickBooksUnauthorizedError, type QuickBooksClient, type QuickBooksTokens } from './quickbooks.ts'
 import { entitlementsFor, isPlan, monthStart, planOf, PLAN_LIMITS, type Plan } from './plans.ts'
-import { AUDIT_TOO_LARGE, MAX_AUDIT_BYTES, checkRepeat, repeatMessage, rowFingerprint } from './uploads.ts'
+import { AUDIT_TOO_LARGE, MAX_AUDIT_BYTES, checkRepeat, countedFingerprints, isDemoLedgerFingerprint, repeatMessage, rowFingerprint } from './uploads.ts'
 import { createBilling } from './billing.ts'
 import { createStripeClient, type StripeApi } from './stripe.ts'
 import { createGmailClient, createGmailRoutes, type GmailClient } from './gmail.ts'
@@ -151,11 +151,12 @@ export function createApp(deps: AppDependencies): App {
   const entitlements = (user: { id: string; plan: string }) => entitlementsFor(planOf(user.plan), auditsThisMonth(user.id))
 
   // Free-track repeat uploads: every payment row an account has uploaded, and which audit it went to.
+  // The fictional demo ledger's rows are left out: it can be deleted and tried again as often as anyone likes.
   const projectFingerprints = (project: Record<string, unknown>): string[] => {
     const records = ((project.environment as { records?: unknown[] }).records ?? []) as Array<Record<string, unknown>>
-    return records
+    return countedFingerprints(records
       .filter((r) => typeof r.vendor === 'string' && typeof r.amountPaid === 'number' && typeof r.paymentDate === 'string')
-      .map((r) => rowFingerprint({ vendor: r.vendor as string, invoiceNumber: (r.invoiceNumber as string | null) ?? null, paymentDate: r.paymentDate as string, amountPaid: r.amountPaid as number }))
+      .map((r) => rowFingerprint({ vendor: r.vendor as string, invoiceNumber: (r.invoiceNumber as string | null) ?? null, paymentDate: r.paymentDate as string, amountPaid: r.amountPaid as number })))
   }
   const assertNotRepeat = (user: { id: string; plan: string }, projectId: string, fingerprints: string[]) => {
     if (!PLAN_LIMITS[planOf(user.plan)].blocksRepeatUploads) return
@@ -723,6 +724,11 @@ export function createApp(deps: AppDependencies): App {
       const ws = requireWorkspace(req)
       if (!canDeleteAudits(ws.role)) throw forbidden('Only the owner or an admin can delete an audit.')
       projects.delete(ws.dataUserId, projectMatch[1])
+      // A real ledger's rows stay remembered after its audit is deleted (Free: no delete-and-reupload). The demo
+      // ledger's never count; any an older version remembered for this audit go with it.
+      const remembered = db.prepare('SELECT fingerprint FROM upload_rows WHERE user_id = ? AND project_id = ?').all(ws.dataUserId, projectMatch[1]) as Array<{ fingerprint: string }>
+      const forget = db.prepare('DELETE FROM upload_rows WHERE user_id = ? AND project_id = ? AND fingerprint = ?')
+      for (const { fingerprint } of remembered) if (isDemoLedgerFingerprint(fingerprint)) forget.run(ws.dataUserId, projectMatch[1], fingerprint)
       return json(200, { ok: true })
     }
 

@@ -1,5 +1,5 @@
 import type { APRecord } from '@/types'
-import { checkRepeat, rowFingerprint, type RepeatCheck } from '../../server/uploads.ts'
+import { checkRepeat, countedFingerprints, isDemoLedgerFingerprint, rowFingerprint, type RepeatCheck } from '../../server/uploads.ts'
 import { storageKey } from '@/lib/storageScope'
 import { listProjects, loadProject } from '@/ledger/projects'
 
@@ -8,6 +8,9 @@ import { listProjects, loadProject } from '@/ledger/projects'
  * repeat-upload rule. The server enforces the same rule for accounts; this
  * copy lets the browser flag a repeat before anything is processed, and is
  * the only check a guest session has.
+ *
+ * The fictional demo ledger ("Try the demo ledger") is never remembered and never makes an upload a repeat:
+ * deleting a demo audit and trying the demo again must work without clearing site data.
  */
 const BASE = 'reclaim.upload-rows.v1'
 
@@ -16,7 +19,10 @@ type Registry = Record<string, string>
 function read(): Registry {
   if (typeof window === 'undefined') return {}
   try {
-    return JSON.parse(window.localStorage.getItem(storageKey(BASE)) ?? '{}') as Registry
+    const registry = JSON.parse(window.localStorage.getItem(storageKey(BASE)) ?? '{}') as Registry
+    // Older versions remembered the demo ledger's rows too; they are dropped on sight (and on the next write).
+    for (const fp of Object.keys(registry)) if (isDemoLedgerFingerprint(fp)) delete registry[fp]
+    return registry
   } catch {
     return {}
   }
@@ -40,7 +46,7 @@ function known(): Registry {
   for (const summary of listProjects()) {
     if (Object.values(registry).includes(summary.id)) continue
     const project = loadProject(summary.id)
-    for (const fp of fingerprintsOf(project?.environment.records ?? [])) registry[fp] ??= summary.id
+    for (const fp of countedFingerprints(fingerprintsOf(project?.environment.records ?? []))) registry[fp] ??= summary.id
   }
   return registry
 }
@@ -48,7 +54,7 @@ function known(): Registry {
 /** Would uploading these rows into `projectId` (null for a new audit) repeat a ledger already uploaded? */
 export function checkRepeatUpload(records: APRecord[], projectId: string | null): RepeatCheck {
   const registry = known()
-  const fresh = fingerprintsOf(records).filter((fp) => !projectId || registry[fp] !== projectId)
+  const fresh = countedFingerprints(fingerprintsOf(records)).filter((fp) => !projectId || registry[fp] !== projectId)
   return checkRepeat(fresh, (fp) => registry[fp] !== undefined && registry[fp] !== projectId)
 }
 
@@ -63,7 +69,23 @@ export function forgetUpload(projectId: string): void {
 }
 
 export function rememberUpload(records: APRecord[], projectId: string): void {
+  const counted = countedFingerprints(fingerprintsOf(records))
+  if (counted.length === 0) return
   const registry = read()
-  for (const fp of fingerprintsOf(records)) registry[fp] ??= projectId
+  for (const fp of counted) registry[fp] ??= projectId
   write(registry)
+}
+
+/** Drops any demo-ledger rows an older version remembered, so deleting a demo audit leaves nothing of it behind. */
+export function forgetDemoRows(): void {
+  if (typeof window === 'undefined') return
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(storageKey(BASE)) ?? '{}') as Registry
+    if (!Object.keys(raw).some(isDemoLedgerFingerprint)) return
+    const kept = read()
+    if (Object.keys(kept).length === 0) window.localStorage.removeItem(storageKey(BASE))
+    else write(kept)
+  } catch {
+    // Unreadable or blocked storage: nothing to tidy.
+  }
 }

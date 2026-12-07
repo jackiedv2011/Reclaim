@@ -4,12 +4,30 @@
  * can try to talk its way around, cross-account access, static file serving,
  * and what errors reveal.
  */
-import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, type App } from './app.ts'
 import { authorizedProject } from './testProject.ts'
+import { isDemoLedgerFingerprint, rowFingerprint } from './uploads.ts'
+
+/** The demo ledger's payments, as the browser saves them (public/Reclaim_Demo_Ledger_Recovery_Case.csv). */
+function demoLedgerProject(id: string) {
+  const lines = readFileSync(join(import.meta.dirname, '../public/Reclaim_Demo_Ledger_Recovery_Case.csv'), 'utf8').trim().split(/\r?\n/).slice(1)
+  const records = lines.map((line, i) => {
+    const [vendor, invoiceNumber, , paymentDate, , amountPaid] = line.split(',')
+    const [y, m, d] = paymentDate.split('-').map(Number)
+    return { id: `${id}-r${i}`, vendor, invoiceNumber, paymentDate: new Date(y, m - 1, d).toISOString(), amountPaid: Number(amountPaid) }
+  })
+  return { name: 'Reclaim_Demo_Ledger_Recovery_Case', sourceLabel: 'Reclaim_Demo_Ledger_Recovery_Case.csv', records }
+}
+function demoFingerprint(): string {
+  const r = demoLedgerProject('x').records[0]
+  const fp = rowFingerprint(r)
+  if (!isDemoLedgerFingerprint(fp)) throw new Error('demo fingerprint not recognised')
+  return fp
+}
 import { loadConfig, type ServerConfig } from './config.ts'
 import { openDatabase } from './db.ts'
 import { DevMailer } from './mailer.ts'
@@ -126,6 +144,28 @@ describe('Free: each ledger is audited once, and the rule cannot be talked aroun
 
   it('deleting the audit does not make its ledger new again', async () => {
     const c = await account(alice)
+    await c.put('/api/projects/jan', ledger('jan', 40))
+    await c.del('/api/projects/jan')
+    expect((await c.put('/api/projects/jan2', ledger('jan2', 40))).status).toBe(409)
+  })
+
+  it('the fictional demo ledger can be deleted and tried again (it never counts as an uploaded ledger)', async () => {
+    const c = await account(alice)
+    const demo = (id: string) => {
+      const p = demoLedgerProject(id)
+      return project(id, { name: p.name, sourceLabel: p.sourceLabel, environment: { records: p.records, imports: [], result: { findings: [] }, caseStates: {} } })
+    }
+    expect((await c.put('/api/projects/demo1', demo('demo1'))).status).toBe(200)
+    expect((await c.put('/api/projects/demo-copy', demo('demo-copy'))).status).toBe(200)
+    await c.del('/api/projects/demo1')
+    await c.del('/api/projects/demo-copy')
+    expect((await c.put('/api/projects/demo2', demo('demo2'))).status).toBe(200)
+    expect(app.db.prepare("SELECT COUNT(*) AS n FROM upload_rows WHERE project_id LIKE 'demo%'").get()).toEqual({ n: 0 })
+    // A demo row an older version remembered goes when its audit is deleted.
+    app.db.prepare("INSERT INTO upload_rows (user_id, fingerprint, project_id, first_seen) SELECT id, ?, 'demo2', 0 FROM users").run(demoFingerprint())
+    await c.del('/api/projects/demo2')
+    expect(app.db.prepare("SELECT COUNT(*) AS n FROM upload_rows WHERE project_id = 'demo2'").get()).toEqual({ n: 0 })
+    // A real ledger still can't be deleted and uploaded again.
     await c.put('/api/projects/jan', ledger('jan', 40))
     await c.del('/api/projects/jan')
     expect((await c.put('/api/projects/jan2', ledger('jan2', 40))).status).toBe(409)

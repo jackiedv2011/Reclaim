@@ -17,6 +17,18 @@ Chrome or Chromium must be installed. The runner looks in the usual Windows, mac
 
 The exit code is 0 only if every check passed and no journey threw.
 
+## Playwright specs (`e2e/playwright/`)
+
+`*.pw.ts` specs run on the same disposable stack (`e2e/playwright/global-setup.mjs` calls `stack.mjs`). Playwright is not a project dependency; use a global install (1.63):
+
+```sh
+NODE_PATH="$(npm root -g)" playwright test -c e2e/playwright --trace off
+```
+
+| Spec | Checks |
+|---|---|
+| `demo-ledger-delete.pw.ts` | As a guest and signed in (Free): the demo ledger ("Try the demo ledger") and the sample can be deleted from Settings → Your data; the page updates at once, a reload doesn't bring it back, no project, active-audit, upload-registry or sample-session key is left in storage (nor the audit on the server), and the demo or sample can be started again without being refused as a repeat upload. |
+
 ## What each journey does
 
 | Journey | Checks |

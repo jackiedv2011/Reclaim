@@ -1,0 +1,4 @@
+{
+  "//": "CommonJS, so the specs can require a Playwright installed outside the project (NODE_PATH). See playwright.config.ts.",
+  "type": "commonjs"
+}

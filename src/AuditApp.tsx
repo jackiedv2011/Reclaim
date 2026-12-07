@@ -10,7 +10,7 @@ import type { Status as V4Status } from '@/v4/data/sample'
 import { PreferencesProvider } from '@/workspace/preferences'
 import { PLAN_LABEL } from '@/lib/plans'
 import { isClaim } from '@/lib/claims'
-import { checkRepeatUpload, forgetUpload, rememberUpload } from '@/ledger/uploadRegistry'
+import { checkRepeatUpload, forgetDemoRows, forgetUpload, rememberUpload } from '@/ledger/uploadRegistry'
 import { AUDIT_TOO_LARGE, MAX_AUDIT_BYTES, MAX_AUDIT_ROWS, repeatMessage } from '../server/uploads.ts'
 import { SyncNotice } from '@/components/audit/SyncNotice'
 import { useTheme } from '@/workspace/theme'
@@ -795,6 +795,8 @@ export function AuditApp() {
       // Never saved to the account: its ledger was not audited there, so it can be uploaded again.
       if (account && projectSync.revisionOf(currentProject.id) === undefined) forgetUpload(currentProject.id)
       deleteProject(currentProject.id)
+      // The demo ledger never counts as uploaded; drop any of its rows an older version remembered.
+      forgetDemoRows()
     }
     const nextProjectId = getActiveProjectId()
     const nextProject = nextProjectId ? loadProject(nextProjectId) : null
