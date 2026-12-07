@@ -402,14 +402,24 @@ img, video, canvas, svg { display: block; max-width: 100%; }
    Grey cards on the paper, two wide over three narrow. The app is laid out at its desktop width (main.js, data-fit-always)
    and panned by the card: --w is its width against the window, --x and --y move the crop (percent of the app). */
 .steps { padding-block: var(--section-margin); }
-.st-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.6rem; width: var(--grid-width); margin-inline: auto; }
-.st-card { position: relative; display: flex; flex-direction: column; grid-column: span 2; min-height: 52rem; padding: 2.8rem; overflow: hidden; border-radius: 1.6rem; background: var(--cl-grey-100); }
+.st-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2.4rem; width: var(--grid-width); margin-inline: auto; }
+/* each card is its own sheet: a shade deeper than the paper and lifted off it with a soft, layered shadow (no outline),
+   so neighbouring cards, and the paintings inside them, never run together */
+.st-card {
+  --st-pad: 2.8rem; --st-inset: 1.2rem;
+  position: relative; display: flex; flex-direction: column; grid-column: span 2; min-height: 52rem; padding: var(--st-pad); overflow: hidden;
+  border-radius: 2rem; background: color-mix(in srgb, var(--cl-grey-100) 72%, var(--cl-grey-200));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .65), 0 1px 2px rgb(8 16 12 / .04), 0 6px 14px -6px rgb(8 16 12 / .08), 0 28px 56px -28px rgb(8 16 12 / .22);
+}
 .st-card.is-wide { grid-column: span 3; min-height: 58rem; }
 .st-step { color: var(--cl-grey-500); }
 .st-text { max-width: 44rem; margin-top: 1.2rem; color: var(--cl-grey-500); font-size: 2rem; line-height: 1.3; letter-spacing: -.015em; text-wrap: pretty; }
 .st-text strong { color: var(--cl-color1); font-weight: 500; }
 /* the window sits on its painting (--art, media/art), inset from the top and left and running off the card's corner */
 .st-win { position: relative; flex: 1; min-height: 24rem; margin: 3.2rem -2.8rem -2.8rem; overflow: hidden; background: var(--cl-grey-200) var(--art) center / cover no-repeat; }
+/* in a card the painting is a plate set inside the card's own margin, with the card's tone showing round it: the text
+   above and the picture below read as two parts of one card, and the card's edge stays visible all the way round */
+.st-card .st-win { margin: 3.2rem calc(var(--st-inset) - var(--st-pad)) calc(var(--st-inset) - var(--st-pad)); border-radius: calc(2rem - var(--st-inset)); box-shadow: inset 0 1px 2px rgb(8 16 12 / .1); isolation: isolate; }
 .st-screen { position: absolute; inset: 4rem 0 0 4rem; overflow: hidden; border-radius: .8rem 0 0 0; background: #fcfbf7; box-shadow: 0 0 0 1px rgb(8 16 12 / .1), 0 24px 48px -16px rgb(8 16 12 / .4); }
 .st-screen.is-phone { left: 50%; right: auto; width: min(calc(100% - 8rem), 36rem); translate: -50% 0; border-radius: 1.6rem 1.6rem 0 0; }   /* the approver's phone page, at about its own size */
 .st-screen.is-phone .st-pan { top: auto; bottom: 0; }   /* held to the foot, so the decision bar always shows */
@@ -913,8 +923,8 @@ video.closing-object { aspect-ratio: 1116 / 622; object-fit: contain; }
   .hero-app { margin-top: 4rem; padding: 3.2rem 0 0 3.2rem; }
   .hero-win { width: 170%; border-radius: 1rem 0 0 0; }   /* cropped at the right edge, so the screen reads larger */
   .content-columns .columns { display: flex; flex-direction: column; gap: 4rem; grid-column: 1 / span 6; }
-  .st-grid { grid-template-columns: minmax(0, 1fr); }
-  .st-card, .st-card.is-wide { grid-column: auto; min-height: 46rem; }
+  .st-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .st-card, .st-card.is-wide { --st-pad: 2.4rem; --st-inset: 1rem; grid-column: auto; min-height: 46rem; }
   .grid1 .content { grid-template-columns: repeat(2, 1fr); gap: .8rem; grid-column: 1 / -1; }
   .grid-item-brand .wrap { border-radius: 2rem; }
   .closing { padding-block: 7.2rem 12rem; }
