@@ -1,4 +1,4 @@
-// The V4 dashboard on live data. AuditApp renders this in place of the old workspace once an audit exists.
+// The V4 dashboard on live data. AuditApp always renders this (on an empty ledger before the first import).
 // system.css first: it must come before every screen stylesheet (they load through App's imports).
 import './styles/system.css';
 import { useMemo } from 'react';

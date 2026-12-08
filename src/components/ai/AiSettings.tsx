@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
-import { Switch } from '@/workspace/Customize'
+import { Switch } from '@/workspace/Switch'
 import { aiApi, taskLabel, type AiInvocation, type AiPolicyView } from '@/lib/ai/gatewayClient'
 
 const when = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })

@@ -644,32 +644,11 @@ export const QUEUE_GROUP_LABEL: Record<QueueGroup, string> = {
   prevent: 'Fix the process, no claim',
 }
 
-/** One plain sentence explaining what this group actually asks of the reader. */
-export const QUEUE_GROUP_SUBTEXT: Record<QueueGroup, string> = {
-  claim: 'Evidence is strong enough to act on now — confirm it and send the vendor a request.',
-  check: 'Real money might be involved, but you need to confirm one detail before anyone can claim it.',
-  prevent: 'No money to recover here. Fixing this stops the same leak from happening again.',
-}
-
 export const RECOVERY_STAGE_LABEL: Record<RecoveryStage, string> = {
   confirmed: 'Ready to send',
   requested: 'Waiting on vendor',
   recovered: 'Money back',
   not_recovered: 'Closed, no money back',
-}
-
-/** Internal notes never go to a vendor, so "sent"/"waiting on vendor" is
- * wrong for them specifically — everything else in the map still applies. */
-const INTERNAL_STAGE_LABEL: Partial<Record<RecoveryStage, string>> = {
-  confirmed: 'Ready to file',
-  requested: 'Filed, following up',
-  recovered: 'Review closed',
-  not_recovered: 'Review closed',
-}
-
-export function recoveryStageLabel(stage: RecoveryStage, isInternal: boolean): string {
-  if (isInternal && INTERNAL_STAGE_LABEL[stage]) return INTERNAL_STAGE_LABEL[stage]
-  return RECOVERY_STAGE_LABEL[stage]
 }
 
 export const DECISION_LABEL: Record<DecisionValue, string> = {

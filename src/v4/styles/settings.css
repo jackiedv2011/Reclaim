@@ -50,14 +50,6 @@
 .v4-set .pick { position: relative; flex: none; }
 .v4-set .pick:focus-within { box-shadow: var(--focus-ring); }
 .v4-set .pick select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-/* the switch: an --accent track when on. The button stays transparent; its span is the track. */
-.v4-set .tgl { flex: none; display: grid; padding: 2px; border-radius: var(--r-pill); }
-.v4-set .tgl span { position: relative; width: var(--control); height: 20px; border-radius: var(--r-pill); background: var(--line-2);
-  transition: background var(--dur-quick) var(--ease-out); }
-.v4-set .tgl span::after { content: ""; position: absolute; top: 2px; left: 2px; width: var(--s-4); height: var(--s-4); border-radius: var(--r-circle);
-  background: var(--on-accent); box-shadow: var(--ring); transition: transform var(--dur-quick) var(--ease-out); }
-.v4-set .tgl[aria-checked="true"] span { background: var(--accent); }
-.v4-set .tgl[aria-checked="true"] span::after { transform: translateX(12px); }
 
 .v4-set .txt b .tag { display: inline-flex; margin-left: var(--s-2); vertical-align: 1px; font-weight: var(--w-medium); color: var(--neutral-ink); } /* .txt span would make it a block */
 .v4-set .srow > .btn, .v4-set .srow > .link { flex: none; }

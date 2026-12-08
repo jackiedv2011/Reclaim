@@ -1,17 +1,16 @@
 // #/plans on live data, drawn with V4's system: the three plans from lib/plans.ts, the comparison, and Free confirmed
-// in place. Same props and the same rules as workspace/views/Plans.tsx (Growth and Flat continue to checkout; a guest
+// in place. Growth and Flat continue to checkout (lib/plans.ts checkoutUrl; a guest
 // signs up first; leaving a paid plan goes to Settings; in a teammate's workspace the owner's plan applies).
 import { useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { PLANS, PLAN_LABEL, PLAN_PITCH, PLAN_SUCCESS_FEE, planOf, type Plan } from '@/lib/plans';
+import { PLANS, PLAN_LABEL, PLAN_PITCH, PLAN_SUCCESS_FEE, checkoutUrl, planOf, type Plan } from '@/lib/plans';
 import { useOptionalAuth } from '@/lib/auth/AuthContext';
-import { checkoutUrl } from '@/workspace/views/Plans';
 import { Icon } from '../../components/Icon';
 import { PageTitle } from '../../components/PageTitle';
 import { Button, Tag } from '../../components/primitives';
 import './live.css';
 
-/** One row per capability, and which plans include it. Moved from workspace/views/Plans.tsx (not exported there). */
+/** One row per capability, and which plans include it. */
 export const COMPARISON: Array<{ label: string; plans: Record<Plan, boolean | string> }> = [
   { label: 'Ledger uploads', plans: { free: 'Unlimited', growth: 'Unlimited', flat: 'Unlimited' } },
   { label: 'All eight checks on every file', plans: { free: true, growth: true, flat: true } },

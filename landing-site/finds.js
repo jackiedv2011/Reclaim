@@ -1,5 +1,5 @@
-/* What Reclaim finds (styles: .finds). The passage after the walkthrough lights word by word as it comes up the
-   screen, a little behind the eye. Then the page holds it while the black draws in on all four sides into a card
+/* What Reclaim finds (styles: .finds). The passage after the steps lights word by word as it comes up the
+   screen, a little behind the eye. Then the page holds it while the grey draws in on all four sides into a card
    the width of the four pictures under it, with their corners, and it scrolls on with them. Under them, the
    recovery summary adds itself up as it comes into view.
    Reduced motion (or no script): the passage is a card from the start, every word lit, the total already there. */
@@ -35,7 +35,7 @@
     scrollTrigger: { start: at(track, .6), end: at(track, 0), scrub: true, invalidateOnRefresh: true },
   });
 
-  // ---------- the hold: the black draws in to a card ----------
+  // ---------- the hold: the grey draws in to a card ----------
   // measured by offsets (docTop) like the rest of the page's triggers; the card's clipped edges go to the nav
   // (card.navCut), which turns light as the card's top passes under it. No clip at all until it starts drawing in.
   let to;   // the card it ends as: insets from the screen's edges, and the corner

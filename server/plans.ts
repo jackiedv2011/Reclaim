@@ -79,10 +79,6 @@ export function planOf(value: unknown): Plan {
   return value === 'pro' ? 'growth' : 'free'
 }
 
-export function isPaid(plan: Plan): boolean {
-  return plan !== 'free'
-}
-
 /** Start of the current calendar month, UTC — the audit-count window. */
 export function monthStart(now = Date.now()): number {
   const d = new Date(now)

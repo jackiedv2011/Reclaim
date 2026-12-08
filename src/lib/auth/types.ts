@@ -20,8 +20,6 @@ export interface AuthUser {
   onboardingSeenAt?: number | null
   /** What onboarding learned (server/onboarding.ts). Null when skipped or never answered. */
   onboardingProfile?: import('../../../server/onboarding.ts').OnboardingProfile | null
-  /** When the dashboard tour was finished or skipped; null or missing means it has not been shown yet. */
-  tourSeenAt?: number | null
   /** Server accounts only: the workspace this tab works in, and every one the person can open. */
   workspace?: import('../workspace').WorkspaceInfo | null
   workspaces?: import('../workspace').WorkspaceChoice[]

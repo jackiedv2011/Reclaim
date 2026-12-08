@@ -18,7 +18,6 @@
 @keyframes m-menu-up { from { opacity: 0; transform: translateY(4px) scale(.96); filter: blur(4px); } }
 @keyframes m-panel { from { transform: translateY(-8px) scale(.97); } }
 @keyframes m-toast { from { transform: translate(-50%, 18px) scale(.94); } }
-@keyframes m-grow { from { transform: scaleY(0); } }
 @keyframes m-wipe { from { clip-path: inset(0 100% 0 0); } }
 @keyframes m-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @keyframes m-check { from { transform: scale(.5); } }
@@ -30,43 +29,36 @@
 .main > :last-child > :nth-child(5) { --i: 4; } .main > :last-child > :nth-child(6) { --i: 5; }
 .main > :last-child > :nth-child(7) { --i: 6; } .main > :last-child > :nth-child(8) { --i: 7; }
 /* Ask choreographs its own arrival (below); Settings' frame stays put and only its column moves. */
-.main > .v4-ask > *, .main > .v4-set > :is(.snav, .sstrip) { animation: none; }
+.main > .v4-ask > *, .main > .v4-set > .snav { animation: none; }
 .main > .v4-set > .canvas { animation-name: m-fade; }
 
-/* A second card in a row follows the first by 0.1 s, smaller travel. */
-.main :is(.h-big, .h-low, .h-move) > .h-card + .h-card { animation: m-rise-sm var(--dur-enter) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * var(--stagger) + 100ms); }
-.main .h-big > .h-card + .h-card { --i: 2; } .main .h-low > .h-card + .h-card { --i: 3; } .main .h-move > .h-card + .h-card { --i: 5; }
-
 /* Rows trail their table in, 28 ms apart, the first dozen only (the rest arrive with the last). */
-:where(.main) :where(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row) { animation: m-rise-sm var(--dur-enter) var(--ease-out) backwards; animation-delay: calc(160ms + var(--r, 12) * 28ms); }
-.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(1) { --r: 0; }
-.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(2) { --r: 1; }
-.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(3) { --r: 2; }
-.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(4) { --r: 3; }
-.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(5) { --r: 4; }
-.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(6) { --r: 5; }
-.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(7) { --r: 6; }
-.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(8) { --r: 7; }
-.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(9) { --r: 8; }
-.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(10) { --r: 9; }
-.main :is(tbody tr, .row, [role="row"], .h-acc-rows li, .h-list .h-row):nth-child(11) { --r: 10; }
+:where(.main) :where(tbody tr, .row, [role="row"]) { animation: m-rise-sm var(--dur-enter) var(--ease-out) backwards; animation-delay: calc(160ms + var(--r, 12) * 28ms); }
+.main :is(tbody tr, .row, [role="row"]):nth-child(1) { --r: 0; }
+.main :is(tbody tr, .row, [role="row"]):nth-child(2) { --r: 1; }
+.main :is(tbody tr, .row, [role="row"]):nth-child(3) { --r: 2; }
+.main :is(tbody tr, .row, [role="row"]):nth-child(4) { --r: 3; }
+.main :is(tbody tr, .row, [role="row"]):nth-child(5) { --r: 4; }
+.main :is(tbody tr, .row, [role="row"]):nth-child(6) { --r: 5; }
+.main :is(tbody tr, .row, [role="row"]):nth-child(7) { --r: 6; }
+.main :is(tbody tr, .row, [role="row"]):nth-child(8) { --r: 7; }
+.main :is(tbody tr, .row, [role="row"]):nth-child(9) { --r: 8; }
+.main :is(tbody tr, .row, [role="row"]):nth-child(10) { --r: 9; }
+.main :is(tbody tr, .row, [role="row"]):nth-child(11) { --r: 10; }
 
 /* Settings: a new tab's column (keyed by tab) rises section by section. */
 .v4-set .column > * { animation: m-rise var(--dur-enter) var(--ease-out) backwards; }
 .v4-set .column > :nth-child(2) { animation-delay: calc(1 * var(--stagger)); }
 .v4-set .column > :nth-child(3) { animation-delay: calc(2 * var(--stagger)); }
 .v4-set .column > :nth-child(n+4) { animation-delay: calc(3 * var(--stagger)); }
-.v4-set .savebar { animation: m-swap 420ms var(--ease-out) backwards; }
 
-/* ---------- Home: the balance chart wipes in left to right, bars grow on a spring. ---------- */
+/* ---------- Home: the balance chart wipes in left to right. ---------- */
 /* The balance line draws itself left to right like a pen (founder: "i want the chart to actually draw itself"); the
    fill follows just behind the pen, and the month labels settle in after. pathLength=1 makes the dash the whole line. */
 @keyframes m-draw { from { stroke-dashoffset: 1; } }
 .home .h-line { stroke-dasharray: 1 1; animation: m-draw 1500ms var(--ease-inout) 300ms backwards; }
 .home .h-area { animation: m-wipe 1500ms var(--ease-inout) 420ms backwards; }
 .home .h-axis span { animation: m-fade 600ms var(--ease-out) 900ms backwards; }
-.h-bars g { transform-box: view-box; transform-origin: 50% 100%; animation: m-grow var(--dur-spring) var(--spring-snappy) backwards; }
-.h-bars g:nth-of-type(1) { animation-delay: 420ms; } .h-bars g:nth-of-type(2) { animation-delay: 480ms; } .h-bars g:nth-of-type(3) { animation-delay: 540ms; }
 
 /* ---------- Press: a quick dip, a springy release. ---------- */
 :is(.btn, .chip):not(:disabled) { transition: background var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out), transform 600ms var(--spring-bouncy); }
@@ -141,8 +133,8 @@
 :is(.v4-ask, .v4-askp) .send:not(:disabled) { animation: m-check 500ms var(--spring-bouncy); }
 
 /* ---------- The one morph: the current-page highlight slides between pages (App.tsx, a view transition). ---------- */
-.nav-item, .nav-recent, .v4-set .snav a { position: relative; isolation: isolate; }
-.nav-item.on, .nav-recent.on, .v4-set .snav a.sel { background: transparent; }
+.nav-item, .v4-set .snav a { position: relative; isolation: isolate; }
+.nav-item.on, .v4-set .snav a.sel { background: transparent; }
 .nav-hl { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--side-on); view-transition-name: nav-hl; pointer-events: none; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 ::view-transition-group(nav-hl) { animation-duration: 560ms; animation-timing-function: var(--spring-snappy); mix-blend-mode: var(--hl-blend, darken); } /* the label under it shows through while it slides */

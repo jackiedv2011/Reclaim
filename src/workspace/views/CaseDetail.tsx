@@ -510,8 +510,9 @@ export function CaseDetail(props: CaseDetailProps) {
           ) : null}
 
           {/* Only duplicate and overpayment rules have a recovery gate; savings and security findings never collect recovery evidence. */}
-          {/* Duplicates ask these checks in the evidence questions below, so the short checklist would repeat them. */}
-          <Evidence finding={finding} checklist={!canEditEvidence} />
+          {/* Duplicates ask these checks in the evidence questions below, so the short checklist would repeat them. Once the
+              request has gone out, a "before asking" list would read as unfinished work, so it goes too. */}
+          <Evidence finding={finding} checklist={!canEditEvidence && !(state.recoveryStage && state.recoveryStage !== 'confirmed')} />
 
           {canEditEvidence && onSaveEvidence ? <EvidencePanel key={`evidence-${finding.id}`} finding={finding} findings={findings} imports={imports} initialEvidence={props.sampleEvidence} recordedReturns={settlements.map((entry) => entry.reference)} onSave={(evidence) => onSaveEvidence(finding.id, evidence)} /> : null}
 

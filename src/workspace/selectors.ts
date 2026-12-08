@@ -261,15 +261,6 @@ export function caseAmount({ finding, state }: Pick<Opportunity, 'finding' | 'st
   return { amount: supported === null ? finding.dollarImpact : Math.max(0, Math.round((supported - verifiedReturned(state)) * 100) / 100), label: 'to request' }
 }
 
-/** "2 requests out with vendors · 1 approved, not sent": an approval is not a request until it goes out. */
-export function requestsNote(l: Ladder): string {
-  const parts = [
-    l.requestsSent ? `${l.requestsSent} ${l.requestsSent === 1 ? 'request' : 'requests'} out with vendors` : null,
-    l.requestsApproved ? `${l.requestsApproved} approved, not sent yet` : null,
-  ].filter(Boolean)
-  return parts.length ? parts.join(' · ') : 'No requests out yet'
-}
-
 /** What the loaded columns let the checks do. "Every check ran" is only said when all of them could. */
 export interface CheckCoverage { complete: boolean; summary: string; limits: string[] }
 

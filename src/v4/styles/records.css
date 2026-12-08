@@ -25,12 +25,6 @@
 .rec-title { display: flex; align-items: center; gap: var(--s-2); }
 .rec-title h1 { margin-right: var(--s-1); }
 .rec-tabs { margin-top: var(--s-6); }
-.rec-intro { margin-top: var(--s-4); }
-.rec-intro-h { display: flex; align-items: center; gap: var(--s-2); }
-.rec-intro-h .btn { margin-left: auto; }
-.rec-intro dl { margin: var(--s-3) 0 0 var(--s-2); padding-left: var(--s-3); border-left: 1px solid var(--line-1); max-width: 720px; }
-.rec-intro dd { margin-top: var(--s-1); }
-.rec-intro dd + dt { margin-top: var(--s-3); }
 .rec-chips { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line-1); display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
 
 /* the ledger: Mercury's bordered box with column rules, rows at --row-dense */

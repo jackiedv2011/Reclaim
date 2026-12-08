@@ -1,52 +1,10 @@
 import { useState } from 'react'
 import type { APRecord, Finding } from '@/types'
-import { normalizeVendor, plural } from '@/lib/format'
-import type { FindingCategory } from '../findingsExport'
+import { normalizeVendor } from '@/lib/format'
 import { recordExposureCurrency as currencyOf } from '../money'
 
 const monthLabel = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' })
 const monthKey = (d: Date) => d.getFullYear() * 12 + d.getMonth()
-
-export interface StripItem {
-  id: string
-  vendor: string
-  label: string
-  amount: number
-  kind: FindingCategory
-  locked: boolean
-}
-
-/** Findings as one strip, each block as wide as its money: the big ones are obvious at a glance. */
-export function FindingsStrip({ items, money, onOpen }: { items: StripItem[]; money: (item: StripItem) => string; onOpen: (item: StripItem) => void }) {
-  const [hover, setHover] = useState<StripItem | null>(null)
-  const total = items.reduce((sum, i) => sum + i.amount, 0)
-  if (!items.length || !total) return null
-  const lead = items.filter((i) => !i.locked).reduce<StripItem | null>((best, i) => (!best || i.amount > best.amount ? i : best), null)
-  const shown = hover ?? lead
-  return (
-    <div className="wk-strip">
-      <div className="wk-strip-head">
-        <span>{items.length} {plural(items.length, 'finding')}, sized by money</span>
-        {shown && !shown.locked ? <span className="wk-strip-readout"><i data-kind={shown.kind} />{shown.vendor} · {shown.label} · <b>{money(shown)}</b>{shown === lead && !hover ? ' · largest' : ''}</span> : <span className="wk-strip-readout">Part of Growth and Flat</span>}
-      </div>
-      <div className="wk-strip-bar" onMouseLeave={() => setHover(null)}>
-        {items.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            data-kind={item.kind}
-            data-locked={item.locked || undefined}
-            style={{ flexGrow: Math.max(item.amount, total * 0.006) }}
-            onMouseEnter={() => setHover(item)}
-            onFocus={() => setHover(item)}
-            onClick={() => onOpen(item)}
-            aria-label={item.locked ? `${item.label}, part of Growth and Flat` : `${item.vendor}, ${item.label}, ${money(item)}`}
-          />
-        ))}
-      </div>
-    </div>
-  )
-}
 
 export interface Month {
   key: number

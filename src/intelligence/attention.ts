@@ -120,7 +120,6 @@ export interface AttentionAmount {
 }
 
 export type AttentionInteraction = 'view_case' | 'inspect_evidence' | 'review_exact_package' | 'approve' | 'reject' | 'request_more_evidence' | 'open_source_case'
-export const ATTENTION_INTERACTIONS: readonly AttentionInteraction[] = ['view_case', 'inspect_evidence', 'review_exact_package', 'approve', 'reject', 'request_more_evidence', 'open_source_case']
 
 export interface InteractionDescriptor {
   interaction: AttentionInteraction

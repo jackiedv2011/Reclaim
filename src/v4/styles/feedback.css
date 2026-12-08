@@ -6,6 +6,10 @@
   animation: toast-in var(--dur-base) var(--ease-out); }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, var(--s-2)); } }
 .toast > span:first-child { padding: 12px 0; }
+.toast .toast-next { color: var(--accent-ink); font-weight: 500; white-space: nowrap; padding: 0 var(--s-1); }
+.toast .toast-next:hover { color: var(--accent); }
+/* With the review panel open, the toast sits at the top so it never covers the panel's Confirm / Dismiss row. */
+.app:has(.mf-review-panel) .toast { bottom: auto; top: 24px; }
 .toast .prog { position: absolute; left: 0; right: 0; bottom: 0; height: var(--s-half); background: var(--fill); }
 .toast .prog b { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform 1s linear; }
 

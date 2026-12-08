@@ -15,7 +15,7 @@ export function VerdictSection({ finding, unconfirmed, hideSentence = false }: {
     <section className="mf-group">
       <dl className="fields">
         <div><dt>Confidence</dt><dd><VerdictWord word={v.word} unconfirmed={unconfirmed} /></dd></div>
-        <div><dt>Checked</dt><dd>
+        <div><dt>Reclaim checked</dt><dd>
           <button type="button" className="mf-link" aria-expanded={open} onClick={() => setOpen(!open)}>
             {v.checksPassed} of {v.checks.length} passed<Icon name={open ? 'chevD' : 'chevR'} />
           </button>

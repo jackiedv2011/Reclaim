@@ -5,10 +5,10 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- No font is loaded from another domain (QA Q12). Geist and Geist Mono are self-hosted in public/fonts
-         (src/v4/styles/system.css); Schibsted Grotesk, Inter, Barlow Condensed and JetBrains Mono come from pinned
-         @fontsource packages imported in src/index.css and are served from Reclaim's own origin (Run 3 §3). -->
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+         (@font-face in src/index.css); Schibsted Grotesk comes from a pinned @fontsource package imported in
+         src/index.css and is served from Reclaim's own origin (Run 3 §3). -->
+    <meta name="theme-color" content="#0f1011" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fcfbf7" media="(prefers-color-scheme: light)" />
     <script>
       /* Resolve the theme before first paint, so the workspace never flashes
          the wrong canvas on a full navigation. Mirrors workspace/theme.ts —
@@ -31,8 +31,8 @@
     <style>
       /* Set before hydration so full navigations into the app never flash a
          differently-coloured frame. The marketing pages set their own. */
-      html, body { margin: 0; background: #000; }
-      html[data-theme='light'], html[data-theme='light'] body { background: #fff; }
+      html, body { margin: 0; background: #0f1011; }
+      html[data-theme='light'], html[data-theme='light'] body { background: #fcfbf7; }
       html[data-route='auth'], html[data-route='auth'] body { background: #e5e5e5; }
     </style>
     <meta name="description" content="Reclaim reviews your payment ledger and shows the records behind every payment that needs attention." />

@@ -9,7 +9,7 @@ import { StatusGlyph } from '../components/StatusGlyph';
 import { Amount, Avatar, Chip, Tabs, vendorHue } from '../components/primitives';
 import { RECOVERING } from '../data/derive';
 import { approverName, turn, type Turn } from '../data/recoveries-extra';
-import { people, vendorById, type Recovery, type Status } from '../data/sample';
+import { findings, people, vendorById, type Recovery, type Status } from '../data/sample';
 import { day } from '../format';
 import { navigate, useEscape, useHost, useStore } from '../store';
 import { billOf } from '../v4/recoveries/linear';
@@ -52,7 +52,7 @@ const whoAvatar = (t: Turn, r: Recovery) =>
 export function Recoveries() {
   const s = useRecoveryState();
   const host = useHost();
-  const { route, recoveries, figures } = useStore();
+  const { route, recoveries, figures, statuses } = useStore();
   const [grouped, setGrouped] = useState(true);
   const [vendor, setVendor] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
@@ -67,6 +67,9 @@ export function Recoveries() {
   // The summary: what was asked for, what came back, what is still owed (the same figures Home shows), and the next step.
   const asked = all.filter((x) => x.r.currency === 'USD' && sentOf(x.r));
   const requested = asked.reduce((a, x) => a + x.r.requested, 0);
+  // Confirmed money findings with no recovery yet: they need their evidence on the case page first (CaseNextStep).
+  const needEvidence = findings.filter((f) => f.track === 'Recoverable' && statuses[f.id] === 'Investigating'
+    && !recoveries.some((r) => r.findingId === f.id) && !!host?.caseProps(f.id));
   const nextUp = all.find((x) => x.t.who === 'you' || x.t.who === 'approved') ?? all.find((x) => x.t.who === 'approver') ?? all.find((x) => x.t.who === 'vendor');
 
   return (
@@ -82,6 +85,13 @@ export function Recoveries() {
               : <p className="ink-2">Nothing waiting.</p>}
           </div>
         </section>
+      )}
+
+      {needEvidence.length > 0 && (
+        <p className="rc-pending" role="note">
+          <b>{needEvidence.length === 1 ? '1 confirmed finding needs' : `${needEvidence.length} confirmed findings need`} evidence</b> before you can ask for the money:{' '}
+          {needEvidence.map((f, i) => <Fragment key={f.id}>{i ? ', ' : ''}<a href={`#/case/${f.id}`}>{vendorById(f.vendorId).name}</a></Fragment>)}
+        </p>
       )}
 
       <div className="rc-tabrow">
@@ -136,9 +146,12 @@ export function Recoveries() {
                     <span role="cell" className="rc-id t-mono" title={billOf(r)}>{billOf(r)}</span>
                     <span role="cell" className="rc-title"><b>{v.name}</b><Icon name="chevR" /><span className="par">{t.line}</span></span>
                     <span role="cell"><StatusGlyph status={r.status} /></span>
-                    <span role="cell" className="rc-amt" title={sentOf(r) ? 'Still outstanding' : 'To request'}>
-                      <Amount cents={sentOf(r) ? r.outstanding : r.requested} currency={r.currency} />
-                      {sentOf(r) && r.outstanding !== r.requested && <span className="rc-orig t-label ink-3">Original request <Amount cents={r.requested} currency={r.currency} /></span>}
+                    {/* Returned in full shows what came back; anything still with the vendor shows what is outstanding. */}
+                    <span role="cell" className="rc-amt" title={r.status === 'Returned' ? 'Returned' : sentOf(r) ? 'Still outstanding' : 'To request'}>
+                      <Amount cents={r.status === 'Returned' ? r.returned : sentOf(r) ? r.outstanding : r.requested} currency={r.currency} />
+                      {r.status === 'Returned'
+                        ? <span className="rc-orig t-label ink-3">{r.outstanding > 0 ? <>Returned · <Amount cents={r.outstanding} currency={r.currency} /> not back</> : 'Returned in full'}</span>
+                        : sentOf(r) && r.outstanding !== r.requested && <span className="rc-orig t-label ink-3">Original request <Amount cents={r.requested} currency={r.currency} /></span>}
                     </span>
                     <span role="cell">{whoAvatar(t, r)}</span>
                     <span role="cell" className="rc-date">{r.activity[0] ? day(r.activity[0].date) : ''}</span>

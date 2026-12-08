@@ -9,6 +9,7 @@
 .mf-link:hover { text-decoration: underline; text-underline-offset: var(--s-1); }
 .mf-label { display: flex; align-items: baseline; margin-bottom: var(--s-2); }
 .mf-count { margin-left: auto; }
+.mf-hint { margin: calc(-1 * var(--s-1)) 0 var(--s-2); max-width: 70ch; }
 .mf-help { margin-top: var(--s-2); }
 .mf-eq { display: inline-block; width: var(--s-3); color: var(--ink-3); }
 
@@ -29,7 +30,6 @@
 /* ===== summary strip: Mercury's Net change / Money in / Money out slots ===== */
 .mf-strip { padding: var(--s-4) var(--s-6); border-bottom: 1px solid var(--line-1); display: flex; gap: var(--s-12); }
 .mf-stat { display: flex; flex-direction: column; }
-.mf-more { margin-left: auto; align-self: center; color: var(--ink-3); }
 
 /* ===== table (mercury/01 grid) as the system .table: checkbox · date · vendor · amount · finding · method · check · details ===== */
 .mf-tr { display: grid; grid-template-columns: 52px 96px minmax(160px, 1.6fr) 112px minmax(0, 1.4fr) minmax(136px, 1fr) minmax(112px, .8fr) 64px; } /* Method keeps "Check 1047" whole with Ask docked */
@@ -45,7 +45,6 @@
 
 /* list footer: "10 Transactions ‹ ›" (mercury/02) */
 .mf-foot { margin-top: var(--s-12); min-height: var(--row); padding: 0 var(--s-6); display: flex; align-items: center; gap: var(--s-1); }
-.mf-pager { display: flex; margin-left: var(--s-2); }
 .v4-findings .empty { padding: var(--s-6); }
 
 /* ===== the drawer (mercury/02): a system .panel floating over the table; the table does not reflow ===== */
@@ -83,7 +82,7 @@
 /* proof: a dense system table, the label column flush with the field labels */
 .mf-proof { table-layout: fixed; }
 .table.mf-proof :is(th, td) { padding: 0 var(--s-2) 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.table.mf-proof :is(th, td):first-child { width: 64px; }
+.table.mf-proof :is(th, td):first-child { width: 128px; }   /* room for "Invoice amount" and "Usual payment" without cutting them off */
 
 /* proof checklist: ruled --row items, a checkbox, the source where Reclaim filled an item */
 .mf-checks li { min-height: var(--row); display: flex; align-items: center; gap: var(--s-3); border-top: 1px solid var(--line-1); }

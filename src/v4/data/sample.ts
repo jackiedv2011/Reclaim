@@ -168,7 +168,6 @@ export function setLive(d: LiveData) {
 export const vendorById = (id: string) => vendors.find((v) => v.id === id)!;
 export const findingById = (id: string) => findings.find((f) => f.id === id);
 export const draftById = (id: string) => drafts.find((d) => d.id === id);
-export const recoveryById = (id: string) => recoveries.find((r) => r.id === id);
 /** Reasons offered by Dismiss. */
 export const dismissReasons = ['Not a match', 'Intentional (split payment, deposit…)', 'Known vendor exception', 'Reclaim got this wrong', 'Other…'];
 /** "No answer" (components.md, AI failure). */

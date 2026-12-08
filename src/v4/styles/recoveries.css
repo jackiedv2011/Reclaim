@@ -149,7 +149,7 @@ a.rc-pchip:hover { background: var(--hover); text-decoration: none; }
 .v4-rc .rc-head h1 { font: var(--t-title); letter-spacing: var(--tr-title); }
 .rc-summary { display: grid; grid-template-columns: repeat(3, minmax(120px, auto)) minmax(200px, 1fr); gap: var(--s-6);
   padding: 12px 24px 20px; border-bottom: 1px solid var(--line-1, var(--border)); }
-.rc-summary .rc-fig { font: var(--t-figure); letter-spacing: var(--tr-figure); color: var(--ink-1); font-variant-numeric: tabular-nums; }
+.rc-summary .rc-fig { font: var(--t-figure); letter-spacing: var(--tr-figure); color: var(--ink-1); font-variant-numeric: proportional-nums; }
 .rc-summary .rc-next a { display: block; margin-top: 6px; color: var(--ink-1); }
 .rc-summary .rc-next a:hover { text-decoration: underline; }
 .rc-amt { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
@@ -207,3 +207,9 @@ a.rc-pchip:hover { background: var(--hover); text-decoration: none; }
   /* The case filters wrap on a phone; a fixed row height let the second line spill over the list. */
   .v4-rc .rc-tabrow { height: auto; min-height: var(--panel-head); padding-block: var(--s-2); }
 }
+
+/* Confirmed findings still waiting on evidence, so a new owner sees where they went after Confirm. */
+.rc-pending { margin: var(--s-3) var(--s-6) 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-card); background: var(--sunken);
+  box-shadow: var(--ring); color: var(--ink-1); font: var(--t-ui); letter-spacing: var(--tr-ui); }
+.rc-pending b { font-weight: 600; }
+.rc-pending a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; }

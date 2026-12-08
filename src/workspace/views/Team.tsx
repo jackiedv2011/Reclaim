@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useOptionalAuth } from '@/lib/auth/AuthContext'
 import { cancelInvite, changeRole, fetchTeam, inviteTeammate, removeTeammate, setSecondApprover, type TeamInvite, type TeamView } from '@/lib/teamApi'
 import { ROLE_HINT, ROLE_LABEL } from '@/lib/workspace'
-import { Switch } from '../Customize'
+import { Switch } from '../Switch'
 
 const INVITE_ROLES: Array<TeamInvite['role']> = ['member', 'admin', 'viewer']
 const YOUR_ROLE = { owner: 'you own it', admin: 'you’re an admin', member: 'you’re a bookkeeper', viewer: 'you can view it' } as const

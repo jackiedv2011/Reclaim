@@ -3,20 +3,9 @@
    Old names (--m-*, V3) are aliases in tokens.css; don't use them in new code. */
 
 /* Reclaim brand type, from the landing page (landing-site/styles.css): Geist for text, Geist Mono for IDs,
-   Schibsted Grotesk for titles, headings and money figures. Schibsted Grotesk is self-hosted from a pinned @fontsource
-   package (src/index.css), as "Schibsted Grotesk Variable"; no font is fetched from another domain (QA Q12). */
-@font-face {
-  font-family: "Geist";
-  src: url("/fonts/geist-latin.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Geist Mono";
-  src: url("/fonts/geist-mono.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
+   Schibsted Grotesk for titles, headings and money figures. Geist's @font-face lives in src/index.css (every screen
+   uses it); Schibsted Grotesk is self-hosted from a pinned @fontsource package (src/index.css), as
+   "Schibsted Grotesk Variable"; no font is fetched from another domain (QA Q12). */
 
 .v4 {
   /* ---------- Type: Geist for text, Schibsted Grotesk for titles and figures, Geist Mono for IDs (landing page) ---------- */
@@ -33,7 +22,7 @@
   --t-heading: 500 20px/28px var(--font-display); --tr-heading: -0.02em; /* section and card headings, drawer title */
   --t-title:   500 28px/36px var(--font-display); --tr-title: -0.03em;    /* page titles (landing heading-sm: 28, -.03em) */
   --t-figure:  500 32px/40px var(--font-display); --tr-figure: -0.03em;   /* the main amount on a page, card or drawer */
-  --cents: .62em; --cents-raise: .38em;
+  --cents: 1em; --cents-raise: baseline;   /* cents sit on the line, same size: $4,280.00 reads as one number */
 
   /* ---------- Ink: the landing page's green-black ink ---------- */
   --ink-1: #08100c; /* titles, figures (landing --cl-black) */
@@ -270,7 +259,7 @@
 .avatar.lg { width: var(--control); height: var(--control); }
 .avatar.tinted { background: var(--hue-tint); color: var(--hue-ink); }
 
-/* Hue: a class sets --hue / --hue-tint; .dot, .ink-hue, tinted avatars and the Home charts read them */
+/* Hue: a class sets --hue / --hue-tint; .dot, tinted avatars and the Home charts read them */
 .hue-clay  { --hue: var(--hue-clay);  --hue-tint: var(--hue-clay-tint);  --hue-ink: var(--hue-clay-ink); }
 .hue-ochre { --hue: var(--hue-ochre); --hue-tint: var(--hue-ochre-tint); --hue-ink: var(--hue-ochre-ink); }
 .hue-slate { --hue: var(--hue-slate); --hue-tint: var(--hue-slate-tint); --hue-ink: var(--hue-slate-ink); }
@@ -278,7 +267,6 @@
 .hue-green { --hue: var(--returned); --hue-tint: var(--hue-green-tint); --hue-ink: var(--returned); }
 .hue-risk  { --hue: var(--risk-ink); --hue-tint: var(--risk-fill);   --hue-ink: var(--risk-ink); }
 .dot { width: 8px; height: 8px; flex: none; display: inline-block; border-radius: var(--r-circle); background: var(--hue, var(--ink-4)); }
-.ink-hue { color: var(--hue); }
 .nm > .dot, .nm + .dot { margin-right: 8px; vertical-align: 1px; } /* a kind's dot before its name in a row */
 
 /* ---------- 11. Panel: drawer, payment side panel, docked Ask, menus ---------- */
@@ -314,7 +302,6 @@ a.src:hover { background: color-mix(in srgb, var(--fill), var(--ink-1) 5%); }
 .link:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* Text in a status or money colour, for words that are not a tag. */
 .ink-risk { color: var(--risk-ink); }
-.ink-caution { color: var(--caution-ink); }
 .ink-returned { color: var(--returned); }
 /* Checkbox: 16 square, --r-tag, --line-2; checked is the accent. */
 .check { appearance: none; width: 16px; height: 16px; margin: 0; border: 1px solid var(--line-2); border-radius: var(--r-tag); background: var(--canvas); display: inline-grid; place-content: center; cursor: pointer; }

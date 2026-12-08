@@ -31,6 +31,8 @@ export type Toast = {
   sendIn?: number;
   /** Message once the send delay ends, e.g. 'Sent from dana@copperkettle.cafe'. */
   sentMessage?: string;
+  /** The next step, as a link: e.g. a confirmed finding points to Recoveries. */
+  next?: { label: string; href: string };
 };
 export type AskState = { open: boolean; scopeVendorId?: string; question?: string };
 /** Findings toolbar: filters and grouping, shared by the list, the drawer and the full page. */

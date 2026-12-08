@@ -125,8 +125,8 @@ export const trackHue = (f: { track: string; risk?: unknown }): Hue => f.risk ||
 export const LEAK_HUE: Record<string, Hue> = { 'Price creep': 'plum', 'Missed discounts': 'ochre', 'Unusual amount': 'clay', 'Changed vendor': 'risk', 'Bank details changed': 'risk', Concentration: 'slate', 'Duplicate risk': 'clay', 'Discount window missed': 'ochre', 'Discounts not taken': 'ochre' };
 export const vendorHue = (id: string): Hue => VENDOR_HUES[[...id].reduce((a, c) => (a * 46 + c.charCodeAt(0)) % 1000003, 0) % VENDOR_HUES.length];
 
-/** Money, in its own currency (required: there is no default). The minor units are raised (--cents, --cents-raise);
- *  `raised` is kept for callers and changes nothing. A zero-decimal currency (JPY) has nothing to raise. */
+/** Money, in its own currency (required: there is no default). The minor units sit on the baseline (--cents, --cents-raise);
+ *  `raised` is kept for callers and changes nothing. A zero-decimal currency (JPY) has no minor units. */
 export function Amount({ cents, currency, className = '' }: { cents: number; currency: string; raised?: boolean; className?: string }) {
   const s = money(cents, currency);
   const m = /^(.*?\d)(\.\d+)(.*)$/.exec(s);

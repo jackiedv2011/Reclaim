@@ -93,7 +93,7 @@ async function logOut() {
 }
 
 async function uploadSampleLedger() {
-  fireEvent.click(await screen.findByRole('button', { name: /upload a ledger/i }))
+  fireEvent.click((await screen.findAllByRole('button', { name: /import payments/i }))[0])
   const input = await screen.findByLabelText(/upload a csv ledger/i)
   fireEvent.change(input, { target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] } })
   await screen.findByText('ledger.csv')
@@ -189,7 +189,7 @@ describe('accounts, data isolation and persistence', () => {
     // Bob, same browser: nothing there
     await logIn(bob)
     expect((await live.api('/api/projects')).body.projects).toHaveLength(0)
-    expect(await screen.findByRole('button', { name: /upload a ledger/i })).toBeInTheDocument()
+    expect((await screen.findAllByRole('button', { name: /import payments/i }))[0]).toBeInTheDocument()
     expect(homeHeading()).not.toBeInTheDocument()
     await logOut()
 
@@ -244,7 +244,7 @@ describe('what the screen saves, the account keeps', () => {
     mountWorkspace()
     await screen.findByText('ready:nobody')
     await logIn(alice)
-    fireEvent.click(await screen.findByRole('button', { name: /upload a ledger/i }))
+    fireEvent.click((await screen.findAllByRole('button', { name: /import payments/i }))[0])
     fireEvent.change(await screen.findByLabelText(/upload a csv ledger/i), { target: { files: [new File([CSV], 'small.csv', { type: 'text/csv' })] } })
     await screen.findByText('small.csv')
     fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
@@ -374,102 +374,90 @@ describe('session bootstrap', () => {
   })
 })
 
-describe('onboarding and plans', () => {
+describe('setup and plans', () => {
   const carol = { ...alice, firstName: 'Carol', lastName: 'Diaz', email: 'carol@example.com', keepTour: true }
 
-  it('a new account goes through onboarding once; its answers are saved and it hands over to the upload', async () => {
+  it('a new account sees the short setup once; its business name is saved, shown in Settings, and it hands over to the import', async () => {
     await registerViaApi(carol)
     mountWorkspace()
     await screen.findByText('ready:nobody')
     await logIn(carol)
-    const flow = await screen.findByTestId('onboarding')
-    expect(flow).toHaveTextContent('Step 1 of 4')
+    const setup = await screen.findByTestId('setup')
 
-    // business: the company from sign-up is already filled in
-    expect(within(flow).getByLabelText('Business name')).toHaveValue(carol.company)
-    fireEvent.change(within(flow).getByLabelText('Business name'), { target: { value: 'Diaz Paper' } })
-    fireEvent.change(within(flow).getByLabelText(/what kind of work/i), { target: { value: 'Paper distribution' } })
-    fireEvent.click(within(flow).getByRole('radio', { name: 'I run finance' }))
-    fireEvent.click(within(flow).getByRole('button', { name: /^continue/i }))
+    // the company from sign-up is already filled in
+    expect(within(setup).getByLabelText('Business name')).toHaveValue(carol.company)
+    fireEvent.change(within(setup).getByLabelText('Business name'), { target: { value: 'Diaz Paper' } })
+    fireEvent.click(within(setup).getByRole('button', { name: /import payments/i }))
 
-    // payments: a system with a guide links to it
-    expect(flow).toHaveTextContent('Step 2 of 4')
-    fireEvent.click(within(flow).getByRole('radio', { name: 'Xero' }))
-    expect(within(flow).getByRole('link', { name: /xero guide/i })).toHaveAttribute('href', '/guides/xero/')
-    fireEvent.click(within(flow).getByRole('button', { name: /^continue/i }))
-
-    // autonomy
-    expect(flow).toHaveTextContent('Step 3 of 4')
-    fireEvent.click(within(flow).getByRole('radio', { name: /draft it for me/i }))
-    fireEvent.click(within(flow).getByRole('button', { name: /^continue/i }))
-
-    // first audit
-    expect(flow).toHaveTextContent('Step 4 of 4')
-    expect(flow).toHaveTextContent('A CSV export from Xero')
-    fireEvent.click(within(flow).getByRole('button', { name: /upload a ledger/i }))
-
-    await waitFor(() => expect(screen.queryByTestId('onboarding')).not.toBeInTheDocument())
-    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByTestId('setup')).not.toBeInTheDocument())
+    expect(await screen.findByRole('dialog', { name: 'Start an audit' })).toBeInTheDocument()
     const me = (await live.api('/api/auth/me')).body.user
     expect(me.onboardingSeenAt).toBeTypeOf('number')
-    expect(me.onboardingProfile).toMatchObject({ businessName: 'Diaz Paper', work: 'Paper distribution', role: 'finance', tools: ['xero'], autonomy: 'draft' })
+    expect(me.onboardingProfile).toMatchObject({ businessName: 'Diaz Paper' })
 
-    // next session: straight to the empty Overview
+    // next session: straight to the empty state, and the name is in Settings, where it can change
     cleanup()
     mountWorkspace()
     await screen.findByText(`ready:${carol.email}`)
-    await screen.findByRole('button', { name: /upload a ledger/i })
-    expect(screen.queryByTestId('onboarding')).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Start your first audit' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Connect QuickBooks' })).toHaveAttribute('href', '#/settings?tab=connections')
+    expect(screen.queryByTestId('setup')).not.toBeInTheDocument()
+    await go('settings')
+    const field = await screen.findByLabelText('Business name')
+    expect(field).toHaveValue('Diaz Paper')
+    fireEvent.change(field, { target: { value: 'Diaz Paper Co' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument())
+    expect((await live.api('/api/auth/me')).body.user.onboardingProfile.businessName).toBe('Diaz Paper Co')
   })
 
-  it('someone who arrives for the sample sees its results first; onboarding waits until there is nothing to look at', async () => {
+  it('someone who arrives for the sample sees its results first; setup waits until there is nothing to look at', async () => {
     const finn = { ...carol, firstName: 'Finn', email: 'finn@example.com' }
     await registerViaApi(finn)
     mountWorkspace('/audit?entry=sample')
     await screen.findByText('ready:nobody')
     await logIn(finn)
-    fireEvent.click(await screen.findByRole('button', { name: /run the sample/i }))
+    fireEvent.click(await screen.findByRole('button', { name: /try the sample ledger/i }))
     await findHome()
-    expect(screen.queryByTestId('onboarding')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('setup')).not.toBeInTheDocument()
 
-    // A reload keeps the sample, and onboarding still stays out of the way.
+    // A reload keeps the sample, and setup still stays out of the way.
     cleanup()
     mountWorkspace()
     await findHome()
-    expect(screen.queryByTestId('onboarding')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('setup')).not.toBeInTheDocument()
 
     // A new tab with nothing to look at: now it is the way in.
     cleanup()
     for (const key of Object.keys(window.sessionStorage)) if (key.includes('reclaim.sample-session')) window.sessionStorage.removeItem(key)
     mountWorkspace()
-    await screen.findByTestId('onboarding')
+    await screen.findByTestId('setup')
   })
 
-  it('skipping onboarding is remembered too, with whatever was answered', async () => {
+  it('skipping setup is remembered too, and leaves the name blank', async () => {
     const dana = { ...carol, firstName: 'Dana', email: 'dana@example.com' }
     await registerViaApi(dana)
     mountWorkspace()
     await screen.findByText('ready:nobody')
     await logIn(dana)
-    const flow = await screen.findByTestId('onboarding')
-    fireEvent.click(within(flow).getByRole('radio', { name: 'I own it' }))
-    fireEvent.click(within(flow).getByRole('button', { name: 'Skip setup' }))
-    await waitFor(() => expect(screen.queryByTestId('onboarding')).not.toBeInTheDocument())
-    await screen.findByRole('button', { name: /upload a ledger/i })
+    const setup = await screen.findByTestId('setup')
+    fireEvent.change(within(setup).getByLabelText('Business name'), { target: { value: 'Not this one' } })
+    fireEvent.click(within(setup).getByRole('button', { name: 'Skip for now' }))
+    await waitFor(() => expect(screen.queryByTestId('setup')).not.toBeInTheDocument())
+    expect(await screen.findByRole('heading', { level: 1, name: 'Start your first audit' })).toBeInTheDocument()
     const me = (await live.api('/api/auth/me')).body.user
     expect(me.onboardingSeenAt).toBeTypeOf('number')
-    expect(me.onboardingProfile.role).toBe('owner')
+    expect(me.onboardingProfile.businessName).toBe('')
   })
 
-  it('the sample can be started from the last step of onboarding', async () => {
+  it('the sample can be started from setup', async () => {
     const erin = { ...carol, firstName: 'Erin', email: 'erin@example.com' }
     await registerViaApi(erin)
     mountWorkspace()
     await screen.findByText('ready:nobody')
     await logIn(erin)
-    const flow = await screen.findByTestId('onboarding')
-    for (let step = 0; step < 3; step++) fireEvent.click(within(flow).getByRole('button', { name: /^continue/i }))
-    fireEvent.click(within(flow).getByRole('button', { name: /run the sample/i }))
+    const setup = await screen.findByTestId('setup')
+    fireEvent.click(within(setup).getByRole('button', { name: /try the sample ledger/i }))
     await findHome()
   })
 
@@ -497,7 +485,6 @@ describe('onboarding and plans', () => {
     }
     await go('audits')
     expect(await screen.findByTestId('audit-usage')).toHaveTextContent('one audit per ledger')
-    expect(screen.getByTestId('audits-explainer')).toHaveTextContent('What an audit is')
     // Settings shows the plan and the dev switch; flipping to Pro unlocks everything
     await go('settings?tab=plan')
     expect(await screen.findByTestId('plan-panel')).toHaveTextContent('Free')

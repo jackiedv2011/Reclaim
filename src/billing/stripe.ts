@@ -60,4 +60,3 @@ export interface TokenizedCard {
  *      claiming "I paid" — see the prototype-entitlement note on
  *      useEntitlement in src/billing/useEntitlement.ts.
  */
-export const BACKEND_INTEGRATION_NOTE = 'See the doc comment on TokenizedCard in src/billing/stripe.ts.'

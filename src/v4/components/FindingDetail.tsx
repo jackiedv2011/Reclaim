@@ -37,7 +37,9 @@ export function FindingDetail({ id, titleTag: Title = 'p' }: { id: string; title
         </div>
         <p className="t-label ink-3">{f.track === 'Prevention' ? 'A saving for next time, not money to ask back.'
           : f.track === 'Risk' ? 'Check before paying this vendor again.'
-            : 'Flagged amount. It needs review before you request a refund.'}</p>
+            : statuses[id] === 'Investigating' ? 'You confirmed it. Next, add the evidence, then ask the vendor for the money.'
+              : statuses[id] === 'Needs review' || statuses[id] === 'Needs info' ? 'Flagged amount. It needs review before you request a refund.'
+                : statuses[id] === 'Dismissed' ? 'You dismissed this finding.' : 'Confirmed. Follow it in Recoveries.'}</p>
       </div>
 
       <div className="mf-sect">

@@ -5,9 +5,6 @@ import { loginUrlFor, nextAfterAuth, redirectTo } from '@/pages/authRedirect'
 import { TermsUpdateGate } from '@/legal/TermsUpdateGate'
 import { pendingInvite } from '@/lib/workspace'
 
-const SiteLanding = lazy(() =>
-  import('@/components/site/SiteLanding').then((module) => ({ default: module.SiteLanding }))
-)
 const AuditApp = lazy(() => import('@/AuditApp').then((module) => ({ default: module.AuditApp })))
 const NotFoundPage = lazy(() =>
   import('@/components/NotFoundPage').then((module) => ({ default: module.NotFoundPage }))
@@ -89,14 +86,13 @@ function RouteFallback() {
   // grey frame (set in index.html) until they can fade in, rather than flashing a message.
   if (AUTH_SPLIT_ROUTES.includes(window.location.pathname.replace(/\/+$/, ''))) return <main aria-busy="true" />
   return (
-    <main className="grid min-h-[100dvh] place-items-center bg-[#f7f4ee] text-[#171716]" aria-busy="true">
-      <p className="text-sm text-[#7c786f]">Loading Reclaim…</p>
+    <main className="grid min-h-[100dvh] place-items-center bg-[#fcfbf7] text-[#08100c] [[data-theme=dark]_&]:bg-[#0f1011] [[data-theme=dark]_&]:text-[#f7f8f8]" aria-busy="true">
+      <p className="text-sm text-[#5c5850] [[data-theme=dark]_&]:text-[#8a8f98]">Loading Reclaim…</p>
     </main>
   )
 }
 
 const ROUTES: Record<string, () => ReactElement> = {
-  '/': () => <SiteLanding />,
   '/audit': () => (
     <RequireAuth>
       <AuditApp />

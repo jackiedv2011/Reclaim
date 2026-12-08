@@ -40,12 +40,3 @@ export class Pseudonymizer {
     return text.replace(/\[\[([A-Z][A-Z0-9_]*)\]\]/g, (whole, name: string) => this.byToken.get(name) ?? whole)
   }
 }
-
-const DAY = 86_400_000
-
-/** "12 days after the first payment" instead of a date, when the exact day isn't needed. */
-export function relativeDays(from: string, to: string): number | null {
-  const a = Date.parse(from)
-  const b = Date.parse(to)
-  return Number.isFinite(a) && Number.isFinite(b) ? Math.round((b - a) / DAY) : null
-}

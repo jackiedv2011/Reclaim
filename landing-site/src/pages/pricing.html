@@ -7,12 +7,12 @@ template: pricing
   <!-- PRICING. The three plans as defined in server/plans.ts (the app's source of truth): Free, Growth at $15/month
        plus 10% of money actually recovered, Flat at $50/month with no success fee. Keep this page in step with that
        file. Billing is not live yet, so paid plans route to Talk to Us. The 3D is blender/wc_models.py. -->
-  <section class="px-hero" theme="black">
-    <div class="nav-slot" data-theme="black"></div>
+  <section class="px-hero" theme="white">
+    <div class="nav-slot" data-theme="white"></div>
     <div class="px-hero-top">
       <div class="type-mono px-eyebrow">Pricing</div>
-      <h1 class="type-h1" data-split="h1">Pay when the money<br>comes <em>back.</em></h1>
-      <p class="type-body-large">Start free and see what you’re owed. Then choose a small fee plus a share of what comes back, or one flat price with no share at all.</p>
+      <h1 class="type-h1" data-split="h1">See what you’re owed,<br>for <em>free.</em></h1>
+      <p class="type-body-large">Free shows what you’re owed. When you want every finding and the full recovery workflow, Growth is $15 a month and Flat is $50 a month.</p>
     </div>
     <ol class="px-plans">
       <li class="px-plan" data-plan="free">
@@ -21,15 +21,15 @@ template: pricing
         <div class="px-plan-rate">No success fee</div>
         <p class="px-plan-tag">See what you’re owed before you pay anything.</p>
         <ul class="px-plan-list"><li>Unlimited ledger uploads</li><li>All eight checks on every file</li><li>The three smallest findings of each upload, in full</li><li>Recovery letters you can edit</li><li>Send approved requests from your own Gmail</li></ul>
-        <a href="/signup" class="cta cta-button px-cta" size="large" theme="white"><span class="hover-loop"><span class="inner">Start free</span></span></a>
+        <a href="/signup" class="cta cta-button px-cta" size="large" theme="grey"><span class="hover-loop"><span class="inner">Start free</span></span></a>
       </li>
       <li class="px-plan is-featured" data-plan="growth">
         <div class="px-plan-name type-mono">Growth</div>
         <div class="px-plan-price"><b>$15</b><span>per month</span></div>
         <div class="px-plan-rate"><b>Proposed 10%</b> success fee. Currently disabled.</div>
-        <p class="px-plan-tag">Every finding and the whole recovery workflow. Pay when you get paid.</p>
+        <p class="px-plan-tag">Every finding and the whole recovery workflow.</p>
         <ul class="px-plan-list"><li>Every finding in every audit, nothing hidden</li><li>AI-drafted recovery emails from the exact records</li><li>Approvals, follow-ups, partial returns and full case history</li><li>Every-vendor reports and accounting closeout</li><li>Unlimited uploads and re-audits</li></ul>
-        <a href="#contact" class="cta cta-button px-cta" size="large" theme="green" data-modal="talk"><span class="hover-loop"><span class="inner">Talk to us</span></span></a>
+        <a href="#contact" class="cta cta-button px-cta" size="large" theme="black" data-modal="talk"><span class="hover-loop"><span class="inner">Talk to us</span></span></a>
       </li>
       <li class="px-plan" data-plan="flat">
         <div class="px-plan-name type-mono">Flat</div>
@@ -37,20 +37,20 @@ template: pricing
         <div class="px-plan-rate"><b>No success fee.</b> Every dollar stays with you</div>
         <p class="px-plan-tag">Everything in Growth for one fixed price you can budget.</p>
         <ul class="px-plan-list"><li>Everything in Growth</li><li>No share of what comes back, ever</li><li>One number in the budget</li><li>Costs less than Growth past $350 a month recovered</li></ul>
-        <a href="#contact" class="cta cta-button px-cta" size="large" theme="white" data-modal="talk"><span class="hover-loop"><span class="inner">Talk to us</span></span></a>
+        <a href="#contact" class="cta cta-button px-cta" size="large" theme="grey" data-modal="talk"><span class="hover-loop"><span class="inner">Talk to us</span></span></a>
       </li>
     </ol>
     <ul class="px-terms">
       <li>Refunds and credits go straight to you</li>
       <li>The proposed success fee is currently disabled</li>
       <li>You approve before anything reaches a vendor</li>
-      <li>Cancel any time, in the product</li>
+      <li>Cancel any time</li>
     </ul>
     <p class="px-pilot">Paid plans open with our supervised pilots, and nothing is charged until then. <a href="#contact" data-modal="talk">Tell us about your business</a></p>
   </section>
 
-  <section class="px-calc" theme="grey" aria-labelledby="px-calc-title">
-    <div class="nav-slot" data-theme="grey"></div>
+  <section class="px-calc" theme="white" aria-labelledby="px-calc-title">
+    <div class="nav-slot" data-theme="white"></div>
     <div class="px-calc-grid">
       <div class="px-calc-copy">
         <div class="type-mono px-eyebrow">Your month</div>
@@ -117,8 +117,8 @@ template: pricing
     </article>
   </section>
 
-  <section class="px-matrix-wrap" theme="grey" aria-labelledby="px-matrix-title">
-    <div class="nav-slot" data-theme="grey"></div>
+  <section class="px-matrix-wrap" theme="white" aria-labelledby="px-matrix-title">
+    <div class="nav-slot" data-theme="white"></div>
     <div class="px-section-head">
       <div class="type-mono px-eyebrow">Side by side</div>
       <h2 class="type-h2" id="px-matrix-title">Everything, plan by plan.</h2>
@@ -126,13 +126,13 @@ template: pricing
     <div class="px-matrix">
       <table>
         <thead><tr><th scope="col"></th><th scope="col">Free</th><th scope="col" class="is-featured">Growth</th><th scope="col">Flat</th></tr></thead>
-        <tbody><tr><th scope="row">Monthly price</th><td>$0</td><td class="is-featured">$15</td><td>$50</td></tr><tr><th scope="row">Success fee</th><td>None</td><td class="is-featured">Proposed 10%. Currently disabled.</td><td>None</td></tr><tr><th scope="row">Ledger uploads</th><td>Unlimited</td><td class="is-featured">Unlimited</td><td>Unlimited</td></tr><tr><th scope="row">All eight checks on every file</th><td><i class="px-yes" aria-label="Included"></i></td><td class="is-featured"><i class="px-yes" aria-label="Included"></i></td><td><i class="px-yes" aria-label="Included"></i></td></tr><tr><th scope="row">Findings opened in full</th><td>3 smallest per upload</td><td class="is-featured">Every finding</td><td>Every finding</td></tr><tr><th scope="row">Recovery letters</th><td>Editable drafts</td><td class="is-featured">AI-drafted from the records</td><td>AI-drafted from the records</td></tr><tr><th scope="row">Send approved requests from your Gmail</th><td><i class="px-yes" aria-label="Included"></i></td><td class="is-featured"><i class="px-yes" aria-label="Included"></i></td><td><i class="px-yes" aria-label="Included"></i></td></tr><tr><th scope="row">Approvals, follow-ups and partial returns</th><td><i class="px-no" aria-label="Not included"></i></td><td class="is-featured"><i class="px-yes" aria-label="Included"></i></td><td><i class="px-yes" aria-label="Included"></i></td></tr><tr><th scope="row">Full case history</th><td><i class="px-no" aria-label="Not included"></i></td><td class="is-featured"><i class="px-yes" aria-label="Included"></i></td><td><i class="px-yes" aria-label="Included"></i></td></tr><tr><th scope="row">Every-vendor reports and accounting closeout</th><td><i class="px-no" aria-label="Not included"></i></td><td class="is-featured"><i class="px-yes" aria-label="Included"></i></td><td><i class="px-yes" aria-label="Included"></i></td></tr><tr><th scope="row">Re-audit the same ledger</th><td><i class="px-no" aria-label="Not included"></i></td><td class="is-featured"><i class="px-yes" aria-label="Included"></i></td><td><i class="px-yes" aria-label="Included"></i></td></tr><tr><th scope="row">Refunds and credits go straight to you</th><td><i class="px-yes" aria-label="Included"></i></td><td class="is-featured"><i class="px-yes" aria-label="Included"></i></td><td><i class="px-yes" aria-label="Included"></i></td></tr></tbody>
+        <tbody><tr><th scope="row">Monthly price</th><td>$0</td><td class="is-featured">$15</td><td>$50</td></tr><tr><th scope="row">Success fee</th><td>None</td><td class="is-featured">Proposed 10%. Currently disabled.</td><td>None</td></tr><tr><th scope="row">Ledger uploads</th><td>Unlimited</td><td class="is-featured">Unlimited</td><td>Unlimited</td></tr><tr><th scope="row">All eight checks on every file</th><td><i class="px-yes" aria-label="Included"></i></td><td class="is-featured"><i class="px-yes" aria-label="Included"></i></td><td><i class="px-yes" aria-label="Included"></i></td></tr><tr><th scope="row">Findings opened in full</th><td>3 smallest per upload</td><td class="is-featured">Every finding</td><td>Every finding</td></tr><tr><th scope="row">Recovery letters</th><td>Editable drafts</td><td class="is-featured">AI-drafted from the records</td><td>AI-drafted from the records</td></tr><tr><th scope="row">Send approved requests from your Gmail</th><td><i class="px-yes" aria-label="Included"></i></td><td class="is-featured"><i class="px-yes" aria-label="Included"></i></td><td><i class="px-yes" aria-label="Included"></i></td></tr><tr><th scope="row">Partial returns and recovery method</th><td><i class="px-no" aria-label="Not included"></i></td><td class="is-featured"><i class="px-yes" aria-label="Included"></i></td><td><i class="px-yes" aria-label="Included"></i></td></tr><tr><th scope="row">Full case history</th><td><i class="px-no" aria-label="Not included"></i></td><td class="is-featured"><i class="px-yes" aria-label="Included"></i></td><td><i class="px-yes" aria-label="Included"></i></td></tr><tr><th scope="row">Every-vendor reports and accounting closeout</th><td><i class="px-no" aria-label="Not included"></i></td><td class="is-featured"><i class="px-yes" aria-label="Included"></i></td><td><i class="px-yes" aria-label="Included"></i></td></tr><tr><th scope="row">Re-audit the same ledger</th><td><i class="px-no" aria-label="Not included"></i></td><td class="is-featured"><i class="px-yes" aria-label="Included"></i></td><td><i class="px-yes" aria-label="Included"></i></td></tr><tr><th scope="row">Refunds and credits go straight to you</th><td><i class="px-yes" aria-label="Included"></i></td><td class="is-featured"><i class="px-yes" aria-label="Included"></i></td><td><i class="px-yes" aria-label="Included"></i></td></tr></tbody>
       </table>
     </div>
   </section>
 
-  <section class="px-why" theme="black">
-    <div class="nav-slot" data-theme="black"></div>
+  <section class="px-why" theme="white">
+    <div class="nav-slot" data-theme="white"></div>
     <div class="px-section-head">
       <div class="type-mono px-eyebrow">Why Reclaim</div>
       <h2 class="type-h2" data-split="h2">Not the only way to chase a mistake. The one that keeps you in charge.</h2>
@@ -154,8 +154,8 @@ template: pricing
     <ol class="px-stages"><li><i></i><span class="type-mono">01</span><b>Discover</b><p>Related signals become one case: the same vendor, the same bill.</p></li><li><i></i><span class="type-mono">02</span><b>Verify</b><p>You check the records against your bank until the amount is provable.</p></li><li><i></i><span class="type-mono">03</span><b>Recover</b><p>You approve the request and send it. Replies are tracked on the case.</p></li><li class=is-on><i></i><span class="type-mono">04</span><b>Recovered</b><p>The refund settled, or the credit offset a real bill.</p></li><li><i></i><span class="type-mono">05</span><b>Reconcile</b><p>The accounting steps to close the case in your books.</p></li></ol>
   </section>
 
-  <section class="px-faq" id="faq" theme="grey">
-    <div class="nav-slot" data-theme="grey"></div>
+  <section class="px-faq" id="faq" theme="white">
+    <div class="nav-slot" data-theme="white"></div>
     <div class="px-faq-grid">
       <div><div class="type-mono px-eyebrow">Questions</div><h2 class="type-h2" data-split="h2">The fine print, in plain words.</h2></div>
       <ul class="px-faq-list">
@@ -166,7 +166,7 @@ template: pricing
       <li><details><summary class="type-body-medium">Can Reclaim move money or change our books?</summary><p class="desc type-body-small">Refunds go directly to your business. The optional QuickBooks import uses read requests under an accounting grant that permits writes. Supplier email requires a separate Gmail connection and your confirmation.</p></details></li>
       <li><details><summary class="type-body-medium">Will you contact our vendors without asking?</summary><p class="desc type-body-small">No. The first outreach on any case needs your approval, and you can mark any vendor Do Not Contact: detection keeps running, outreach stops. Later, we plan to let you choose rules under which approved playbooks start on their own, such as exact duplicates under an amount you set. That mode, Recovery Autopilot, is software you configure, not a person working your cases, and it isn't available yet.</p></details></li>
       <li><details><summary class="type-body-medium">What happens to a disputed case?</summary><p class="desc type-body-small">Automation stops and the case comes back to you. Anything subjective, contested, or legal is a decision for your team, not a step a playbook takes on its own.</p></details></li>
-      <li><details><summary class="type-body-medium">How do we get started?</summary><p class="desc type-body-small">Onboarding is self-service: upload your exports, choose how far back to look, and the first sweep starts. Billing and cancelling happen in the product too, with no call needed.</p></details></li>
+      <li><details><summary class="type-body-medium">How do we get started?</summary><p class="desc type-body-small">Onboarding is self-service: upload your exports, choose how far back to look, and the first sweep starts. Paid plans open with our supervised pilots: <a href="#contact" data-modal="talk">tell us about your business</a> and we’ll set you up.</p></details></li>
       </ul>
     </div>
   </section>

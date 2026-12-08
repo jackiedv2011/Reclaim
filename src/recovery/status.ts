@@ -23,16 +23,6 @@ export interface CaseStatus { label: string; tone: StatusTone }
 /** Display order for anything that lists or charts the families. */
 export const STATUS_TONES: StatusTone[] = ['action', 'waiting', 'agreed', 'problem', 'back', 'paused', 'neutral']
 
-export const STATUS_TONE_LABEL: Record<StatusTone, string> = {
-  action: 'Your move',
-  waiting: 'Waiting on vendor',
-  agreed: 'Agreed, not settled',
-  problem: 'Problem',
-  back: 'Money back',
-  paused: 'On hold',
-  neutral: 'Not started or closed',
-}
-
 /** Past a promised or scheduled date by more than this, a case reads as overdue rather than due. */
 export const OVERDUE_GRACE_DAYS = 3
 const DAY = 86_400_000

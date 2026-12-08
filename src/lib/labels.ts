@@ -1,4 +1,4 @@
-import type { FindingType, FindingClass } from '@/types'
+import type { FindingType } from '@/types'
 
 export const FINDING_TYPE_LABELS: Record<FindingType, string> = {
   exact_duplicate: 'Exact duplicate payment',
@@ -27,9 +27,3 @@ export const FINDING_TYPE_ORDER: FindingType[] = [
   'amount_outlier',
   'shared_invoice_number',
 ]
-
-export const CLASS_LABELS: Record<FindingClass, string> = {
-  recoverable: 'Recovery candidate',
-  review: 'Flagged for review',
-  opportunity: 'Future savings',
-}

@@ -24,7 +24,6 @@ export function DecisionBar({ finding, onAct, menuOpen, setMenuOpen, lead }: Pro
   const risk = !!finding.risk;
   const { checks } = useStore();
   const host = useHost();
-  const total = finding.quickCheck.items.length;
   const left = needsProof(finding) ? proofLeft(finding, checks).length : 0;
   // A Viewer sees the finding but not the decision buttons (Q29); the server refuses their writes anyway.
   if (host?.canWrite === false) {
@@ -62,7 +61,7 @@ export function DecisionBar({ finding, onAct, menuOpen, setMenuOpen, lead }: Pro
       </div>
       {/* Mercury's composer help line ("Mention a team member with @, press Enter to send") carries the keys */}
       {left > 0
-        ? <p className="mf-help t-label ink-3" id="proof-left">{total - left} of {total} confirmed. <button type="button" className="mf-link" onClick={toChecks}>Finish the checks</button> to confirm.</p>
+        ? <p className="mf-help t-label ink-3" id="proof-left">To confirm, tick {left === 1 ? 'the last box' : `the ${left} unticked boxes`} under “Before you confirm”. <button type="button" className="mf-link" onClick={toChecks}>Show me</button></p>
         : <p className="mf-help t-label ink-3">Press <Kbd>C</Kbd> to {risk ? 'call' : 'confirm'}, <Kbd>I</Kbd> needs info, <Kbd>D</Kbd> to dismiss</p>}
     </div>
   );

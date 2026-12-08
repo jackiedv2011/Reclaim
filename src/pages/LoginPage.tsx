@@ -60,7 +60,9 @@ export function LoginPage() {
 
   function handleGuest() {
     continueAsGuest()
-    leavePage(nextAfterAuth())
+    // The button promises the sample, so a guest with nowhere else to go lands in it (it runs on arrival).
+    const next = nextAfterAuth()
+    leavePage(next === '/audit' ? '/audit?entry=sample' : next)
   }
 
   return (

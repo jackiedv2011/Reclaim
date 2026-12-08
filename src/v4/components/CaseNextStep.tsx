@@ -9,7 +9,7 @@ export function useCaseNextStep(id: string): { href: string; label: string } | n
   const host = useHost();
   const f = findingById(id);
   if (!f || statuses[id] !== 'Investigating' || recoveries.some((r) => r.findingId === id) || !host?.caseProps(id)) return null;
-  return { href: `#/case/${id}`, label: f.track === 'Recoverable' ? 'Add evidence to start a recovery' : 'Open the full case' };
+  return { href: `#/case/${id}`, label: f.track === 'Recoverable' ? 'Add evidence to ask for the money' : 'Open the full case' };
 }
 
 export function CaseNextStep({ id }: { id: string }) {

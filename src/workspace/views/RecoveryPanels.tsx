@@ -486,7 +486,7 @@ export function RecoveryRequestPanel({
           </div>
           <p className="wk-field-hint">
             {!recipientConfirmed
-              ? 'Enter and confirm the supplier billing address before approval.'
+              ? 'Before approval, tick “I confirmed this supplier billing address” under Vendor email above.'
               : disclosureMissing
               ? 'Answer the question above first, so the case records who identified the issue.'
               : state.approvedAt && !approvedForCurrent && !state.contactHold

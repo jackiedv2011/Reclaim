@@ -128,12 +128,6 @@ export interface Proposal {
   stale: boolean
 }
 
-export const approvalsApi = {
-  list: (status: ProposalStatus = 'pending') => call<{ proposals: Proposal[] }>(`/api/approvals?status=${status}`),
-  approve: (p: Proposal) => call<{ proposal: Proposal; result: { ok: boolean; code: string | null } }>(`/api/approvals/${p.id}/approve`, 'POST', { payloadHash: p.payloadHash }),
-  reject: (p: Proposal, note: string | null = null) => call<{ proposal: Proposal }>(`/api/approvals/${p.id}/reject`, 'POST', { note }),
-}
-
 // ---------- vendor replies (server/inbound) ----------
 export type ReplyCategory =
   | 'acknowledgement' | 'dispute' | 'request_for_information' | 'partial_acceptance' | 'refund_or_credit_commitment'

@@ -84,7 +84,7 @@ beforeAll(setupV4Dom)
 beforeEach(async () => {
   stripe = new FakeStripe()
   live = await startLiveServer({ stripe })
-  // A signed-in session with the tour already seen; email verification is a separate flow.
+  // A signed-in session with onboarding already done; email verification is a separate flow.
   await live.api('/api/auth/signup', { method: 'POST', json: pat })
   const [mail] = await live.inbox(pat.email)
   await live.api('/api/auth/verify-email', { method: 'POST', json: { token: live.tokenFrom(mail.link), password: 'correct-horse-battery' } })
@@ -105,7 +105,7 @@ afterEach(async () => {
 describe('the workspace follows the plan', () => {
   it('a Free account unlocks after upgrading and locks again when the cancelled period ends, without a reload', async () => {
     await signedInAt('/audit', (id) => <AuditApp key={id} />)
-    fireEvent.click(await screen.findByRole('button', { name: /upload a ledger/i }))
+    fireEvent.click((await screen.findAllByRole('button', { name: /import payments/i }))[0])
     fireEvent.change(await screen.findByLabelText(/upload a csv ledger/i), { target: { files: [new File([sampleLedgerCsv], 'ledger.csv', { type: 'text/csv' })] } })
     await screen.findByText('ledger.csv')
     fireEvent.click(screen.getByRole('button', { name: /check payments/i }))
@@ -155,7 +155,7 @@ describe('the workspace follows the plan', () => {
   it('Change plan in Settings switches Growth to Flat at once; a failed payment keeps Growth with a plain message', async () => {
     await live.api('/api/billing/subscribe', { method: 'POST', json: { plan: 'growth', paymentMethodId: 'pm_card_visa' } })
     await signedInAt('/audit', (id) => <AuditApp key={id} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Run the sample' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Try the sample ledger' }))
     await findHome()
     await openPlanSettings()
     const panel = await screen.findByTestId('plan-panel')

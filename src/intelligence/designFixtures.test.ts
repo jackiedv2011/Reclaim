@@ -20,7 +20,6 @@ import { importCoverageSummary, spendByCategory, spendByVendor, spendSummary, sp
 import { recoveryOverview } from './recoveryVisibility.ts'
 import { vendorProfiles } from './vendorProfiles.ts'
 import { InMemoryFeedbackStore } from './memory.ts'
-import { uiStateOf } from './viewModels.ts'
 import { generateInsightsSync, InMemoryInsightStateStore, insightLookup } from './insights.ts'
 import { askAccount } from './assistant.ts'
 
@@ -51,7 +50,7 @@ function responses() {
   const memory = new InMemoryFeedbackStore()
   const summary = spendSummary(ctx, source.financial, null, NOW)
   return {
-    'spend-summary': { response: summary, uiState: uiStateOf(summary, (r) => r.gross.length === 0) },
+    'spend-summary': { response: summary },
     'spend-summary-uncovered-period': { response: spendSummary(ctx, source.financial, { from: '2025-01-01', to: '2025-12-31' }, NOW) },
     'spend-by-vendor': { response: spendByVendor(ctx, source.financial, null, NOW, { limit: 5 }) },
     'spend-by-category': { response: spendByCategory(ctx, source.financial, null, NOW) },

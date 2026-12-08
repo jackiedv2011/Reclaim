@@ -175,33 +175,5 @@
       "vendorCount": 4,
       "settlement": "unknown"
     }
-  },
-  "uiState": {
-    "state": "partial",
-    "reasons": [
-      "customer_supplied_source",
-      "mixed_currency",
-      "settlement_unverified",
-      "snapshot_not_continuous",
-      "upstream_contract_pending"
-    ],
-    "notices": [
-      {
-        "code": "customer_supplied_source",
-        "text": "Based on files and imports you provided; Reclaim has not independently verified them."
-      },
-      {
-        "code": "settlement_unverified",
-        "text": "Whether payments cleared is not known from these records."
-      },
-      {
-        "code": "snapshot_not_continuous",
-        "text": "Built from saved audits, not a continuous connection to your books."
-      },
-      {
-        "code": "upstream_contract_pending",
-        "text": "Part of this view uses an interim data source."
-      }
-    ]
   }
 }

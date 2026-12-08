@@ -4,13 +4,10 @@ description: Upload an export of the payments you made. Reclaim finds duplicate 
 template: home
 ---
   <!-- HERO -->
-  <section class="hero-home" theme="grey">
-    <div class="clip"><div class="nav-slot" data-theme="grey"></div></div>
-    <div class="bg">
-      <div class="bg-wrap the-grid"><div class="wrap"><video class="hero-film" data-reel autoplay loop muted playsinline preload="auto" poster="/media/hero/first.webp?v=stack1" aria-hidden="true"><source src="/media/hero/m.mp4?v=stack1" type="video/mp4" media="(max-width: 767px)"><source src="/media/hero/d.mp4?v=stack1" type="video/mp4"></video></div></div>
-    </div>
+  <section class="hero-home" theme="white">
+    <div class="clip"><div class="nav-slot" data-theme="white"></div></div>
     <div class="content the-grid">
-      <h1 class="heading heading1 type-h1" data-split="h1">Find money<br>your business<br>should <em>still</em><br>have.</h1>
+      <h1 class="heading heading1 type-h1" data-split="h1">Find money your business<br>should <em>still</em> have.</h1>
       <div class="desc">
         <p class="type-body-large">Upload an export of your payments. Reclaim finds duplicate payments, overpayments and unclaimed discounts, shows you the records behind each one, and helps you get duplicate payments back.</p>
         <div class="hero-ctas">
@@ -19,16 +16,20 @@ template: home
         </div>
       </div>
     </div>
+    <!-- the product, as the picture: the real Home dashboard on the sample ledger, after one refund came back -->
+    <div class="hero-app" aria-hidden="true" style="--art:url(/media/art/tide-hero.webp)">
+      <div class="hero-win"><img src="/media/app/home.webp" width="2160" height="1350" alt="" fetchpriority="high"></div>
+    </div>
   </section>
 
-  <!-- ROUNDED 1 (black) -->
-  <div class="rounded-section shouldAnimate" theme="black" style="clip-path:inset(0)">
-    <div class="bg bg-top" theme="grey"></div>
-    <div class="bg bg-bottom" theme="black"></div>
-    <div class="nav-slot" data-theme="black"></div>
-    <div class="rs-scale" theme="black">
+  <!-- ROUNDED 1 -->
+  <div class="rounded-section shouldAnimate" theme="white" style="clip-path:inset(0)">
+    <div class="bg bg-top" theme="white"></div>
+    <div class="bg bg-bottom" theme="white"></div>
+    <div class="nav-slot" data-theme="white"></div>
+    <div class="rs-scale" theme="white">
 
-      <section class="section content-columns" theme="black">
+      <section class="section content-columns" theme="white">
         <div class="the-grid">
           <div class="columns">
             <div class="content-column"><span class="step-no type-mono">01</span><h3 class="heading type-h4" data-split="h2">Upload.</h3><p class="desc type-body-medium">One CSV or Excel file of the payments you made, from QuickBooks Online, Xero or any other system.</p></div>
@@ -38,9 +39,9 @@ template: home
         </div>
       </section>
 
-      <section class="section content-columns statement" theme="black">
+      <section class="section content-columns statement" theme="white">
         <div class="the-grid">
-          <div class="header" theme="black" style="grid-column-end:span 8">
+          <div class="header" theme="white" style="grid-column-end:span 8">
             <h2 class="heading type-h2" data-split="h2">Most tools<br>stop here.<br><em>Reclaim keeps going.</em></h2>
             <div class="desc type-body-large">
               <p>Most tools hand you a finding: possible duplicate payment, $4,280. Then the work lands back on your team.</p>
@@ -70,319 +71,61 @@ template: home
         </div>
       </section>
 
-      <!-- The walkthrough: one case, from the first flag to the money back. The laptop is one rendered
-           still of it open (blender/macbook.py still=1); the dashboard on its screen is live HTML laid
-           over the glass, so it stays sharp when the view zooms in. Each caption names
-           the screen it shows (data-shot) and what to frame (data-focus, data-focus-m on phones: the
-           data-f names inside that screen). walkthrough.js drives it; without it, or with reduced
-           motion, the section is a still of the open laptop with the five steps listed under it.
-           Same invented case as the rest of the page: Example Supply Co., INV-1834, $4,280. -->
-      <section class="section walkthrough" theme="black" data-walkthrough>
-        <div class="wt-pin">
-          <div class="wt-head the-grid">
+      <!-- How one finding goes, as five cards: each a crop of a real screenshot of the app (media/app, captured from the
+           sample ledger). --w is the screenshot width against the window, --x and --y move the crop onto the part that
+           matters, --ar is the screenshot's shape; --art is the painting the window sits on. The case is the sample's:
+           Sierra Coffee Supply, INV-3305, $6,800. -->
+      <section class="section steps" theme="white">
+        <div class="the-grid">
+          <div class="header" theme="white" style="grid-column-end:span 8">
             <h2 class="heading type-h2" data-split="h2">See the money<br>and the proof.</h2>
             <p class="desc type-body-large">Follow one finding from the first flag to the money back in your account.</p>
           </div>
-          <div class="wt-head wt-outro the-grid" aria-hidden="true">
-            <h2 class="heading type-h2">That's Reclaim.</h2>
-            <p class="desc type-body-large">Every payment checked, every claim proven, nothing sent without your yes.</p>
-          </div>
-
-          <div class="wt-cam" aria-hidden="true">
-            <div class="wt-stage">
-              <img class="wt-still" alt="" decoding="async">
-              <div class="wt-screen">
-
-                <!-- 01 the Overview (src/workspace/views/Dashboard.tsx). Figures add up: 7 open findings =
-                     $8,720 ready to claim (3, the duplicates) + $5,250 needing context (4: overpayments and discounts,
-                     which never become a claim). -->
-                <div class="wt-shot" data-shot="overview">
-                  <div class="app">
-<!-- @include app-side overview="is-current" -->
-                    <div class="app-main">
-                      <div class="app-top">
-                        <span class="app-switch"><i><svg viewBox="0 0 26 23" fill="currentColor"><use href="#hx-wheel"/></svg></i>Q2 vendor payments<svg><use href="#d-chev-d"/></svg></span>
-                        <svg><use href="#d-chev-r"/></svg><span class="app-crumb">Overview</span>
-                        <span class="app-actions"><svg><use href="#d-moon"/></svg><svg><use href="#d-sliders"/></svg><span class="app-btn is-dark"><svg><use href="#d-plus"/></svg>Start an audit</span></span>
-                      </div>
-                      <div class="app-body">
-                        <div class="app-head">
-                          <div class="app-head-copy">
-                            <div class="app-meta"><span>QuickBooks Online</span><span>1,284 payments</span><span>212 vendors</span><span>Apr 1 – Jun 30, 2026</span></div>
-                            <div class="app-h1">Overview</div>
-                            <p>7 open findings worth $13,970 in Q2 vendor payments. $8,720 of it is duplicate payments the records support.</p>
-                          </div>
-                          <span class="app-btn is-accent">Review next finding<svg><use href="#d-arrow-r"/></svg></span>
-                        </div>
-                        <div class="app-totals" data-f="totals">
-                          <div class="app-total"><span class="lbl">Ready to claim</span><strong>$8,720</strong><small>3 duplicates the records support</small></div>
-                          <div class="app-total"><span class="lbl">Needs more context</span><strong>$5,250</strong><small>4 findings to check, not money owed</small></div>
-                          <div class="app-total"><span class="lbl">In recovery</span><strong>$7,180</strong><small>2 requests out with vendors</small></div>
-                          <div class="app-total"><span class="lbl">Recovered</span><strong class="is-back">$3,420</strong><small>From 2 cases</small></div>
-                        </div>
-                        <div class="app-grid">
-                          <div class="app-card" data-f="queue">
-                            <div class="app-card-head"><div><b>Up next</b><small>7 findings waiting on your decision, most worth your time first</small></div><span class="app-more">All findings<svg><use href="#d-arrow-r"/></svg></span></div>
-                            <div class="app-row is-lit" data-f="first"><div class="app-row-main"><strong>Example Supply Co.</strong><span><span class="app-chip" data-kind="claim">Exact duplicate payment</span><em>INV-1834 · paid May 4 and May 9</em></span></div><span class="app-amt">$4,280</span><span class="app-go">Review<svg><use href="#d-arrow-r"/></svg></span></div>
-                            <div class="app-row"><div class="app-row-main"><strong>Arden Office</strong><span><span class="app-chip" data-kind="claim">Near-duplicate payment</span><em>5521, INV 5521 · paid May 12 and Jun 2</em></span></div><span class="app-amt">$2,900</span><span class="app-go">Review<svg><use href="#d-arrow-r"/></svg></span></div>
-                            <div class="app-row"><div class="app-row-main"><strong>Halden Print Works</strong><span><span class="app-chip" data-kind="review">Overpayment vs. invoice</span><em>INV-7702 · paid Jun 18</em></span></div><span class="app-amt">$2,400</span><span class="app-go">Review<svg><use href="#d-arrow-r"/></svg></span></div>
-                            <div class="app-row"><div class="app-row-main"><strong>Metro Freight</strong><span><span class="app-chip" data-kind="claim">Near-duplicate payment</span><em>BOL-3310 · paid Apr 9 and Apr 23</em></span></div><span class="app-amt">$1,540</span><span class="app-go">Review<svg><use href="#d-arrow-r"/></svg></span></div>
-                            <div class="app-row"><div class="app-row-main"><strong>Kestrel Packaging</strong><span><span class="app-chip" data-kind="review">Overpayment vs. invoice</span><em>INV-20931 · paid Apr 18</em></span></div><span class="app-amt">$1,200</span><span class="app-go">Review<svg><use href="#d-arrow-r"/></svg></span></div>
-                          </div>
-                          <div class="app-card">
-                            <div class="app-card-head"><div><b>Recovery progress</b><small>Claimable findings by stage</small></div></div>
-                            <div class="app-flow">
-                              <div class="app-flow-bar"><i data-stage="found" style="flex:3"></i><i data-stage="requested" style="flex:2"></i><i data-stage="recovered" style="flex:2"></i></div>
-                              <div class="app-steps">
-                                <div class="app-step"><span><i data-stage="found"></i>To decide</span><strong>3</strong><small>Supported, not reviewed</small></div>
-                                <div class="app-step"><span><i data-stage="confirmed"></i>Confirmed</span><strong>0</strong><small>Request not sent</small></div>
-                                <div class="app-step"><span><i data-stage="requested"></i>Requested</span><strong>2</strong><small>Out with the vendor</small></div>
-                                <div class="app-step"><span><i data-stage="recovered"></i>Recovered</span><strong>2</strong><small>Money came back</small></div>
-                              </div>
-                              <dl class="app-kv"><div><dt>Vendor agreed</dt><dd>$4,960</dd></div><div><dt>Return pending</dt><dd>$4,960</dd></div></dl>
-                              <div class="app-note"><svg><use href="#d-clock"/></svg>Open requests: 2 at 0–14 days</div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 02 the finding (src/workspace/views/CaseDetail.tsx with EvidencePanel.tsx) -->
-                <div class="wt-shot" data-shot="finding">
-                  <div class="app">
-<!-- @include app-side findings="is-current" -->
-                    <div class="app-main">
-                      <div class="app-top">
-                        <span class="app-switch"><i><svg viewBox="0 0 26 23" fill="currentColor"><use href="#hx-wheel"/></svg></i>Q2 vendor payments<svg><use href="#d-chev-d"/></svg></span>
-                        <svg><use href="#d-chev-r"/></svg><span>Findings</span><svg><use href="#d-chev-r"/></svg><span class="app-crumb">Example Supply Co.</span>
-                        <span class="app-actions"><svg><use href="#d-moon"/></svg><svg><use href="#d-sliders"/></svg></span>
-                      </div>
-                      <div class="app-body">
-                        <div class="app-head">
-                          <div class="app-head-copy">
-                            <div class="app-meta"><span class="app-chip" data-kind="claim">Exact duplicate payment</span><span>Strong evidence</span><span>Not reviewed</span></div>
-                            <div class="app-h1">Example Supply Co.</div>
-                            <p>Invoice INV-1834 was paid twice, five days apart.</p>
-                          </div>
-                          <div class="app-amount">$4,280</div>
-                        </div>
-                        <div class="app-case">
-                          <div class="app-col" data-f="proof">
-                            <div class="app-card">
-                              <div class="app-card-head"><div><b>Why Reclaim flagged it</b></div></div>
-                              <div class="app-card-body">
-                                <p class="app-why">Two payments of $4,280 reference invoice INV-1834 from Example Supply Co. Both settled, and no reversal, refund or vendor credit was found. Likely recoverable: $4,280.</p>
-                                <div class="app-matches"><span><svg><use href="#d-check"/></svg>Same vendor</span><span><svg><use href="#d-check"/></svg>Same amount</span><span><svg><use href="#d-check"/></svg>Same invoice</span><span><svg><use href="#d-check"/></svg>Both settled</span></div>
-                              </div>
-                            </div>
-                            <div class="app-card" data-f="records">
-                              <div class="app-card-head"><div><b>Evidence</b><small>Each record links to where it came from</small></div></div>
-                              <div class="app-tr is-head" style="--cols:minmax(0,1fr) 6.5rem 8rem"><span>Record</span><span>Date</span><span class="num">Amount</span></div>
-                              <div class="app-tr" style="--cols:minmax(0,1fr) 6.5rem 8rem"><span><strong>Bill INV-1834</strong><small>QuickBooks Online · bill 1834</small></span><span>Apr 22</span><span class="num">$4,280.00</span></div>
-                              <div class="app-tr is-lit" style="--cols:minmax(0,1fr) 6.5rem 8rem"><span><strong>Payment · ACH</strong><small>QuickBooks Online · bill payment 3381</small></span><span>May 4</span><span class="num">$4,280.00</span></div>
-                              <div class="app-tr is-lit" style="--cols:minmax(0,1fr) 6.5rem 8rem"><span><strong>Payment · check #20417</strong><small>QuickBooks Online · bill payment 3406</small></span><span>May 9</span><span class="num">$4,280.00</span></div>
-                            </div>
-                          </div>
-                          <div class="app-col">
-                            <div class="app-card app-next">
-                              <span class="app-label">Next step</span>
-                              <strong>Review the evidence</strong>
-                              <p>Once you confirm it, Reclaim drafts the request to the vendor. Nothing is sent until you approve it.</p>
-                              <span class="app-btn is-accent">Confirm finding</span>
-                              <span class="app-btn is-outline">Not a mistake</span>
-                            </div>
-                            <div class="app-card">
-                              <div class="app-card-head"><div><b>History</b></div></div>
-                              <div class="app-card-body">
-                                <ul class="app-feed">
-                                  <li><i><svg><use href="#d-search"/></svg></i><span>Finding created<small>3 records matched</small></span><time>Sep 12</time></li>
-                                </ul>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 03 approving the vendor request: the confirmed case, its checks, and the drafted email -->
-                <div class="wt-shot" data-shot="approve">
-                  <div class="app">
-<!-- @include app-side findings="is-current" -->
-                    <div class="app-main">
-                      <div class="app-top">
-                        <span class="app-switch"><i><svg viewBox="0 0 26 23" fill="currentColor"><use href="#hx-wheel"/></svg></i>Q2 vendor payments<svg><use href="#d-chev-d"/></svg></span>
-                        <svg><use href="#d-chev-r"/></svg><span>Findings</span><svg><use href="#d-chev-r"/></svg><span class="app-crumb">Example Supply Co.</span>
-                        <span class="app-actions"><svg><use href="#d-moon"/></svg><svg><use href="#d-sliders"/></svg></span>
-                      </div>
-                      <div class="app-body">
-                        <div class="app-head">
-                          <div class="app-head-copy">
-                            <div class="app-meta"><span class="app-chip" data-kind="claim">Exact duplicate payment</span><span>Strong evidence</span><span class="app-chip" data-tone="accent">Confirmed</span></div>
-                            <div class="app-h1">Example Supply Co.</div>
-                            <p>Confirmed by Maya Chen. The request to the vendor is drafted and waiting for approval.</p>
-                          </div>
-                          <div class="app-amount">$4,280</div>
-                        </div>
-                        <div class="app-case">
-                          <div class="app-col">
-                            <div class="app-card">
-                              <div class="app-card-head"><div><b>Before asking the vendor</b><small>All four hold, so the request can go out</small></div></div>
-                              <ul class="app-checks">
-                                <li><svg><use href="#d-check"/></svg><span>Two separate payments, both settled<small>ACH on May 4, check #20417 on May 9</small></span></li>
-                                <li><svg><use href="#d-check"/></svg><span>The same bill and the same amount<small>INV-1834, $4,280.00</small></span></li>
-                                <li><svg><use href="#d-check"/></svg><span>No refund, credit, void or reversal<small>Checked through Sep 12</small></span></li>
-                                <li><svg><use href="#d-check"/></svg><span>Not already being recovered<small>No open request with this vendor</small></span></li>
-                              </ul>
-                            </div>
-                            <div class="app-card">
-                              <div class="app-card-head"><div><b>Evidence</b><small>Attached to the request</small></div></div>
-                              <div class="app-tr" style="--cols:minmax(0,1fr) 6.5rem 8rem"><span><strong>Bill INV-1834</strong><small>QuickBooks Online · bill 1834</small></span><span>Apr 22</span><span class="num">$4,280.00</span></div>
-                              <div class="app-tr" style="--cols:minmax(0,1fr) 6.5rem 8rem"><span><strong>Payment · ACH</strong><small>QuickBooks Online · bill payment 3381</small></span><span>May 4</span><span class="num">$4,280.00</span></div>
-                              <div class="app-tr" style="--cols:minmax(0,1fr) 6.5rem 8rem"><span><strong>Payment · check #20417</strong><small>QuickBooks Online · bill payment 3406</small></span><span>May 9</span><span class="num">$4,280.00</span></div>
-                            </div>
-                          </div>
-                          <div class="app-col">
-                            <div class="app-card app-mail" data-f="request">
-                              <div class="app-card-head"><div><b>Vendor request</b><small>Draft · goes out from your email once you approve</small></div></div>
-                              <dl class="app-mail-meta"><div><dt>To</dt><dd>Example Supply Co. · Billing</dd></div><div><dt>Subject</dt><dd>Duplicate payment on INV-1834</dd></div></dl>
-                              <div class="app-mail-body">
-                                <p>Hello,</p>
-                                <p>Our records show invoice INV-1834 was paid twice: by ACH on May 4 and by check #20417 on May 9, $4,280.00 each.</p>
-                                <p>Could you refund the duplicate payment, or confirm a credit on our account? The payment records are attached.</p>
-                                <p>Thank you,<br>Maya Chen</p>
-                              </div>
-                              <div class="app-mail-foot">
-                                <span class="app-label"><svg><use href="#d-report"/></svg>3 records attached</span>
-                                <span class="app-btn is-outline">Edit draft</span>
-                                <span class="app-btn is-accent" data-f="approve"><svg><use href="#d-send"/></svg>Approve and send</span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 04 and 05 the recovery (src/workspace/views/RecoveryJourney.tsx). The settled state
-                     (data-state="after") is switched on by the fifth step. -->
-                <div class="wt-shot" data-shot="recovery">
-                  <div class="app">
-<!-- @include app-side recoveries="is-current" -->
-                    <div class="app-main">
-                      <div class="app-top">
-                        <span class="app-switch"><i><svg viewBox="0 0 26 23" fill="currentColor"><use href="#hx-wheel"/></svg></i>Q2 vendor payments<svg><use href="#d-chev-d"/></svg></span>
-                        <svg><use href="#d-chev-r"/></svg><span>Recoveries</span><svg><use href="#d-chev-r"/></svg><span class="app-crumb">Example Supply Co.</span>
-                        <span class="app-actions"><svg><use href="#d-moon"/></svg><svg><use href="#d-sliders"/></svg></span>
-                      </div>
-                      <div class="app-body">
-                        <div class="app-head">
-                          <div class="app-head-copy">
-                            <div class="app-meta"><span class="app-chip" data-kind="claim">Exact duplicate payment</span><span>Requested Sep 15</span><span class="app-chip" data-tone="done" data-state="before">Refund promised</span><span class="app-chip" data-tone="accent" data-state="after">Recovered</span></div>
-                            <div class="app-h1">Example Supply Co.</div>
-                            <p data-state="before">Refund promised by ACH. Not counted as recovered until it settles.</p>
-                            <p data-state="after">Refund arrived on Sep 26 and was recorded by Maya Chen. Case closed.</p>
-                          </div>
-                          <div class="app-amount">$4,280</div>
-                        </div>
-                        <div class="app-case">
-                          <div class="app-col">
-                            <div class="app-card" data-f="timeline">
-                              <div class="app-card-head"><div><b>Money timeline</b><small>A promise or an issued credit is never added to money back.</small></div></div>
-                              <div class="app-tr is-head" style="--cols:minmax(0,1fr) 6.5rem 8rem"><span>Step</span><span>Date</span><span class="num">Amount</span></div>
-                              <div class="app-tr" style="--cols:minmax(0,1fr) 6.5rem 8rem"><span><strong>Outreach approved</strong><small>By Maya Chen</small></span><span>Sep 13</span><span class="num">—</span></div>
-                              <div class="app-tr" style="--cols:minmax(0,1fr) 6.5rem 8rem"><span><strong>Request sent</strong><small>From your email, 3 records attached</small></span><span>Sep 15</span><span class="num">$4,280.00</span></div>
-                              <div class="app-tr" style="--cols:minmax(0,1fr) 6.5rem 8rem"><span><strong>Vendor agreed</strong><small>Refund by ACH, expected by Sep 30</small></span><span>Sep 17</span><span class="num">$4,280.00</span></div>
-                              <div class="app-tr" style="--cols:minmax(0,1fr) 6.5rem 8rem"><span><strong>Follow-up sent</strong><small>Vendor confirmed the ACH was scheduled</small></span><span>Sep 24</span><span class="num">—</span></div>
-                              <div class="app-tr is-new" data-state="after" data-f="settled" style="--cols:minmax(0,1fr) 6.5rem 8rem"><span><strong>Refund settled</strong><small>Recorded by Maya Chen, with the ACH reference</small></span><span>Sep 26</span><span class="num is-back">$4,280.00</span></div>
-                            </div>
-                            <dl class="app-kv app-card app-card-body" data-f="money">
-                              <div><dt>Recovered so far</dt><dd data-state="before">$0</dd><dd class="is-back" data-state="after">$4,280</dd></div>
-                              <div><dt>Return pending</dt><dd data-state="before">$4,280</dd><dd data-state="after">$0</dd></div>
-                            </dl>
-                          </div>
-                          <div class="app-col">
-                            <div class="app-card app-next" data-state="before">
-                              <span class="app-label">Next step · due Sep 30</span>
-                              <strong>Verify the promised refund</strong>
-                              <p>Record a settled refund or applied credit only after it arrives.</p>
-                              <span class="app-btn is-outline">Record a return</span>
-                            </div>
-                            <div class="app-card app-next" data-state="after">
-                              <span class="app-label">Closed Sep 26</span>
-                              <strong>Money back: $4,280</strong>
-                              <p>Recorded with the ACH reference. Nothing left to chase.</p>
-                              <span class="app-btn is-outline">Mark reconciled</span>
-                            </div>
-                            <div class="app-card">
-                              <div class="app-card-head"><div><b>History</b></div></div>
-                              <div class="app-card-body">
-                                <ul class="app-feed">
-                                  <li data-state="after"><i class="is-accent"><svg><use href="#d-banknote"/></svg></i><span>Refund settled<small>Recorded by Maya Chen</small></span><time>Sep 26</time></li>
-                                  <li><i><svg><use href="#d-clock"/></svg></i><span>Follow-up sent<small>On schedule, 7 days after the reply</small></span><time>Sep 24</time></li>
-                                  <li><i><svg><use href="#d-mail"/></svg></i><span>Vendor replied<small>Refund promised by ACH</small></span><time>Sep 17</time></li>
-                                  <li><i><svg><use href="#d-send"/></svg></i><span>Request sent<small>With the evidence attached</small></span><time>Sep 15</time></li>
-                                </ul>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <svg class="wt-spot" aria-hidden="true"><path fill-rule="evenodd"/></svg>
-              </div>
-            </div>
-          </div>
-
-          <ol class="wt-caps">
-            <li class="wt-cap" data-shot="overview" data-focus="queue" data-focus-m="first" data-side="left">
-              <span class="wt-step type-mono"><i></i>01 · Flagged</span>
-              <p><strong>Paid twice, flagged once.</strong> Example Supply Co. was paid twice for invoice INV-1834. The $4,280 goes to the top of your queue.</p>
-            </li>
-            <li class="wt-cap" data-shot="finding" data-focus="proof" data-focus-m="records" data-side="right">
-              <span class="wt-step type-mono"><i></i>02 · Proven</span>
-              <p><strong>The proof comes with it.</strong> Two settled payments, May 4 and May 9, for the same bill. No refund, credit, void or reversal. Every record names where it came from.</p>
-            </li>
-            <li class="wt-cap" data-shot="approve" data-focus="request" data-focus-m="request" data-side="left">
-              <span class="wt-step type-mono"><i></i>03 · Approved</span>
-              <p><strong>Nothing goes out without you.</strong> Reclaim drafts the request with the evidence attached, then waits for your approval.</p>
-            </li>
-            <li class="wt-cap" data-shot="recovery" data-focus="timeline" data-focus-m="timeline" data-side="right">
-              <span class="wt-step type-mono"><i></i>04 · Requested</span>
-              <p><strong>Then your team follows up.</strong> Reclaim keeps the approved draft and reminds you of the next step. Optional Gmail sending uses your connected account after you confirm the message.</p>
-            </li>
-            <li class="wt-cap" data-shot="recovery" data-settled data-focus="settled money" data-focus-m="money" data-side="left">
-              <span class="wt-step type-mono"><i></i>05 · Settled</span>
-              <p><strong>Only real money counts.</strong> A promise isn't a refund. The case closes when the $4,280 lands in your books.</p>
-            </li>
-          </ol>
-
-          <div class="wt-pill" aria-label="Walkthrough steps">
-            <button type="button">Flagged</button><button type="button">Proven</button><button type="button">Approved</button><button type="button">Requested</button><button type="button">Settled</button>
-          </div>
-
-          <div class="wt-end">
-            <a href="/audit?entry=sample" class="cta cta-button" size="large" theme="green"><span class="hover-loop"><span class="inner">Run a free audit</span></span></a>
-            <a href="/how-it-works" class="cta cta-button has-arrow" size="large" theme="dark-grey"><span class="hover-loop"><span class="inner">See how it works<svg class="icon"><use href="#i-arrow"/></svg></span></span></a>
-          </div>
+        </div>
+        <div class="st-grid">
+        <article class="st-card is-wide">
+          <span class="st-step type-mono">01 · Flagged</span>
+          <p class="st-text"><strong>Paid twice, flagged once.</strong> Every payment is checked against the ones around it. Sierra Coffee Supply was paid twice for invoice INV-3305, so the $6,800 is flagged.</p>
+          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-01-ripples.webp)"><div class="st-screen"><div class="st-pan" style="--w:150%;--x:-16.2%;--y:-24%;--ar:2160 / 1350"><img src="/media/app/hiw-1-findings.webp" alt="" loading="lazy">
+          </div></div></div>
+        </article>
+        <article class="st-card is-wide">
+          <span class="st-step type-mono">02 · Proven</span>
+          <p class="st-text"><strong>The proof comes with it.</strong> Both payments side by side, Feb 28 and Mar 15, same bill, same amount. You tick off a few checks against your bank and bills, then confirm.</p>
+          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-02-strata.webp)"><div class="st-screen"><div class="st-pan" style="--w:104%;--x:-1%;--y:-31.5%;--ar:1380 / 1769"><img src="/media/app/hiw-2-proof.webp" alt="" loading="lazy">
+          </div></div></div>
+        </article>
+        <article class="st-card is-third">
+          <span class="st-step type-mono">03 · Approved</span>
+          <p class="st-text"><strong>Nothing goes out without you.</strong> Reclaim drafts the request with the evidence attached, then waits for your approval.</p>
+          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-03-lock.webp)"><div class="st-screen"><div class="st-pan" style="--w:175%;--x:-15.9%;--y:-18%;--ar:2160 / 1350"><img src="/media/app/hiw-3-approve.webp" alt="" loading="lazy">
+          </div></div></div>
+        </article>
+        <article class="st-card is-third">
+          <span class="st-step type-mono">04 · Requested</span>
+          <p class="st-text"><strong>Then your team follows up.</strong> Reclaim keeps the approved draft and reminds you of the next step. Optional Gmail sending uses your connected account after you confirm the message.</p>
+          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-04-river.webp)"><div class="st-screen"><div class="st-pan" style="--w:160%;--x:-15.9%;--y:-20%;--ar:2160 / 1350"><img src="/media/app/hiw-4-recoveries.webp" alt="" loading="lazy">
+          </div></div></div>
+        </article>
+        <article class="st-card is-third is-settled">
+          <span class="st-step type-mono">05 · Settled</span>
+          <p class="st-text"><strong>Only real money counts.</strong> A promise isn&#39;t a refund. The case closes when the $6,800 lands in your bank and your books.</p>
+          <div class="st-win" aria-hidden="true" style="--art:url(/media/art/tide-05-mooring.webp)"><div class="st-screen"><div class="st-pan" style="--w:175%;--x:-15.9%;--y:-6%;--ar:2160 / 1140"><img src="/media/app/hiw-5-settled.webp" alt="" loading="lazy">
+          </div></div></div>
+        </article>
+        </div>
+        <div class="st-end">
+          <a href="/audit?entry=sample" class="cta cta-button" size="large" theme="black"><span class="hover-loop"><span class="inner">Run a free audit</span></span></a>
+          <a href="/how-it-works" class="cta cta-button has-arrow" size="large" theme="grey"><span class="hover-loop"><span class="inner">See how it works<svg class="icon"><use href="#i-arrow"/></svg></span></span></a>
         </div>
       </section>
-      <script src="/walkthrough.js"></script>
     </div>
   </div>
 
-  <!-- WHAT RECLAIM FINDS. The black runs on past the walkthrough into one passage, which holds a moment while
-       the black draws in to a card; the four mistakes follow on the paper under it, each a still of its own
+  <!-- WHAT RECLAIM FINDS. One passage on a grey card, which holds a moment while it draws in; the four mistakes follow on the paper under it, each a still of its own
        (blender/exhibit_*.py) with a quiet line at its foot, then the quarter they add up to. finds.js drives the
        passage; without it, or with reduced motion, the passage is simply a card above the four. Same invented
-       case as the walkthrough: Example Supply Co., INV-1834, $4,280. -->
+       case as the steps above: Example Supply Co., INV-1834, $4,280. -->
   <section class="finds" theme="white" data-finds>
     <div class="nav-slot" data-theme="white"></div>
     <div class="fd-track">
@@ -391,7 +134,7 @@ template: home
         <div class="the-grid">
           <div class="fd-copy">
             <h2 class="fd-eyebrow">What Reclaim finds</h2>
-            <p class="fd-text" data-words><span class="fd-money">$4,280</span> was one. Reclaim looks for the rest: a payment bigger than its bill, a discount nobody took, one invoice paid under two numbers. Each one comes with the records behind it, so you can check it yourself.</p>
+            <p class="fd-text" data-words><span class="fd-money">$4,280</span> was one. Reclaim looks for the rest: <span class="fd-mark">a payment bigger than its bill</span>, <span class="fd-mark is-soft">a discount nobody took</span>, <span class="fd-mark">one invoice paid under two numbers</span>. Each one comes with the records behind it, so you can check it yourself.</p>
           </div>
         </div>
       </div>

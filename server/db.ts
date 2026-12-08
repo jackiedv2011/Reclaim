@@ -169,6 +169,4 @@ export interface UserRow {
   onboarding_seen_at: number | null
   /** JSON, see server/onboarding.ts. Null until onboarding has been answered. */
   onboarding_profile?: string | null
-  /** When the dashboard tour was finished or skipped. Null until then. */
-  tour_seen_at?: number | null
 }

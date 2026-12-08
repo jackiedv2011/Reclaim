@@ -1,10 +1,9 @@
 // #/payments  (?open=<QuickBooks id> opens the side panel; ?vendor=<id>, ?date=YYYY-MM, ?min=<dollars>, ?method=,
 // ?finding=1 filter, and each active filter is a removable chip; ?page=N pages the ledger)
 // V4 keeps Mercury 03's layout (Books › Transactions): title with a grey tag and the import button, All/Bank tabs (here
-// All payments / In a finding), the dismissible explainer card, filter chips, the bordered ledger, and the 584 px
+// All payments / In a finding), filter chips, the bordered ledger, and the 584 px
 // split panel, all drawn with system components. A ledger to check findings against: a count-and-pager footer, no
 // money total (D2).
-import { useState } from 'react';
 import { ChipMenu } from '../components/ChipMenu';
 import { ListFooter } from '../components/FindingsTable';
 import { Icon } from '../components/Icon';
@@ -29,7 +28,6 @@ export function Payments() {
   const VENDORS = [...new Set(ledger.map((p) => p.vendorId))].map((id) => ({ id, label: vendorById(id)?.name ?? id }));
   const MONTHS = [...new Set(ledger.map((p) => p.date.slice(0, 7)))].sort().reverse().map((id) => ({ id, label: MONTH(id) }));
   const METHODS = [...new Set(ledger.map((p) => p.method))].sort().map((id) => ({ id, label: id }));
-  const [intro, setIntro] = useState(true);
   const q = route.query;
   const open = q.get('open');
   const vendor = q.get('vendor');
@@ -79,21 +77,6 @@ export function Payments() {
           { id: 'all', label: 'All payments', href: href({ finding: null, open: null, page: null }) },
           { id: 'finding', label: 'In a finding', href: href({ finding: '1', open: null, page: null }) },
         ]} />
-
-        {intro && (
-          <section className="card rec-intro">
-            <h2 className="card-label rec-intro-h"><Icon name="info" className="ink-3" />A ledger to check findings against
-              <IconButton icon="x" label="Dismiss" onClick={() => setIntro(false)} /></h2>
-            <dl>
-              <dt className="card-label">Read from {company.source.short}</dt>
-              <dd className="ink-3">Every payment in {company.source.name}, {company.source.covers}, synced at {company.source.synced}. Reclaim reads your books and never edits them.</dd>
-              <dt className="card-label">Linked to findings</dt>
-              <dd className="ink-3">A payment a finding uses names it in the Finding column.</dd>
-              <dt className="card-label">Counted, never added up</dt>
-              <dd className="ink-3">The ledger counts payments; it shows no total.</dd>
-            </dl>
-          </section>
-        )}
 
         <div className="rec-chips">
           <ChipMenu label="Vendor" value={vendor ? vendorById(vendor).name : undefined} options={VENDORS} onPick={setFilter('vendor')} />

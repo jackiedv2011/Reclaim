@@ -107,14 +107,3 @@ export function AuditTape({ rows, foot }: { rows: Array<[code: string, value: st
     </section>
   )
 }
-
-/** A tiny bar of one audit's flagged money against the largest audit's. */
-export function FlagBar({ value, max, label }: { value: number; max: number; label: string }) {
-  if (max <= 0) return null
-  return (
-    <span className="au-flagbar" title={`${label} flagged`}>
-      <span aria-hidden="true"><i style={{ width: `${Math.max(value > 0 ? 4 : 0, (value / max) * 100)}%` }} /></span>
-      <span>{label} flagged</span>
-    </span>
-  )
-}

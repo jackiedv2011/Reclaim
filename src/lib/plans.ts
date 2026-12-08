@@ -7,7 +7,7 @@
  */
 import { PLAN_PRICE_USD, PLAN_SUCCESS_FEE, type Plan } from '../../server/plans.ts'
 
-export { PLANS, PLAN_LIMITS, PLAN_PRICE_USD, PLAN_SUCCESS_FEE, entitlementsFor, isPaid, planOf, successFee } from '../../server/plans.ts'
+export { PLANS, PLAN_LIMITS, PLAN_PRICE_USD, PLAN_SUCCESS_FEE, entitlementsFor, planOf, successFee } from '../../server/plans.ts'
 export type { Entitlements, Plan, PlanLimits } from '../../server/plans.ts'
 
 export const PLAN_LABEL: Record<Plan, string> = { free: 'Free', growth: 'Growth', flat: 'Flat' }
@@ -69,9 +69,7 @@ export const PLAN_PITCH: Record<Plan, PlanPitch> = {
   },
 }
 
-/** Kept for places that only list features. */
-export const PLAN_FEATURES: Record<Plan, string[]> = {
-  free: PLAN_PITCH.free.features,
-  growth: PLAN_PITCH.growth.features,
-  flat: PLAN_PITCH.flat.features,
+/** Where Growth and Flat continue to (a guest signs up first, then comes here). */
+export function checkoutUrl(plan: Plan): string {
+  return `/checkout?plan=${plan}`
 }

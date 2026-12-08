@@ -1,13 +1,10 @@
 /**
- * One ledger holding a case in every state, and the same quantity read off every
- * screen that shows it and off the CSV export. If two of them ever mean
- * different money by the same words, this fails.
+ * One ledger holding a case in every state, and the same quantity read off the
+ * ladder and off the CSV export. If the two ever mean different money by the
+ * same words, this fails.
  */
-import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
 import { parseCsv } from '@/lib/csv'
-import { formatCurrency } from '@/lib/format'
-import { formatMoney } from '../money'
 import { mergeImport, recordEvidence, setCaseState, type LedgerEnvironment } from '@/ledger/store'
 import { confirmCase, markExpected, markNeedsInfo, type CaseState } from '@/ledger/caseState'
 import { approveRecovery, closeWithoutRecovery, fileInternalReview, reconcileRecovery, startRecoveryRequest, verifyRecovery } from '@/recovery/model'
@@ -15,11 +12,6 @@ import { attestDuplicate } from '@/recovery/testEvidence'
 import type { Finding } from '@/types'
 import { findingsExportRows } from '../findingsExport'
 import { ladder, opportunities } from '../selectors'
-import { Audits } from './Audits'
-import { Dashboard } from './Dashboard'
-import { Findings } from './Findings'
-import { Recoveries } from './Recoveries'
-import { Reports } from './Reports'
 
 const HEADER = 'vendor,invoice_number,invoice_date,payment_date,invoice_amount,amount_paid,terms,bank_account_last4,currency'
 const pair = (vendor: string, amount: number) => [`${vendor},${vendor}-100,2025-01-01,2025-01-10,${amount},${amount},,1111,USD`, `${vendor},${vendor}-100,2025-01-01,2025-01-20,${amount},${amount},,1111,USD`]
@@ -63,30 +55,15 @@ function everyState(): LedgerEnvironment {
   return env
 }
 
-const noop = () => {}
-const fact = (root: HTMLElement, label: string) => [...root.querySelectorAll('dt')].find((node) => node.textContent === label)?.nextElementSibling?.textContent ?? ''
-const total = (root: HTMLElement, key: string) => Number(root.querySelector<HTMLElement>(`[data-total="${key}"]`)!.dataset.amount)
-const dollars = (text: string | null | undefined) => Number((text ?? '').replace(/[^\d.-]/g, '')) || 0
 const sum = (values: number[]) => Math.round(values.reduce((a, b) => a + b, 0) * 100) / 100
 
-describe('the same quantity on every screen and in the export', () => {
-  afterEach(() => { cleanup(); window.history.replaceState({}, '', '/audit') })
+describe('the same quantity on the ladder and in the export', () => {
   const env = everyState()
-  const visible = new Set(env.result.findings.map((f) => f.id))
-  const show = (node: React.ReactElement) => render(node).container
-  const dashboard = () => show(<Dashboard env={env} visible={visible} auditLabel="this audit" onOpenCase={noop} onSeeAllFindings={noop} onSeeFindingsKind={noop} onSearchFindings={noop} onNavigate={noop} />)
-  const findings = () => show(<Findings env={env} visible={visible} onOpenCase={noop} />)
-  const recoveries = () => show(<Recoveries env={env} onOpenCase={noop} onOpenFindings={noop} />)
-  const reports = () => show(<Reports env={env} />)
-  const summary = { id: 'p1', name: 'This audit', sourceLabel: 'ledger.csv', mode: 'upload' as const, createdAt: 1, updatedAt: 2, recordCount: env.records.length, openCaseCount: 0, flaggedValue: 999, potentialRecoveryValue: ladder(env).potential, recoveryActiveCount: 0, recoveryActiveValue: 0 }
-  const audits = (active: boolean) => show(<Audits env={env} projects={[summary]} activeProjectId={active ? 'p1' : 'other'} sampleSession={false} onOpenProject={noop} onStartAudit={noop} onAddRecords={noop} onRunSample={noop} onRemoveImport={() => {}} />)
-
+  const l = ladder(env)
   const [header, ...rows] = findingsExportRows(opportunities(env), env.result.findings)
   const exported = (column: string, currency = 'USD') => sum(rows.filter((r) => r[header.indexOf('Currency')] === currency).map((r) => Number(r[header.indexOf(column)]) || 0))
-  const vendorColumn = (root: HTMLElement, index: number) => { const tables = root.querySelectorAll('.wk-table'); return sum([...tables[tables.length - 1].querySelectorAll('tbody tr')].map((row) => dollars(row.querySelectorAll('td')[index].textContent))) }
 
   it('holds a case in every state', () => {
-    const l = ladder(env)
     // Undecided 1000, Prepared 900, Approved 800 (of which 750 approved), Sent 700-250, AskedLess 500-200, NeedsInfo 200, Replaced 300-150.
     expect(l.potential).toBe(1000 + 900 + 800 + 450 + 300 + 200 + 150)
     expect(l.inRecovery).toBe(750 + 450 + 150)
@@ -94,82 +71,20 @@ describe('the same quantity on every screen and in the export', () => {
     expect(l).toMatchObject({ requestsSent: 2, requestsApproved: 1, flaggedByCurrency: { USD: 90 + 80, EUR: 300 }, atRisk: 61 })
   })
 
-  it('potential recovery', () => {
-    const expected = ladder(env).potential
-    expect(Number(dashboard().querySelector<HTMLElement>('.wk-ov')!.dataset.potential)).toBe(expected)
-    const report = reports()
-    expect(fact(report, 'Potential recovery (USD)')).toBe(formatMoney(expected, 'USD', { cents: false }))
-    expect(vendorColumn(report, 4)).toBe(expected)
-    for (const active of [true, false]) expect(audits(active).querySelector('.wk-table tbody .wk-table-money')).toHaveTextContent(formatCurrency(expected))
-    expect(exported('Potential recovery')).toBe(expected)
-  })
+  it('potential recovery', () => expect(exported('Potential recovery')).toBe(l.potential))
 
   it('flagged for review', () => {
-    const expected = ladder(env).flagged
-    const home = dashboard()
-    expect(total(home, 'review')).toBe(expected)
-    expect(home.querySelector('[data-total="review"]')).toHaveTextContent('€300.00')
-    const foot = findings().querySelector('.wk-grid-foot')
-    expect(foot).toHaveTextContent(`${formatCurrency(expected)} flagged for review, plus €300.00`)
-    const report = reports()
-    expect(fact(report, 'Open flagged value (USD)')).toBe(formatMoney(expected, 'USD', { cents: false }))
-    expect(fact(report, 'Flagged exposure · EUR')).toBe('€300.00')
-    expect(exported('Flagged for review')).toBe(expected)
+    expect(exported('Flagged for review')).toBe(l.flagged)
     expect(exported('Flagged for review', 'EUR')).toBe(300)
   })
 
-  it('approved and sent requests', () => {
-    const expected = ladder(env).inRecovery
-    const note = '2 requests out with vendors · 1 approved, not sent yet'
-    const home = dashboard()
-    expect(total(home, 'inRecovery')).toBe(expected)
-    expect(home.querySelector('[data-total="inRecovery"]')).toHaveTextContent(note)
-    expect(home.querySelector('.wk-flow-step[data-stage="requested"] strong')).toHaveTextContent('2')
-    const page = recoveries()
-    expect(total(page, 'inRecovery')).toBe(expected)
-    expect(page.querySelector('[data-total="inRecovery"]')).toHaveTextContent(note)
-    const lane = (stage: string, label: string) => sum([...page.querySelectorAll<HTMLElement>(`.wk-lane[data-stage="${stage}"] .wk-ticket-money`)].filter((n) => n.dataset.label === label).map((n) => dollars(n.textContent)))
-    expect(lane('requested', 'outstanding') + lane('confirmed', 'approved, not sent')).toBe(expected)
-    // Prepared, not approved: what is left to ask for.
-    expect(lane('confirmed', 'to request')).toBe(900)
-    expect(exported('Approved outstanding')).toBe(expected)
-    // Asked for $200 of a supported $500 and got it: the rest is still offered.
-    expect(page.querySelector('.wk-lane[data-stage="recovered"]')).toHaveTextContent('$300.00 can still be requested')
-  })
+  it('approved and sent requests', () => expect(exported('Approved outstanding')).toBe(l.inRecovery))
 
-  it('money back', () => {
-    const expected = ladder(env).recovered
-    expect(total(dashboard(), 'recovered')).toBe(expected)
-    const page = recoveries()
-    expect(total(page, 'recovered')).toBe(expected)
-    const report = reports()
-    expect(fact(report, 'Recovered')).toBe(formatMoney(expected, 'USD', { cents: false }))
-    expect(vendorColumn(report, 3)).toBe(expected)
-    expect(exported('Returned')).toBe(expected)
-  })
+  it('money back', () => expect(exported('Returned')).toBe(l.recovered))
 
-  it('open findings and payments to verify', () => {
-    const l = ladder(env)
-    expect(Number(dashboard().querySelector<HTMLElement>('.wk-ov')!.dataset.openFindings)).toBe(l.openCount)
-    const report = reports()
-    expect(fact(report, 'Findings')).toBe(String(l.openCount))
-    const byCheck = [...report.querySelectorAll('.wk-table')[0].querySelectorAll('tbody tr')]
-    expect(sum(byCheck.map((row) => Number(row.querySelectorAll('td')[1].textContent)))).toBe(l.openCount)
-    expect(audits(true).querySelectorAll('.wk-table tbody td')[2]).toHaveTextContent(String(l.openCount))
-    expect(fact(report, 'Payments to verify (USD)')).toBe(formatMoney(l.atRisk, 'USD', { cents: false }))
-    expect(exported('Payments to verify')).toBe(l.atRisk)
-  })
+  it('payments to verify', () => expect(exported('Payments to verify')).toBe(l.atRisk))
 
   it('never puts one currency’s sign on another', () => {
-    const home = dashboard()
-    const euro = [...home.querySelectorAll('.wk-bars-row')].find((row) => row.textContent?.includes('EUR'))!
-    expect(euro).toHaveTextContent('€300.00')
-    cleanup()
-    const list = findings()
-    const row = [...list.querySelectorAll('.wk-finding-row')].find((node) => node.textContent?.includes('Euro'))!
-    expect(row).toHaveTextContent('€300.00')
-    expect(row.textContent).not.toContain('$')
-    expect(row.getAttribute('aria-label')).toContain('€300.00')
     expect(rows.find((r) => r[0] === 'Euro')![header.indexOf('Currency')]).toBe('EUR')
   })
 })

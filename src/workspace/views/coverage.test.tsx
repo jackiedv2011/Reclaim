@@ -1,4 +1,4 @@
-/** A screen only says every check ran when every check could. */
+/** Coverage only says every check ran when every check could. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { parseCsv } from '@/lib/csv'
@@ -10,13 +10,10 @@ import { assessRecordReadiness } from '@/audit/dataReadiness'
 import { findCaseView } from '@/ledger/views'
 import { checkCoverage } from '../selectors'
 import { CaseDetail } from './CaseDetail'
-import { Dashboard } from './Dashboard'
-import { Findings } from './Findings'
 
 afterEach(() => { cleanup(); window.history.replaceState({}, '', '/audit') })
 const load = (env: LedgerEnvironment | null, name: string, csv: string[]) => mergeImport(env, { sourceLabel: name, mode: 'upload', parsed: parseCsv(csv.join('\n')) })
 const noop = () => {}
-const dashboard = (env: LedgerEnvironment) => render(<Dashboard env={env} visible={new Set(env.result.findings.map((f) => f.id))} auditLabel="this audit" onOpenCase={noop} onSeeAllFindings={noop} onSeeFindingsKind={noop} onSearchFindings={noop} onNavigate={noop} />).container
 const THIN = ['vendor,payment_date,amount_paid', 'Acme,2025-01-10,100', 'Beta,2025-02-10,250']
 const FULL = ['vendor,invoice_number,invoice_date,payment_date,invoice_amount,amount_paid,terms,bank_account_last4', 'Acme,A-100,2025-01-01,2025-01-05,100,98,2/10 net 30,1111', 'Beta,B-100,2025-01-01,2025-01-08,250,245,2/10 net 30,2222']
 
@@ -26,20 +23,11 @@ describe('what the checks could look at', () => {
     const readiness = assessRecordReadiness(env.records, 0, env.imports[0].detectedColumns)
     const said = `${readiness.availableCheckCount} of ${readiness.totalCheckCount} checks could run`
     expect(checkCoverage(env)).toMatchObject({ complete: false, summary: said })
-    for (const root of [dashboard(env), render(<Findings env={env} visible={new Set()} onOpenCase={noop} />).container]) {
-      expect(root).toHaveTextContent(said)
-      expect(root.textContent).not.toMatch(/every check ran/i)
-      const list = root.querySelector('[data-testid="check-coverage"]')!
-      for (const check of readiness.weakerChecks) expect(list).toHaveTextContent(check.label)
-    }
   })
   it('says every check ran when it did', () => {
     const env = load(null, 'full.csv', FULL)
     expect(env.result.findings).toEqual([])
     expect(checkCoverage(env)).toMatchObject({ complete: true, summary: 'Every check ran' })
-    expect(dashboard(env)).toHaveTextContent('Every check ran against this audit and found nothing wrong.')
-    cleanup()
-    expect(render(<Findings env={env} visible={new Set()} onOpenCase={noop} />).container).toHaveTextContent('Every check ran against this ledger')
   })
 })
 
