@@ -29,7 +29,7 @@ A blank value counts as not set. A number that isn't one (`REMEMBER_ME_DAYS=30 d
 | `EMAIL_FROM` | no | with Resend | e.g. `Reclaim <no-reply@reclaim.example>`. |
 | `GMAIL_USER` | no | or this provider | Sends from that Gmail account. Used only when Resend isn't set. |
 | `GMAIL_APP_PASSWORD` | **secret** | with Gmail | A Google app password (2-Step Verification → App passwords). |
-| `CONTACT_EMAIL` | no | no | Where the landing site's contact form goes. Default `reclaimbusiness1@gmail.com`. |
+| `CONTACT_EMAIL` | no | no | Where the landing site's contact form goes. Default `business@reclaim-ap.com`. |
 | `REQUIRE_EMAIL_VERIFICATION` | no | no | Default `true`. Leave it on for pilots. |
 | `SESSION_DAYS` / `REMEMBER_ME_DAYS` | no | no | Plain numbers of days. Default 1 and 30. |
 | `GOOGLE_CLIENT_ID` | no (public id) | no | Both Google values set → "Continue with Google" appears. The server refuses to start with only one of the two. |

@@ -112,7 +112,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): ServerConfi
     gmail,
     anthropicApiKey: env.ANTHROPIC_API_KEY ?? null,
     anthropicModel: env.ANTHROPIC_MODEL ?? 'claude-sonnet-5-5',
-    contactEmail: env.CONTACT_EMAIL ?? 'reclaimbusiness1@gmail.com',
+    contactEmail: env.CONTACT_EMAIL ?? 'business@reclaim-ap.com',
     // The dev mailbox serves every verification and password-reset link to
     // anyone who asks, so it only switches itself on for a machine-local
     // origin. A staging box started without NODE_ENV=production must not
