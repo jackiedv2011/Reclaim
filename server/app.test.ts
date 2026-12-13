@@ -523,7 +523,7 @@ describe('landing-site contact form', () => {
     const ok = await client.post('/api/contact', { kind: 'talk', name: 'Dana\r\nBcc: x@evil.test', email: 'dana@acme.test', role: 'Controller', systems: ['Xero', 42], message: 'Duplicate invoices last quarter.' })
     expect(ok.status).toBe(200)
     const [mail] = await inbox(config.contactEmail)
-    expect(config.contactEmail).toBe('reclaimbusiness1@gmail.com')
+    expect(config.contactEmail).toBe('business@reclaim-ap.com')
     expect(mail.subject).not.toMatch(/[\r\n]/)
     expect(mail.body).toContain('Email: dana@acme.test')
     expect(mail.body).toContain('Systems: Xero')

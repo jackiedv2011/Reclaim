@@ -71,7 +71,7 @@ linked on the page. The working notes are in `notes/research-sources.md`.
 ## 5. Popup ("Start an audit" / "Talk to us")
 
 - [x] The form posts to `/api/contact`. Confirm delivery on the real host before launch.
-- [x] The contact address in the footer is `reclaimbusiness1@gmail.com`.
+- [x] The contact address in the footer is `business@reclaim-ap.com`.
 
 ## 6. Navigation and naming
 
