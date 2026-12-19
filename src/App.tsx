@@ -23,6 +23,9 @@ const VerifyEmailPage = lazy(() =>
 const PrivacyPage = lazy(() => import('@/pages/PrivacyPage').then((module) => ({ default: module.PrivacyPage })))
 const TermsPage = lazy(() => import('@/pages/TermsPage').then((module) => ({ default: module.TermsPage })))
 const CheckoutPage = lazy(() => import('@/pages/CheckoutPage').then((module) => ({ default: module.CheckoutPage })))
+const QuickBooksDisconnectedPage = lazy(() =>
+  import('@/pages/QuickBooksDisconnectedPage').then((module) => ({ default: module.QuickBooksDisconnectedPage }))
+)
 const InvitePage = lazy(() => import('@/pages/InvitePage').then((module) => ({ default: module.InvitePage })))
 
 function Redirect({ to }: { to: string }) {
@@ -120,6 +123,7 @@ const ROUTES: Record<string, () => ReactElement> = {
   '/terms': () => <TermsPage />,
   '/checkout': () => <CheckoutPage />,
   '/invite': () => <InvitePage />,
+  '/quickbooks/disconnected': () => <QuickBooksDisconnectedPage />,
 }
 
 /**
