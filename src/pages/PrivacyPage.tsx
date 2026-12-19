@@ -150,11 +150,11 @@ export function PrivacyPage() {
           stays in your browser for that tab only.
         </p>
         <p>
-          <Placeholder>
-            The hosting provider and the region data is stored in are not yet settled. They will be listed here before
-            Reclaim opens to customers. Backups are taken daily, stored encrypted, and kept for 30 days; an account you
-            delete stays in backups taken before the deletion until those backups expire.
-          </Placeholder>
+          <b>Reclaim's server, its database and its backups are hosted on Oracle Cloud Infrastructure, in Oracle's US
+          East (Ashburn, Virginia) region.</b> Backups are taken daily, encrypted, and copied off the server into a
+          private Oracle Cloud storage bucket that the server can add to but cannot read from or delete. An account you
+          delete stays in backups taken before the deletion until those backups expire.{' '}
+          <Placeholder>How long backups are kept (30 days is proposed) will be confirmed here.</Placeholder>
         </p>
       </section>
 
@@ -210,8 +210,13 @@ export function PrivacyPage() {
             described in section 6.
           </li>
           <li>
-            <b>Email delivery.</b> Account emails (verification, password reset) and messages sent through the contact
-            form pass through Reclaim's email provider so they can be delivered.
+            <b>Oracle Cloud Infrastructure (hosting).</b> Runs Reclaim's server and stores its database and encrypted
+            backups (section 7), so everything Reclaim stores for your account is kept on Oracle's computers in the
+            United States.
+          </li>
+          <li>
+            <b>Email delivery (Resend).</b> Account emails (verification, password reset) and messages sent through the
+            contact form pass through Resend, Reclaim's email provider, so they can be delivered.
           </li>
           <li>
             <b>Stripe (checkout, test mode).</b> Card details typed at checkout go directly to Stripe; Reclaim never
@@ -232,7 +237,7 @@ export function PrivacyPage() {
         </ul>
         <p>
           <Placeholder>
-            If Reclaim adds analytics, error reporting, hosting, or another accounting-system integration, each provider
+            If Reclaim adds analytics, error reporting, or another accounting-system integration, each provider
             and what it receives will be listed here before it is enabled.
           </Placeholder>
         </p>
