@@ -23,6 +23,24 @@ Intuit's portal: developer.intuit.com → your app → **Keys and credentials**,
 
 Production keys unlock when both reach 100% and Intuit approves.
 
+### Where the portal stands (checked and saved 2026-12-19)
+
+**Saved:**
+- The production App URLs: host domain, launch, disconnect, connect/reconnect.
+- The Terms and Privacy links, now on reclaim-ap.com.
+- The live redirect URI, added to the **development** keys.
+
+**App details: 83%.** The last task is your developer profile. Only Jagan can finish it:
+- the mailing address
+- verifying jackiedv2011@gmail.com through the **Verify** link
+
+**Questionnaire:** every answer is filled in except **General Q3** (agreeing to Intuit's security policies).
+Jagan answers it after reading the policies. The portal's progress figure still says 10% because it counts the
+questionnaire as done only once it is submitted.
+
+**Nothing has been submitted.** The questionnaire page has a **Submit** button next to Save; only the adult
+signer presses it (§6).
+
 ---
 
 ## 0. What changed at Intuit since the October draft
@@ -122,6 +140,9 @@ Saved in the portal as a draft in October. **Changed** marks answers to update n
 | Anticipated customers | **[Jagan]** (see §1) |
 
 ### Authorization
+The current form asks only two questions here: whether the app uses the discovery document (Yes), and whether it
+uses the OAuth Playground (No). Both are saved. The rest of this table is the background, in case a reviewer asks.
+
 | Question | Answer |
 |---|---|
 | Connect, disconnect and reconnect tested in sandbox | Yes (locally on 2026-11-27; repeat on reclaim-ap.com, §5) |
@@ -157,7 +178,7 @@ Saved in the portal as a draft in October. **Changed** marks answers to update n
 | Past breach requiring notice | No |
 | Dedicated security team | No. Sid is the named privacy and security owner. |
 | Client ID, secret and customer tokens stored securely | Yes: secrets are in the host's environment, never in the database, image or repository, and tokens are sealed with AES-256-GCM (§3). |
-| MFA for people with production access | **[Aditya, Sid, Jagan: answer Yes only after it is on for all of these: the Intuit developer account, GitHub, Oracle Cloud and the server's SSH keys.]** It said No in October. |
+| "Does your app use multi-factor authentication?" | No (saved). The question is about Reclaim's own log-in, and Reclaim has no second sign-in step for customers. Still turn on MFA for the Intuit developer account, GitHub and Oracle Cloud: Intuit's annual review can ask about it. |
 | CAPTCHA | No. Sign-in, sign-up, imports and syncs are rate-limited per account and per IP address instead. |
 | WebSockets | No |
 | One customer's data shown to another | No. Each customer's data is used only for that customer. |
@@ -245,6 +266,10 @@ model improvement, evaluation, analytics, or product improvement".
 | Can the AI create, change or delete QuickBooks records without approval? | No. Reclaim can't write to QuickBooks at all, and every AI draft is reviewed by a person before anything is sent. |
 | Are MCP tools or credentials shared with other apps? | No. Reclaim doesn't use Intuit's MCP server. |
 
+**In the portal today:** General Q6 says Yes, with a short description of Draft with AI, and the training
+question says **No**. That "No" covers Anthropic as well as Reclaim, so confirm Anthropic's terms (row 4) before
+anyone submits, or take option (b) below.
+
 **Decision:** AI drafting isn't switched on in production today (the live server has no Anthropic key).
 **[Founders: pick one]**
 - **(a)** Leave it as above and answer Yes, once Aditya and Sid have confirmed the Anthropic terms.
@@ -286,11 +311,11 @@ Do this on `https://reclaim-ap.com` with the **development** keys, so production
 |---|---|---|
 | 1 | Merge this branch (Intuit's newer requirements) and PR #18 (business@reclaim-ap.com); redeploy | Jagan merges, Aditya deploys |
 | 2 | Confirm who may accept Intuit's Developer Terms and sign as the company; settle the legal entity, or apply as an individual on the attorney's advice | Jagan, with a parent or the attorney |
-| 3 | Turn on MFA for the Intuit developer account, GitHub and Oracle Cloud | Everyone with access |
+| 3 | Turn on MFA for the Intuit developer account, GitHub and Oracle Cloud (good practice; the form's MFA question is about the app's own log-in) | Everyone with access |
 | 4 | Set the QuickBooks sandbox keys on the server; add the live redirect URI to the development keys; run §5 | Aditya and Jagan |
 | 5 | Choose an option in §4; confirm Anthropic's terms if (a) | Founders; Aditya and Sid |
 | 6 | Add the backup lifecycle rule and an uptime monitor | Aditya |
-| 7 | In the portal: accept the updated Developer Terms, pick Builder, paste the §1 URLs, re-upload the logo, update the changed §2 answers, answer the AI questions, read and agree to the security policies | Jagan (or the adult signer for the terms) |
+| 7 | In the portal: finish the profile (address and email verification), accept the updated Developer Terms, pick Builder, re-upload the logo (100 × 100), read the security policies and answer General Q3. The URLs and other answers are already saved. | Jagan (or the adult signer for the terms) |
 | 8 | Read this file once more against the portal, then **Submit** | The adult signer, when everyone agrees |
 
 ## 7. After Intuit approves
