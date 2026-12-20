@@ -77,6 +77,52 @@ describe('validators', () => {
   })
 })
 
+describe('QuickBooks cases', () => {
+  // Intuit's rules: QuickBooks customer data does not go to an outside AI model.
+  const qboFact = { payment: { txnType: 'BillPayment', id: '41', txnDate: '2025-01-05', amountMinor: 680000, payType: 'Check' }, vendorId: '9', currency: 'USD', bill: null, creditsApplied: [], refundsApplied: [] }
+  function saveFromQuickBooks() {
+    const saved = authorizedProject('q1', { vendor: 'Sierra Coffee Supply', invoice: 'INV-77', amount: 6800, requested: 6800 })
+    const env = saved.project.environment as { records: Array<Record<string, unknown>> }
+    env.records[0].quickbooks = qboFact
+    projects.upsert(alice.id, saved.project)
+  }
+  const runQbo = (ai: AiExecutionService) => ai.run(tenantForUser(alice), 'draft_recovery_request', { projectId: 'q1', findingId: 'exact_duplicate-q1', input: draftInput })
+
+  it('refuses to preview or run an AI task on a case with QuickBooks payments, and calls no model', async () => {
+    saveFromQuickBooks()
+    const provider = createMockProvider({ draft_recovery_request: goodDraft })
+    const ai = setup(provider)
+    await enable(ai)
+    await expect(runQbo(ai)).rejects.toMatchObject({ status: 403, code: 'ai_not_for_quickbooks' })
+    expect(() => ai.preview(tenantForUser(alice), 'draft_recovery_request', 'q1', 'exact_duplicate-q1', draftInput)).toThrowError(expect.objectContaining({ code: 'ai_not_for_quickbooks' }))
+    expect(provider.calls).toHaveLength(0)
+    expect(ai.ledger.list(alice.id)).toHaveLength(0)
+  })
+
+  it('also refuses a case whose payments came in through a QuickBooks import batch', async () => {
+    const saved = authorizedProject('q1', { vendor: 'Sierra Coffee Supply', invoice: 'INV-77', amount: 6800, requested: 6800 })
+    const env = saved.project.environment as { records: Array<Record<string, unknown>>; imports: Array<Record<string, unknown>> }
+    for (const r of env.records) r.importBatchId = 'batch-qbo'
+    env.imports = [{ id: 'batch-qbo', quickbooks: { companyName: 'Test company' } }]
+    projects.upsert(alice.id, saved.project)
+    const provider = createMockProvider({ draft_recovery_request: goodDraft })
+    const ai = setup(provider)
+    await enable(ai)
+    await expect(runQbo(ai)).rejects.toMatchObject({ code: 'ai_not_for_quickbooks' })
+    expect(provider.calls).toHaveLength(0)
+  })
+
+  it('still drafts for a case that came from an uploaded file', async () => {
+    saveFromQuickBooks()
+    const provider = createMockProvider({ draft_recovery_request: goodDraft })
+    const ai = setup(provider)
+    await enable(ai)
+    const out = await run(ai)
+    expect(out.source).toBe('ai')
+    expect(provider.calls).toHaveLength(1)
+  })
+})
+
 describe('AI execution service', () => {
   it('sends nothing while AI is off (the default) and makes no ledger row', async () => {
     const provider = createMockProvider({ draft_recovery_request: goodDraft })

@@ -134,7 +134,9 @@ export function PrivacyPage() {
           the vendor's name, the invoice numbers, the dates and the sender are replaced with stand-ins, which Reclaim
           puts back after the draft returns. The amounts, the kind of finding and any note you add are sent as they are,
           so the request still describes a real business. Your email address and the free text in your ledger are never
-          sent. Nothing is sent until you ask for a draft, and Reclaim never runs AI on your data on its own.
+          sent. Nothing is sent until you ask for a draft, and Reclaim never runs AI on your data on its own. Reclaim
+          never sends anything that came from your QuickBooks connection to an AI model: a case built from QuickBooks
+          data can&rsquo;t be drafted with AI.
         </p>
       </section>
 

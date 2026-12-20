@@ -13,6 +13,7 @@
 import { HttpError } from '../http.ts'
 import { requirePermission, type TenantContext } from '../tenant.ts'
 import { hashJson, sha256 } from '../sealedJson.ts'
+import { isQuickBooksCase } from '../recoveryFacts.ts'
 import { AiPolicyStore, AUTOMATIC_EXTERNAL_AI_ENABLED, type ConsentRow } from './policy.ts'
 import { InvocationLedger } from './ledger.ts'
 import { AiTransientError, type AiProvider } from './providers.ts'
@@ -94,6 +95,8 @@ export class AiExecutionService {
   private build(task: AnyAiTask, scope: TaskScope, rawInput: unknown): { input: unknown; built: BuiltPacket<unknown>; packetHash: string } {
     const parsed = task.inputSchema.safeParse(rawInput)
     if (!parsed.success) throw new HttpError(400, 'The task input is malformed.', 'validation')
+    // Intuit's rules: QuickBooks customer data does not go to an outside AI model. Checked before any packet exists.
+    if (isQuickBooksCase(scope.project, scope.findingId)) throw new HttpError(403, 'AI isn’t used on cases built from QuickBooks data. Write or edit this letter by hand.', 'ai_not_for_quickbooks')
     const result = task.build(scope, parsed.data)
     if (!result.ok) throw new HttpError(result.status ?? 403, result.reason, result.code)
     const size = JSON.stringify(result.built.packet).length
