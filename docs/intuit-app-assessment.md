@@ -1,7 +1,7 @@
 # Intuit production application: the full package
 
-**Status (2026-12-19): ready to fill in, not submitted.** This file has everything needed to get Reclaim's
-QuickBooks Online **production keys**:
+**Status (2026-12-19): filled in as far as anyone but the founders can take it. Not submitted.** This file has
+everything needed to get Reclaim's QuickBooks Online **production keys**:
 - what to paste into each portal field
 - every questionnaire answer
 - the test Intuit's reviewers can run
@@ -35,7 +35,8 @@ Production keys unlock when both reach 100% and Intuit approves.
 - verifying jackiedv2011@gmail.com through the **Verify** link
 
 **Questionnaire:** every answer is filled in except **General Q3** (agreeing to Intuit's security policies).
-Jagan answers it after reading the policies. The portal's progress figure still says 10% because it counts the
+Jagan answers it after reading the policies. One saved answer depends on a founder decision: the AI training
+question says "No" (§4). The portal's progress figure still says 10% because it counts the
 questionnaire as done only once it is submitted.
 
 **Nothing has been submitted.** The questionnaire page has a **Submit** button next to Save; only the adult
@@ -63,7 +64,7 @@ signer presses it (§6).
 | Field | Value |
 |---|---|
 | App name | Reclaim |
-| Logo | `pitch/reclaim-logo-120.png`. The October upload shows as a broken image on Intuit's consent screen: upload it again. **[Jagan: push the logo file to `main`; Aditya asked for it on 12/13]** |
+| Logo | The October upload shows as a broken image on Intuit's consent screen, so upload it again. The portal wants 100 × 100 pixels; the copy in `pitch/` is 120 × 120, so resize it first. **[Jagan: upload it. Aditya also asked on 12/13 for the logo file to be in `main`.]** |
 | Categories (saved) | Expenses; Business Insights |
 | Regulated industries (saved) | None of the above. Reclaim doesn't lend, insure, give investment advice or move money. |
 
@@ -258,23 +259,44 @@ model improvement, evaluation, analytics, or product improvement".
 
 | Question | Answer |
 |---|---|
-| Does the app send Intuit customer data to an external AI model? | Yes, but only when the account owner has turned AI on (off for every account by default) and then clicks **Draft with AI** on one case. It sends only that case's facts. The vendor name, invoice numbers, dates and sender are replaced with stand-ins first; amounts and the kind of finding are sent as they are. The rest of the ledger, its free text and the customer's email address are never sent. |
+| Does the app send Intuit customer data to an external AI model? | Yes, but only on the Pro plan, after the account owner has turned AI on (it is off for every account by default), and only when someone clicks **Draft with AI** on one case and approves what will be sent. It sends only that case's facts: the kind of finding, how strong the evidence is, the amounts, and the payment terms when they are standard ones like "Net 30". The vendor name, invoice numbers, dates and the sender's name are replaced with stand-ins first. A tone note the person types is sent too, with contact details, links and long numbers removed. The rest of the ledger, its free text and the customer's email address are never sent. Amounts are sent as they are, so the packet still describes a real business. |
 | Provider | Anthropic (Claude API), model set by `ANTHROPIC_MODEL` (default `claude-sonnet-5-5`) |
-| Processing region | **[Aditya: confirm what Anthropic's current terms say for our API account.]** Reclaim doesn't set a region. |
-| Contract banning training and limiting retention | **[Aditya and Sid: confirm from Anthropic's current Commercial Terms and data-retention page, and save a copy with the date.]** Check two things: (a) API inputs and outputs aren't used for training; (b) how long they're kept. Intuit also bans "evaluation, analytics or product improvement", so read the trust-and-safety and abuse-monitoring wording too. |
+| Processing region | Anthropic's privacy pages make no promise about where API requests are processed, and Reclaim doesn't choose a region. Say "not specified by the provider" rather than guessing. **[Aditya: ask Anthropic or read their Trust Center before answering.]** |
+| Contract banning training and limiting retention | Partly, on what Anthropic's privacy pages say (read 2026-12-19; see "What Anthropic says" below). Not yet checked against the signed Commercial Terms or the data processing addendum, which are what Intuit means by "contract". **[Aditya and Sid: read those, and save a dated copy.]** |
 | Does the app keep Intuit data in AI history, memory or logs? | No AI conversation history or memory. Each call is logged by a hash of what was sent, not its content. The draft letter the customer approves is saved on the case, inside the encrypted audit. It is deleted with the audit or account, not on disconnect (see §3). |
 | Can the AI create, change or delete QuickBooks records without approval? | No. Reclaim can't write to QuickBooks at all, and every AI draft is reviewed by a person before anything is sent. |
 | Are MCP tools or credentials shared with other apps? | No. Reclaim doesn't use Intuit's MCP server. |
 
-**In the portal today:** General Q6 says Yes, with a short description of Draft with AI, and the training
-question says **No**. That "No" covers Anthropic as well as Reclaim, so confirm Anthropic's terms (row 4) before
-anyone submits, or take option (b) below.
+**What Anthropic says (Privacy Center, pages dated March to October 2026):**
+- **Training:** API content isn't used to train its models unless the customer joins the Development Partner
+  Program or explicitly opts in (for example by sending feedback on an output). Reclaim has done neither.
+- **Retention:** API inputs and outputs are deleted from Anthropic's systems within 30 days.
+- **The exception:** content that Anthropic's automated safety systems flag as breaking its Usage Policy is kept
+  for up to 2 years, and the classifier scores for up to 7 years. Law and abuse enforcement can also extend
+  retention. Reclaim's drafts are routine business letters, so a flag is unlikely, but Reclaim can't rule it out.
+- **Zero retention:** only by agreement, through Anthropic's sales team, and Anthropic still keeps safety
+  classifier results.
+- **Region:** nothing stated.
 
-**Decision:** AI drafting isn't switched on in production today (the live server has no Anthropic key).
-**[Founders: pick one]**
-- **(a)** Leave it as above and answer Yes, once Aditya and Sid have confirmed the Anthropic terms.
-- **(b)** Turn off AI drafting for cases that came from QuickBooks, and answer "No Intuit customer data is sent
-  to an AI model". This is the fastest route to approval.
+Intuit's wording is that data must not be used for "model training, fine-tuning, model improvement, evaluation,
+analytics, or product improvement". Anthropic doesn't train on this data, so the training answer of **No** is
+accurate for Reclaim and, on Anthropic's published terms, for Anthropic. The retention for safety review is the
+part a reviewer could question, so describe it openly if asked rather than say Anthropic keeps nothing.
+
+**In the portal today:** General Q6 says Yes, with a short description of Draft with AI, and the training
+question says **No**.
+
+**Decision for the founders.** AI drafting isn't switched on in production today (the live server has no
+Anthropic key), so nothing is being sent now.
+- **(a)** Leave it as it is and answer Yes. This needs Aditya and Sid to read the signed Anthropic terms first.
+  A reviewer may ask about the safety-review retention above.
+- **(b)** Turn off AI drafting for cases that came from QuickBooks, and change General Q6 to "No Intuit customer
+  data is sent to an AI model". This is the shorter route to approval, and it needs a small code change that
+  isn't made yet. Customers who upload their own files would still get AI drafts.
+
+Recommendation: **(b) for the first submission.** The letters can still be written by hand, and QuickBooks
+customers lose nothing the audit itself needs. If AI drafting is wanted later, the AI answers in the portal
+would have to be updated first; ask Intuit how it handles a change after approval.
 
 ---
 
@@ -313,7 +335,7 @@ Do this on `https://reclaim-ap.com` with the **development** keys, so production
 | 2 | Confirm who may accept Intuit's Developer Terms and sign as the company; settle the legal entity, or apply as an individual on the attorney's advice | Jagan, with a parent or the attorney |
 | 3 | Turn on MFA for the Intuit developer account, GitHub and Oracle Cloud (good practice; the form's MFA question is about the app's own log-in) | Everyone with access |
 | 4 | Set the QuickBooks sandbox keys on the server; add the live redirect URI to the development keys; run §5 | Aditya and Jagan |
-| 5 | Choose an option in §4; confirm Anthropic's terms if (a) | Founders; Aditya and Sid |
+| 5 | Choose (a) or (b) in §4. For (a), read Anthropic's signed terms and save a dated copy. For (b), the code change is still to do. | Founders; Aditya and Sid |
 | 6 | Add the backup lifecycle rule and an uptime monitor | Aditya |
 | 7 | In the portal: finish the profile (address and email verification), accept the updated Developer Terms, pick Builder, re-upload the logo (100 × 100), read the security policies and answer General Q3. The URLs and other answers are already saved. | Jagan (or the adult signer for the terms) |
 | 8 | Read this file once more against the portal, then **Submit** | The adult signer, when everyone agrees |
