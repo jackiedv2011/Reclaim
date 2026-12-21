@@ -1,6 +1,9 @@
 # Intuit production application: the full package
 
-**Status (2026-12-19): filled in as far as anyone but the founders can take it. Not submitted.** This file has
+**Status (2026-12-21): the questionnaire was submitted and Intuit approved it.** The portal's Compliance page shows
+Completed / Approved, and the production client ID and secret can now be revealed. Nothing from §7 has been done
+yet: the production keys are not on the server, and PR #18 and PR #20 still need merging and deploying first.
+The rest of this file is the record of what was entered. It has
 everything needed to get Reclaim's QuickBooks Online **production keys**:
 - what to paste into each portal field
 - every questionnaire answer
