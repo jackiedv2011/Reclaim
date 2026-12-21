@@ -75,7 +75,8 @@ export function PrivacyPage() {
         <p>
           <b>Reclaim only reads from QuickBooks.</b> Intuit's permission for accounting data also allows changes, but
           Reclaim's software only ever requests to read, and never creates, changes or deletes anything in your books.
-          Reclaim is not affiliated with or endorsed by Intuit.
+          Reclaim is not affiliated with or endorsed by Intuit. Intuit and QuickBooks are registered trademarks of
+          Intuit Inc.
         </p>
         <p>
           <b>Gmail, sending only.</b> On any plan you can connect a Gmail account so that recovery requests you approve are sent from your own
