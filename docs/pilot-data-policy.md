@@ -70,7 +70,7 @@ flowchart LR
 | Upload fingerprints (used to stop the same file being re-run on Free) | Server database | SHA-256 hashes of vendor, invoice, date and amount, never the values themselves. | Account deletion. |
 | QuickBooks connection: company name, realm ID, access and refresh tokens | Server database | Tokens encrypted with AES-256-GCM under `QBO_TOKEN_KEY`. Never sent to the browser or written to logs. | The customer disconnects, or deletes the account. Either way Reclaim asks Intuit to revoke access first. |
 | Working copy of audits | The customer's browser (localStorage) | Plain JSON on the customer's device, kept separately for each account. | Log-out or account deletion clears it. |
-| Backups | Off the server (location: **Decision**) | Audits inside stay encrypted under that day's `DATA_KEY`. Account rows are not encrypted, so store backups encrypted at rest. | 30 days (proposed). |
+| Backups | Off the server, in a private Oracle Object Storage bucket (versioning on) | Audits inside stay encrypted under that day's `DATA_KEY`. Account rows are not encrypted, so store backups encrypted at rest. | 30 days (proposed). **Not enforced yet:** the bucket needs a lifecycle rule that deletes backups, and their old versions, after 30 days. |
 | Keys (`DATA_KEY`, `QBO_TOKEN_KEY`) and provider secrets | Host's secret store | Never in the database, image, repository or logs. | Rotated as in `docs/deploy.md` §6–7. |
 
 Reclaim does not keep the uploaded file as a file. The browser parses it, and
@@ -84,7 +84,7 @@ remove columns Reclaim doesn't need before exporting.
 
 Each one receives data only when the customer starts that feature.
 
-- **Hosting provider** (not chosen yet, **Decision**): runs the server and stores the database volume and backups.
+- **Hosting provider: Oracle Cloud Infrastructure**, US East (Ashburn), Always Free tier: runs the server and stores the database volume. Daily encrypted backups go to a private Oracle Object Storage bucket that the server can write to but not read, list or delete.
 - **Intuit** (QuickBooks Online, sandbox only during the pilot): learns that the company authorised Reclaim. Reclaim reads bills, bill payments, vendors, vendor credits, deposits and purchases, and never writes anything back.
 - **Google** (optional sign-in): Reclaim asks only for `openid email profile`. Google learns the person signed in to Reclaim.
 - **Anthropic** (AI drafting, paid plans, only when the server has a key): when the customer clicks Draft with AI, the facts of that one case are sent: vendor, finding, amounts, invoice numbers, dates and terms, any note the customer adds, and the sender's name. Saved reviewer notes, bank details and the rest of the ledger are not part of the request.
@@ -136,6 +136,10 @@ with the code on 2026-11-27, and `TERMS_VERSION` is now `2026-11-27-draft`:
 - §6 and §9 describe AI as it works now: off until the owner turns it on, stand-ins for names, invoice numbers
   and dates. **Aditya should review this wording** since AI is his area.
 - §7 still has the placeholder for the hosting provider and region. Fill it in once the host is chosen.
+  **Done 2026-12-19:** §7 and §9 now name Oracle Cloud Infrastructure, US East (Ashburn), and Resend for email.
+  `TERMS_VERSION` was `2026-12-19-draft` and is now `2026-12-21-draft`, because the public contact address in the
+  Terms changed to business@reclaim-ap.com. The backup retention period is still a placeholder until the
+  30-day lifecycle rule is set on the bucket.
 - Terms §7 now points to the Pricing page and says billing is test mode during the pilot. Cancellation and
   refund terms, the liability cap, governing law and the legal entity are still placeholders.
 
