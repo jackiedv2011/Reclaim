@@ -592,6 +592,7 @@ video.closing-object { aspect-ratio: 1116 / 622; object-fit: contain; }
 @media (hover: hover) and (pointer: fine) { .ft-group a:hover { color: var(--cl-reclaim); } }
 .ft-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 7.2rem; padding-top: 2.4rem; border-top: 1px solid var(--cl-grey-800); color: var(--cl-grey-500); font-size: 1.4rem; }
 .ft-legal { display: flex; gap: 2.4rem; }
+.ft-tm { margin-top: 2.4rem; color: var(--cl-grey-500); font-size: 1.4rem; }
 .ft-legal a, .cta-scroll { color: var(--cl-grey-400); transition: color .3s; }
 .ft-legal a:hover, .cta-scroll:hover { color: var(--cl-white); }
 .cta-scroll { display: inline-flex; align-items: center; gap: .8rem; }

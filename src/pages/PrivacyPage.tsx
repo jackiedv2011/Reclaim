@@ -53,9 +53,8 @@ export function PrivacyPage() {
       <section>
         <h2>5. Connected accounts: QuickBooks Online and Gmail</h2>
         <p>
-          Instead of uploading a file you can connect QuickBooks Online. Until Intuit approves Reclaim for live
-          QuickBooks companies, this works only with Intuit's sandbox (test) companies. You approve the connection on Intuit's own page; Reclaim never sees your Intuit
-          password.
+          Instead of uploading a file you can connect QuickBooks Online. You approve the connection on Intuit's own
+          page; Reclaim never sees your Intuit password.
         </p>
         <p>When you connect, Reclaim receives and keeps:</p>
         <ul>

@@ -112,7 +112,7 @@ accounts from a deletion log, or simply state the 30-day backup window.
 1. Real customer data only on the production server. Never on a laptop, in a test database, a screenshot, a demo or a support chat. Ask a pilot customer for permission before looking inside their audit, and only to help with what they asked about.
 2. Keys and secrets live only in the host's secret store. One offline copy of `DATA_KEY` is kept apart from the backups (**Decision:** where, and who holds it).
 3. Backups are copied off the server daily, stored encrypted, kept 30 days, and accessible only to the founders.
-4. QuickBooks stays sandbox-only until Intuit's app assessment is passed.
+4. Intuit approved Reclaim's app assessment on 2026-12-21. The server stays on `QBO_ENVIRONMENT=sandbox` until the live sandbox test passes (`docs/intuit-app-assessment.md` §5).
 5. If data may have been exposed: rotate the affected keys (`docs/deploy.md` §6–7), tell affected customers promptly (**Decision:** the timeframe, e.g. 72 hours), and write down what happened.
 6. At the end of the pilot, delete the accounts of customers who don't continue, unless they ask us to keep them (**Decision:** proposed 30 days after the pilot ends, with notice first).
 
@@ -138,7 +138,9 @@ with the code on 2026-11-27, and `TERMS_VERSION` is now `2026-11-27-draft`:
 - §7 still has the placeholder for the hosting provider and region. Fill it in once the host is chosen.
   **Done 2026-12-19:** §7 and §9 now name Oracle Cloud Infrastructure, US East (Ashburn), and Resend for email.
   `TERMS_VERSION` was `2026-12-19-draft` and is now `2026-12-21-draft`, because the public contact address in the
-  Terms changed to business@reclaim-ap.com. The backup retention period is still a placeholder until the
+  Terms changed to business@reclaim-ap.com.
+  On 2026-12-22 it became `2026-12-22-draft`: Intuit approved the app, so the sandbox-only sentences came out of
+  the Privacy Policy (§5) and Terms (§4). The backup retention period is still a placeholder until the
   30-day lifecycle rule is set on the bucket.
 - Terms §7 now points to the Pricing page and says billing is test mode during the pilot. Cancellation and
   refund terms, the liability cap, governing law and the legal entity are still placeholders.
