@@ -137,7 +137,8 @@ with the code on 2026-11-27, and `TERMS_VERSION` is now `2026-11-27-draft`:
   and dates. **Aditya should review this wording** since AI is his area.
 - §7 still has the placeholder for the hosting provider and region. Fill it in once the host is chosen.
   **Done 2026-12-19:** §7 and §9 now name Oracle Cloud Infrastructure, US East (Ashburn), and Resend for email.
-  `TERMS_VERSION` is now `2026-12-19-draft`. The backup retention period is still a placeholder until the
+  `TERMS_VERSION` was `2026-12-19-draft` and is now `2026-12-21-draft`, because the public contact address in the
+  Terms changed to business@reclaim-ap.com. The backup retention period is still a placeholder until the
   30-day lifecycle rule is set on the bucket.
 - Terms §7 now points to the Pricing page and says billing is test mode during the pilot. Cancellation and
   refund terms, the liability cap, governing law and the legal entity are still placeholders.

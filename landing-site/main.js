@@ -365,7 +365,7 @@
         })
         .catch(err => {
           submitWrap.classList.remove('loading');
-          $('.formkit-message', errorBox).textContent = err.message === 'Failed to fetch' ? 'Could not reach us. Email reclaimbusiness1@gmail.com instead.' : err.message;
+          $('.formkit-message', errorBox).textContent = err.message === 'Failed to fetch' ? 'Could not reach us. Email business@reclaim-ap.com instead.' : err.message;
           errorBox.hidden = false;
         });
     });

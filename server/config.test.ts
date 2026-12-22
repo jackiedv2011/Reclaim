@@ -145,7 +145,7 @@ describe('blank and malformed settings', () => {
 
   it('a blank value is the same as an unset one', () => {
     expect(loadConfig(blank)).toEqual(loadConfig({}))
-    expect(loadConfig(blank)).toMatchObject({ port: 8787, databasePath: './data/reclaim.sqlite', sessionDays: 1, rememberMeDays: 30, contactEmail: 'reclaimbusiness1@gmail.com', anthropicApiKey: null, appOrigin: 'http://localhost:8787' })
+    expect(loadConfig(blank)).toMatchObject({ port: 8787, databasePath: './data/reclaim.sqlite', sessionDays: 1, rememberMeDays: 30, contactEmail: 'business@reclaim-ap.com', anthropicApiKey: null, appOrigin: 'http://localhost:8787' })
   })
 
   it.each([
