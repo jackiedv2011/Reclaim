@@ -75,7 +75,8 @@ export function PrivacyPage() {
         <p>
           <b>Reclaim only reads from QuickBooks.</b> Intuit's permission for accounting data also allows changes, but
           Reclaim's software only ever requests to read, and never creates, changes or deletes anything in your books.
-          Reclaim is not affiliated with or endorsed by Intuit.
+          Reclaim is not affiliated with or endorsed by Intuit. Intuit and QuickBooks are registered trademarks of
+          Intuit Inc.
         </p>
         <p>
           <b>Gmail, sending only.</b> On any plan you can connect a Gmail account so that recovery requests you approve are sent from your own
@@ -134,7 +135,9 @@ export function PrivacyPage() {
           the vendor's name, the invoice numbers, the dates and the sender are replaced with stand-ins, which Reclaim
           puts back after the draft returns. The amounts, the kind of finding and any note you add are sent as they are,
           so the request still describes a real business. Your email address and the free text in your ledger are never
-          sent. Nothing is sent until you ask for a draft, and Reclaim never runs AI on your data on its own.
+          sent. Nothing is sent until you ask for a draft, and Reclaim never runs AI on your data on its own. Reclaim
+          never sends anything that came from your QuickBooks connection to an AI model: a case built from QuickBooks
+          data can&rsquo;t be drafted with AI.
         </p>
       </section>
 

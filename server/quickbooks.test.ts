@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { randomBytes } from 'node:crypto'
+import { request as httpRequest } from 'node:http'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createApp, type App } from './app.ts'
 import { loadConfig } from './config.ts'
@@ -36,9 +37,9 @@ function fakeQuickBooks() {
   let issued = 0
   const tokens = (expired = false): QuickBooksTokens => {
     issued += 1
-    return { accessToken: `access-${issued}-SECRET`, refreshToken: `refresh-${issued}-SECRET`, accessExpiresAt: Date.now() + (expired ? -1 : 3_600_000), refreshExpiresAt: Date.now() + 8_640_000_000 }
+    return { accessToken: `access-${issued}-SECRET`, refreshToken: `refresh-${issued}-SECRET`, accessExpiresAt: Date.now() + (expired ? -1 : 3_600_000), refreshExpiresAt: state.refreshLapsed ? Date.now() - 1 : Date.now() + 8_640_000_000 }
   }
-  const state = { expireFirst: false, refused: false, revoked: [] as string[], cdc: { CDCResponse: [{ QueryResponse: [] }] } as Record<string, unknown> }
+  const state = { refreshLapsed: false, expireFirst: false, refused: false, revoked: [] as string[], cdc: { CDCResponse: [{ QueryResponse: [] }] } as Record<string, unknown> }
   const client: QuickBooksClient = {
     environment: 'sandbox',
     authorizationUrl: async ({ redirectUri, state: s }) => `https://appcenter.intuit.test/connect?redirect_uri=${encodeURIComponent(redirectUri)}&state=${s}`,
@@ -396,13 +397,66 @@ describe('importing and disconnecting', () => {
       expect((await alice.get('/api/integrations/quickbooks')).body.connected).toBe(true)
     })
 
-    it('says disconnected when there is nothing stored, and sends a signed-out visitor to log in first', async () => {
+    it('says disconnected when there is nothing stored, and shows a signed-out visitor the plain disconnected page', async () => {
       const alice = await signedIn('Alice', 'alice@example.com')
       expect(outcome(await alice.get(landing))).toBe('disconnected')
       expect(qbo.calls).not.toContain('refresh')
       const guest = await new Client().get(landing)
-      expect(guest.headers.get('location')).toBe('/login?next=%2Fapi%2Fintegrations%2Fquickbooks%2Fdisconnected')
+      expect(guest.status).toBe(302)
+      expect(guest.headers.get('location')).toBe('/quickbooks/disconnected')
     })
+
+    it('checks the company Intuit names for a signed-out visitor, and deletes the connection only if Intuit refuses it', async () => {
+      const alice = await signedIn('Alice', 'alice@example.com')
+      await connect(alice)
+      const count = () => app.db.prepare('SELECT COUNT(*) AS n FROM integration_connections').get()
+      // Accepted: nothing changes, and the page says the same thing.
+      const kept = await new Client().get(`${landing}?realmId=${REALM}`)
+      expect(kept.headers.get('location')).toBe('/quickbooks/disconnected')
+      expect(count()).toEqual({ n: 1 })
+      // Another company, or a malformed id: no call to Intuit at all.
+      const before = qbo.calls.filter((c) => c === 'refresh').length
+      await new Client().get(`${landing}?realmId=123`)
+      await new Client().get(`${landing}?realmId=abc`)
+      expect(qbo.calls.filter((c) => c === 'refresh').length).toBe(before)
+      // Refused: the connection is gone.
+      qbo.state.refused = true
+      const gone = await new Client().get(`${landing}?realmId=${REALM}`)
+      expect(gone.headers.get('location')).toBe('/quickbooks/disconnected')
+      expect(count()).toEqual({ n: 0 })
+    })
+  })
+
+  it('asks for a new connection once the refresh token has passed the expiry Intuit gave, without calling Intuit', async () => {
+    const alice = await signedIn('Alice', 'alice@example.com')
+    qbo.state.expireFirst = true
+    qbo.state.refreshLapsed = true
+    await connect(alice)
+    const res = await alice.post('/api/integrations/quickbooks/sync')
+    expect(res.status).toBe(409)
+    expect(res.body.code).toBe('quickbooks_reconnect')
+    expect(qbo.calls).not.toContain('refresh')
+    expect(app.db.prepare('SELECT COUNT(*) AS n FROM integration_connections').get()).toEqual({ n: 0 })
+  })
+
+  it('refuses TRACE, OPTIONS and other unused methods', async () => {
+    // fetch won't send TRACE, so this goes through node:http.
+    const send = (method: string) => new Promise<{ status: number; allow: string | undefined }>((resolve, reject) => {
+      const req = httpRequest(`${base}/api/integrations/quickbooks`, { method }, (res) => {
+        res.resume()
+        res.on('end', () => resolve({ status: res.statusCode ?? 0, allow: res.headers.allow }))
+      })
+      req.on('error', reject)
+      req.end()
+    })
+    for (const method of ['TRACE', 'OPTIONS', 'PROPFIND']) {
+      expect(await send(method)).toEqual({ status: 405, allow: 'GET, HEAD, POST, PUT, PATCH, DELETE' })
+    }
+  })
+
+  it('sends no-cache and no-store on API responses', async () => {
+    const res = await fetch(`${base}/api/integrations/quickbooks`)
+    expect(res.headers.get('cache-control')).toBe('no-cache, no-store')
   })
 
   it('is unavailable, not broken, when the server has no QuickBooks keys', async () => {
@@ -427,10 +481,10 @@ describe.each([
   ['production', PRODUCTION_API_BASE],
 ] as const)('the QuickBooks client is read-only (%s)', (environment, API_HOST) => {
   it(`reads company data only with GET, only from ${API_HOST}, only with SELECT`, async () => {
-    const seen: Array<{ method: string; url: URL }> = []
+    const seen: Array<{ method: string; url: URL; signal?: AbortSignal | null }> = []
     const fakeFetch = (async (input: string | URL | Request, init?: RequestInit) => {
       const url = new URL(String(input))
-      seen.push({ method: init?.method ?? 'GET', url })
+      seen.push({ method: init?.method ?? 'GET', url, signal: init?.signal })
       if (url.pathname.startsWith('/.well-known/')) return Response.json({ authorization_endpoint: FALLBACK_ENDPOINTS.authorization, token_endpoint: FALLBACK_ENDPOINTS.token, revocation_endpoint: FALLBACK_ENDPOINTS.revocation })
       if (url.pathname.endsWith('/tokens/bearer')) return Response.json({ access_token: 'a', refresh_token: 'r', expires_in: 3600, x_refresh_token_expires_in: 8_640_000 })
       if (url.pathname.includes('/companyinfo/')) return Response.json({ CompanyInfo: SAMPLE.company })
@@ -448,6 +502,8 @@ describe.each([
     const data = seen.filter((s) => s.url.origin === API_HOST)
     expect(data.length).toBeGreaterThan(5)
     expect(data.every((s) => s.method === 'GET')).toBe(true)
+    // Every request to Intuit gives up after Intuit's own 45-second limit.
+    expect(seen.every((s) => s.signal instanceof AbortSignal)).toBe(true)
     // Anything sent with another method went to Intuit's sign-in service, never to company data.
     expect(seen.filter((s) => s.method !== 'GET').every((s) => s.url.hostname === 'oauth.platform.intuit.com')).toBe(true)
     expect(data.map((s) => s.url.searchParams.get('query')).filter(Boolean).every((q) => /^select \* from (Vendor|Bill|BillPayment|VendorCredit|Deposit|Purchase) /.test(q!))).toBe(true)

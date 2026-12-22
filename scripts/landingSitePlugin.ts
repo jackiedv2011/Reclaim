@@ -66,7 +66,7 @@ function resolveFile(pathname: string): string | null {
  * marketing site's index.html. Run 3 §4: "invite" was missing, so an invitation link
  * opened the marketing home page in production and the invited person could not join.
  */
-export const APP_PAGES = ['audit', 'scanner', 'login', 'signup', 'forgot-password', 'reset-password', 'privacy', 'terms', 'checkout', 'verify-email', 'invite']
+export const APP_PAGES = ['audit', 'scanner', 'login', 'signup', 'forgot-password', 'reset-password', 'privacy', 'terms', 'checkout', 'verify-email', 'invite', 'quickbooks/disconnected']
 
 let watcher: ChildProcess | null = null
 

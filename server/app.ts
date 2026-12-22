@@ -47,6 +47,8 @@ const SESSION_COOKIE = 'reclaim_session'
 const OAUTH_STATE_COOKIE = 'reclaim_oauth_state'
 const QBO_STATE_COOKIE = 'reclaim_qbo_state'
 const QBO_PATH = '/api/integrations/quickbooks'
+/** The only HTTP methods any route answers. */
+const ALLOWED_METHODS = new Set(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'])
 
 export interface AppDependencies {
   config: ServerConfig
@@ -279,6 +281,8 @@ export function createApp(deps: AppDependencies): App {
   async function qboAccessToken(userId: string, row: ConnectionRow, force = false): Promise<string> {
     const tokens = qboTokens(userId, row)
     if (!force && tokens.accessExpiresAt - Date.now() > 60_000) return tokens.accessToken
+    // Intuit's refresh tokens last five years at most (June 2026). Past the expiry Intuit gave, only a new connection works.
+    if (tokens.refreshExpiresAt > 0 && tokens.refreshExpiresAt <= Date.now()) throw new QuickBooksReconnectError('The QuickBooks refresh token has expired.')
     const fresh = await qbo!.client.refresh(tokens.refreshToken)
     db.prepare("UPDATE integration_connections SET tokens_sealed = ? WHERE user_id = ? AND provider = 'quickbooks'")
       .run(sealSecret(JSON.stringify(fresh), qbo!.key, sealContext(userId, row.realm_id)), userId)
@@ -571,11 +575,28 @@ export function createApp(deps: AppDependencies): App {
     }
 
     // Intuit's "Disconnect URL": where QuickBooks sends a customer who disconnected Reclaim from QuickBooks' side.
-    // Intuit doesn't say which company, so check the stored connection: a refused refresh means it really is gone.
+    // Check the stored connection: a refused refresh means it really is gone.
     if (path === `${QBO_PATH}/disconnected` && method === 'GET') {
       const back = (status: string | null) => redirect(status ? `/audit?entry=upload&quickbooks=${status}` : '/audit?entry=upload')
       const signedIn = auth.userForSession(req.cookies[SESSION_COOKIE])
-      if (!signedIn) return redirect(`/login?next=${encodeURIComponent(`${QBO_PATH}/disconnected`)}`)
+      if (!signedIn) {
+        // Someone who isn't logged in to Reclaim gets a plain page saying the connection has ended and how to reconnect.
+        // If Intuit names the company, connections to it are checked now: a refresh Intuit refuses deletes that
+        // connection, and one it accepts changes nothing. The page is the same either way, so it reveals nothing.
+        const realmId = req.url.searchParams.get('realmId')
+        if (qbo && realmId && /^\d{1,32}$/.test(realmId) && quickbooksSyncLimiter.check(`disconnected:${realmId}`)) {
+          const rows = db.prepare("SELECT user_id, realm_id, company_name, tokens_sealed, connected_at, last_sync_at, linked_project_id FROM integration_connections WHERE provider = 'quickbooks' AND realm_id = ? LIMIT 5").all(realmId) as Array<ConnectionRow & { user_id: string }>
+          for (const row of rows) {
+            try {
+              await qboAccessToken(row.user_id, row, true)
+            } catch (err) {
+              if (err instanceof QuickBooksReconnectError) dropQboConnection(row.user_id)
+              else console.error('quickbooks disconnect check failed:', err instanceof Error ? err.message : 'unknown error')
+            }
+          }
+        }
+        return redirect('/quickbooks/disconnected')
+      }
       const user = { id: team.workspaceFor(signedIn, null).dataUserId }
       if (!qbo) return back('unavailable')
       const row = qboConnection(user.id)
@@ -859,6 +880,11 @@ export function createApp(deps: AppDependencies): App {
 
   const server = createServer(async (rawReq, rawRes) => {
     const options = { noStore: (rawReq.url ?? '').startsWith('/api/'), hsts: config.production }
+    // TRACE, OPTIONS and the rest are never used: refuse them before any routing (Intuit's security review checks this).
+    if (!ALLOWED_METHODS.has(rawReq.method ?? '')) {
+      writeResponse(rawRes, json(405, { message: 'Method not allowed.', code: 'method_not_allowed' }, { Allow: [...ALLOWED_METHODS].join(', ') }), options)
+      return
+    }
     try {
       const req = await toRequest(rawReq, { trustProxy: config.trustProxy, maxBody: bodyLimitFor })
       // Every route reads its body as an object; `null`, a list or a bare value is the caller's mistake, not a crash.

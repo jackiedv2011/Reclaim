@@ -726,6 +726,25 @@ describe('AuditApp', () => {
     await waitFor(() => expect(fact('Status')).toBe('Waiting on vendor'))
   })
 
+  it('a case built from QuickBooks payments has no "Draft with AI": Intuit data stays away from outside AI', async () => {
+    const imported = mergeImport(null, { sourceLabel: 'ledger.csv', mode: 'upload', parsed: getSampleLedger() })
+    const target = imported.result.findings.filter((f) => ['exact_duplicate', 'near_duplicate'].includes(f.type)).sort((a, b) => b.dollarImpact - a.dollarImpact)[0]
+    // Mark the case's own payments as QuickBooks rows before the evidence is recorded, so the case stays a recovery candidate.
+    const fact = { payment: { txnType: 'BillPayment', id: '41', txnDate: '2025-01-05', amountMinor: 1000, payType: 'Check' }, vendorId: '9', currency: 'USD', bill: null, creditsApplied: [], refundsApplied: [] } as never
+    const ids = new Set(target.relatedRecords.map((r) => r.id))
+    for (const r of imported.records) if (ids.has(r.id)) r.quickbooks = fact
+    for (const f of imported.result.findings) for (const r of f.relatedRecords) if (ids.has(r.id)) r.quickbooks = fact
+    const environment = recordEvidence(imported, target.id, attestDuplicate(target).evidence!)
+    createProject({ name: 'QuickBooks review', sourceLabel: 'QuickBooks', mode: 'upload', environment })
+    await openCase(target.id)
+    await decide('I reviewed this check')
+    const panel = await screen.findByTestId('recovery-request')
+    expect(within(panel).queryByRole('button', { name: /Draft with AI/ })).toBeNull()
+    expect(within(panel).getByText(/Reclaim doesn’t use AI on it/)).toBeInTheDocument()
+    // The hand-written letter is still there to edit.
+    expect(within(panel).getByLabelText('Message')).not.toHaveValue('')
+  })
+
   it('"Draft with AI" shows what is sent before AI runs, turns AI on, and drafts after "Allow once"', async () => {
     await openAttestedCase()
     await decide('I reviewed this check')

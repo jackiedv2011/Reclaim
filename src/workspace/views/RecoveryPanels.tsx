@@ -156,6 +156,9 @@ export function RecoveryRequestPanel({
         : null
 
   const isVendorLetter = finding.class === 'recoverable'
+  // Intuit's rules keep QuickBooks data away from outside AI models, so these cases get no AI drafting.
+  const fromQuickBooks = finding.relatedRecords.some((r) => Boolean(r.quickbooks))
+  const aiDrafting = isVendorLetter && !fromQuickBooks
   const recipientValid = validEmail(recipientEmail)
   const pkg: RequestPackage = { subject: subject.trim(), body: body.trim(), requestedAmount: amount, method, recipientEmail: recipientEmail.trim(), recipientConfirmed, evidenceAttachment: includeEvidence ? evidenceAttachment.trim() : null }
   const disclosureNote = knownBeforeReclaim ? knownBeforeNote.trim() || null : null
@@ -332,21 +335,23 @@ export function RecoveryRequestPanel({
           </p>
         ) : null}
 
-        {isVendorLetter && limits.aiDrafts ? (
+        {aiDrafting && limits.aiDrafts ? (
           <div className="wk-field">
             <label htmlFor="request-context">Anything the draft should know? (optional)</label>
             <input id="request-context" className="wk-input" placeholder="e.g. long-standing supplier, keep the tone warm; their AP contact is Maria" value={context} onChange={(e) => setContext(e.target.value)} />
           </div>
         ) : null}
 
+        {isVendorLetter && fromQuickBooks ? <p className="wk-field-hint">This case comes from your QuickBooks data, so Reclaim doesn’t use AI on it. Edit the letter above by hand.</p> : null}
+
         <div className="wk-actions">
-          {isVendorLetter ? (
+          {aiDrafting ? (
             <button type="button" className="wk-btn" data-variant="outline" data-size="sm" onClick={limits.aiDrafts ? draftWithAi : () => setUpgrade('AI recovery drafts are part of Growth and Flat.')} disabled={drafting || Boolean(amountError) || !approvedForCurrent || !gate.eligible || !projectId} title={!gate.eligible ? 'AI drafting opens after the evidence gate passes.' : !approvedForCurrent ? 'Approve the request first; AI drafting follows authorization.' : undefined}>
               <Sparkles aria-hidden="true" />
               {drafting ? 'Drafting…' : limits.aiDrafts ? 'Draft with AI' : 'Draft with AI (paid plans)'}
             </button>
           ) : null}
-          {isVendorLetter && projectId ? (
+          {aiDrafting && projectId ? (
             <AiConsentSheet
               open={consentOpen}
               onOpenChange={setConsentOpen}

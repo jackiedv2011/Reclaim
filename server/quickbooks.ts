@@ -119,6 +119,8 @@ export const PRODUCTION_API_BASE = 'https://quickbooks.api.intuit.com'
 /** Only the data host differs between the two; the OAuth addresses come from each one's discovery document. */
 export const API_BASE: Record<QuickBooksEnvironment, string> = { sandbox: SANDBOX_API_BASE, production: PRODUCTION_API_BASE }
 const MINOR_VERSION = '75'
+/** Intuit ends a REST request after 45 seconds (December 2026); Reclaim stops waiting at the same point. */
+export const INTUIT_TIMEOUT_MS = 45_000
 export const QUICKBOOKS_SCOPE = 'com.intuit.quickbooks.accounting'
 
 /** The entities a case needs, and nothing else: no customers, invoices, payroll or attachments. */
@@ -127,13 +129,15 @@ export const LEDGER_ENTITIES = ['Vendor', 'Bill', 'BillPayment', 'VendorCredit',
 export function createQuickBooksClient(clientId: string, clientSecret: string, fetchImpl: typeof fetch = fetch, environment: QuickBooksEnvironment = 'sandbox'): QuickBooksClient {
   const apiBase = API_BASE[environment]
   const basic = Buffer.from(`${clientId}:${clientSecret}`).toString('base64')
+  // Every request to Intuit, OAuth and data alike, gives up after INTUIT_TIMEOUT_MS instead of holding the customer's request open.
+  const call = (input: string | URL, init: RequestInit) => fetchImpl(input, { ...init, signal: AbortSignal.timeout(INTUIT_TIMEOUT_MS) })
 
   // Intuit's discovery document, read lazily and cached; the fallback addresses cover any failure.
   let discovered: { endpoints: QuickBooksEndpoints; until: number } | null = null
   let reading: Promise<QuickBooksEndpoints> | null = null
   async function readDiscovery(): Promise<QuickBooksEndpoints> {
     try {
-      const res = await fetchImpl(DISCOVERY_URL[environment], { method: 'GET', headers: { Accept: 'application/json' } })
+      const res = await call(DISCOVERY_URL[environment], { method: 'GET', headers: { Accept: 'application/json' } })
       const endpoints = res.ok ? endpointsFromDiscovery(await res.json()) : null
       if (!endpoints) throw new Error(`unusable discovery document (${res.status})`)
       discovered = { endpoints, until: Date.now() + DISCOVERY_TTL_MS }
@@ -151,7 +155,7 @@ export function createQuickBooksClient(clientId: string, clientSecret: string, f
   }
 
   async function tokenRequest(body: Record<string, string>): Promise<QuickBooksTokens> {
-    const res = await fetchImpl((await endpoints()).token, {
+    const res = await call((await endpoints()).token, {
       method: 'POST',
       headers: { Authorization: `Basic ${basic}`, Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams(body),
@@ -176,7 +180,7 @@ export function createQuickBooksClient(clientId: string, clientSecret: string, f
     const url = new URL(`/v3/company/${realmId}/${resource}`, apiBase)
     if (url.origin !== apiBase) throw new Error(`QuickBooks reads are limited to the ${environment} API.`)
     for (const [k, v] of Object.entries({ ...params, minorversion: MINOR_VERSION })) url.searchParams.set(k, v)
-    const res = await fetchImpl(url, { method: 'GET', headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/json' } })
+    const res = await call(url, { method: 'GET', headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/json' } })
     if (res.status === 401) throw new QuickBooksUnauthorizedError(`QuickBooks refused the access token (401${trace(res)}).`)
     if (res.status === 429) throw new QuickBooksRateLimitError(`QuickBooks is limiting requests for this company (429${trace(res)}).`)
     if (!res.ok) throw new Error(`QuickBooks read failed (${res.status}${trace(res)}).`)
@@ -197,7 +201,7 @@ export function createQuickBooksClient(clientId: string, clientSecret: string, f
     exchangeCode: ({ code, redirectUri }) => tokenRequest({ grant_type: 'authorization_code', code, redirect_uri: redirectUri }),
     refresh: (refreshToken) => tokenRequest({ grant_type: 'refresh_token', refresh_token: refreshToken }),
     async revoke(refreshToken) {
-      const res = await fetchImpl((await endpoints()).revocation, {
+      const res = await call((await endpoints()).revocation, {
         method: 'POST',
         headers: { Authorization: `Basic ${basic}`, Accept: 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify({ token: refreshToken }),

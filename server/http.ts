@@ -247,7 +247,7 @@ export async function compressed(response: Response, acceptEncoding: string | st
 export function writeResponse(res: ServerResponse, response: Response, options: { noStore?: boolean; hsts?: boolean } = {}): void {
   for (const [name, value] of Object.entries(HARDENING_HEADERS)) res.setHeader(name, value)
   // Account and financial data must not sit in a shared or browser cache.
-  if (options.noStore) res.setHeader('Cache-Control', 'no-store')
+  if (options.noStore) res.setHeader('Cache-Control', 'no-cache, no-store')
   if (options.hsts) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
   for (const [name, value] of Object.entries(response.headers)) res.setHeader(name, value)
   res.statusCode = response.status

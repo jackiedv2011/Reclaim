@@ -9,7 +9,7 @@ import type { CaseState, RecoveryMethod } from '../src/ledger/caseState.ts'
 import type { Finding } from '../src/types.ts'
 import { hashJson } from './sealedJson.ts'
 
-type StoredEnv = { records?: Array<Record<string, unknown> & { id: string }>; result?: { findings?: Array<Record<string, unknown> & { id: string }> }; caseStates?: Record<string, CaseState> }
+type StoredEnv = { imports?: Array<{ id?: string; quickbooks?: unknown; quickbooksSync?: unknown }>; records?: Array<Record<string, unknown> & { id: string }>; result?: { findings?: Array<Record<string, unknown> & { id: string }> }; caseStates?: Record<string, CaseState> }
 
 export interface StoredCase {
   finding: Finding
@@ -29,6 +29,23 @@ export function storedCase(project: Record<string, unknown> | null, findingId: s
   if (!finding) return null
   const state = env.caseStates?.[findingId] ?? { decision: null, reason: null, decidedAt: null, recoveryStage: null }
   return { finding, findings, state, mode: String(project?.mode ?? 'upload'), fingerprint: hashJson({ finding, state }) }
+}
+
+/**
+ * Whether a case was built from QuickBooks data: any payment behind it carries the
+ * QuickBooks facts a sync attaches. With no case named, whether the audit holds any.
+ * Intuit's data may not go to an outside AI model (docs/intuit-app-assessment.md, section 4),
+ * so the AI service refuses these cases before it builds a packet.
+ */
+export function isQuickBooksCase(project: Record<string, unknown> | null, findingId: string | null): boolean {
+  const env = project?.environment as StoredEnv | undefined
+  if (!env) return false
+  // A payment is QuickBooks's if it carries the sync's facts, or it came in through an import batch that was a QuickBooks pull.
+  const quickBooksBatches = new Set((env.imports ?? []).filter((b) => b.quickbooks || b.quickbooksSync).map((b) => b.id))
+  const fromQuickBooks = (r: Record<string, unknown>) => (r.quickbooks !== undefined && r.quickbooks !== null) || (typeof r.importBatchId === 'string' && quickBooksBatches.has(r.importBatchId))
+  if (findingId === null) return quickBooksBatches.size > 0 || (env.records ?? []).some(fromQuickBooks)
+  const c = storedCase(project, findingId)
+  return c ? c.finding.relatedRecords.some((r) => fromQuickBooks(r as unknown as Record<string, unknown>)) : false
 }
 
 export function caseIds(project: Record<string, unknown> | null): string[] {
