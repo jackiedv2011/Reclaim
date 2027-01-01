@@ -31,6 +31,7 @@ A blank value counts as not set. A number that isn't one (`REMEMBER_ME_DAYS=30 d
 | `GMAIL_APP_PASSWORD` | **secret** | with Gmail | A Google app password (2-Step Verification → App passwords). |
 | `CONTACT_EMAIL` | no | no | Where the landing site's contact form goes. Default `business@reclaim-ap.com`. |
 | `REQUIRE_EMAIL_VERIFICATION` | no | no | Default `true`. Leave it on for pilots. |
+| `ADMIN_EMAILS` | no | no | Who may open the owner's dashboard at `/admin`: confirmed accounts' addresses, commas between them. Everyone else gets "Page not found". Visit counting starts when this is set and the server restarts; empty turns both off. A mistyped address stops the start. |
 | `SESSION_DAYS` / `REMEMBER_ME_DAYS` | no | no | Plain numbers of days. Default 1 and 30. |
 | `GOOGLE_CLIENT_ID` | no (public id) | no | Both Google values set → "Continue with Google" appears. The server refuses to start with only one of the two. |
 | `GOOGLE_CLIENT_SECRET` | **secret** | with the id | |
@@ -308,6 +309,7 @@ stripe listen --forward-to localhost:8790/api/billing/webhook
 - [ ] `GET /healthz` returns 200 through the public URL. The host's health check uses it.
 - [ ] Volume mounted at `/data` and survives a container restart: sign up, restart, sign in.
 - [ ] Email works end to end: sign up with a fresh address, get the verification email, follow the link, run a password reset.
+- [ ] `/admin`: with `ADMIN_EMAILS` set, it opens for that account and shows "Page not found" to any other. Open the home page in a private window and check the visit appears.
 - [ ] `DEV_MAILBOX` is unset. `GET /api/dev/mailbox?to=x` returns 404.
 - [ ] Google sign-in works on the real domain (origin and redirect URI set, consent screen published).
 - [ ] QuickBooks: either all three `QBO_*` set with the redirect URI registered at Intuit, or none set.

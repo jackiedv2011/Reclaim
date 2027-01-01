@@ -26,6 +26,8 @@ const CheckoutPage = lazy(() => import('@/pages/CheckoutPage').then((module) => 
 const QuickBooksDisconnectedPage = lazy(() =>
   import('@/pages/QuickBooksDisconnectedPage').then((module) => ({ default: module.QuickBooksDisconnectedPage }))
 )
+// The owner's private dashboard. Not linked from anywhere; the server refuses its data to anyone not in ADMIN_EMAILS.
+const AdminPage = lazy(() => import('@/admin/AdminPage').then((module) => ({ default: module.AdminPage })))
 const InvitePage = lazy(() => import('@/pages/InvitePage').then((module) => ({ default: module.InvitePage })))
 
 function Redirect({ to }: { to: string }) {
@@ -123,6 +125,11 @@ const ROUTES: Record<string, () => ReactElement> = {
   '/terms': () => <TermsPage />,
   '/checkout': () => <CheckoutPage />,
   '/invite': () => <InvitePage />,
+  '/admin': () => (
+    <RequireAuth>
+      <AdminPage />
+    </RequireAuth>
+  ),
   '/quickbooks/disconnected': () => <QuickBooksDisconnectedPage />,
 }
 

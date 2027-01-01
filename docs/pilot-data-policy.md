@@ -140,6 +140,9 @@ with the code on 2026-11-27, and `TERMS_VERSION` is now `2026-11-27-draft`:
   `TERMS_VERSION` was `2026-12-19-draft` and is now `2026-12-21-draft`, because the public contact address in the
   Terms changed to business@reclaim-ap.com. The backup retention period is still a placeholder until the
   30-day lifecycle rule is set on the bucket.
+- §7, §9, §10 and §11 now cover visit counts and kept contact-form messages, added with the owner's dashboard
+  (`/admin`, 2026-12-31). `TERMS_VERSION` is now `2026-12-31-draft`, so everyone with an account is asked to
+  accept the new version at their next sign-in. Visits are counted only where `ADMIN_EMAILS` is set.
 - Terms §7 now points to the Pricing page and says billing is test mode during the pilot. Cancellation and
   refund terms, the liability cap, governing law and the legal entity are still placeholders.
 

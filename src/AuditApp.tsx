@@ -22,6 +22,7 @@ import { deferLegacyProjects, discardLegacyProjects, importLegacyProjects, legac
 import { CaseDetail } from '@/workspace/views/CaseDetail'
 import { useAuditRoute, loadPersistedContext, type RouteMode } from '@/audit/useAuditRoute'
 import { clearSampleSession, loadSampleSession, saveSampleSession } from '@/ledger/sampleSession'
+import { reportVisit } from '@/lib/visit'
 import {
   createEmptyEnvironment,
   loadEnvironment,
@@ -837,6 +838,13 @@ export function AuditApp() {
     window.addEventListener('reclaim:projects-changed', changed)
     return () => window.removeEventListener('reclaim:projects-changed', changed)
   }, [refreshProjects, reloadFromCache, sampleSession, route.entry])
+
+  // Counted once per opening, so the owner can tell trying the sample from using real payments.
+  const sampleReported = useRef(restoredSample !== null)
+  useEffect(() => {
+    if (sampleSession && !sampleReported.current) reportVisit('sample')
+    sampleReported.current = sampleSession
+  }, [sampleSession])
 
   // The sample is kept for this tab, decisions and all, so a reload or the back button brings it back.
   // Leaving it for a saved audit, or clearing it, lets it go.

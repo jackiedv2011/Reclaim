@@ -1,6 +1,25 @@
 /* Reclaim — interaction + motion layer, shared by every page.
    Motion recipes mirror the reference (GSAP defaults: .5s power1.out).
    Each block only runs when its elements are on the page. */
+
+// Count the page view on Reclaim's own server (server/visits.ts): the path, the site it was reached from and the
+// time zone. No cookie, nothing stored. First, so a page whose animation libraries fail to load still counts.
+// Keep in step with src/lib/visit.ts.
+(() => {
+  if (navigator.webdriver) return;
+  let last = 0;
+  const report = () => {
+    if (document.visibilityState !== 'visible' || Date.now() - last < 30 * 60 * 1000) return;
+    last = Date.now();
+    let source = new URLSearchParams(location.search).get('utm_source') || '';
+    try { const from = new URL(document.referrer).host; if (!source && from !== location.host) source = from; } catch { /* no referrer */ }
+    fetch('/api/visit', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'view', path: location.pathname, source, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || '' }) }).catch(() => {});
+  };
+  report();
+  document.addEventListener('visibilitychange', report);
+})();
+
 (() => {
   gsap.registerPlugin(ScrollTrigger);
   gsap.config({ nullTargetWarn: false });   // shared intros look for parts not every page has
