@@ -149,8 +149,8 @@ export function PrivacyPage() {
           with its tokens encrypted (section 8). Your browser keeps a working copy while you are
           logged in and removes it when you log out. If you log out before your latest changes have reached the server
           (for example, while offline), the working copy stays in that browser so your next log-in can send them, for
-          seven days at most; after that it is removed even if you don't log back in. In a guest session nothing is sent to the server: the sample audit
-          stays in your browser for that tab only.
+          seven days at most; after that it is removed even if you don't log back in. In a guest session the sample audit stays in your
+          browser for that tab only; the server is told only that a page or the sample was opened (section 10).
         </p>
         <p>
           <b>Reclaim's server, its database and its backups are hosted on Oracle Cloud Infrastructure, in Oracle's US
@@ -219,7 +219,8 @@ export function PrivacyPage() {
           </li>
           <li>
             <b>Email delivery (Resend).</b> Account emails (verification, password reset) and messages sent through the
-            contact form pass through Resend, Reclaim's email provider, so they can be delivered.
+            contact form pass through Resend, Reclaim's email provider, so they can be delivered. Reclaim also keeps
+            contact-form messages, with the name, email and role you give, on its own server so it can follow up.
           </li>
           <li>
             <b>Stripe (checkout, test mode).</b> Card details typed at checkout go directly to Stripe; Reclaim never
@@ -240,14 +241,14 @@ export function PrivacyPage() {
         </ul>
         <p>
           <Placeholder>
-            If Reclaim adds analytics, error reporting, or another accounting-system integration, each provider
+            If Reclaim adds an outside analytics or error-reporting service, or another accounting-system integration, each provider
             and what it receives will be listed here before it is enabled.
           </Placeholder>
         </p>
       </section>
 
       <section>
-        <h2>10. Cookies and local storage</h2>
+        <h2>10. Cookies, local storage and visit counts</h2>
         <p>
           Reclaim sets one cookie that keeps you logged in. While you sign in with Google or connect QuickBooks it also
           sets a short-lived cookie (ten minutes at most) that confirms the reply came back to the same person who
@@ -255,13 +256,23 @@ export function PrivacyPage() {
           to seven days after log-out only if changes had not yet reached the server, section 7). It does not set
           advertising or cross-site tracking cookies.
         </p>
+        <p>
+          <b>Reclaim counts visits to its own pages, on its own server, without cookies.</b> For each page opened it
+          records the time, the page, the site or tagged link you came from, whether you are on a phone, tablet or
+          computer, your browser&rsquo;s name and its time zone, and whether the sample was opened. To tell one visitor
+          from another it stores a code made from your network address and browser with a secret key; the address
+          itself is not stored with the visit, and the key is replaced every month, so visits can&rsquo;t be linked
+          from one month to the next. While you are signed in, the visit is also linked to your account. Reclaim uses
+          this to see how many people use it, when, and how far they get. Visits are kept for up to 12 months, are seen
+          only by the people who run Reclaim, and are not shared or sold.
+        </p>
       </section>
 
       <section>
         <h2>11. Your choices and data deletion</h2>
         <ul>
           <li>You can download everything Reclaim holds for your account from Settings → Your data → Export my data.</li>
-          <li>You can delete your account from Settings → Your data → Delete my account. Reclaim first asks Intuit and Google to cancel any connection, then deletes the account and every audit, upload record, session and connection tied to it, and signs out every device. Copies in backups taken before the deletion are removed when those backups expire (section 7).</li>
+          <li>You can delete your account from Settings → Your data → Delete my account. Reclaim first asks Intuit and Google to cancel any connection, then deletes the account and every audit, upload record, session, visit record, contact-form message and connection tied to it, and signs out every device. Copies in backups taken before the deletion are removed when those backups expire (section 7).</li>
           <li>You can delete any audit from its Settings page, which removes every record, finding and decision in it.</li>
           <li>You can disconnect QuickBooks at any time from Settings → Connected accounts. Reclaim asks Intuit to cancel its access and deletes the stored tokens; audits you already imported stay until you delete them. You can also remove Reclaim from the connected apps in your QuickBooks account.</li>
           <li>You can disconnect Gmail at any time from Settings → Connected accounts. Reclaim asks Google to cancel its access and deletes the stored token and address. You can also remove Reclaim from the third-party apps in your Google account. Emails already sent stay in your Gmail and in the case history.</li>

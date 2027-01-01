@@ -68,6 +68,12 @@ export interface ServerConfig {
    * Off unless RECLAIM_SERVER_LEDGER=true; off, the browser ledger is the only path.
    */
   serverLedger?: boolean
+  /**
+   * Who may open the private dashboard at /admin (server/admin.ts): ADMIN_EMAILS,
+   * comma-separated account addresses. Empty turns the dashboard off, and with it
+   * visit counting.
+   */
+  adminEmails: string[]
 }
 
 export function loadConfig(source: NodeJS.ProcessEnv = process.env): ServerConfig {
@@ -125,7 +131,15 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): ServerConfi
     gmailSend: gmailSendConfig(env, google),
     intelligenceApi: env.RECLAIM_INTELLIGENCE_API === '1',
     serverLedger: env.RECLAIM_SERVER_LEDGER === 'true',
+    adminEmails: adminEmailsConfig(env.ADMIN_EMAILS),
   }
+}
+
+function adminEmailsConfig(value: string | undefined): string[] {
+  const emails = (value ?? '').split(',').map((email) => email.trim().toLowerCase()).filter(Boolean)
+  // A typo here would lock the owner out without a word, so it stops the start instead.
+  if (emails.some((email) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) throw new Error('ADMIN_EMAILS must be email addresses separated by commas, or unset.')
+  return emails
 }
 
 function trustProxyConfig(value: string | undefined): number {

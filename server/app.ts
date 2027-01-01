@@ -11,7 +11,7 @@ import { createGoogleClient, type GoogleClient } from './google.ts'
 import { DraftRequestSchema, type DraftService } from './ai.ts'
 import { answerCaseQuestion } from './assistant.ts'
 import type { ServerConfig } from './config.ts'
-import { HttpError, RateLimiter, SMALL_BODY, compressed, isCrossSiteWrite, json, redirect, serializeCookie, toRequest, writeResponse, type Request, type Response } from './http.ts'
+import { HttpError, RateLimiter, SMALL_BODY, compressed, empty, isCrossSiteWrite, json, redirect, serializeCookie, toRequest, writeResponse, type Request, type Response } from './http.ts'
 import { newToken, openSecret, sealSecret } from './crypto.ts'
 import { createQuickBooksClient, migrateQuickBooksLink, syncLedger, QuickBooksReconnectError, QuickBooksUnauthorizedError, type QuickBooksClient, type QuickBooksTokens } from './quickbooks.ts'
 import { entitlementsFor, isPlan, monthStart, planOf, PLAN_LIMITS, type Plan } from './plans.ts'
@@ -42,6 +42,8 @@ import { createDocumentRoutes } from './documents/routes.ts'
 import { DEFAULT_WORKSTREAM_SETTINGS, type WorkstreamDeps, type WorkstreamSettings } from './workstream.ts'
 import { canApprove, canDeleteAudits, canManageIntegrations, canWrite, createTeam, requireWrite, type Workspace } from './team.ts'
 import { GMAIL_PATH } from './gmail.ts'
+import { createAdmin } from './admin.ts'
+import { createVisitRecorder } from './visits.ts'
 
 const SESSION_COOKIE = 'reclaim_session'
 const OAUTH_STATE_COOKIE = 'reclaim_oauth_state'
@@ -194,7 +196,7 @@ export function createApp(deps: AppDependencies): App {
   }
   /** Routes that only ever take a few form fields get a small body limit; audits, imports and documents keep the large one. */
   const bodyLimitFor = (path: string) =>
-    path.startsWith('/api/auth/') || path === '/api/contact' || path.startsWith('/api/team') || (path.startsWith('/api/billing') && path !== '/api/billing/webhook') || path.startsWith('/api/account/') ? SMALL_BODY : Number.POSITIVE_INFINITY
+    path.startsWith('/api/auth/') || path === '/api/contact' || path === '/api/visit' || path.startsWith('/api/team') || (path.startsWith('/api/billing') && path !== '/api/billing/webhook') || path.startsWith('/api/account/') ? SMALL_BODY : Number.POSITIVE_INFINITY
   const requireJson = (req: Request) => {
     if (!(req.headers['content-type'] ?? '').includes('application/json')) throw new HttpError(415, 'Send JSON.')
   }
@@ -261,6 +263,14 @@ export function createApp(deps: AppDependencies): App {
     }
   }
   const billing = createBilling({ db, auth, requireUser, stripe: deps.stripe !== undefined ? deps.stripe : config.stripe ? createStripeClient(config.stripe.secretKey) : null, webhookSecret: config.stripe?.webhookSecret ?? null })
+  // ---------- visit counts and the owner's private dashboard ----------
+  const visitLimiter = new RateLimiter(120, 60 * 1000)
+  const recordVisit = createVisitRecorder(db, deps.now)
+  const admin = createAdmin({
+    db, adminEmails: config.adminEmails, userFor: (req) => auth.userForSession(req.cookies[SESSION_COOKIE]),
+    billingMode: !config.stripe ? 'off' : config.stripe.secretKey.includes('_live_') ? 'live' : 'test',
+    quickbooks: config.quickbooks?.environment ?? 'off', now: deps.now,
+  })
   const revokeIntegrations = async (userId: string) => {
     await revokeQuickBooks(userId)
     await gmailRoutes.revoke(userId)
@@ -299,6 +309,15 @@ export function createApp(deps: AppDependencies): App {
       return json(200, { google: google !== null, ai: ai.providerFor('draft_recovery_request') !== null, emailDelivery: mailer.kind, requireEmailVerification: config.requireEmailVerification, devMailbox: config.devMailbox })
     }
 
+    // ---------- visit counts, and the owner's private dashboard ----------
+    if (path === '/api/visit' && method === 'POST') {
+      // Counting never gets in a visitor's way: over the limit, or switched off, it is simply not counted.
+      if (config.adminEmails.length && visitLimiter.check(`visit:${req.ip}`)) recordVisit(req, await req.json(), auth.userForSession(req.cookies[SESSION_COOKIE])?.id ?? null)
+      return empty(204)
+    }
+    const adminResponse = await admin.route(req)
+    if (adminResponse) return adminResponse
+
     // ---------- landing-site contact form ----------
     if (path === '/api/contact' && method === 'POST') {
       requireJson(req)
@@ -316,6 +335,7 @@ export function createApp(deps: AppDependencies): App {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) fields.email = 'Please enter a valid work email.'
       if (!role) fields.role = 'Please select your role.'
       if (Object.keys(fields).length) return json(400, { message: 'Check the highlighted fields.', code: 'validation', fields })
+      admin.recordContact({ name, email, role, message })
       // Header-safe: no line breaks in the subject.
       const subject = `${kind}: ${name} (${role})`.replace(/[\r\n]+/g, ' ')
       await mailer.send({

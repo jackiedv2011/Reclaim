@@ -99,6 +99,7 @@ export function exportAccount(db: DatabaseSync, projects: ProjectStore, user: Us
       : null,
     gmail: exportGmail(db, user.id),
     caseEvents: caseEvents(db, user.id),
+    siteVisits: siteVisits(db, user.id),
     ...stored(projects, user.id),
   }
 }
@@ -109,6 +110,12 @@ const iso = (at: number | null | undefined) => (at ? new Date(at).toISOString() 
 function caseEvents(db: DatabaseSync, userId: string) {
   const rows = db.prepare('SELECT project_id, finding_id, action, actor, at, prior_revision, revision, source_refs FROM case_events WHERE user_id = ? ORDER BY at, revision').all(userId) as Array<{ project_id: string; finding_id: string; action: string; actor: string | null; at: number; prior_revision: number; revision: number; source_refs: string }>
   return rows.map((r) => ({ auditId: r.project_id, findingId: r.finding_id, action: r.action, by: r.actor, at: iso(r.at), priorRevision: r.prior_revision, revision: r.revision, sourceRows: parsed(r.source_refs) }))
+}
+
+/** The pages this account opened while signed in (visits.ts). */
+function siteVisits(db: DatabaseSync, userId: string) {
+  const rows = db.prepare('SELECT at, kind, path, source, device, browser, zone FROM site_visits WHERE user_id = ? ORDER BY at').all(userId) as Array<{ at: number; kind: string; path: string; source: string; device: string; browser: string; zone: string }>
+  return rows.map((r) => ({ at: iso(r.at), what: r.kind === 'sample' ? 'opened the sample audit' : 'opened a page', page: r.path, cameFrom: r.source || null, device: r.device, browser: r.browser, timeZone: r.zone || null }))
 }
 
 function parsed(json: string): unknown {
@@ -128,7 +135,7 @@ function stored(projects: ProjectStore, userId: string) {
 /**
  * Removes the account and every row tied to it, in one transaction: any table
  * with a `user_id` column (sessions, tokens, identities, projects, upload
- * rows, audit starts, integration connections, and tables added later), the
+ * rows, audit starts, integration connections, site visits, and tables added later), the
  * dev mailbox's copies of its email, then the user. The freed space is
  * zeroed (secure_delete) and the WAL's older copies of those pages truncated
  * away, so the deleted data doesn't linger in the database files.
@@ -141,6 +148,8 @@ export function deleteAccount(db: DatabaseSync, user: Pick<UserRow, 'id' | 'emai
   try {
     for (const name of tables) db.prepare(`DELETE FROM "${name.replace(/"/g, '""')}" WHERE user_id = ?`).run(user.id)
     db.prepare('DELETE FROM mailbox WHERE to_email = ?').run(normalizeEmail(user.email))
+    // Their contact-form message and our note about them, on the owner's dashboard.
+    db.prepare('DELETE FROM admin_leads WHERE email = ?').run(normalizeEmail(user.email))
     db.prepare('DELETE FROM users WHERE id = ?').run(user.id)
     db.exec('COMMIT')
   } catch (err) {
